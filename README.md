@@ -47,3 +47,6 @@ The package builder validates Skill frontmatter, standalone script size, archive
 ## Honest release status
 
 No Agensi end-to-end execution or marketplace approval has been verified. No sales, ranking, or income are guaranteed. The current unit tests do not prove speech-recognition accuracy, media compatibility, audio synchronization, or real-agent behavior.
+
+## Additional approved scope
+The owner has approved 38 additional capabilities beyond the initial 16; bilingual subtitle output and SDH subtitle output are explicitly excluded. The expanded scope is recorded in `PRODUCT_REQUIREMENTS.md`. The Skill will orchestrate existing Agensi models and tools; this project does not build or train an AI model. All additions remain planned until Agensi runtime support and end-to-end behavior are verified. No paid services, hidden media transfers, or unsupported feature claims are permitted.
