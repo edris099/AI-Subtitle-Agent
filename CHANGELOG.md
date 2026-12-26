@@ -1,3 +1,9 @@
+## 2026-12-26 — Primary Anime-Subtitle workflow entry point
+
+- Added `skills/anime-subtitle/SKILL.md` as the single user-facing entry point for video-to-subtitle requests, with capability preflight, local/native processing gates, consent boundaries, QA and delivery reporting.
+- The Skill explicitly states that the current package still lacks a verified Agensi video-ingestion, audio-extraction and speech-to-text pipeline; it must stop rather than invent subtitles when no supported route exists.
+- Updated package tests to require the primary Skill. CI validation for this commit is pending.
+
 ## 2026-12-26 — Offline Agensi runtime capability probe
 
 - Added an offline, read-only diagnostic Skill and standalone Python script to report local Python, subprocess, temporary write, FFmpeg/FFprobe, ASR-package discovery, and optional explicitly selected media metadata.
