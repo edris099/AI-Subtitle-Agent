@@ -1,100 +1,48 @@
-# Architecture
+# Architecture — Anime-Subtitle for Agensi
 
-## Design constraint: Agensi execution model
+## Product architecture and primary outcome
+The product is one coherent agent-led workflow: user supplies anime/video media; the agent inspects available capabilities; audio is extracted and chunked safely; speech is transcribed into timestamped segments; chunk boundaries are reconciled; SRT/WebVTT is generated; optional localization is applied; QA runs; the agent returns subtitle files and a processing report.
 
-Agensi delivers text files to the buyer's agent. When a script is used, the agent writes that script unchanged to a temporary file, runs it in the buyer's session, and removes it afterward. A script must not rely on importing a sibling module from the ZIP. Each packaged script is therefore a standalone program with its own small parser/logic or uses only standard-library facilities. Agensi recommends keeping the logic in each script below 20 KB.
+The original Windows GUI is not copied. The Agensi implementation must adapt to the platform's actual file, script, package, subprocess, runtime, and output-delivery constraints. No capability is assumed until verified with a compatible connected agent.
 
-The package must not include executables, compiled binaries, model weights, dependency folders, or a Python virtual environment. Dependencies, if any, are declared rather than vendored.
+## Critical feasibility gate
+Before implementing or claiming media transcription, verify in the actual Agensi agent environment:
+- whether video/audio attachments are accessible to the agent and scripts;
+- whether scripts receive usable file paths and can read/write permitted locations;
+- whether subprocess execution is allowed and FFmpeg/FFprobe are installed or can be explicitly installed;
+- whether Faster-Whisper/PyAV can be imported and run within runtime, memory, CPU, and time limits;
+- whether model weights can be supplied/downloaded with consent and within size limits;
+- whether generated SRT/VTT files can be returned to the user.
 
-## Three-layer model
+If any prerequisite is unavailable, the agent must explain the exact limitation and use a clearly disclosed fallback. It must not pretend to have processed a video or silently upload media to a service.
 
-### 1. Agent orchestration layer
-The SKILL.md instructions guide the agent through:
-- understanding the requested task and confirming source/target language and output requirements;
-- asking before installation, model downloads, overwrite, or destructive changes;
-- selecting the appropriate workflow;
-- reading source and reference material only with the user's authorization;
-- translating cue text itself with the agent's available model;
-- passing structured cue data to deterministic scripts;
-- reporting uncertainty, skipped cues, warnings, and output paths.
+## Target workflow layers
+### 1. Agent orchestration
+The primary Anime-Subtitle Skill interprets ordinary-language requests, checks media and runtime capabilities, obtains consent for optional downloads/external processing, selects the feasible path, manages the workflow, and reports progress, uncertainty, warnings, failures, and output files.
 
-The agent must not invent that a script performed work it did not perform.
+### 2. Media ingestion and audio preparation
+Use only verified media tools. Inspect duration/streams, extract audio, and split long audio into bounded overlapping chunks. Use safe argument arrays, timeouts/cancellation where available, isolated temporary paths, and no-overwrite output behavior. Preserve source media.
 
-### 2. Deterministic script layer
-Small, self-contained command-line scripts perform mechanical operations:
-- parse and serialize SRT/WebVTT;
-- check timestamp and cue integrity;
-- calculate reading speed and layout metrics;
-- produce dry-run repair plans;
-- shift/scale/clip timecodes;
-- create translation batches and validate translated cue IDs;
-- write reports and output files without silently replacing sources.
+### 3. Speech-to-text engine
+Prefer a zero-paid-cost local/offline engine such as Faster-Whisper only if the actual Agensi runtime supports it. Probe prerequisites before use; never auto-install packages or download model weights without explicit consent. Any optional online engine must disclose provider, privacy, and potential billing implications and require consent before media transfer.
 
-Each script must work independently when copied to a temporary file. No runtime import from another package script is permitted. Shared constants or schemas may be embedded in the relevant script or supplied through an explicit user data file.
+### 4. Segment reconciliation and subtitle generation
+Normalize timestamped segments, validate finite/non-negative ranges and non-empty text, reconcile overlapping chunk outputs, and report uncertain or failed chunks. Generate SRT/WebVTT without silently replacing existing files.
 
-### 3. Optional local transcription layer
-A separate optional script may use a locally installed FFmpeg/FFprobe and Faster-Whisper runtime. It must:
-- detect missing prerequisites and explain them;
-- never install packages or download model weights automatically;
-- request consent before any download or installation;
-- keep media processing local and never upload the recording;
-- write outputs to an explicit destination and never replace the source media.
+### 5. Localization and QA
+Use the agent's available model to translate when requested. Preserve cue IDs, timecodes, protected markup, glossary terms, character names, and style requirements. Run structural, timing, readability, glossary, and localization-integrity checks. Flag uncertainty for human review; deterministic checks do not prove semantic accuracy.
 
-This layer is optional: the localization, QA, and timing workflows must remain useful without it.
+### 6. Deterministic support scripts
+Existing standalone scripts provide SRT/WebVTT parsing and conversion, time operations, translation batch integrity, glossary checks, and QA. They are supporting components in the main workflow, not a substitute for video ingestion and speech recognition.
 
-## Planned skill pack
+## Agensi packaging constraints
+Agensi executes packaged scripts as temporary standalone files. Each script must work without importing sibling files from the ZIP. Keep scripts below the documented recommended size, avoid bundled binaries/model weights/dependency folders, and validate the final ZIP. The agent must not assume a persistent extracted package directory.
 
-The current product concept is a coherent pack of focused skills rather than one oversized instruction file:
+## Original project parity
+The original Anime-Subtitle documents FFmpeg/FFprobe extraction, overlapping audio chunks, offline Faster-Whisper, optional Cloudflare Workers AI Whisper, overlap reconciliation, diagnostics, and SRT/WebVTT export. This architecture preserves that video-to-subtitle outcome while adapting it to Agensi. The Windows GUI is not part of the Skill.
 
-1. **Subtitle Localization** — context-aware agent translation with cue-ID integrity, glossary guidance, style instructions, and timing preservation.
-2. **Subtitle Glossary and Timing Integrity Auditor** — deterministic terminology mapping checks, cue-count validation, and source/target timestamp comparison.
-3. **Subtitle QA Inspector** — structural, timing, reading-speed, line-layout, and localization-integrity auditing.
-4. **Subtitle Timing & Format Toolkit** — SRT/VTT conversion and deterministic timing operations.
-5. **Local Video Transcriber (optional)** — local transcription where buyer prerequisites exist.
+## Source and repository separation
+The original repository remains unchanged. Its current repository has no detected license file; do not copy source code until reuse rights are confirmed. Use its documented behavior and architecture as requirements, and record provenance for any independently written implementation.
 
-Exact marketplace names and pack composition are provisional until the listing availability and buyer journey are checked.
-
-## Data flow: localization
-
-1. Parse the source subtitle file.
-2. Create stable IDs independent of visible SRT cue numbers.
-3. Export small JSON batches containing ID, source text, and limited neighboring context.
-4. The agent translates text only, applying the user's glossary and locale profile.
-5. Validate every returned ID, cue count, and translation field.
-6. Reattach the original timestamps and supported metadata.
-7. Run QA and produce a bilingual report.
-8. Save a new output file; preserve the source.
-
-## Data flow: glossary integrity audit
-
-1. Parse the source and translated subtitle files independently.
-2. Validate the user-supplied glossary schema and target-language declaration.
-3. Compare cue counts and timestamps by cue order.
-4. For source cues containing a required source term, check for the mapped target term in the corresponding translated cue.
-5. Emit structured warnings for missing terms and errors for cue-count or timing changes. Do not edit either input.
-
-The glossary checker uses deterministic text matching; it cannot judge semantic equivalence, grammatical inflection, or whether a translation sounds natural.
-
-## Data flow: quality audit and repair
-
-1. Read only the explicitly selected subtitle file(s).
-2. Parse into normalized cue records.
-3. Run deterministic checks using a selected language/locale profile.
-4. Produce a report with severity, cue IDs, measured values, and suggested actions.
-5. In dry-run mode, do not modify any file.
-6. Apply only user-approved repairs to a new output path.
-7. Re-parse and re-audit the result.
-
-## Data flow: timing
-
-Time operations must be explicit and deterministic. A shift adds a constant offset. A scale changes both start and end relative to a user-selected anchor. Clipping and cue deletion require explicit limits and must be reported. The tool must reject negative, non-finite, inverted, or overflowing timestamps.
-
-## Format scope
-
-- **MVP:** SRT and WebVTT.
-- **Later:** ASS/SSA after style/event preservation and round-trip tests are defined.
-- Unknown or unsupported metadata must be preserved where possible or reported; never silently claim lossless conversion when the target format cannot represent the source metadata.
-
-## Portability
-
-Core scripts should use Python's standard library. Optional local transcription may require external tools. No paid endpoint is part of the core architecture. Translation quality depends on the selected agent model and the user's instructions, not on a hidden translation API.
+## Release acceptance test
+A compatible Agensi agent must accept a user-provided anime/video file and return a timestamped SRT or WebVTT plus a truthful QA report. Every prerequisite, permission, failure, uncertainty, and external transfer must be handled transparently. Until this complete test passes, end-to-end transcription remains unverified.
