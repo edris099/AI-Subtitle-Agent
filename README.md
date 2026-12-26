@@ -15,7 +15,7 @@ A cohesive skill pack for AI agents that helps creators, translators, and editor
 2. **Subtitle Quality Inspector** — detect structural, timing, reading-speed, line-length, consistency, and localization-integrity problems; produce a repair plan and report.
 3. **Subtitle Glossary and Timing Integrity Auditor** — check approved terms in translated cues and verify cue counts and timestamps against the source.
 4. **Subtitle Timing & Format Toolkit** — shift and scale timecodes, validate and normalize cues, and convert supported subtitle formats without silently changing meaning.
-5. **Local Video Transcription — optional future workflow using local Faster-Whisper and FFmpeg when the buyer already has prerequisites or explicitly chooses to install/download them. It is not implemented in the current prototype.
+5. **Local Video Transcription** — optional future workflow using local Faster-Whisper and FFmpeg when the buyer already has prerequisites or explicitly chooses to install/download them. It is not implemented in the current prototype.
 
 The first release targets **SRT and WebVTT**. ASS/SSA and additional formats are later roadmap items, not promised until implemented and tested.
 
@@ -45,11 +45,13 @@ These capabilities are a prototype, not a marketplace-approved release. See TEST
 
 ## Agensi compatibility
 
+Run `python tools/build_skill_pack.py --output dist/subtitlecraft-suite.zip` to create and validate the submission ZIP. The builder checks required files, all Skill frontmatter, unique Skill names, standalone script size limits, archive paths, ZIP integrity, SHA-256 manifest, and the 50 MB limit. It includes only the selected product files, not tests or development documentation.
+
 Each packaged script is standalone. Agensi runs scripts from temporary files and removes them; scripts must not import sibling helper files or assume a persistent extracted package directory. The scripts are kept under the platform's recommended size guideline. Current documented packaging and security rules are recorded in AGENSI_PACKAGING.md; recheck official documentation before submission.
 
 ## Differentiation
 
-Basic transcription and SRT/VTT translation already exist in the marketplace. The product hypothesis is a controlled localization-production workflow: project glossary consistency, stable cue identity, precise timecode integrity, bilingual checks, language-aware QA, safe repair previews, batch handling, and traceable reports. These future differentiators must be implemented and tested before being advertised as delivered capabilities. No claim of superior translation accuracy is made.
+Basic transcription and SRT/VTT translation already exist in the marketplace. The product hypothesis is a controlled localization-production workflow: project glossary consistency, stable cue identity, precise timecode integrity, bilingual checks, language-aware QA, safe repair previews, batch handling, and traceable reports. Some differentiators are implemented as a prototype; the remaining workflow features must be implemented and tested before being advertised as delivered capabilities. No claim of superior translation accuracy is made.
 
 ## Development
 

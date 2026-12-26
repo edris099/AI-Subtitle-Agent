@@ -4,9 +4,10 @@
 
 The project targets Python 3.11+ and has no third-party runtime dependencies. Tests use pytest.
 
-    python -m compileall -q scripts tests
+    python -m compileall -q scripts tests tools
     python -m pip install pytest
     python -m pytest -q
+    python tools/build_skill_pack.py --output dist/subtitlecraft-suite.zip
 
 ## Current test coverage
 
@@ -19,8 +20,9 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 - Preservation of timing and WebVTT metadata during translation.
 - Rejection of changed protected tags and placeholders.
 - Glossary schema validation, target-language mismatch, required-term checks, whole-word matching, cue-count checks, and exact timecode preservation.
+- Package builder validation of all Skill frontmatter, unique names, required package files, per-script size limits, ZIP paths/CRC, SHA-256 manifest, and output replacement behavior.
 
-The suite currently has 25 tests. GitHub Actions completed successfully on Python 3.11, 3.12, and 3.13; all three jobs reported 25 passed. The compileall step also completed successfully on all three versions. Run ID: 51988173132.
+The core suite currently has 25 tests; GitHub Actions passed all 25 on Python 3.11, 3.12, and 3.13 (run 51988173132). Five package-builder tests have since been added. Their expanded 30-test matrix and ZIP build are awaiting verification in the corrected workflow.
 
 ## Not covered yet
 
@@ -28,7 +30,7 @@ The suite currently has 25 tests. GitHub Actions completed successfully on Pytho
 - Full Unicode grapheme segmentation and rendered pixel widths.
 - Every WebVTT edge case and all nonstandard SRT dialects.
 - High-volume stress tests, fuzzing, and exhaustive malicious-input behavior.
-- Windows/macOS execution and the GitHub Python 3.11/3.12 CI matrix.
+- Windows/macOS execution; CI currently targets Ubuntu 24.04 with Python 3.11, 3.12, and 3.13.
 - Agensi production execution and marketplace security review.
 - Synchronization accuracy against the actual audio/video.
 

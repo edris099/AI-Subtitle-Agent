@@ -20,7 +20,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Add JSON audit reports and safe output path behavior.
 - [x] Add a local unit-test suite for core parser, audit, timing, and file-safety behavior.
 - [ ] Expand regression fixtures for malformed, mixed-encoding, large, and adversarial input files.
-- [ ] Execute the supported Python matrix in GitHub Actions and review all results.
+- [x] Execute the supported Python matrix in GitHub Actions and review all results for the core prototype.
 
 ## Phase 2 — Agent localization workflow
 - [x] Design a stable cue-ID exchange format for translation batches.
@@ -52,8 +52,9 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Keep each standalone script under Agensi's recommended 20 KB guideline.
 - [x] Use standard-library scripts; no bundled dependencies, binaries, or model weights.
 - [x] Document Agensi script execution and package constraints.
-- [ ] Validate the complete ZIP structure, frontmatter, file count, ZIP size, and security-sensitive patterns.
-- [ ] Test all three skills with a real compatible Agensi-connected agent.
+- [x] Add a deterministic ZIP builder that validates required files/frontmatter, per-script size, paths, manifest, ZIP integrity, and the 50 MB limit.
+- [ ] Verify the builder and expanded test suite in the corrected GitHub Actions matrix.
+- [ ] Test all four skills with a real compatible Agensi-connected agent.
 - [ ] Prepare final listing copy, usage examples, permission disclosures, and limitations.
 
 ## Phase 6 — Release readiness
