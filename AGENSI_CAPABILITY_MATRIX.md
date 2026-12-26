@@ -61,6 +61,9 @@ The public **media-to-transcript** listing describes a local ASR workflow with o
 
 ## Additional marketplace evidence (not dependencies)
 
+- **Video Watch and Listen** advertises frame-sheet extraction with timestamps, local Faster-Whisper transcription, and agent reasoning over frame sheets and transcript for what is said/shown. It lists Python, FFmpeg/FFprobe and additional packages/model download requirements. This is relevant evidence that a frame-plus-transcript workflow is possible in at least one local-agent setup, not proof of our target's runtime compatibility.
+
+
 - **Video Subtitle Generator** describes an on-device workflow with FFmpeg, faster-whisper and local translation options; its local mode is listed for Intel Mac, Linux and Windows, requiring Python 3.10+ and FFmpeg. It lists no speaker labels and a limited language set. This strengthens the case for evaluating a Windows-compatible local route, but it does not prove our own implementation or target agent works.
 - **transcribe — Local transcription & speaker diarization** describes local FluidAudio/Parakeet processing and optional speaker diarization, but requires macOS 14+ on Apple Silicon; it is not a general Windows solution.
 - **Sonolytica** describes local CLI-based multimodal extraction including OCR, visual objects, shot boundaries, audio/music analysis and diarization. Its actual dependency/license/compatibility details must be checked before considering it; no implementation or package should be copied.
@@ -77,6 +80,12 @@ These are public marketplace descriptions, not independently tested tools or end
 5. **Graceful capability gating.** If the agent cannot read the file, run FFmpeg, load a supported ASR engine, or return an output file, state the precise blocker. Never fake a transcript or claim the video was processed.
 6. **Agent model role.** Use the connected agent's existing model for orchestration, context-aware language work, translation when requested, and QA reasoning. The project does not build or train an AI model.
 7. **Separate deterministic tools.** Keep subtitle parsers, timing checks, glossary validation and report generation in self-contained scripts that can run independently from temporary files.
+
+## Runtime probe utility
+
+The repository includes an offline diagnostic Skill, `skills/agensi-runtime-probe/SKILL.md`, and standalone script, `scripts/agensi_runtime_probe.py`. It can inspect OS/Python, subprocess support, temporary-directory writes, FFmpeg/FFprobe and selected Python module discovery. With an explicitly selected local file it can request container/stream metadata through FFprobe. It does not install, download, upload, invoke paid tools, read environment values, or alter media.
+
+The script has been added to the package builder and test suite. **It has not yet been executed inside a real Agensi-connected agent.** It also cannot prove model weights are cached, output-file delivery, OCR/diarization quality, or actual transcription accuracy.
 
 ## Required live-agent capability probe
 
