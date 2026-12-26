@@ -29,3 +29,12 @@ Both scripts use only Python's standard library. They never call a paid API or s
     python scripts/agensi_runtime_probe.py --media "/exact/user/selected/sample.mp4"
 
 This offline diagnostic reports OS/Python, child-process availability, temporary-directory write access, local FFmpeg/FFprobe and selected module availability. With an explicitly selected media path, it asks FFprobe for container, duration and stream metadata. It does not install, download, upload, read environment-variable values, or alter user media. It does not verify model weights, output delivery, transcription accuracy, OCR, diarization or actual resource limits.
+
+
+## media_pipeline.py
+
+Run only after the actual agent preflight has verified local file access, subprocess execution, FFmpeg/FFprobe, and runtime resources:
+
+    python scripts/media_pipeline.py --input "/exact/selected/episode.mp4" --output-dir "/selected/output" --model-dir "/exact/local/faster-whisper-ct2" --format srt
+
+The output directory must already exist. The model directory must already exist and contain `config.json`, `model.bin`, and `tokenizer.json`; Faster-Whisper must already be installed. The script forces CPU/int8 and `local_files_only=True`, extracts bounded 5-minute mono/16 kHz chunks with 3-second overlap, detects language per chunk unless overridden, and writes to a new `anime-subtitle-*` directory. It creates a subtitle only when actual timed segments exist and writes a processing report. Exit code 0 means success, 3 partial output, and 2 blocked/failed. No package/model downloads, network transfer, paid service, or source overwrite is permitted. Diarization, OCR, sound-event analysis, translation and visual synchronization are outside this stage.
