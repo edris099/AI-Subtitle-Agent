@@ -20,6 +20,7 @@ The planned pack covers:
 - subtitle localization using an AI agent, with cue IDs and timing preserved;
 - project glossary and style-guide workflows;
 - subtitle integrity and quality audits;
+- deterministic glossary consistency and source/translation timing checks;
 - safe timecode repair and format conversion;
 - optional local video/audio transcription when required local tools are available;
 - batch processing and repeatable project reports.

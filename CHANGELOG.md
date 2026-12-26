@@ -2,6 +2,12 @@
 
 All entries describe changes that have been committed and inspected. Test status is stated explicitly.
 
+## 2026-12-26 — Glossary integrity prototype
+- Added a fourth Agensi skill for glossary consistency and source/translation timing integrity.
+- Added a standalone standard-library auditor for SRT/WebVTT, required terminology checks, cue-count comparison, and exact timestamp comparison.
+- Added six unit tests for successful matches, missing terms, timing/count mismatches, whole-word behavior, invalid schemas, and target-language mismatch.
+- Local verification: compileall completed; pytest reported 25 passed on Python 3.13. The new tests are not yet verified in GitHub Actions.
+
 ## 2026-12-26 — Core prototype and Agensi skill foundation
 - Added three focused skills: Subtitle Localization, Subtitle QA Inspector, and Subtitle Timing and Format Toolkit.
 - Added standalone standard-library scripts for SRT/WebVTT QA, conversion, time shifting/scaling, translation-batch preparation, and safe translation application.

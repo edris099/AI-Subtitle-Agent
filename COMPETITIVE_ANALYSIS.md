@@ -34,7 +34,7 @@ The opportunity is not to claim that we are the first subtitle generator. The pr
 - safe repair plans, dry-run preview, and before/after reports;
 - batch projects with traceable manifests.
 
-These capabilities are targets until implemented and tested.
+The glossary and timing-integrity auditor is now implemented as a prototype with unit tests. Other items in this list remain roadmap targets until implemented and tested.
 
 ## Important limits
 

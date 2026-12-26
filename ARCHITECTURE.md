@@ -46,10 +46,11 @@ This layer is optional: the localization, QA, and timing workflows must remain u
 
 The current product concept is a coherent pack of focused skills rather than one oversized instruction file:
 
-1. **Subtitle Localization** — context-aware agent translation with cue-ID integrity, glossary consistency, style guidance, and bilingual review.
-2. **Subtitle QA Inspector** — structural, timing, reading-speed, line-layout, glossary, and localization-integrity auditing with a repair plan.
-3. **Subtitle Timing & Format Toolkit** — SRT/VTT conversion and deterministic timing operations.
-4. **Local Video Transcriber (optional)** — local transcription where buyer prerequisites exist.
+1. **Subtitle Localization** — context-aware agent translation with cue-ID integrity, glossary guidance, style instructions, and timing preservation.
+2. **Subtitle Glossary and Timing Integrity Auditor** — deterministic terminology mapping checks, cue-count validation, and source/target timestamp comparison.
+3. **Subtitle QA Inspector** — structural, timing, reading-speed, line-layout, and localization-integrity auditing.
+4. **Subtitle Timing & Format Toolkit** — SRT/VTT conversion and deterministic timing operations.
+5. **Local Video Transcriber (optional)** — local transcription where buyer prerequisites exist.
 
 Exact marketplace names and pack composition are provisional until the listing availability and buyer journey are checked.
 
@@ -63,6 +64,16 @@ Exact marketplace names and pack composition are provisional until the listing a
 6. Reattach the original timestamps and supported metadata.
 7. Run QA and produce a bilingual report.
 8. Save a new output file; preserve the source.
+
+## Data flow: glossary integrity audit
+
+1. Parse the source and translated subtitle files independently.
+2. Validate the user-supplied glossary schema and target-language declaration.
+3. Compare cue counts and timestamps by cue order.
+4. For source cues containing a required source term, check for the mapped target term in the corresponding translated cue.
+5. Emit structured warnings for missing terms and errors for cue-count or timing changes. Do not edit either input.
+
+The glossary checker uses deterministic text matching; it cannot judge semantic equivalence, grammatical inflection, or whether a translation sounds natural.
 
 ## Data flow: quality audit and repair
 

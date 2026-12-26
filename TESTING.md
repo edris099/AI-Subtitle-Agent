@@ -18,6 +18,9 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 - Stable translation IDs, contextual batches, source fingerprints, exact cue coverage, duplicate/missing/extra translations, and CLI prepare/apply round trips.
 - Preservation of timing and WebVTT metadata during translation.
 - Rejection of changed protected tags and placeholders.
+- Glossary schema validation, target-language mismatch, required-term checks, whole-word matching, cue-count checks, and exact timecode preservation.
+
+The local suite currently has 25 tests and has been run on Python 3.13. The glossary-audit tests have not yet been included in the GitHub Actions matrix.
 
 ## Not covered yet
 

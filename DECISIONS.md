@@ -14,6 +14,7 @@
 | D-010 | Build a cohesive suite around localization QA, timing integrity, and project workflows. | Accepted | Generic transcription and basic translation already have marketplace competitors. |
 | D-011 | No source code is copied from Anime-Subtitle until ownership/licensing and suitability are reviewed. | Accepted | The visible root tree did not show a LICENSE file; avoid unverified reuse assumptions. |
 | D-012 | All development changes start from a feature/foundation branch and are reviewed before main. | Accepted | Protect the repository's main branch. |
+| D-013 | Glossary verification is a separate standalone skill/script. | Accepted | Preserve Agensi's per-script size and isolation constraints while adding deterministic terminology checks. |
 
 ## Open decisions
 

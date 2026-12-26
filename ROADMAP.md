@@ -29,7 +29,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Reject missing, duplicate, extra, or empty translations.
 - [x] Preserve source timecodes and supported WebVTT metadata.
 - [x] Verify protected tags/placeholders remain intact.
-- [ ] Add project glossary file support and term-consistency reports.
+- [x] Add a standalone glossary schema and deterministic term-consistency/timing-integrity audit.
 - [ ] Add language/locale style profiles and bilingual review findings.
 - [ ] Add batch-size stress tests and large-project behavior tests.
 
@@ -48,7 +48,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Benchmark model/device choices on representative hardware; do not promise a fixed speed or accuracy.
 
 ## Phase 5 — Agensi skill pack
-- [x] Create focused SKILL.md files for localization, QA, and timing/format.
+- [x] Create focused SKILL.md files for localization, QA, glossary/timing-integrity audit, and timing/format.
 - [x] Keep each standalone script under Agensi's recommended 20 KB guideline.
 - [x] Use standard-library scripts; no bundled dependencies, binaries, or model weights.
 - [x] Document Agensi script execution and package constraints.

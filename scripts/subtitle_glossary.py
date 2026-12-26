@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Check project glossary consistency between source and translated SRT/WebVTT."""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+MAX_INPUT_BYTES = 20 * 1024 * 1024
+STAMP = r"(?:\d{2,}:)?\d{2}:\d{2}[,.]\d{1,3}"
+TIMING = re.compile(r"^\s*(" + STAMP + r")\s+-->\s+(" + STAMP + r")(?:\s+.*)?$")
+
+
+@dataclass(frozen=True)
+class Cue:
+    start: float
+    end: float
+    text: str
+
+
+def _read(path: Path) -> str:
+    if not path.is_file():
+        raise ValueError(f"Not a regular file: {path}")
+    if path.stat().st_size > MAX_INPUT_BYTES:
+        raise ValueError("Subtitle/glossary exceeds the 20 MB safety limit")
+    raw = path.read_bytes()
+    if len(raw) > MAX_INPUT_BYTES:
+        raise ValueError("Subtitle/glossary exceeds the 20 MB safety limit")
+    for encoding in ("utf-8-sig", "utf-16"):
+        try:
+            return raw.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")
+        except UnicodeDecodeError:
+            continue
+    raise ValueError(f"Unsupported text encoding in {path.name}; use UTF-8 or UTF-16")
+
+
+def _seconds(value: str) -> float:
+    parts = value.replace(",", ".").split(":")
+    if len(parts) == 2:
+        hours, minutes, seconds = 0, int(parts[0]), parts[1]
+    elif len(parts) == 3:
+        hours, minutes, seconds = int(parts[0]), int(parts[1]), parts[2]
+    else:
+        raise ValueError(f"Invalid timestamp: {value}")
+    whole, fraction = seconds.split(".", 1)
+    sec, millis = int(whole), int(fraction.ljust(3, "0"))
+    if minutes > 59 or sec > 59 or hours < 0 or millis > 999:
+        raise ValueError(f"Invalid timestamp component: {value}")
+    result = hours * 3600 + minutes * 60 + sec + millis / 1000
+    if not math.isfinite(result):
+        raise ValueError(f"Timestamp is out of range: {value}")
+    return result
+
+
+def _blocks(text: str) -> list[str]:
+    return [part.strip("\n") for part in re.split(r"\n[ \t]*\n+", text.strip()) if part.strip()]
+
+
+def parse_subtitles(path: Path) -> list[Cue]:
+    fmt = path.suffix.lower()
+    if fmt not in (".srt", ".vtt"):
+        raise ValueError(f"Unsupported subtitle format: {path.suffix}; use .srt or .vtt")
+    text = _read(path).lstrip("\ufeff")
+    if fmt == ".vtt":
+        lines = text.strip().splitlines()
+        if not lines or not lines[0].strip().startswith("WEBVTT"):
+            raise ValueError("WebVTT file must begin with WEBVTT")
+        separator = next((i for i, line in enumerate(lines[1:], 1) if not line.strip()), None)
+        body = "" if separator is None else "\n".join(lines[separator + 1:])
+    else:
+        body = text
+    cues: list[Cue] = []
+    for number, block in enumerate(_blocks(body), 1):
+        rows = block.splitlines()
+        if fmt == ".vtt" and rows[0].strip().startswith(("NOTE", "STYLE", "REGION")):
+            continue
+        positions = [i for i, line in enumerate(rows) if TIMING.match(line)]
+        if len(positions) != 1 or (fmt == ".vtt" and positions[0] not in (0, 1)):
+            raise ValueError(f"Subtitle block {number} has no unique valid timing line")
+        pos = positions[0]
+        match = TIMING.match(rows[pos])
+        assert match is not None
+        start, end = _seconds(match.group(1)), _seconds(match.group(2))
+        if end <= start:
+            raise ValueError(f"Cue {number} ends at or before it starts")
+        cue_text = "\n".join(rows[pos + 1:]).strip()
+        cues.append(Cue(start, end, cue_text))
+    if not cues:
+        raise ValueError(f"No subtitle cues found in {path.name}")
+    return cues
+
+
+def load_glossary(path: Path, target_language: str = "") -> list[dict]:
+    try:
+        payload = json.loads(_read(path))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Glossary is not valid JSON: {exc}") from exc
+    if not isinstance(payload, dict) or payload.get("schema") != "subtitlecraft.glossary.v1":
+        raise ValueError("Expected glossary schema subtitlecraft.glossary.v1")
+    declared = payload.get("target_language")
+    if target_language and isinstance(declared, str) and declared.strip():
+        if declared.strip().casefold() != target_language.strip().casefold():
+            raise ValueError("Glossary target_language does not match the requested language")
+    entries = payload.get("entries")
+    if not isinstance(entries, list) or not entries or len(entries) > 500:
+        raise ValueError("Glossary must contain 1 to 500 entries")
+    normalized: list[dict] = []
+    seen: set[tuple[str, bool, bool]] = set()
+    for index, entry in enumerate(entries, 1):
+        if not isinstance(entry, dict):
+            raise ValueError(f"Glossary entry {index} must be an object")
+        source, target = entry.get("source"), entry.get("target")
+        if not isinstance(source, str) or not isinstance(target, str):
+            raise ValueError(f"Glossary entry {index} needs string source and target terms")
+        source, target = source.strip(), target.strip()
+        if (not source or not target or len(source) > 200 or len(target) > 200
+                or any(char in source + target for char in "\r\n\0")):
+            raise ValueError(f"Glossary entry {index} has an empty, overlong, or invalid term")
+        case_sensitive = entry.get("case_sensitive", False)
+        whole_word = entry.get("whole_word", False)
+        required = entry.get("required", True)
+        if not all(isinstance(flag, bool) for flag in (case_sensitive, whole_word, required)):
+            raise ValueError(f"Glossary entry {index} flags must be booleans")
+        key = (source.casefold(), case_sensitive, whole_word)
+        if key in seen:
+            raise ValueError(f"Duplicate glossary source term: {source}")
+        seen.add(key)
+        normalized.append({"source": source, "target": target,
+                           "case_sensitive": case_sensitive, "whole_word": whole_word,
+                           "required": required})
+    return normalized
+
+
+def _contains(text: str, term: str, case_sensitive: bool, whole_word: bool) -> bool:
+    if whole_word:
+        flags = 0 if case_sensitive else re.IGNORECASE
+        return re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", text, flags) is not None
+    if case_sensitive:
+        return term in text
+    return term.casefold() in text.casefold()
+
+
+def audit(source_path: Path, translated_path: Path, glossary_path: Path,
+          target_language: str = "", time_tolerance: float = 0.0) -> dict:
+    if source_path.resolve() == translated_path.resolve():
+        raise ValueError("Source and translated subtitle paths must be different")
+    if not math.isfinite(time_tolerance) or time_tolerance < 0:
+        raise ValueError("Time tolerance must be finite and non-negative")
+    source = parse_subtitles(source_path)
+    translated = parse_subtitles(translated_path)
+    glossary = load_glossary(glossary_path, target_language)
+    issues: list[dict] = []
+    if len(source) != len(translated):
+        issues.append({"severity": "error", "code": "CUE_COUNT_MISMATCH",
+                       "source_count": len(source), "translated_count": len(translated),
+                       "message": "Source and translated files have different cue counts"})
+    checked = 0
+    for index, (original, result) in enumerate(zip(source, translated), 1):
+        cue_id = f"cue-{index:06d}"
+        if abs(original.start - result.start) > time_tolerance or abs(original.end - result.end) > time_tolerance:
+            issues.append({"severity": "error", "code": "TIMING_CHANGED", "cue_id": cue_id,
+                           "source": [original.start, original.end],
+                           "translated": [result.start, result.end],
+                           "message": "Translation changed the source cue timing"})
+        for entry in glossary:
+            if not entry["required"]:
+                continue
+            if _contains(original.text, entry["source"], entry["case_sensitive"], entry["whole_word"]):
+                checked += 1
+                if not _contains(result.text, entry["target"], entry["case_sensitive"], entry["whole_word"]):
+                    issues.append({"severity": "warning", "code": "GLOSSARY_MISMATCH", "cue_id": cue_id,
+                                   "source_term": entry["source"], "required_target": entry["target"],
+                                   "message": "Required glossary term was not found in the translated cue"})
+    errors = sum(issue["severity"] == "error" for issue in issues)
+    warnings = len(issues) - errors
+    return {"schema": "subtitlecraft.glossary-audit.v1", "target_language": target_language or None,
+            "source_cues": len(source), "translated_cues": len(translated),
+            "glossary_entries": len(glossary), "term_occurrences_checked": checked,
+            "summary": {"errors": errors, "warnings": warnings, "passed": not issues},
+            "issues": issues}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Check subtitle glossary consistency and timing preservation.")
+    parser.add_argument("source", type=Path)
+    parser.add_argument("translated", type=Path)
+    parser.add_argument("--glossary", type=Path, required=True)
+    parser.add_argument("--target-language", default="")
+    parser.add_argument("--time-tolerance", type=float, default=0.0)
+    parser.add_argument("--report", type=Path)
+    args = parser.parse_args(argv)
+    try:
+        report = audit(args.source, args.translated, args.glossary,
+                       args.target_language, args.time_tolerance)
+        rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+        if args.report:
+            if args.report.resolve() in (args.source.resolve(), args.translated.resolve(), args.glossary.resolve()):
+                raise ValueError("Report path must be different from all input files")
+            args.report.parent.mkdir(parents=True, exist_ok=True)
+            with args.report.open("x", encoding="utf-8", newline="\n") as handle:
+                handle.write(rendered)
+        print(rendered, end="")
+        return 0 if report["summary"]["passed"] else 1
+    except (OSError, ValueError, TypeError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
