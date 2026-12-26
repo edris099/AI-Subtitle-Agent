@@ -22,6 +22,10 @@ The full approved scope is specified in `PRODUCT_REQUIREMENTS.md`. The target pi
 
 These are distinct capabilities, not features that can be assumed to come from one speech-recognition model. In particular, OCR and visual synchronization require frame access, sound-event captions require audio-event analysis, speaker diarization does not itself identify fictional characters, and cross-episode consistency requires explicit project-scoped context. Each stage must be independently capability-gated, consent-aware, resource-bounded, tested, and truthfully reported. If a stage is unsupported in Agensi or cannot meet the zero-paid-cost requirement, mark it unavailable and return the best honest partial result rather than fabricating output.
 
+## Primary Skill entry point
+
+`skills/anime-subtitle/SKILL.md` is the user-facing orchestrator. It coordinates media input, capability preflight, selection of a verified local/native route, timestamped transcription, subtitle generation, optional localization, QA and delivery reporting. It explicitly stops when the current runtime or package cannot provide a real transcription path. Supporting Skills and scripts remain subordinate components and are not presented as the product by themselves.
+
 ## Target workflow layers
 ### 1. Agent orchestration
 The primary Anime-Subtitle Skill interprets ordinary-language requests, checks media and runtime capabilities, obtains consent for optional downloads/external processing, selects the feasible path, manages the workflow, and reports progress, uncertainty, warnings, failures, and output files.
