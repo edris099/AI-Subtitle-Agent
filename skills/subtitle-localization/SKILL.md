@@ -12,7 +12,6 @@ keywords:
   - WebVTT translation
   - subtitle localization
   - subtitle glossary
-  - bilingual subtitles
 use_cases:
   - Translate an SRT or WebVTT subtitle file without changing cue timings.
   - Apply project glossary and character-name terminology consistently.
