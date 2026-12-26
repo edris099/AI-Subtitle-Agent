@@ -28,7 +28,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Design stable cue-ID translation batches, source fingerprints, stale-response rejection, protected-token checks, and timing preservation.
 - [x] Add glossary and timing-integrity audits.
 - [ ] Expand regression fixtures for malformed, mixed-encoding, large, and adversarial inputs.
-- [ ] Add language/locale style profiles, bilingual review, and batch stress tests.
+- [ ] Add language/locale style profiles and batch stress tests.
 - [ ] Keep these modules as supporting stages in the full video-to-subtitle workflow, not as the product's sole purpose.
 
 ## Phase 3 — End-to-end video/audio ingestion for Agensi
@@ -62,7 +62,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Add video-frame access, OCR for relevant on-screen text, and visual synchronization only after Agensi frame-processing feasibility is proven.
 - [ ] Add story-context-aware localization without inventing unavailable plot facts.
 - [ ] Preserve series-level names, terminology, character, and style continuity across episodes using explicit project state.
-- [ ] Add configurable subtitle style profiles, readability controls, and optional bilingual output.
+- [ ] Add configurable subtitle style profiles and readability controls.
 - [ ] Add iterative correction with traceable changes and uncertainty-based human-review flags.
 - [ ] Expand reports to include engine/model, detected languages, completed/unsupported stages, warnings, confidence limitations, QA findings, and transfer/privacy disclosures.
 
