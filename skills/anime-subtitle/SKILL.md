@@ -30,7 +30,7 @@ Use only capabilities actually available in the connected agent. This Skill does
 ## Non-negotiable rules
 
 - Preserve the original media. Never overwrite source files or existing subtitle files.
-- Keep processing local by default. Do not invoke paid Agensi tools, paid APIs, subscriptions, or paid hosted services; they are outside this project's zero-cost requirement. Any non-paid external processing or media transfer is also off by default and requires advance disclosure of destination, purpose and privacy implications, plus explicit user consent.
+- Keep processing local by default. Do not upload media or use any external network service by default. Do not invoke paid Agensi tools, paid APIs, subscriptions, or paid hosted services; they are outside this project's zero-cost requirement. Any non-paid external processing or media transfer requires advance disclosure of destination, purpose and privacy implications, plus explicit user consent.
 - Do not install packages, download model weights, or fetch binaries without separate explicit consent. A missing dependency is a blocker, not permission to install it.
 - Do not search the user's folders. Work only with the media attachment or exact local path the user selected.
 - Do not assume Python, shell/subprocesses, FFmpeg, FFprobe, Faster-Whisper, model weights, frame access, OCR, or output-file delivery are available.
