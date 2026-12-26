@@ -4,7 +4,7 @@
 - Added safe fallback to actual segment timestamps when word alignment is unavailable or invalid; the processing report records word-timed segments and fallback counts.
 - Added regression coverage for timestamp preservation, sentence boundaries, word-boundary line wrapping, fallback behavior, and multi-chunk partial output.
 - Enforced a conservative 20,000-byte maximum for every packaged standalone script; `media_pipeline.py` is 19,902 bytes.
-- GitHub Actions run 52004657181 passed 70 tests and package validation on Python 3.11, 3.12, and 3.13. The pack contains 6 Skills, 6 scripts, and 14 ZIP entries; the ZIP is 45,705 bytes.
+- GitHub Actions run 52004777952 passed 70 tests and package validation on Python 3.11, 3.12, and 3.13. The pack contains 6 Skills, 6 scripts, and 14 ZIP entries; the ZIP is 45,705 bytes.
 - Real Faster-Whisper inference and Agensi execution remain unverified.
 
 ## 2026-12-26 — Offline audio/visual analysis and OCR stage

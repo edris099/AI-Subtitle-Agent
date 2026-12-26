@@ -28,7 +28,7 @@ A local integration smoke test generated a short synthetic MP4 with FFmpeg and r
 
 ## Latest verified CI
 
-GitHub Actions run **52004657181** passed on commit `70fd436af18db4031ec386b485b1549e93e33c5f` across Python 3.11, 3.12 and 3.13. Each matrix job compiled the project, ran **70 tests**, and built/verified the package successfully.
+GitHub Actions run **52004777952** passed on product commit `a4dccb7770438345eae689cb5dd690a2662210ea` across Python 3.11, 3.12 and 3.13. Each matrix job compiled the project, ran **70 tests**, and built/verified the package successfully.
 
 The Python 3.13 package build reported:
 - 6 Skills: one primary Anime-Subtitle orchestrator and five supporting Skills;
@@ -38,7 +38,7 @@ The Python 3.13 package build reported:
 - script sizes: 14,743; 17,333; 10,394; 8,466; 19,902; and 17,886 bytes (all below the project's enforced 20,000-byte per-script limit);
 - ZIP integrity and SHA-256 manifest inclusion passed.
 
-The uploaded GitHub Actions artifact is `subtitlecraft-agensi-pack` (artifact ID `17934316877`, 44,916 bytes; expires 2027-01-02). CI validates code, package structure, ZIP integrity and packaging limits. It does not prove real Faster-Whisper accuracy, target-agent runtime compatibility, or subtitle delivery in Agensi.
+The uploaded GitHub Actions artifact is `subtitlecraft-agensi-pack` (artifact ID `17934008271`, 44,916 bytes; expires 2027-01-02). CI validates code, package structure, ZIP integrity and packaging limits. It does not prove real Faster-Whisper accuracy, target-agent runtime compatibility, or subtitle delivery in Agensi.
 
 ## Not covered yet
 
