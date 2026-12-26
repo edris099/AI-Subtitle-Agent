@@ -23,7 +23,7 @@ The current prototype contains supporting components:
 - SRT/WebVTT parsing, serialization, conversion, timing operations, and structural QA;
 - translation batch preparation/application with stable cue IDs and source fingerprints;
 - glossary and timing-integrity audits;
-- five supporting Skill instructions, including an offline Agensi runtime capability probe;
+- one primary Anime-Subtitle Skill plus five supporting Skills, including an offline Agensi runtime capability probe;
 - four standalone scripts, a deterministic ZIP builder, SHA-256 manifest, and automated tests.
 
 **Critical gap:** the current package does not yet accept video, extract audio, or perform speech-to-text in Agensi. The runtime probe is diagnostic only; it is not the video transcription pipeline. The repository is therefore not yet the complete Agensi version of Anime-Subtitle and must not be marketed as a complete subtitle generator.
