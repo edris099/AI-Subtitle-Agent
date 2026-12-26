@@ -1,73 +1,45 @@
-# SubtitleCraft Suite
+# Anime-Subtitle — Agensi Skill
 
-A planned, agent-native toolkit for professional subtitle localization, validation, timing repair, and optional local transcription.
+An Agensi-native adaptation of the original Anime-Subtitle project. Its primary purpose is to help an AI agent turn anime/video media into timestamped subtitles, then support localization, quality review, and export.
 
-**Repository:** edris099/AI-Subtitle-Agent  
-**Status:** Core prototype on the project-foundation branch  
-**Marketplace target:** Agensi  
-**Build principle:** Maximum practical quality with zero paid APIs, subscriptions, or bundled commercial services.
+**Original desktop project:** https://github.com/edris099/Anime-Subtitle  
+**Agensi implementation:** edris099/AI-Subtitle-Agent  
+**Status:** Foundation prototype; end-to-end transcription in Agensi is not implemented or verified yet.  
+**Principle:** maximum practical quality with zero paid development costs.
 
-## What this project is
+## Product goal
 
-A cohesive skill pack for AI agents that helps creators, translators, and editors take subtitle files from source to delivery:
+The defining workflow is: accept an anime/video file; inspect media and extract audio using capabilities actually available in Agensi; transcribe speech into timestamped segments, preferring a local/offline zero-paid-cost engine when supported; handle long media through bounded chunks and reconcile overlaps; generate SRT or WebVTT; optionally translate/localize while preserving timestamps, cue identity, glossary terms, and protected markup; run QA; return subtitle files and an honest processing report.
 
-1. **Subtitle Localization** — translate cue text with the agent's available language model while preserving cue IDs and timestamps; support project glossaries, style instructions, and review passes.
-2. **Subtitle Quality Inspector** — detect structural, timing, reading-speed, line-length, sequence, and localization-integrity problems; produce an audit report.
-3. **Subtitle Glossary and Timing Integrity Auditor** — check approved terms in translated cues and verify cue counts and timestamps against the source.
-4. **Subtitle Timing & Format Toolkit** — shift and scale timecodes, validate and normalize cues, and convert supported subtitle formats without silently changing meaning.
-5. **Local Video Transcription** — optional future workflow using local Faster-Whisper and FFmpeg when the buyer already has prerequisites or explicitly chooses to install/download them. It is not implemented in the current prototype.
+A user should be able to request this as one coherent job. The primary Skill must orchestrate the workflow; the user should not need to manually combine several unrelated utility Skills.
 
-The first release targets **SRT and WebVTT**. ASS/SSA and additional formats are later roadmap items, not promised until implemented and tested.
+## What exists today
 
-## Current prototype
+The current prototype contains useful **supporting components**: SRT/WebVTT parsing, serialization, conversion, timing operations, and structural QA; translation batch preparation/application with stable cue IDs and source fingerprints; glossary and timing-integrity audits; four supporting Skill instructions; a deterministic ZIP builder, SHA-256 manifest, and automated tests.
 
-Implemented in the current prototype:
-- self-contained SRT/WebVTT parsing and serialization;
-- structural and optional layout/reading-speed audits;
-- out-of-order, overlap, repeated-text, sequence, and duplicate-ID findings;
-- time shifting and scaling;
-- SRT/WebVTT conversion with warnings about metadata loss;
-- translation batch preparation with stable cue IDs and a source fingerprint;
-- translation application that rejects missing, duplicated, extra, empty, or stale cue translations;
-- protected markup/placeholder checks and source timing preservation;
-- a standalone glossary auditor for required term mappings, cue counts, and timestamp integrity;
-- four focused Agensi SKILL.md instructions and unit tests.
+**Critical gap:** the current package does not yet accept video, extract audio, or perform speech-to-text in Agensi. It is therefore not yet the Agensi version of the original Anime-Subtitle and must not be marketed as a complete subtitle generator.
 
-These capabilities are a prototype, not a marketplace-approved release. See TESTING.md for exact coverage and known gaps.
+## Relationship to the original project
 
-## Cost, privacy, and dependencies
+The original Windows application documents and implements FFmpeg/FFprobe audio extraction, overlapping audio chunks, offline Faster-Whisper, optional Cloudflare Workers AI Whisper, overlap reconciliation, diagnostics, and SRT/WebVTT export. The Agensi version must preserve the core video-to-subtitle outcome while adapting to the actual agent runtime; it should not attempt to copy the Windows GUI.
 
-- Deterministic processing uses Python's standard library; no paid API or subscription is required by these scripts.
-- The localization script does not call a translation endpoint. The buyer's AI agent performs translation. Its model provider may process text under that provider's own privacy and billing terms; the skill must disclose this.
-- Source subtitle files are processed locally by scripts; there are no hidden uploads, telemetry, or analytics.
-- The optional transcription workflow is not part of this prototype. It must not install packages or download model weights without explicit consent.
-- No executables, model weights, virtual environments, or dependency folders are bundled.
+The original repository is kept separate and unchanged. Its current repository has no detected license file, so source-code copying is blocked until reuse rights are confirmed. Its documented behavior and architecture are being used as requirements; any independent implementation must record provenance.
 
-## Agensi compatibility
+## Agensi feasibility and privacy
 
-Run `python tools/build_skill_pack.py --output dist/subtitlecraft-suite.zip` to create and validate the submission ZIP. The builder checks required files, all Skill frontmatter, unique Skill names, standalone script size limits, archive paths, ZIP integrity, SHA-256 manifest, and the 50 MB limit. It includes only the selected product files, not tests or development documentation.
+Agensi's actual support for video/audio attachments, filesystem access, subprocesses, FFmpeg, Faster-Whisper/PyAV, runtime limits, and generated-file delivery must be tested before choosing the transcription implementation. Do not assume these are available just because they work on Windows.
 
-Each packaged script is standalone. Agensi runs scripts from temporary files and removes them; scripts must not import sibling helper files or assume a persistent extracted package directory. The scripts are kept under the platform's recommended size guideline. Current documented packaging and security rules are recorded in AGENSI_PACKAGING.md; recheck official documentation before submission.
+- No packages or model weights are installed/downloaded without explicit user consent.
+- No media is uploaded to an external service without clear disclosure and consent.
+- An optional online engine must disclose provider, privacy, and possible cost implications.
+- Never claim offline transcription or end-to-end support until a real compatible Agensi agent test proves it.
 
-## Differentiation
+## Development and validation
 
-Basic transcription and SRT/VTT translation already exist in the marketplace. The product hypothesis is a controlled localization-production workflow: project glossary consistency, stable cue identity, precise timecode integrity, bilingual checks, language-aware QA, safe repair previews, batch handling, and traceable reports. Some differentiators are implemented as a prototype; the remaining workflow features must be implemented and tested before being advertised as delivered capabilities. No claim of superior translation accuracy is made.
+Project documents: PROJECT_CONTEXT.md (mission and working agreement), ROADMAP.md (implementation sequence), ARCHITECTURE.md, AGENSI_PACKAGING.md, SECURITY.md, TESTING.md, DECISIONS.md, and CHANGELOG.md.
 
-## Development
-
-- Durable project goals and user/assistant responsibilities: PROJECT_CONTEXT.md
-- Technical design: ARCHITECTURE.md
-- Build sequence: ROADMAP.md
-- Platform requirements: AGENSI_PACKAGING.md
-- Security rules: SECURITY.md
-- Decisions: DECISIONS.md
-- Test instructions and limitations: TESTING.md
-- Changes: CHANGELOG.md
-
-## Source project
-
-The independent Windows desktop application remains at https://github.com/edris099/Anime-Subtitle. This Agensi repository is separate and does not modify that project. Reuse of source code is reviewed separately; the original repository's applicable license must be checked before copying code.
+The package builder validates Skill frontmatter, standalone script size, archive paths, SHA-256 manifest, ZIP integrity, and platform file-size limit. Existing CI validates the current prototype only; it does not prove that transcription works inside Agensi.
 
 ## Honest release status
 
-No Agensi submission has been approved. No sales or ranking are guaranteed. The current unit tests do not prove semantic translation quality, audio synchronization, cross-platform behavior, or marketplace acceptance.
+No Agensi end-to-end execution or marketplace approval has been verified. No sales, ranking, or income are guaranteed. The current unit tests do not prove speech-recognition accuracy, media compatibility, audio synchronization, or real-agent behavior.
