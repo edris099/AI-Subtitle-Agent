@@ -12,8 +12,8 @@ import build_skill_pack as pack  # noqa: E402
 class PackageBuilderTests(unittest.TestCase):
     def test_all_skill_frontmatter_has_required_fields(self):
         report = pack.validate_sources()
-        self.assertEqual(report["skill_count"], 4)
-        self.assertEqual(len(report["script_sizes"]), 3)
+        self.assertEqual(report["skill_count"], 5)
+        self.assertEqual(len(report["script_sizes"]), 4)
         self.assertTrue(all(size < pack.MAX_SCRIPT_BYTES for size in report["script_sizes"].values()))
 
     def test_frontmatter_rejects_missing_description(self):
@@ -28,13 +28,15 @@ class PackageBuilderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "skill.zip"
             report = pack.build_archive(output)
-            self.assertEqual(report["skill_count"], 4)
+            self.assertEqual(report["skill_count"], 5)
             self.assertEqual(report["zip_integrity"], "passed")
             with zipfile.ZipFile(output) as archive:
                 self.assertIsNone(archive.testzip())
                 names = set(archive.namelist())
                 self.assertIn("MANIFEST.sha256", names)
                 self.assertIn("scripts/subtitle_qc.py", names)
+                self.assertIn("scripts/agensi_runtime_probe.py", names)
+                self.assertIn("skills/agensi-runtime-probe/SKILL.md", names)
                 self.assertIn("skills/subtitle-localization/SKILL.md", names)
                 self.assertNotIn("tests/test_subtitle_qc.py", names)
                 self.assertNotIn("SECURITY.md", names)
