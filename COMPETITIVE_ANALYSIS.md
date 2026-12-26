@@ -2,17 +2,18 @@
 
 ## Research snapshot
 
-Marketplace pages and Agensi creator documentation were reviewed on 2026-12-26. Marketplace listings can change; recheck them before final pricing or submission.
+Marketplace pages and Agensi creator documentation were reviewed on 2026-12-26. Marketplace listings can change; recheck them before final product positioning, pricing, or submission.
 
 ### Direct and adjacent listings observed
 
 | Listing | Observed offer | Strategic implication |
 |---|---|---|
-| Video Transcriber (free) | Local transcription, SRT/VTT, text and timestamped notes; no speaker labels or translation listed | Basic transcription alone is not a strong paid differentiator. |
-| Video Subtitle Generator ($5) | Local Whisper transcription plus translation through local model options; SRT/VTT; asks before installing or using paid APIs | A generic end-to-end generator already exists. |
-| Subtitle Translator: SRT/VTT with Reading-Speed QA ($5) | Agent translates, Node scripts preserve timing and apply configurable line/CPS QA | Translation plus simple QA is also directly covered. |
-| subtitle generator pro ($8) | Local transcription, translation, batch processing, and burned-in captions are advertised | A feature-count race against broad generators is not a sound strategy. |
-| Shortform Kinetic Captions | ASS caption generation from timestamped transcripts for vertical/social formats | Styled caption generation is an adjacent niche. |
+| Video Transcriber (free) | Local FFmpeg + Whisper transcription, SRT/VTT, text and timestamped notes; no speaker labels or translation listed | Basic local transcription and subtitle export are already available. |
+| Video Subtitle Generator ($5) | Local Whisper transcription plus translation through local model options; SRT/VTT | Generic end-to-end subtitle generation already exists. |
+| Subtitle Translator: SRT/VTT with Reading-Speed QA ($5) | Agent translation, timing preservation and configurable reading-speed checks | Translation plus deterministic QA is not a unique differentiator by itself. |
+| subtitle generator pro ($8) | Local transcription, translation, batch processing, and burned-in captions are advertised | Competing only on feature count would be weak. |
+| Shortform Kinetic Captions | ASS caption generation from timestamped transcripts for vertical/social formats | Styled short-form captioning is an adjacent niche. |
+| media-to-transcript | Local ASR with optional diarization, but requires Apple Silicon hardware | Some advanced transcription features exist, but hardware compatibility can be narrow. |
 
 Sources:
 - https://www.agensi.io/skills/video-transcriber
@@ -20,31 +21,33 @@ Sources:
 - https://www.agensi.io/skills/subtitle-translator-srt-vtt-with-reading-speed-qa
 - https://www.agensi.io/skills/subtitle-generator-pro
 - https://www.agensi.io/skills/shortform-kinetic-captions-9-16-ass-subtitle-builder
+- https://www.agensi.io/skills/media-to-transcript
 
 ## Product opportunity
 
-The opportunity is not to claim that we are the first subtitle generator. The product should be positioned as a **subtitle localization production and QA suite** with verifiable workflow controls:
+The product's defining job remains **video in → accurate timestamped subtitles out**. Localization, episode continuity, multimodal context and deterministic QA improve that main workflow; they must not replace it or turn the product into only a subtitle-file checker.
 
-- project-level glossary and terminology consistency;
-- stable cue identity through translation batches;
-- exact timing preservation checks;
-- source/target bilingual comparison;
-- language-aware QA profiles rather than English limits copied to every language;
-- detection of untranslated fragments, missing cues, broken placeholders/tags, inconsistent names, and suspicious cue changes;
-- safe repair plans, dry-run preview, and before/after reports;
-- batch projects with traceable manifests.
+The potential differentiation for anime/video workflows is a coordinated, transparent pipeline that:
+- starts from the user's video file rather than requiring an existing transcript or SRT;
+- combines speech recognition with context-aware localization and project terminology;
+- tracks recurring speakers, characters and terminology only when evidence and runtime tools support it;
+- checks for missing dialogue, timing drift, overlap, readability and terminology inconsistency;
+- preserves timestamps and cue identity through correction and translation;
+- supports series/episode continuity with explicit user-controlled project context;
+- reports which stages ran, which were unavailable, what was uncertain, and what needs human review;
+- supports more advanced analysis only where the connected agent can actually access the audio/video and complete the task locally.
 
-The glossary and timing-integrity auditor is now implemented as a prototype with unit tests. Other items in this list remain roadmap targets until implemented and tested.
+This scope is an approved product direction, not a claim that the features are implemented. The current prototype remains a supporting subtitle toolkit and does not yet accept video or transcribe speech in Agensi.
 
 ## Important limits
 
-- A script can deterministically verify file structure, timing, lengths, and termbase matches. It cannot prove semantic translation quality.
-- Translation is performed by the agent model. Quality, privacy, and possible service cost depend on the buyer's chosen agent and model.
-- Local transcription accuracy varies with language, audio quality, speaker overlap, and model size.
-- There is no guarantee of Agensi approval, product visibility, sales, or revenue.
+- Existing listings demonstrate that local transcription can be done in at least some command-capable agents; they do not prove compatibility for every agent connected to Agensi.
+- A script can deterministically verify file structure, timing, lengths and termbase matches. It cannot prove semantic translation quality or complete dialogue capture.
+- Translation and contextual reasoning use the connected agent's existing model. Quality, privacy and any underlying model-provider cost depend on the buyer's agent.
+- Local transcription accuracy varies with language, audio quality, speaker overlap, model size and the user's hardware.
+- Agensi hosted tools are billed per use and are excluded from this project's zero-paid-cost baseline.
+- There is no guarantee of Agensi approval, product visibility, sales or revenue.
 
 ## Positioning hypothesis
 
-Lead with reliability and control: **translate, validate, and deliver subtitle projects without losing cue timing or terminology**. Include local transcription as an optional starting point rather than the only reason to buy the pack.
-
-Validate this hypothesis with agent-based usability tests and real sample projects before fixing the final marketplace name or price.
+Position Anime-Subtitle as an **anime-focused video-to-subtitle production workflow with localization continuity and verifiable QA**, not as a generic subtitle-file utility. Validate this with real agent tests and representative media before finalizing marketplace positioning or price.
