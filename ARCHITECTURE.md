@@ -16,6 +16,12 @@ Before implementing or claiming media transcription, verify in the actual Agensi
 
 If any prerequisite is unavailable, the agent must explain the exact limitation and use a clearly disclosed fallback. It must not pretend to have processed a video or silently upload media to a service.
 
+## Expanded multimodal intelligence requirements
+
+The full approved scope is specified in `PRODUCT_REQUIREMENTS.md`. The target pipeline may include: automatic language and code-switch detection; speech recognition and speaker diarization; cautious voice-to-character association; separate music/sound-event detection; video-frame sampling and OCR; context-aware translation; project glossary and episode continuity; audio/video synchronization; iterative correction; uncertainty triage; style/readability controls; batch orchestration; and a complete processing report.
+
+These are distinct capabilities, not features that can be assumed to come from one speech-recognition model. In particular, OCR and visual synchronization require frame access, sound-event captions require audio-event analysis, speaker diarization does not itself identify fictional characters, and cross-episode consistency requires explicit project-scoped context. Each stage must be independently capability-gated, consent-aware, resource-bounded, tested, and truthfully reported. If a stage is unsupported in Agensi or cannot meet the zero-paid-cost requirement, mark it unavailable and return the best honest partial result rather than fabricating output.
+
 ## Target workflow layers
 ### 1. Agent orchestration
 The primary Anime-Subtitle Skill interprets ordinary-language requests, checks media and runtime capabilities, obtains consent for optional downloads/external processing, selects the feasible path, manages the workflow, and reports progress, uncertainty, warnings, failures, and output files.
