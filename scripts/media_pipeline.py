@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Offline local video-to-subtitle pipeline; never installs or downloads assets."""
 from __future__ import annotations
 import argparse, importlib, inspect, json, math, os, re, shutil, subprocess, sys, tempfile, unicodedata
 from dataclasses import dataclass
@@ -163,39 +162,28 @@ def word_tokens(segment: Any, chunk: Chunk, duration: float) -> list[TimedWord] 
     return words
 
 
-def _word_text(words: list[TimedWord], max_cpl: int | None) -> str:
-    if max_cpl is None:
-        return "".join(item.text for item in words).strip()
-    lines = []
-    current = ""
+def _word_text(words, max_cpl):
+    lines=[]; line=""
     for item in words:
-        token = item.text
-        candidate = current + token
-        if current and len(candidate.strip()) > max_cpl:
-            lines.append(current.rstrip())
-            current = token.strip()
-        else:
-            current = candidate if current else token.strip()
-    if current.strip():
-        lines.append(current.rstrip())
-    return "\\n".join(lines)
+        token=item.text.strip() if not line else item.text
+        if line and len((line+token).strip())>max_cpl:
+            lines.append(line.rstrip()); line=item.text.strip()
+        else: line+=token
+    if line.strip(): lines.append(line.rstrip())
+    return "\n".join(lines)
 
 
-def _sentence_end(token: str) -> bool:
-    return re.search(r"""[.!?。！？…][\\\"'’”»）)\\]}}]*$""", token.strip()) is not None
+def _sentence_end(token):
+    return token.rstrip().endswith((".", "!", "?", "。", "！", "？", "…"))
 
 
-def _fits_word_group(words: list[TimedWord], max_duration: float, max_cpl: int,
-                     max_lines: int, max_cps: float | None) -> bool:
-    duration = words[-1].end - words[0].start
-    if duration > max_duration:
-        return False
-    rendered = _word_text(words, max_cpl)
-    lines = rendered.splitlines() or [rendered]
-    if len(lines) > max_lines:
-        return False
-    visible_chars = len(re.sub(r"\\s", "", rendered))
-    return max_cps is None or duration <= 0 or visible_chars / duration <= max_cps
+def _fits_word_group(words, max_duration, max_cpl, max_lines, max_cps):
+    duration=words[-1].end-words[0].start
+    if duration>max_duration: return False
+    rendered=_word_text(words,max_cpl)
+    if len(rendered.splitlines())>max_lines: return False
+    chars=len("".join(rendered.split()))
+    return max_cps is None or duration<=0 or chars/duration<=max_cps
 
 
 def segment_word_timestamps(words: list[TimedWord], chunk_index: int, *,
@@ -329,13 +317,14 @@ def run(args: argparse.Namespace) -> dict[str,Any]:
                 all_cues.extend(chunk_cues)
                 for key, value in stats.items(): segmentation_stats[key] += value
             else:
-                all_cues.extend(cues_from(segments,chunk,media.duration))
-                segmentation_stats["segment_level_fallbacks"] += 1
+                fallback_cues = cues_from(segments,chunk,media.duration)
+                all_cues.extend(fallback_cues)
+                segmentation_stats["segment_level_fallbacks"] += len(fallback_cues)
             record={"chunk":chunk.index}; language=getattr(info,"language",None)
             if isinstance(language,str) and language: record["language"]=language
             prob=getattr(info,"language_probability",None)
             if isinstance(prob,(int,float)) and math.isfinite(prob): record["engine_language_probability"]=max(0,min(1,prob))
-            languages.append(record); all_cues.extend(cues_from(segments,chunk,media.duration))
+            languages.append(record)
         except Exception as exc: failures.append({"chunk":chunk.index,"error":f"{type(exc).__name__}: {str(exc)[:300]}"})
         finally:
             try: audio.unlink(missing_ok=True)
@@ -378,11 +367,11 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--cpu-threads",type=int,default=max(1,min(4,os.cpu_count() or 1)))
     p.add_argument("--beam-size",type=int,default=5)
     p.add_argument("--word-timestamps",action=argparse.BooleanOptionalAction,default=True,
-        help="Use genuine model word times for cue segmentation (fallback to segment times when absent).")
+)
     p.add_argument("--max-cue-duration",type=float,default=6.0)
-    p.add_argument("--max-cpl",type=int,default=42,help="Generic baseline; select a locale-specific value when known.")
+    p.add_argument("--max-cpl",type=int,default=42)
     p.add_argument("--max-lines",type=int,default=2)
-    p.add_argument("--max-cps",type=float,default=None,help="Optional locale-specific reading-speed limit.")
+    p.add_argument("--max-cps",type=float,default=None)
     p.add_argument("--max-word-gap",type=float,default=0.8)
     return p
 

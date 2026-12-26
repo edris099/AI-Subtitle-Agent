@@ -151,8 +151,12 @@ def test_pipeline_success_and_partial_failure(tmp_path,monkeypatch):
     source,out,model=setup_files(tmp_path)
     monkeypatch.setattr(mp,"executable",lambda value,name:name)
     monkeypatch.setattr(mp,"probe",lambda *a:mp.Media(61,"mp4",1,"aac"))
-    engine=SimpleNamespace(transcribe=lambda *a,**k:([SimpleNamespace(start=1,end=2,text=" words")],
-        SimpleNamespace(language="en",language_probability=.9)))
+    captured={}
+    def transcribe(*args,**kwargs):
+        captured.update(kwargs)
+        return ([SimpleNamespace(start=1,end=2,text=" words")],
+                SimpleNamespace(language="en",language_probability=.9))
+    engine=SimpleNamespace(transcribe=transcribe)
     monkeypatch.setattr(mp,"load_model",lambda *a:engine)
     count={"n":0}
     def fake_extract(*a):
@@ -166,6 +170,9 @@ def test_pipeline_success_and_partial_failure(tmp_path,monkeypatch):
     assert (folder/"subtitles.srt").exists() and (folder/"report.json").exists()
     saved=json.loads((folder/"report.json").read_text())
     assert saved["processing"]["network_transfer"] is False
+    assert captured["word_timestamps"] is True
+    assert saved["output"]["cue_count"] == 1
+    assert saved["processing"]["cue_segmentation"]["segment_level_fallbacks"] == 1
 
 
 def test_pipeline_all_chunks_failed_never_fabricates_subtitle(tmp_path,monkeypatch):
