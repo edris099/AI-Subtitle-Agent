@@ -24,7 +24,7 @@ The user gives the Skill an anime/video file. The Skill should understand the av
 12. **Uncertainty detection** — identify low-confidence, masked, overlapping, clipped, or unintelligible speech and route it to human review instead of guessing.
 13. **Subtitle style profiles** — support styles such as natural conversational, formal, anime localization, literal, and user-defined profiles; make line length, line count, reading speed, punctuation, and formatting configurable.
 14. **Multi-file / episode processing** — batch-process files with bounded resource use and preserve approved series-level glossary, character, terminology, and style continuity between episodes.
-15. **Output quality controls** — configure SRT/WebVTT and, where feasible, additional formats; control line breaks, characters per line, reading speed, cue duration, timing, and optional bilingual output.
+15. **Output quality controls** — configure SRT/WebVTT and, where feasible, additional formats; control line breaks, characters per line, reading speed, cue duration, timing, and configurable subtitle layout and readability constraints.
 16. **Comprehensive processing report** — report input properties, detected languages, processing path, engine/model used, stages completed, warnings, failures, uncertainty/review markers, QA findings, output files, and any external data transfer.
 
 ## Quality and trust requirements
@@ -60,52 +60,52 @@ Passing unit tests or packaging checks alone does not satisfy this acceptance te
 The owner approved all 38 items below from the supplementary proposal. Proposal items 17 (bilingual subtitles) and 19 (SDH subtitles) were explicitly excluded. These are capabilities for the Skill to orchestrate using models, tools, and services already available and permitted in the Agensi agent runtime; this project does **not** build or train a new AI model. Each item remains subject to runtime feasibility, zero-paid-cost, privacy, consent, and truthful-reporting gates.
 
 ### Story and dialogue intelligence
-17. **Character relationship tracking** — maintain evidence-based relationships between recurring characters.
-18. **Character profiles** — keep project-scoped profiles for names, aliases, voice notes, and approved context.
-19. **Figurative-language interpretation** — detect sarcasm, humor, idioms, cultural references, and wordplay.
-20. **Emotion and delivery cues** — classify apparent emotion and delivery style only when evidence supports it.
-21. **Vocal-event labels** — distinguish shouting, crying, laughter, whispering, and similar vocalizations.
-22. **Off-screen speaker context** — mark speech from outside the visible scene without inventing a visible identity.
-23. **Cross-episode story continuity** — reuse explicitly stored series context while avoiding fabricated plot knowledge.
-24. **Overlapping dialogue handling** — preserve concurrent speakers and flag unintelligible overlaps.
+A1. **Character relationship tracking** — maintain evidence-based relationships between recurring characters.
+A2. **Character profiles** — keep project-scoped profiles for names, aliases, voice notes, and approved context.
+A3. **Figurative-language interpretation** — detect sarcasm, humor, idioms, cultural references, and wordplay.
+A4. **Emotion and delivery cues** — classify apparent emotion and delivery style only when evidence supports it.
+A5. **Vocal-event labels** — distinguish shouting, crying, laughter, whispering, and similar vocalizations.
+A6. **Off-screen speaker context** — mark speech from outside the visible scene without inventing a visible identity.
+A7. **Cross-episode story continuity** — reuse explicitly stored series context while avoiding fabricated plot knowledge.
+A8. **Overlapping dialogue handling** — preserve concurrent speakers and flag unintelligible overlaps.
 
 ### Audio and visual analysis
-25. **Preflight audio assessment** — inspect audio quality before transcription and report likely obstacles.
-26. **Noise reduction** — apply available safe noise-reduction tools when supported, preserving the original audio.
-27. **Background-music detection** — identify music regions separately from speech.
-28. **Speech/music/effect separation** — distinguish dialogue, music, and sound effects where available tools support it.
-29. **Scene-change detection** — identify scene boundaries when video-frame analysis is available.
-30. **Visible-character detection** — identify on-screen characters only when supported by reliable visual evidence.
-31. **Voice/visible-character matching** — cautiously associate an already diarized voice with an on-screen character, with uncertainty and correction.
-32. **Animated/on-screen text detection** — detect relevant moving or stylized text when frame access and OCR support it.
+A9. **Preflight audio assessment** — inspect audio quality before transcription and report likely obstacles.
+A10. **Noise reduction** — apply available safe noise-reduction tools when supported, preserving the original audio.
+A11. **Background-music detection** — identify music regions separately from speech.
+A12. **Speech/music/effect separation** — distinguish dialogue, music, and sound effects where available tools support it.
+A13. **Scene-change detection** — identify scene boundaries when video-frame analysis is available.
+A14. **Visible-character detection** — identify on-screen characters only when supported by reliable visual evidence.
+A15. **Voice/visible-character matching** — cautiously associate an already diarized voice with an on-screen character, with uncertainty and correction.
+A16. **Animated/on-screen text detection** — detect relevant moving or stylized text when frame access and OCR support it.
 
 ### Subtitle engineering
-33. **Advanced ASS export** — support ASS subtitle output where implementation and validation are feasible.
-34. **Dubbing/voice-over script output** — prepare dialogue text for dubbing workflows without claiming to generate audio.
-35. **Intelligent cue segmentation** — break lines at linguistically and visually appropriate boundaries.
-36. **Subtitle collision prevention** — detect and resolve cue overlaps and conflicts.
-37. **Persian and RTL support** — handle right-to-left text, shaping, punctuation, and mixed-direction text correctly.
-38. **Subtitle styling preservation** — preserve or configure supported font, color, position, and style metadata.
+A17. **Advanced ASS export** — support ASS subtitle output where implementation and validation are feasible.
+A18. **Dubbing/voice-over script output** — prepare dialogue text for dubbing workflows without claiming to generate audio.
+A19. **Intelligent cue segmentation** — break lines at linguistically and visually appropriate boundaries.
+A20. **Subtitle collision prevention** — detect and resolve cue overlaps and conflicts.
+A21. **Persian and RTL support** — handle right-to-left text, shaping, punctuation, and mixed-direction text correctly.
+A22. **Subtitle styling preservation** — preserve or configure supported font, color, position, and style metadata.
 
 ### Project and workflow management
-39. **Series glossary** — maintain project-specific terms, names, aliases, and preferred translations.
-40. **Character database** — maintain structured character records and approved aliases.
-41. **Episode/project memory** — persist explicit project-scoped context when Agensi provides a supported mechanism; never assume memory persistence.
-42. **Translation version comparison** — compare alternative translations and explain meaningful differences.
-43. **Targeted reprocessing** — allow selected cues or time ranges to be corrected and regenerated without unnecessarily reprocessing the whole file.
-44. **Interruption recovery** — resume safely after interruption where the runtime supports checkpoints.
-45. **Batch video processing** — process multiple files with bounded resource use and per-file results.
-46. **User preference profiles** — save and apply user-approved subtitle and localization preferences when supported.
+A23. **Series glossary** — maintain project-specific terms, names, aliases, and preferred translations.
+A24. **Character database** — maintain structured character records and approved aliases.
+A25. **Episode/project memory** — persist explicit project-scoped context when Agensi provides a supported mechanism; never assume memory persistence.
+A26. **Translation version comparison** — compare alternative translations and explain meaningful differences.
+A27. **Targeted reprocessing** — allow selected cues or time ranges to be corrected and regenerated without unnecessarily reprocessing the whole file.
+A28. **Interruption recovery** — resume safely after interruption where the runtime supports checkpoints.
+A29. **Batch video processing** — process multiple files with bounded resource use and per-file results.
+A30. **User preference profiles** — save and apply user-approved subtitle and localization preferences when supported.
 
 ### Quality, preview, and delivery
-47. **Multi-engine comparison** — compare independent available transcription results on difficult segments only when this can be done without paid services or undisclosed transfers.
-48. **Per-cue confidence reporting** — expose genuine engine confidence where available; never fabricate numeric confidence.
-49. **Omission detection** — identify possible missing dialogue by comparing available audio evidence with transcript coverage.
-50. **Visual synchronization review** — review cue placement against frames only when video inspection is available.
-51. **Video preview with subtitles** — provide a preview when Agensi can safely render or display it.
-52. **Subtitle editing workflow** — let users correct cues and validate the resulting file.
-53. **Hard-subtitle rendering** — optionally burn subtitles into a new video file when supported; never overwrite the source.
-54. **Embedded subtitle track output** — optionally mux subtitles as a separate track when supported, preserving the original input.
+A31. **Multi-engine comparison** — compare independent available transcription results on difficult segments only when this can be done without paid services or undisclosed transfers.
+A32. **Per-cue confidence reporting** — expose genuine engine confidence where available; never fabricate numeric confidence.
+A33. **Omission detection** — identify possible missing dialogue by comparing available audio evidence with transcript coverage.
+A34. **Visual synchronization review** — review cue placement against frames only when video inspection is available.
+A35. **Video preview with subtitles** — provide a preview when Agensi can safely render or display it.
+A36. **Subtitle editing workflow** — let users correct cues and validate the resulting file.
+A37. **Hard-subtitle rendering** — optionally burn subtitles into a new video file when supported; never overwrite the source.
+A38. **Embedded subtitle track output** — optionally mux subtitles as a separate track when supported, preserving the original input.
 
 ### Explicit exclusions
 - Bilingual subtitle output (proposal item 17): **not approved**.
