@@ -120,7 +120,7 @@ def inspect_media(path_text: str, ffprobe_path: str | None,
         ffprobe_path, "-v", "error",
         "-show_entries",
         "format=format_name,duration,size:stream=codec_type,codec_name,width,height,sample_rate,channels",
-        "-of", "json", str(resolved),
+        "-of", "json", "-protocol_whitelist", "file", str(resolved),
     ]
     command = run_command(args, MEDIA_TIMEOUT_SECONDS, include_output=True)
     if command["status"] != "success":
