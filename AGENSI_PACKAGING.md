@@ -1,0 +1,58 @@
+# Agensi Packaging and Submission Rules
+
+This document records the current Agensi requirements checked on 2026-12-26. Recheck the live documentation before every submission because limits and policies may change.
+
+## Package format
+
+- Upload one ZIP.
+- A valid SKILL.md must contain YAML frontmatter with `name` and `description`.
+- Agensi reads optional frontmatter fields including `summary`, `version`, `tags`, `keywords`, and `use_cases`.
+- One SKILL.md creates one skill; two or more SKILL.md files create a skill pack.
+- A README heading can provide the pack name.
+- Scripts, references, templates, configuration examples, and other text files can be included.
+
+## Current documented limits
+
+- Website ZIP upload: maximum 50 MB.
+- Website package: maximum 1,000 files.
+- A pack can contain up to 50 skills.
+- Agent upload path: up to 100 files / 5 MB / text only.
+- The buyer's agent receives every SKILL.md plus up to 200 other text files, within 6 million characters per listing.
+- Bundled dependencies such as node_modules, site-packages, and Python virtual environments are not allowed.
+- Executables and compiled files are rejected or flagged.
+- Images and PDFs may be in a ZIP, but the agent cannot read them; use text for all essential instructions and data.
+
+## Critical script execution behavior
+
+Agensi documents that scripts are written unchanged to a temporary file, run in the buyer's session, and removed. A script cannot import a separate sibling helper from the package. Every script must be standalone. Keep each script's logic below the recommended 20 KB and embed any small constants/schema it needs.
+
+## Security review
+
+Every submission undergoes an automated 8-point scan covering:
+1. File structure validation.
+2. File type screening.
+3. Dangerous command patterns.
+4. Secrets detection.
+5. Environment-variable harvesting.
+6. Network access auditing.
+7. Obfuscation detection.
+8. Prompt-injection screening.
+
+The platform also performs human review. Passing an automated scan does not guarantee marketplace approval.
+
+## Our packaging policy
+
+- Keep the ZIP below 50 MB with a substantial safety margin.
+- Target far below 1,000 files.
+- Include only necessary text and source scripts.
+- Never package model weights, installers, binaries, or virtual environments.
+- Declare optional requirements transparently; do not auto-install them.
+- Use explicit input/output file paths and safe defaults.
+- Document every external command or domain and why it is used.
+- Test scripts in the same standalone form in which the buyer's agent will execute them.
+
+Official references:
+- https://www.agensi.io/docs/packaging
+- https://www.agensi.io/security
+- https://www.agensi.io/docs/creator-quickstart
+- https://www.agensi.io/docs/submit-on-the-website

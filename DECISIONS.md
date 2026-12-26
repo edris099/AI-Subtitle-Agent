@@ -1,0 +1,25 @@
+# Decision Register
+
+| ID | Decision | Status | Reason |
+|---|---|---|---|
+| D-001 | Keep Anime-Subtitle and AI-Subtitle-Agent as separate repositories. | Accepted | Protect the Windows desktop app from Agensi-specific architecture. |
+| D-002 | Build an agent-native skill pack, not a GUI app copied into a ZIP. | Accepted | Agensi executes SKILL.md instructions and standalone scripts in the buyer's session. |
+| D-003 | Optimize for zero paid implementation/runtime APIs. | Accepted | Product owner requires no spend; local/free tools are preferred. |
+| D-004 | Core subtitle processing should use Python standard library where possible. | Accepted | Small footprint, portability, no bundled dependencies. |
+| D-005 | Every packaged script must be standalone. | Accepted | Agensi runs scripts from temporary files and removes them. |
+| D-006 | Keep each script's logic below 20 KB where practical. | Accepted | Agensi's documented reviewability recommendation. |
+| D-007 | MVP formats are SRT and WebVTT. | Accepted | Establish strong parse/serialize and round-trip behavior before expanding scope. |
+| D-008 | Agent performs semantic translation; scripts enforce structural integrity and QA. | Accepted | Avoid paid translation APIs and preserve cue IDs/timings deterministically. |
+| D-009 | Local transcription is optional and requires preflight and explicit approval for installs/downloads. | Accepted | Avoid automatic network activity and hidden setup costs. |
+| D-010 | Build a cohesive suite around localization QA, timing integrity, and project workflows. | Accepted | Generic transcription and basic translation already have marketplace competitors. |
+| D-011 | No source code is copied from Anime-Subtitle until ownership/licensing and suitability are reviewed. | Accepted | The visible root tree did not show a LICENSE file; avoid unverified reuse assumptions. |
+| D-012 | All development changes start from a feature/foundation branch and are reviewed before main. | Accepted | Protect the repository's main branch. |
+
+## Open decisions
+
+- Final public product/pack name and marketplace listing title.
+- Exact MVP thresholds and language-specific QA defaults.
+- Whether ASS/SSA should be part of a paid follow-up release.
+- Whether local transcription belongs in the first pack or a separate optional skill.
+- Public repository license, once source ownership and release intent are confirmed.
+- Initial listing price, after a buyer-journey test and comparison refresh.
