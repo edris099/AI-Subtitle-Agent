@@ -1,0 +1,204 @@
+import json
+import subprocess
+import sys
+from argparse import Namespace
+from pathlib import Path
+
+import pytest
+
+SCRIPTS = Path(__file__).parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+import media_analysis as ma  # noqa: E402
+
+
+def test_probe_extracts_both_stream_types(monkeypatch, tmp_path):
+    source = tmp_path / "sample.mp4"
+    source.write_bytes(b"video")
+    payload = {"format": {"duration": "50.0", "format_name": "mov,mp4"},
+               "streams": [{"index": 0, "codec_type": "video", "codec_name": "h264", "width": 1920, "height": 1080},
+                           {"index": 1, "codec_type": "audio", "codec_name": "aac"}]}
+    monkeypatch.setattr(ma, "run_command", lambda *a, **k:
+                        subprocess.CompletedProcess([], 0, json.dumps(payload), ""))
+    result = ma.probe_media(source, "ffprobe")
+    assert result.duration == 50 and result.audio_stream == 1 and result.video_stream == 0
+    assert result.width == 1920 and result.height == 1080
+
+
+def test_probe_rejects_bad_duration(monkeypatch, tmp_path):
+    source = tmp_path / "sample.mp4"
+    source.write_bytes(b"video")
+    monkeypatch.setattr(ma, "run_command", lambda *a, **k:
+                        subprocess.CompletedProcess([], 0, '{"format":{"duration":"NaN"},"streams":[]}', ""))
+    with pytest.raises(ma.AnalysisError):
+        ma.probe_media(source, "ffprobe")
+
+
+def test_input_and_output_reject_symlinks(tmp_path):
+    target = tmp_path / "target"
+    target.write_text("x")
+    link = tmp_path / "link"
+    link.symlink_to(target)
+    with pytest.raises(ma.AnalysisError, match="symbolic link"):
+        ma.selected_file(str(link))
+    with pytest.raises(ma.AnalysisError, match="symbolic link"):
+        ma.selected_directory(str(link))
+
+
+def test_runner_is_shell_free_and_timeout_bounded(monkeypatch):
+    seen = {}
+    def fake(args, **kwargs):
+        seen.update(kwargs)
+        return subprocess.CompletedProcess(args, 0, "ok", "")
+    monkeypatch.setattr(ma.subprocess, "run", fake)
+    assert ma.run_command(["ffmpeg", "-i", "x"], 30).stdout == "ok"
+    assert seen["shell"] is False and seen["stdin"] == subprocess.DEVNULL
+    assert seen["timeout"] == 30
+
+
+def test_audio_preflight_parses_volume_and_silence(monkeypatch, tmp_path):
+    source = tmp_path / "a.mp4"
+    source.write_bytes(b"x")
+    media = ma.MediaInfo(20, "mp4", 1, 0, "aac", "h264", 640, 360)
+    output = "mean_volume: -21.4 dB\nmax_volume: -0.5 dB\nsilence_start: 4.0\nsilence_end: 5.2 | silence_duration: 1.2\n"
+    monkeypatch.setattr(ma, "run_command", lambda *a, **k:
+                        subprocess.CompletedProcess([], 0, "", output))
+    result = ma.audio_preflight("ffmpeg", source, media, 20)
+    assert result["status"] == "success"
+    assert result["mean_volume_db"] == "-21.4"
+    assert result["silence_regions"][0]["duration_seconds"] == 1.2
+
+
+def test_audio_preflight_no_audio_is_not_an_error(tmp_path):
+    source = tmp_path / "v.mp4"
+    source.write_bytes(b"x")
+    media = ma.MediaInfo(20, "mp4", None, 0, None, "h264", 640, 360)
+    assert ma.audio_preflight("ffmpeg", source, media, 20)["reason"] == "no_audio_stream"
+
+
+def test_scene_detection_deduplicates_timestamps(monkeypatch, tmp_path):
+    source = tmp_path / "v.mp4"
+    source.write_bytes(b"x")
+    media = ma.MediaInfo(30, "mp4", None, 0, None, "h264", 640, 360)
+    monkeypatch.setattr(ma, "run_command", lambda *a, **k:
+                        subprocess.CompletedProcess([], 0, "", "pts_time:1.00 pts_time:1.02 pts_time:3.50"))
+    result = ma.scene_changes("ffmpeg", source, media, 30, 0.35, 10)
+    assert result["timestamps_seconds"] == [1.0, 3.5]
+
+
+def test_ocr_groups_repeated_text(monkeypatch, tmp_path):
+    frames = []
+    for i in range(3):
+        item = tmp_path / f"frame-{i}.jpg"
+        item.write_bytes(b"img")
+        frames.append(item)
+    monkeypatch.setattr(ma, "run_command", lambda *a, **k:
+                        subprocess.CompletedProcess([], 0, "字幕\n", ""))
+    result = ma.run_ocr("tesseract", frames, 5, "eng+jpn")
+    assert result["status"] == "success"
+    assert result["unique_text_candidates"][0]["occurrences"] == 3
+    assert result["unique_text_candidates"][0]["last_seen_seconds"] == 10
+
+
+def test_frame_extraction_is_local_bounded_and_shell_free(monkeypatch, tmp_path):
+    source = tmp_path / "v.mp4"
+    source.write_bytes(b"x")
+    work = tmp_path / "work"
+    work.mkdir()
+    media = ma.MediaInfo(80, "mp4", None, 0, None, "h264", 640, 360)
+    captured = {}
+    def fake(args, timeout, output_limit):
+        captured["args"] = args
+        (work / "frame-000.jpg").write_bytes(b"img")
+        return subprocess.CompletedProcess(args, 0, "", "")
+    monkeypatch.setattr(ma, "run_command", fake)
+    frames = ma.extract_frames("ffmpeg", source, media, work, 10, 80, 5)
+    assert len(frames) == 1
+    assert "-protocol_whitelist" in captured["args"] and "file" in captured["args"]
+    assert "-frames:v" in captured["args"] and "5" in captured["args"]
+
+
+def test_full_analysis_creates_report_and_cleans_frames(monkeypatch, tmp_path):
+    source = tmp_path / "v.mp4"
+    source.write_bytes(b"x")
+    out = tmp_path / "out"
+    out.mkdir()
+    media = ma.MediaInfo(30, "mp4", 1, 0, "aac", "h264", 640, 360)
+    monkeypatch.setattr(ma, "executable", lambda name: name)
+    monkeypatch.setattr(ma, "probe_media", lambda *a: media)
+    monkeypatch.setattr(ma, "audio_preflight", lambda *a: {"status": "success"})
+    monkeypatch.setattr(ma, "scene_changes", lambda *a: {"status": "success"})
+    monkeypatch.setattr(ma, "extract_frames", lambda *a: [])
+    monkeypatch.setattr(ma, "run_ocr", lambda *a: {"status": "success"})
+    monkeypatch.setattr(ma, "tesseract_languages", lambda *a: {"eng"})
+    args = Namespace(input=str(source), output_dir=str(out), max_duration=1800,
+                     sample_interval=10, max_frames=30, scene_threshold=.35,
+                     max_scenes=500, ocr=True, ocr_languages="eng", keep_frames=False)
+    report = ma.analyze(args)
+    saved = Path(report["output_directory"]) / "media-analysis.json"
+    assert saved.is_file()
+    assert json.loads(saved.read_text())["privacy"]["media_uploaded"] is False
+
+
+def test_invalid_sampling_limits_are_rejected(monkeypatch, tmp_path):
+    source = tmp_path / "v.mp4"
+    source.write_bytes(b"x")
+    out = tmp_path / "out"
+    out.mkdir()
+    args = Namespace(input=str(source), output_dir=str(out), max_duration=1800,
+                     sample_interval=0, max_frames=30, scene_threshold=.35,
+                     max_scenes=500, ocr=False, ocr_languages="eng", keep_frames=False)
+    with pytest.raises(ma.AnalysisError, match="Frame interval"):
+        ma.analyze(args)
+
+
+def test_tesseract_language_listing_is_read_only(monkeypatch):
+    monkeypatch.setattr(ma, "run_command", lambda *a, **k:
+                        subprocess.CompletedProcess([], 0, "List of available languages (2):\neng\njpn\n", ""))
+    assert ma.tesseract_languages("tesseract") == {"eng", "jpn"}
+
+
+def test_ocr_missing_language_pack_is_reported_without_download(monkeypatch, tmp_path):
+    source = tmp_path / "v.mp4"
+    source.write_bytes(b"video")
+    out = tmp_path / "out"
+    out.mkdir()
+    media = ma.MediaInfo(20, "mp4", 1, 0, "aac", "h264", 640, 360)
+    monkeypatch.setattr(ma, "executable", lambda name: name)
+    monkeypatch.setattr(ma, "probe_media", lambda *a: media)
+    monkeypatch.setattr(ma, "audio_preflight", lambda *a: {"status": "success"})
+    monkeypatch.setattr(ma, "scene_changes", lambda *a: {"status": "success"})
+    monkeypatch.setattr(ma, "tesseract_languages", lambda *a: {"eng"})
+    monkeypatch.setattr(ma, "extract_frames", lambda *a: (_ for _ in ()).throw(AssertionError("no extraction")))
+    args = Namespace(input=str(source), output_dir=str(out), max_duration=1800,
+                     sample_interval=10, max_frames=30, scene_threshold=.35,
+                     max_scenes=500, ocr=True, ocr_languages="jpn", keep_frames=False)
+    result = ma.analyze(args)
+    assert result["analysis"]["ocr"]["status"] == "unavailable"
+    assert result["analysis"]["ocr"]["missing_languages"] == ["jpn"]
+
+
+def test_keep_frames_is_explicit_and_records_timestamp(tmp_path, monkeypatch):
+    source = tmp_path / "v.mp4"
+    source.write_bytes(b"video")
+    out = tmp_path / "out"
+    out.mkdir()
+    media = ma.MediaInfo(20, "mp4", 1, 0, "aac", "h264", 640, 360)
+    monkeypatch.setattr(ma, "executable", lambda name: name)
+    monkeypatch.setattr(ma, "probe_media", lambda *a: media)
+    monkeypatch.setattr(ma, "audio_preflight", lambda *a: {"status": "success"})
+    monkeypatch.setattr(ma, "scene_changes", lambda *a: {"status": "success"})
+    monkeypatch.setattr(ma, "tesseract_languages", lambda *a: {"eng"})
+    def add_frame(ffmpeg, source, media, work, interval, duration, max_frames):
+        work.mkdir(exist_ok=True)
+        frame = work / "frame-000.jpg"
+        frame.write_bytes(b"frame")
+        return [frame]
+    monkeypatch.setattr(ma, "extract_frames", add_frame)
+    monkeypatch.setattr(ma, "run_ocr", lambda *a: {"status": "success"})
+    args = Namespace(input=str(source), output_dir=str(out), max_duration=1800,
+                     sample_interval=10, max_frames=30, scene_threshold=.35,
+                     max_scenes=500, ocr=True, ocr_languages="eng", keep_frames=True)
+    report = ma.analyze(args)
+    entry = report["analysis"]["ocr"]["retained_frames"][0]
+    assert entry["timestamp_seconds"] == 0
+    assert (Path(report["output_directory"]) / entry["file"]).is_file()
