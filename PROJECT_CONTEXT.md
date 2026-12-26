@@ -60,3 +60,7 @@ Agensi approval, ranking, sales volume, conversion, and income are not guarantee
 
 ## Additional owner-approved requirements
 The owner has approved 38 additional capabilities listed in `PRODUCT_REQUIREMENTS.md`. The two excluded suggestions are bilingual subtitle output and SDH subtitle output. These are Skill orchestration requirements using existing models/tools available in Agensi; the project is not intended to create or train an AI model. All capabilities remain subject to verified runtime support, zero-paid-cost constraints, privacy, consent, testing, and honest status reporting.
+
+
+## Agensi public runtime review
+The official public documentation review is recorded in AGENSI_CAPABILITY_MATRIX.md. Agensi Skills are delivered to and executed by the buyer's connected agent; scripts run as standalone temporary files, and bundled dependencies/binaries are not permitted. Local media processing is therefore agent-specific and must be proven with a live capability probe. Agensi hosted tools are paid per use, so they are excluded from the zero-paid-cost baseline. We use the connected agent's existing model for reasoning/localization; we do not build or train a model. No real Agensi video-to-subtitle run has been verified yet.
