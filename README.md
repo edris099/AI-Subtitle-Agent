@@ -15,11 +15,11 @@ A user should be able to request this as one coherent job. The primary Skill mus
 
 ## Approved product scope
 
-The owner has approved all 16 expanded capabilities documented in [`PRODUCT_REQUIREMENTS.md`](PRODUCT_REQUIREMENTS.md), including multilingual detection, diarization, cautious character/voice association, sound-event handling, OCR, context-aware localization, terminology continuity, story context, audio/video synchronization, iterative correction, uncertainty review, style profiles, multi-episode processing, output controls, and detailed reports. These are requirements for future implementation, not claims about current functionality. Every capability must pass Agensi feasibility and privacy gates.
+The owner has approved the initial 16 capabilities plus 38 additional approved capabilities documented in [`PRODUCT_REQUIREMENTS.md`](PRODUCT_REQUIREMENTS.md), including multilingual detection, diarization, cautious character/voice association, sound-event handling, OCR, context-aware localization, terminology continuity, story context, audio/video synchronization, iterative correction, uncertainty review, style profiles, multi-episode processing, output controls, and detailed reports. These are requirements for future implementation, not claims about current functionality. Every capability must pass Agensi feasibility and privacy gates.
 
 ## What exists today
 
-The current prototype contains useful **supporting components**: SRT/WebVTT parsing, serialization, conversion, timing operations, and structural QA; translation batch preparation/application with stable cue IDs and source fingerprints; glossary and timing-integrity audits; four supporting Skill instructions; a deterministic ZIP builder, SHA-256 manifest, and automated tests.
+The current prototype contains 
 
 **Critical gap:** the current package does not yet accept video, extract audio, or perform speech-to-text in Agensi. It is therefore not yet the Agensi version of the original Anime-Subtitle and must not be marketed as a complete subtitle generator.
 
