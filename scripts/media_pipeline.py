@@ -165,11 +165,12 @@ def word_tokens(segment: Any, chunk: Chunk, duration: float) -> list[TimedWord] 
 def _word_text(words, max_cpl):
     lines=[]; line=""
     for item in words:
-        token=item.text.strip() if not line else item.text
+        token=item.text
         if line and len((line+token).strip())>max_cpl:
-            lines.append(line.rstrip()); line=item.text.strip()
+            lines.append(line.rstrip()); line=token.strip()
         else: line+=token
-    if line.strip(): lines.append(line.rstrip())
+    if line.strip(): lines.append(line.strip())
+    if lines: lines[0]=lines[0].lstrip()
     return "\n".join(lines)
 
 
