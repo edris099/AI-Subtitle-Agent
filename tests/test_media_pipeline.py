@@ -104,7 +104,7 @@ def test_word_timestamp_segmentation_wraps_at_word_boundaries():
     ]
     cues=mp.segment_word_timestamps(words,1,max_duration=6,max_cpl=22,max_lines=2)
     assert len(cues)==1
-    assert cues[0].text=="A long first phrase\\nwith several words that should wrap."
+    assert cues[0].text=="A long first phrase\nwith several words that should wrap."
 
 
 def test_word_timestamp_falls_back_when_alignment_is_missing():
