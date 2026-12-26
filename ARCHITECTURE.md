@@ -26,6 +26,10 @@ These are distinct capabilities, not features that can be assumed to come from o
 
 `skills/anime-subtitle/SKILL.md` is the user-facing orchestrator. It coordinates media input, capability preflight, selection of a verified local/native route, timestamped transcription, subtitle generation, optional localization, QA and delivery reporting. It explicitly stops when the current runtime or package cannot provide a real transcription path. Supporting Skills and scripts remain subordinate components and are not presented as the product by themselves.
 
+## Implemented local media pipeline
+
+The development branch contains `scripts/media_pipeline.py`: FFprobe inspection, FFmpeg extraction of bounded mono/16 kHz audio chunks, and transcription using an already-installed Faster-Whisper CTranslate2 model with CPU/int8 and offline-only loading. It writes timestamped SRT/VTT and a JSON report in a new output directory. Unit tests mock the media tools and model; actual inference and execution inside Agensi have not been verified. Runtime permissions and model/resource availability remain release gates.
+
 ## Target workflow layers
 ### 1. Agent orchestration
 The primary Anime-Subtitle Skill interprets ordinary-language requests, checks media and runtime capabilities, obtains consent for optional downloads/external processing, selects the feasible path, manages the workflow, and reports progress, uncertainty, warnings, failures, and output files.
