@@ -22,3 +22,10 @@ Reading-speed and layout thresholds are optional and must be selected for the ta
 The agent translates cue text and returns a JSON file with exact IDs and source SHA-256 fingerprint. The script rejects missing, duplicate, extra, empty, or stale translations and keeps the original cue timing.
 
 Both scripts use only Python's standard library. They never call a paid API or send user files to a remote service. They write new output files and refuse to replace an existing file unless an explicit overwrite flag is provided.
+
+## agensi_runtime_probe.py
+
+    python scripts/agensi_runtime_probe.py
+    python scripts/agensi_runtime_probe.py --media "/exact/user/selected/sample.mp4"
+
+This offline diagnostic reports OS/Python, child-process availability, temporary-directory write access, local FFmpeg/FFprobe and selected module availability. With an explicitly selected media path, it asks FFprobe for container, duration and stream metadata. It does not install, download, upload, read environment-variable values, or alter user media. It does not verify model weights, output delivery, transcription accuracy, OCR, diarization or actual resource limits.
