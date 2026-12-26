@@ -5,7 +5,7 @@ All entries describe changes that have been committed and inspected. Test status
 ## 2026-12-26 — Agensi package builder
 - Added a deterministic ZIP builder that includes only the selected product files and checks SKILL.md frontmatter, unique Skill names, per-script size, archive paths, ZIP CRC, SHA-256 manifest, and the 50 MB ceiling.
 - Added five package-builder tests and made the CI workflow build/verify the ZIP on every Python matrix job.
-- Pinned CI to Ubuntu 24.04 and corrected an escaped Python-version input discovered in the first workflow run. The corrected 30-test matrix is pending verification.
+- Pinned CI to Ubuntu 24.04 and corrected an escaped Python-version input discovered in the first workflow run. Verification: the corrected workflow passed all 30 tests and package build on Python 3.11, 3.12, and 3.13 (run 51988559981). Each ZIP contained 9 files and measured 23,895 bytes with CRC validation passed.
 
 ## 2026-12-26 — Glossary integrity prototype
 - Added a fourth Agensi skill for glossary consistency and source/translation timing integrity.

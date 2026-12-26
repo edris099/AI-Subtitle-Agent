@@ -22,7 +22,7 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 - Glossary schema validation, target-language mismatch, required-term checks, whole-word matching, cue-count checks, and exact timecode preservation.
 - Package builder validation of all Skill frontmatter, unique names, required package files, per-script size limits, ZIP paths/CRC, SHA-256 manifest, and output replacement behavior.
 
-The core suite currently has 25 tests; GitHub Actions passed all 25 on Python 3.11, 3.12, and 3.13 (run 51988173132). Five package-builder tests have since been added. Their expanded 30-test matrix and ZIP build are awaiting verification in the corrected workflow.
+The current suite has 30 tests. GitHub Actions run 51988559981 completed successfully on Ubuntu 24.04 with Python 3.11, 3.12, and 3.13; every job reported 30 passed, compileall succeeded, and the ZIP build/CRC check succeeded. Each job created a 9-file package (README, four SKILL.md files, three scripts, and MANIFEST.sha256) measuring 23,895 bytes.
 
 ## Not covered yet
 

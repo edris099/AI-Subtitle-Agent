@@ -53,12 +53,13 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Use standard-library scripts; no bundled dependencies, binaries, or model weights.
 - [x] Document Agensi script execution and package constraints.
 - [x] Add a deterministic ZIP builder that validates required files/frontmatter, per-script size, paths, manifest, ZIP integrity, and the 50 MB limit.
-- [ ] Verify the builder and expanded test suite in the corrected GitHub Actions matrix.
+- [x] Verify the builder and expanded 30-test suite in GitHub Actions on Python 3.11, 3.12, and 3.13.
 - [ ] Test all four skills with a real compatible Agensi-connected agent.
 - [ ] Prepare final listing copy, usage examples, permission disclosures, and limitations.
 
 ## Phase 6 — Release readiness
-- [ ] Run unit, integration, round-trip, cross-platform, and security tests.
+- [x] Run the automated 30-test unit suite, compile checks, and package build across Python 3.11, 3.12, and 3.13 on Ubuntu 24.04.
+- [ ] Run broader integration, round-trip, cross-platform, and adversarial security tests.
 - [ ] Review all paths, subprocess calls, external URLs, environment-variable use, and file-write behavior.
 - [ ] Confirm every claimed feature exists and has tests.
 - [ ] Recheck current Agensi terms, packaging, pricing guidance, and competing listings.

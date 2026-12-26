@@ -12,7 +12,7 @@ A planned, agent-native toolkit for professional subtitle localization, validati
 A cohesive skill pack for AI agents that helps creators, translators, and editors take subtitle files from source to delivery:
 
 1. **Subtitle Localization** — translate cue text with the agent's available language model while preserving cue IDs and timestamps; support project glossaries, style instructions, and review passes.
-2. **Subtitle Quality Inspector** — detect structural, timing, reading-speed, line-length, consistency, and localization-integrity problems; produce a repair plan and report.
+2. **Subtitle Quality Inspector** — detect structural, timing, reading-speed, line-length, sequence, and localization-integrity problems; produce an audit report.
 3. **Subtitle Glossary and Timing Integrity Auditor** — check approved terms in translated cues and verify cue counts and timestamps against the source.
 4. **Subtitle Timing & Format Toolkit** — shift and scale timecodes, validate and normalize cues, and convert supported subtitle formats without silently changing meaning.
 5. **Local Video Transcription** — optional future workflow using local Faster-Whisper and FFmpeg when the buyer already has prerequisites or explicitly chooses to install/download them. It is not implemented in the current prototype.
@@ -21,7 +21,7 @@ The first release targets **SRT and WebVTT**. ASS/SSA and additional formats are
 
 ## Current prototype
 
-Implemented locally:
+Implemented in the current prototype:
 - self-contained SRT/WebVTT parsing and serialization;
 - structural and optional layout/reading-speed audits;
 - out-of-order, overlap, repeated-text, sequence, and duplicate-ID findings;
