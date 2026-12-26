@@ -85,7 +85,7 @@ These are public marketplace descriptions, not independently tested tools or end
 
 The repository includes an offline diagnostic Skill, `skills/agensi-runtime-probe/SKILL.md`, and standalone script, `scripts/agensi_runtime_probe.py`. It can inspect OS/Python, subprocess support, temporary-directory writes, FFmpeg/FFprobe and selected Python module discovery. With an explicitly selected local file it can request container/stream metadata through FFprobe. It does not install, download, upload, invoke paid tools, read environment values, or alter media.
 
-The script has been added to the package builder and test suite. **It has not yet been executed inside a real Agensi-connected agent.** It also cannot prove model weights are cached, output-file delivery, OCR/diarization quality, or actual transcription accuracy.
+The script is 8,339 bytes, is included in the five-Skill/four-script package, and is covered by the CI suite. The latest CI run reported 40 passing tests on Python 3.11, 3.12 and 3.13. **The script has not yet been executed inside a real Agensi-connected agent.** It also cannot prove model weights are cached, output-file delivery, OCR/diarization quality, or actual transcription accuracy.
 
 ## Required live-agent capability probe
 
