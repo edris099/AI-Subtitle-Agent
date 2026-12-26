@@ -32,10 +32,10 @@ Status meanings:
 | Subprocess / shell access | Unknown / agent-specific | A marketplace Skill named Video Transcriber documents a local FFmpeg + Whisper workflow. | Prove command execution, safe subprocess handling and timeouts in target agents. |
 | Python availability | Unknown / agent-specific | Local transcription Skills exist, but no universal Python guarantee is documented. | Probe Python version and required module availability. |
 | FFmpeg / FFprobe | Partially evidenced | The public Video Transcriber Skill uses FFmpeg for local video/audio handling. | Detect exact binary presence/version and supported codecs on each target agent. |
-| Local speech recognition | Partially evidenced | The public Video Transcriber Skill uses local Whisper (Faster-Whisper or OpenAI Whisper) and produces SRT/VTT. | Benchmark this project's chosen engine, language quality, timestamps, CPU/RAM/time and model availability. |
-| Speaker diarization | Unknown for target runtime | Another public media-to-transcript Skill documents optional SpeakerKit diarization on Apple Silicon. | Confirm compatible free local package/model and agent resources; do not infer general availability. |
-| OCR / video-frame inspection | Unknown | The reviewed public docs do not guarantee video frame access to ordinary Skill scripts. | Test safe frame extraction and vision/OCR path in each target agent. |
-| Audio event / music classification | Unknown | No universal audio-event model or tool access is guaranteed. | Find an existing free local capability and benchmark; otherwise mark unsupported. |
+| Local speech recognition | Partially evidenced | Public Agensi listings demonstrate local FFmpeg + Whisper workflows. Video Subtitle Generator describes a local mode using faster-whisper on Intel Mac, Linux and Windows, with Python 3.10+ and FFmpeg; its other modes target Apple Silicon. | These are listing claims, not our tests. Benchmark language coverage, anime dialogue, Japanese proper nouns, timestamps, CPU/RAM/time, model size and install friction in the target agent. |
+| Speaker diarization | Partially evidenced, target runtime unknown | Public listings describe optional local diarization using SpeakerKit or FluidAudio/Parakeet on Apple Silicon; another listing describes paid multi-provider diarization. | Treat these as separate implementations. Find a compatible free route for the target OS and agent, then test speaker-turn accuracy and overlap handling. Never use paid providers in the baseline. |
+| OCR / video-frame inspection | Partially evidenced, target runtime unknown | A public marketplace listing for Sonolytica describes a local CLI that extracts on-screen text/OCR, visual objects and shot boundaries from media. This is a third-party skill/tool claim, not an Agensi-native guarantee. | Verify its license, availability, OS/hardware requirements and local CLI behavior before considering it. Independently test safe frame extraction and OCR in the target agent. Do not copy its implementation. |
+| Audio event / music classification | Partially evidenced, target runtime unknown | The Sonolytica marketplace listing claims local music/acoustic profiling; the public docs do not provide a universal Agensi-native audio-event model. | Treat the listing as a research lead only. Verify license, runtime, models, accuracy and resource use; otherwise mark unsupported. |
 | Agensi media upload tools | Documented, but excluded from baseline | Agensi accepts up to 50 MB media uploads for tools; ChatGPT/Claude need an upload card and an ordinary chat attachment cannot simply be passed to a tool. Uploaded links last 7 days. | Do not use in the zero-cost baseline. |
 | Agensi tool execution and billing | Excluded from baseline | Tool use is quoted and charged to the buyer's balance at actual cost. | No Agensi tool may be required or invoked unless the owner explicitly changes the zero-cost requirement. |
 | Output-file delivery from local scripts | Unknown / agent-specific | Agensi documents links for outputs created by Agensi tools, not a universal local-script attachment contract. | Test how each supported agent returns generated SRT/VTT files to its user. |
@@ -58,6 +58,15 @@ Status meanings:
 The public **Video Transcriber** Skill listing describes a local workflow using FFmpeg and local Whisper for video/audio input and SRT/VTT output, and lists lack of speaker labels as a limitation. This is evidence that a local-first workflow has been published for at least one command-capable agent setup; it is **not** proof that every Agensi-connected agent supports it, nor permission to copy that Skill's code.
 
 The public **media-to-transcript** listing describes a local ASR workflow with optional diarization but requires Apple Silicon hardware. It is not a universal solution and is not assumed to be compatible with Windows or all agent runtimes.
+
+## Additional marketplace evidence (not dependencies)
+
+- **Video Subtitle Generator** describes an on-device workflow with FFmpeg, faster-whisper and local translation options; its local mode is listed for Intel Mac, Linux and Windows, requiring Python 3.10+ and FFmpeg. It lists no speaker labels and a limited language set. This strengthens the case for evaluating a Windows-compatible local route, but it does not prove our own implementation or target agent works.
+- **transcribe — Local transcription & speaker diarization** describes local FluidAudio/Parakeet processing and optional speaker diarization, but requires macOS 14+ on Apple Silicon; it is not a general Windows solution.
+- **Sonolytica** describes local CLI-based multimodal extraction including OCR, visual objects, shot boundaries, audio/music analysis and diarization. Its actual dependency/license/compatibility details must be checked before considering it; no implementation or package should be copied.
+- **audio transcription diarization** describes provider/API routing. It is not part of the zero-cost baseline.
+
+These are public marketplace descriptions, not independently tested tools or endorsements. They are research leads only.
 
 ## Zero-cost architecture decision
 
