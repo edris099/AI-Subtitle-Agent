@@ -30,7 +30,7 @@ Use only capabilities actually available in the connected agent. This Skill does
 ## Non-negotiable rules
 
 - Preserve the original media. Never overwrite source files or existing subtitle files.
-- Keep processing local by default. Do not upload media, call an external API/provider, invoke paid Agensi tools, or use a network service without clearly explaining the destination, purpose, privacy implications and cost, then obtaining explicit consent. The zero-paid-cost baseline does not use paid services.
+- Keep processing local by default. Do not invoke paid Agensi tools, paid APIs, subscriptions, or paid hosted services; they are outside this project's zero-cost requirement. Any non-paid external processing or media transfer is also off by default and requires advance disclosure of destination, purpose and privacy implications, plus explicit user consent.
 - Do not install packages, download model weights, or fetch binaries without separate explicit consent. A missing dependency is a blocker, not permission to install it.
 - Do not search the user's folders. Work only with the media attachment or exact local path the user selected.
 - Do not assume Python, shell/subprocesses, FFmpeg, FFprobe, Faster-Whisper, model weights, frame access, OCR, or output-file delivery are available.
@@ -48,7 +48,7 @@ Use only capabilities actually available in the connected agent. This Skill does
 
 ### 2. Run a capability preflight
 
-Before attempting local media processing, fetch the exact shared file `scripts/agensi_runtime_probe.py` from this Skill pack and execute it unchanged using the connected agent's documented script runner. Agensi runs scripts as temporary standalone files; use the temporary path returned by the host. Do not invent a persistent package path or copy/retype the script.
+Before attempting local media processing, fetch the exact shared file `scripts/agensi_runtime_probe.py` from this Skill pack and execute it unchanged using the connected agent's documented script runner. Agensi has the connected agent write each fetched script unchanged to a temporary file, execute it, and remove it afterward. Use that normal script-execution flow; do not assume or invent a persistent package path, and do not copy, retype, shorten or edit the script.
 
 Run the base diagnostic first. Run its optional `--media` check only when the user has selected an exact local path that the agent can access. The probe reads metadata only; it does not extract audio or transcribe.
 
