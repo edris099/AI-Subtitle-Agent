@@ -67,7 +67,8 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Expand reports to include engine/model, detected languages, completed/unsupported stages, warnings, confidence limitations, QA findings, and transfer/privacy disclosures.
 
 ## Phase 6 — Unified Agensi Skill experience
-- [ ] Create one primary Anime-Subtitle Skill that orchestrates the complete workflow in ordinary language.
+- [x] Add `skills/anime-subtitle/SKILL.md` as the single user-facing workflow entry point, with explicit capability gates and truthful stop conditions.
+- [ ] Complete the underlying video ingestion, audio extraction, and timestamped transcription pipeline; the primary Skill is currently an orchestrator, not an end-to-end implementation.
 - [ ] Keep supporting Skills/tools only where they materially improve the main job; avoid presenting a collection of utilities as the finished product.
 - [ ] Make capability detection, user consent, error recovery, and output delivery explicit.
 - [ ] Test the complete workflow with a real compatible Agensi-connected agent from video input to downloadable subtitle output.
