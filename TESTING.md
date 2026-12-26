@@ -25,12 +25,16 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 
 ## Latest verified CI
 
-GitHub Actions run 51993406563 completed successfully on commit f07a6c58885dc67972516f7a65cb11db8bc64e93. The Python 3.11, 3.12 and 3.13 jobs all completed the following steps successfully:
-- compile scripts, tests and tools;
-- run unit tests;
-- build and verify the Agensi Skill pack.
+GitHub Actions run 51994237827 completed successfully on Python 3.11, 3.12 and 3.13. All three jobs completed compileall, unit tests, and package validation successfully. Each job reported **40 passed**.
 
-The build-artifact upload step succeeded on Python 3.13 and was skipped on 3.11/3.12 by workflow conditions. This CI validates the current supporting scripts, tests and package structure only.
+The Python 3.13 package build reported:
+- 5 Skills and 4 standalone scripts;
+- 11 ZIP entries including MANIFEST.sha256;
+- 28,851 bytes total;
+- all four scripts below Agensi's 20 KB target;
+- ZIP CRC check passed.
+
+The artifact upload succeeded on Python 3.13 and was skipped on 3.11/3.12 by workflow conditions. CI validates the current supporting scripts and package structure only; it is not an Agensi live-agent or transcription-accuracy test.
 
 ## Not covered yet
 
