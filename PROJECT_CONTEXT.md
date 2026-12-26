@@ -64,3 +64,7 @@ The owner has approved 38 additional capabilities listed in `PRODUCT_REQUIREMENT
 
 ## Agensi public runtime review
 The official public documentation review is recorded in AGENSI_CAPABILITY_MATRIX.md. Agensi Skills are delivered to and executed by the buyer's connected agent; scripts run as standalone temporary files, and bundled dependencies/binaries are not permitted. Local media processing is therefore agent-specific and must be proven with a live capability probe. Agensi hosted tools are paid per use, so they are excluded from the zero-paid-cost baseline. We use the connected agent's existing model for reasoning/localization; we do not build or train a model. No real Agensi video-to-subtitle run has been verified yet.
+
+
+## Runtime probe
+A read-only Agensi Runtime Capability Probe is included in this repository to help establish the actual connected agent's local Python, subprocess, FFmpeg/FFprobe, package and optional media-path capabilities. It must not install, download, upload, read secrets, or overwrite user files. Its results are unknown until a real Agensi-connected agent runs it.
