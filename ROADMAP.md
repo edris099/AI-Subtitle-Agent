@@ -102,7 +102,6 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [x] Confirm the published local Video Transcriber Skill is evidence of a local FFmpeg/Whisper workflow in at least one command-capable setup, not a universal runtime guarantee.
 - [x] Establish the baseline architecture: local-first, zero paid Agensi tools, no hidden media transfer, and no new model training.
 - [x] Add an offline runtime-probe Skill and standalone diagnostic script, with tests and package inclusion.
-- [ ] Execute the runtime-probe Skill in a real Agensi-connected agent; record its output and test blockers.
-- [ ] Select the actual target Agensi-connected command-capable agent for live probing.
+- [ ] Execute the runtime-probe Skill in the actual Agensi-connected agent; record its output and test blockers.
 - [ ] Verify file access, Python, subprocess permissions, FFmpeg/FFprobe, ASR prerequisites, output delivery, and runtime limits using a small user-approved sample.
 - [ ] Do not implement media ingestion/ASR until the live probe determines which capabilities actually work.
