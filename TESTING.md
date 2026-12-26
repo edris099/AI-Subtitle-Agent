@@ -20,7 +20,7 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 - Rejection of changed protected tags and placeholders.
 - Glossary schema validation, target-language mismatch, required-term checks, whole-word matching, cue-count checks, and exact timecode preservation.
 
-The local suite currently has 25 tests and has been run on Python 3.13. The glossary-audit tests have not yet been included in the GitHub Actions matrix.
+The suite currently has 25 tests. GitHub Actions completed successfully on Python 3.11, 3.12, and 3.13; all three jobs reported 25 passed. The compileall step also completed successfully on all three versions. Run ID: 51988173132.
 
 ## Not covered yet
 
