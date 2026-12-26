@@ -28,7 +28,7 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 GitHub Actions run 51994237827 completed successfully on Python 3.11, 3.12 and 3.13. All three jobs completed compileall, unit tests, and package validation successfully. Each job reported **40 passed**.
 
 The Python 3.13 package build reported:
-- 6 Skills (one primary orchestrator plus five supporting Skills) and 4 standalone scripts;
+- 5 supporting Skills and 4 standalone scripts;
 - 11 ZIP entries including MANIFEST.sha256;
 - 28,851 bytes total;
 - all four scripts below Agensi's 20 KB target;
