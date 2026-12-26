@@ -11,9 +11,8 @@ tags:
 keywords:
   - subtitle glossary checker
   - terminology consistency
-  - translation QA
+  - cross-file terminology QA
   - subtitle timing integrity
-  - bilingual quality control
 use_cases:
   - Verify character names and project terms in a translated subtitle file.
   - Detect glossary mismatches before subtitle delivery.
