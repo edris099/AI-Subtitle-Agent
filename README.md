@@ -4,7 +4,7 @@ An Agensi-native adaptation of the original Anime-Subtitle project. Its primary 
 
 **Original desktop project:** https://github.com/edris099/Anime-Subtitle  
 **Agensi implementation:** edris099/AI-Subtitle-Agent  
-**Status:** Local video-to-SRT/VTT pipeline implemented in the development branch; execution inside Agensi remains unverified.  
+**Status:** Local video-to-SRT/VTT pipeline, audio/visual preflight, OCR, and A19 word-timed cue segmentation implemented; real ASR inference and Agensi execution remain unverified.  
 **Principle:** maximum practical quality with zero paid development costs.
 
 ## Product goal
@@ -15,7 +15,7 @@ A user should be able to request this as one coherent job. The primary Skill mus
 
 ## Approved product scope
 
-The owner approved the initial 16 capabilities plus 38 additional capabilities documented in [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md). Bilingual subtitle output and SDH subtitles are explicitly excluded. These capabilities are requirements for future implementation, not claims about current functionality. Every capability must pass Agensi feasibility, privacy, cost, and quality gates.
+The owner approved the initial 16 capabilities plus 38 additional capabilities documented in [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md). Bilingual subtitle output and SDH subtitles are explicitly excluded. Some capabilities are implemented locally and others remain planned or partial. See `ROADMAP.md` for their actual status. Approval is not proof of implementation or Agensi availability; every capability must pass privacy, cost, feasibility, and quality gates.
 
 ## What exists today
 
@@ -26,7 +26,7 @@ The current prototype contains supporting components:
 - one primary Anime-Subtitle Skill plus five supporting Skills, including an offline Agensi runtime capability probe;
 - six standalone scripts, including the local video-to-SRT/VTT engine and an audio/visual preflight plus OCR module, a deterministic ZIP builder, SHA-256 manifest, and automated tests.
 
-**Current boundary:** the development branch now includes an independently written local video-to-SRT/VTT pipeline plus a separate media-analysis stage for audio level/silence preflight, FFmpeg scene-change candidates, and optional bounded Tesseract OCR with installed-language checks. Sampled frames are deleted by default; retaining them requires `--keep-frames`. The analysis module passed unit tests and a local FFmpeg/Tesseract smoke test. These components do not perform diarization, music/effect classification, or character identification. They have not been executed in Agensi; runtime permissions, model availability, accuracy, resource limits, and file delivery remain unverified. The repository is not yet the complete Agensi product.
+**Current boundary:** the development branch contains an independently written local video-to-SRT/VTT pipeline plus audio/visual preflight, scene-change candidates, and optional bounded Tesseract OCR. A19 cue segmentation uses genuine word timestamps where available, with sentence/pause boundaries, a 6-second default maximum cue duration, 42-character generic CPL, two-line default, optional locale-specific CPS, and a 0.8-second default word gap; it falls back to actual segment timestamps when word alignment is unavailable and records the fallback count. The media-analysis module passed a local FFmpeg/Tesseract synthetic smoke test. CI mocks Faster-Whisper and FFmpeg integrations; real speech inference, model accuracy, diarization, music/effect classification, character identification, and Agensi execution remain unverified. The media scripts make no model/package downloads, hidden network transfer, or source overwrite. This is not yet the complete Agensi product.
 
 ## Relationship to the original project
 

@@ -15,6 +15,7 @@
 | D-011 | No source code is copied from Anime-Subtitle until ownership/licensing and suitability are reviewed. | Accepted | The visible root tree did not show a LICENSE file; avoid unverified reuse assumptions. |
 | D-012 | All development changes start from a feature/foundation branch and are reviewed before main. | Accepted | Protect the repository's main branch. |
 | D-013 | Glossary verification is a separate standalone skill/script. | Accepted | Preserve Agensi's per-script size and isolation constraints while adding deterministic terminology checks. |
+| D-014 | Prefer genuine word-level model timestamps for cue segmentation; fall back to actual segment timestamps when unavailable. | Accepted | Avoid invented timing while producing readable cues through configurable duration, line, CPL, CPS and pause limits. |
 
 ## Open decisions
 

@@ -93,6 +93,7 @@ When a valid route is available:
 ### 5. Generate and quality-check subtitles
 
 - Generate SRT or WebVTT from actual timestamped transcription segments. Do not estimate cue times from transcript length.
+- When the engine supplies word-level timestamps, request/retain them and segment cues from those genuine times. The local defaults are a 6-second maximum cue duration, 42-character generic CPL, two lines, and a 0.8-second word gap; optional `--max-cps` and the other limits can be set for a locale. Split at sentence endings and meaningful pauses. If word alignment is unavailable or invalid, use the actual segment timestamps and report the fallback; never fabricate word times.
 - Keep cue order, non-empty text, valid timing, and stable cue identity. Avoid overlaps unless simultaneous speech genuinely requires them.
 - Use the supporting subtitle QA/timecode tools when available; run structural and timing checks and report any readability checks that were actually performed.
 - If translation is requested, preserve cue IDs and source timecodes. Use the localization workflow and glossary checks where available. Do not claim semantic translation quality solely from structural checks.
@@ -104,6 +105,7 @@ Return the generated subtitle file(s) only if the connected agent can actually c
 
 The report must state:
 - input filename, duration and streams when successfully inspected;
+- whether word-level timestamps were used, how many segments fell back to segment-level timing, and the applied cue readability limits;
 - detected language and whether it was model-detected or user-specified;
 - processing route and exact engine/model/version when known;
 - stages completed, skipped, unavailable or failed;
@@ -117,6 +119,6 @@ Use **not tested** when evidence is unavailable. Separate engine confidence from
 
 ## Current implementation boundary
 
-The development branch contains a standalone local media pipeline for FFprobe inspection, FFmpeg audio chunk extraction, local Faster-Whisper CPU/int8 transcription, timestamp reconciliation, and SRT/VTT output with a JSON report. It also contains a separate media-analysis script for signal-level audio preflight, scene-change candidate timestamps, and optional sampled-frame Tesseract OCR with installed-language checks. Both scripts avoid package/model downloads and network transfer; sampled frames are removed by default, with explicit opt-in retention. The media-analysis module passed local unit tests and a real FFmpeg/Tesseract smoke test; the transcription pipeline tests mock the external tools and model. Neither component has been executed in Agensi. They are **implemented locally, not Agensi-verified**. Do not claim connected-agent compatibility until a controlled live test proves file access, subprocess permission, tool/model availability, resource fit, inference, and file delivery.
+The development branch contains a standalone local media pipeline for FFprobe inspection, FFmpeg audio chunk extraction, Faster-Whisper CPU/int8 transcription, word-timed cue segmentation with explicit fallback reporting, timestamp reconciliation, and SRT/VTT output with a JSON report. It also contains a separate media-analysis script for signal-level audio preflight, scene-change candidate timestamps, and optional sampled-frame Tesseract OCR with installed-language checks. The scripts do not install packages or download models, and media stays local; sampled frames are removed by default, with explicit opt-in retention. The media-analysis module passed a local FFmpeg/Tesseract synthetic smoke test. CI mocks the transcription engine and media tools; real Faster-Whisper inference and Agensi execution have not been verified. These components are **implemented locally, not Agensi-verified**. Do not claim connected-agent compatibility until a controlled live test proves file access, subprocess permission, tool/model availability, resource fit, inference, and file delivery.
 
 Speaker diarization, semantic music/effect classification, visible-character recognition, and voice-character matching are not implemented by these scripts. OCR and scene-change timestamps do not themselves identify characters or explain story events. Translation remains an agent-model/localization workflow and must preserve cue IDs and timing. Do not present the prototype as a complete subtitle generator.

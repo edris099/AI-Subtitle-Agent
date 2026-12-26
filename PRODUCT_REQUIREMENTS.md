@@ -1,6 +1,6 @@
 # Product Requirements — Anime-Subtitle for Agensi
 
-Status: **Approved product scope / implementation not yet complete**
+Status: **Approved scope / partial local implementation / Agensi runtime unverified**
 
 This document records the product owner's approval to include all capabilities below. Approval means these are requirements and roadmap goals; it does not mean they are implemented, available in Agensi, or guaranteed to work perfectly.
 
@@ -82,7 +82,7 @@ A16. **Animated/on-screen text detection** — detect relevant moving or stylize
 ### Subtitle engineering
 A17. **Advanced ASS export** — support ASS subtitle output where implementation and validation are feasible.
 A18. **Dubbing/voice-over script output** — prepare dialogue text for dubbing workflows without claiming to generate audio.
-A19. **Intelligent cue segmentation** — break lines at linguistically and visually appropriate boundaries.
+A19. **Intelligent cue segmentation** — use genuine model word timestamps when available; segment cues at sentence endings and meaningful pauses, enforce configurable cue duration/line/CPL/read-speed limits, and fall back to valid segment timestamps when word alignment is unavailable. The current local implementation uses a 6-second maximum cue duration, 42 characters per line, two lines, an optional locale-specific CPS limit, and a 0.8-second inter-word gap. It does not infer visual boundaries.
 A20. **Subtitle collision prevention** — detect and resolve cue overlaps and conflicts.
 A21. **Persian and RTL support** — handle right-to-left text, shaping, punctuation, and mixed-direction text correctly.
 A22. **Subtitle styling preservation** — preserve or configure supported font, color, position, and style metadata.

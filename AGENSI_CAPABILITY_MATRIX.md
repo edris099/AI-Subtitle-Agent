@@ -85,7 +85,7 @@ These are public marketplace descriptions, not independently tested tools or end
 
 The repository includes an offline diagnostic Skill, `skills/agensi-runtime-probe/SKILL.md`, and standalone script, `scripts/agensi_runtime_probe.py`. It can inspect OS/Python, subprocess support, temporary-directory writes, FFmpeg/FFprobe and selected Python module discovery. With an explicitly selected local file it can request container/stream metadata through FFprobe. It does not install, download, upload, invoke paid tools, read environment values, or alter media.
 
-The script is 8,339 bytes, is included in the five-Skill/four-script package, and is covered by the CI suite. The latest CI run reported 40 passing tests on Python 3.11, 3.12 and 3.13. **The script has not yet been executed inside a real Agensi-connected agent.** It also cannot prove model weights are cached, output-file delivery, OCR/diarization quality, or actual transcription accuracy.
+The runtime-probe script is 8,466 bytes and is included in the current six-Skill/six-script package. GitHub Actions run 52004169301 passed 70 tests and package validation on Python 3.11, 3.12, and 3.13. The complete package contains 14 ZIP entries and measures 45,705 bytes; the per-script limit is conservatively enforced at 20,000 bytes. **The probe has not been executed inside a real Agensi-connected agent.** It cannot prove model weights are cached, output-file delivery, OCR/diarization quality, or transcription accuracy.
 
 ## Required live-agent capability probe
 
@@ -105,4 +105,4 @@ Until that probe passes, all local execution items remain **unknown for our targ
 
 ## Decision
 
-The public documentation supports designing a Skill that delegates local processing to a command-capable connected agent. It does **not** establish that the current target agent can perform the complete workflow. The next implementation gate is a real-agent probe, not the addition of speculative transcription, OCR or diarization code.
+The public documentation supports designing a Skill that delegates local processing to a command-capable connected agent, but it does **not** establish that the target agent can perform the complete workflow. The local video pipeline, media preflight/OCR, and A19 word-time segmentation are implemented and CI-verified; real Faster-Whisper inference and most expanded product capabilities remain pending. Per the agreed sequence, finish and review the local product first, then run one controlled real-agent probe. Do not interpret GitHub CI as Agensi compatibility evidence.

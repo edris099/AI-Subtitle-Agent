@@ -28,7 +28,7 @@ These are distinct capabilities, not features that can be assumed to come from o
 
 ## Implemented local media pipeline
 
-The development branch contains `scripts/media_pipeline.py`: FFprobe inspection, FFmpeg extraction of bounded mono/16 kHz audio chunks, and transcription using an already-installed Faster-Whisper CTranslate2 model with CPU/int8 and offline-only loading. It writes timestamped SRT/VTT and a JSON report in a new output directory. Unit tests mock the media tools and model; actual inference and execution inside Agensi have not been verified. Runtime permissions and model/resource availability remain release gates.
+The development branch contains `scripts/media_pipeline.py`: FFprobe inspection, FFmpeg extraction of bounded mono/16 kHz audio chunks, and Faster-Whisper transcription using an already-installed CTranslate2 model with CPU/int8 and offline-only loading. It requests real word-level timestamps and creates cues from them where available; sentence endings and pauses form boundaries, configurable duration/CPL/line limits constrain each cue, optional CPS enables locale-specific reading-speed checks, and unavailable/invalid alignment falls back to genuine segment timestamps. The JSON report records word-timed segments and fallback counts. Unit tests mock media tools and the model; real inference and Agensi execution remain unverified.
 
 ## Implemented local audio/visual analysis
 
@@ -45,7 +45,7 @@ Use only verified media tools. Inspect duration/streams, extract audio, and spli
 Prefer a zero-paid-cost local/offline engine such as Faster-Whisper only if the actual Agensi runtime supports it. Probe prerequisites before use; never auto-install packages or download model weights without explicit consent. Any optional online engine must disclose provider, privacy, and potential billing implications and require consent before media transfer.
 
 ### 4. Segment reconciliation and subtitle generation
-Normalize timestamped segments, validate finite/non-negative ranges and non-empty text, reconcile overlapping chunk outputs, and report uncertain or failed chunks. Generate SRT/WebVTT without silently replacing existing files.
+Normalize timestamped segments and word alignments, validate finite/non-negative ranges and non-empty text, segment cues at sentence/pause boundaries within configurable readability limits, reconcile overlapping chunk outputs, and report fallback/failed chunks. Generate SRT/WebVTT without silently replacing existing files.
 
 ### 5. Localization and QA
 Use the agent's available model to translate when requested. Preserve cue IDs, timecodes, protected markup, glossary terms, character names, and style requirements. Run structural, timing, readability, glossary, and localization-integrity checks. Flag uncertainty for human review; deterministic checks do not prove semantic accuracy.

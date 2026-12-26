@@ -24,7 +24,7 @@ This document records the current Agensi requirements checked on 2026-12-26. Rec
 
 ## Critical script execution behavior
 
-Agensi documents that scripts are written unchanged to a temporary file, run in the buyer's session, and removed. A script cannot import a separate sibling helper from the package. Every script must be standalone. Keep each script's logic below the recommended 20 KB and embed any small constants/schema it needs.
+Agensi documents that scripts are written unchanged to a temporary file, run in the buyer's session, and removed. A script cannot import a separate sibling helper from the package. Every script must be standalone. This project conservatively enforces a maximum of **20,000 bytes per script** (below the documented 20 KB recommendation) and embeds any small constants/schema it needs.
 
 ## Security review
 

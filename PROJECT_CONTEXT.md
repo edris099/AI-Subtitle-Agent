@@ -23,7 +23,7 @@ A user should be able to request the main job in ordinary language, not manually
 
 ## Approved expanded product scope
 
-The owner has approved all capabilities in `PRODUCT_REQUIREMENTS.md`: automatic and multilingual language detection, speaker diarization, cautious character-to-voice association, music/effect handling, visual OCR, context-aware localization, terminology continuity, story context, audio/video synchronization, iterative correction, uncertainty review, style profiles, multi-episode batch continuity, output controls, and comprehensive reports. These are approved requirements, not implemented features. Their feasibility depends on verified Agensi capabilities and the zero-paid-cost/privacy constraints. See `PRODUCT_REQUIREMENTS.md` for detailed acceptance expectations.
+The owner has approved all capabilities in `PRODUCT_REQUIREMENTS.md`. Approval records product scope; it does not imply implementation or runtime availability. A subset is now implemented locally (video/audio extraction, local ASR adapter, audio/visual preflight, OCR, word-time cue segmentation, subtitle utilities and structural QA). Most expanded language, diarization, sound-event, character/story, localization, continuity, preview and delivery capabilities remain planned or partial. See `ROADMAP.md` for the item-by-item state and `AGENSI_CAPABILITY_MATRIX.md` for Agensi evidence.
 
 ## Functional parity with the original Anime-Subtitle
 The original repository currently documents and implements video-to-audio extraction through FFmpeg/FFprobe; overlapping audio chunking; offline Faster-Whisper transcription with model, language, CPU/CUDA, and compute-type choices; Cloudflare Workers AI Whisper as an optional online engine; segment normalization, overlap reconciliation, diagnostics, progress/cancellation hooks; SRT and WebVTT export; and a Windows GUI/CLI.
@@ -40,8 +40,18 @@ The Agensi product must preserve the **core video-to-subtitle outcome**, not cop
 8. **Source/license discipline:** the original repository currently has no detected license file. Do not copy its source code until ownership and reuse rights are confirmed. Architecture and documented behavior may inform an independent implementation; record provenance and decisions.
 
 ## Current implementation status
-The current SubtitleCraft prototype provides useful supporting capabilities: SRT/WebVTT parsing, conversion, timing operations, structural QA; translation batch preparation/application with cue IDs and source fingerprints; glossary and timing-integrity audits; deterministic packaging and automated tests.
-These are supporting building blocks, **not the main product and not end-to-end Anime-Subtitle for Agensi**. Video/audio ingestion and speech transcription are not implemented in the current pack. Keep reusable modules where they fit, but prioritize the missing end-to-end workflow.
+The development branch now includes:
+- SRT/WebVTT parsing, conversion, timing operations, structural QA, translation-batch integrity, glossary checks, and safe output handling.
+- A local video-to-subtitle path: FFprobe inspection, FFmpeg mono/16 kHz audio chunking with overlap, Faster-Whisper CPU/int8 through an existing local CTranslate2 model with offline-only loading, timestamp reconciliation, and SRT/VTT plus JSON reporting.
+- Audio/visual preflight: signal-level volume/silence analysis, scene-change candidates, and optional bounded Tesseract OCR with installed-language checks.
+- A19 intelligent cue segmentation using genuine word timestamps when supplied by the engine, sentence/pause boundaries, line/CPL/duration controls, optional CPS, and explicit segment-timestamp fallback reporting.
+- A six-Skill/six-script packager with a conservative 20,000-byte per-script limit, SHA-256 manifest, and CI validation.
+
+This is **implemented locally, not end-to-end verified**. Faster-Whisper inference against real speech is not yet validated; CI mocks the model and media tools. The connected Agensi runtime, model availability, accuracy, permissions, resource limits, and output delivery remain unverified. Most approved expanded capabilities are still pending. Do not present this prototype as a finished Agensi product.
+
+## Agreed execution order
+
+Complete and review the local product before running a real Agensi runtime probe. Keep the live-agent probe and Agensi end-to-end test pending until the local feature set, tests, security checks, and documentation are ready. Do not treat successful GitHub CI or local synthetic smoke tests as Agensi compatibility evidence.
 
 ## Agensi feasibility gate
 Before implementing transcription, establish what an Agensi-connected agent can actually do: receive/read video/audio attachments; invoke scripts and pass file paths safely; execute external binaries such as FFmpeg/FFprobe; access Python packages such as Faster-Whisper/PyAV; persist or return generated files; enforce execution time, memory, and file-size limits.

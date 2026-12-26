@@ -28,17 +28,17 @@ A local integration smoke test generated a short synthetic MP4 with FFmpeg and r
 
 ## Latest verified CI
 
-GitHub Actions run 51995182480 completed successfully on commit `5ef19ff30213887c28faac04411c6ab290ba311d` across Python 3.11, 3.12 and 3.13. All three jobs completed compilation, unit tests and package validation. Each job reported **40 passed**.
+GitHub Actions run **52004169301** passed on commit `85f017102a1bcda583c2f302b56c17a9480b144c` across Python 3.11, 3.12 and 3.13. Each matrix job compiled the project, ran **70 tests**, and built/verified the package successfully.
 
 The Python 3.13 package build reported:
 - 6 Skills: one primary Anime-Subtitle orchestrator and five supporting Skills;
-- 4 standalone scripts;
-- 12 ZIP entries including `MANIFEST.sha256`;
-- 32,495 bytes total;
-- script sizes: 14,743; 17,333; 10,394; and 8,339 bytes (all below 20 KB);
-- ZIP CRC passed, and all 11 manifest SHA-256 entries were independently verified.
+- 6 standalone scripts;
+- 14 ZIP entries, including README and `MANIFEST.sha256`;
+- 45,705 bytes for the built Skill ZIP;
+- script sizes: 14,743; 17,333; 10,394; 8,466; 19,902; and 17,886 bytes (all below the project's enforced 20,000-byte per-script limit);
+- ZIP integrity and SHA-256 manifest inclusion passed.
 
-CI validates the scripts, package structure and deterministic ZIP only. It does not prove that the target Agensi agent can execute the probe, process video, transcribe accurately, or deliver subtitle files.
+The uploaded GitHub Actions artifact is `subtitlecraft-agensi-pack` (artifact ID `17933367429`, 44,916 bytes; expires 2027-01-02). CI validates code, package structure, ZIP integrity and packaging limits. It does not prove real Faster-Whisper accuracy, target-agent runtime compatibility, or subtitle delivery in Agensi.
 
 ## Not covered yet
 
@@ -51,7 +51,7 @@ CI validates the scripts, package structure and deterministic ZIP only. It does 
 - Video/audio ingestion, speech recognition accuracy, speaker diarization, OCR, sound-event classification, or synchronization against the actual audio/video.
 - Output-file delivery, command permissions, file size, memory, or time limits in a real Agensi-connected agent.
 
-See AGENSI_CAPABILITY_MATRIX.md for the documented/unknown capability split and the live-agent probe required before implementing the media pipeline.
+See `AGENSI_CAPABILITY_MATRIX.md` for the documented/unknown capability split. The local pipeline and A19 segmentation are implemented and CI-verified; real-model inference and Agensi runtime verification are still pending.
 
 Report the exact interpreter/platform and commands executed. A local pass does not imply Agensi approval or full release readiness.
 
@@ -63,6 +63,7 @@ Report the exact interpreter/platform and commands executed. A local pass does n
 - Symbolic-link rejection for input/output/model paths; subprocess calls are shell-free and timeout-bounded.
 - Offline model asset checks and CPU/int8 `local_files_only` constructor arguments.
 - Chunk range/overlap validation, timestamp rebasing/clamping, exact-text overlap reconciliation, SRT/VTT rendering, and no-overwrite output.
+- Genuine word-time capture, sentence/pause-aware cue segmentation, line wrapping, fallback to segment times when alignment is missing, and truthful fallback counters.
 - Success, partial and failed chunk outcomes; failed transcription never creates a fabricated subtitle.
 
-The pipeline's FFmpeg and Faster-Whisper integration is mocked in unit tests. Real model inference and Agensi execution remain unverified.
+The pipeline's FFmpeg and Faster-Whisper integration is mocked in unit tests. A local synthetic FFmpeg/Tesseract smoke test validates only the media-analysis stage. Real Faster-Whisper inference, subtitle accuracy, and Agensi execution remain unverified.
