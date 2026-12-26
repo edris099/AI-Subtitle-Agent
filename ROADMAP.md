@@ -7,7 +7,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Identify the original product's actual workflow and engine capabilities from its README and architecture.
 - [x] Correct this repository's mission: build the Agensi-native version of Anime-Subtitle, not a generic subtitle utility pack.
 - [ ] Verify Agensi runtime capabilities with a real connected agent: media attachments, file access, script execution, subprocesses, installed packages, output-file delivery, time/memory/file limits.
-- [ ] Record an explicit capability matrix and select a technically honest transcription architecture.
+- [x] Record the public-documentation capability matrix; keep live-agent execution and runtime-specific architecture selection pending.
 - [ ] Confirm source-code licensing before copying any original implementation. Until then, use documented behavior as requirements and implement independently.
 
 ## Phase 1 — Approved expanded product requirements
