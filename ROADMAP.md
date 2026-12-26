@@ -33,18 +33,20 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 
 ## Phase 3 — End-to-end video/audio ingestion for Agensi
 - [ ] Define the Agensi media input/output contract and supported formats/size limits.
-- [ ] Implement safe media inspection and audio extraction only using capabilities verified in Phase 0.
-- [ ] Probe FFmpeg/FFprobe availability without installing or downloading anything.
-- [ ] Add bounded audio chunking with overlap, cleanup rules, cancellation/timeouts where supported, and partial-failure reports.
+- [x] Implement the local media engine for safe FFprobe inspection, exact local-file handling, and FFmpeg audio extraction.
+- [x] Probe FFmpeg/FFprobe availability without installing or downloading anything.
+- [x] Add bounded audio chunking with overlap, timeouts, temporary-chunk cleanup, and partial-failure reports.
+- [ ] Verify file paths, subprocess permissions, FFmpeg availability, time limits, and output delivery in the actual Agensi agent.
 - [ ] Preserve originals and never overwrite source files by default.
 - [ ] Test malformed media, missing codecs/tools, oversized inputs, path edge cases, and interrupted jobs.
 
 ## Phase 4 — Speech-to-text engine (the core missing capability)
+- [x] Implement a zero-paid-cost local Faster-Whisper adapter requiring existing CTranslate2 model files and CPU/int8 plus offline-only loading.
 - [ ] Establish whether Faster-Whisper/PyAV can run in the actual Agensi script environment; do not infer this from ordinary Python CI.
-- [ ] Prefer a zero-paid-cost local/offline transcription engine when technically supported.
 - [ ] Require explicit consent before installing packages or downloading model weights; do not bundle binaries or model weights.
 - [ ] Define a clearly disclosed optional online transcription path only if necessary and permitted; never silently upload media or imply it is free/private.
-- [ ] Produce timestamped segments with language and uncertainty/diagnostic metadata.
+- [x] Produce SRT/WebVTT cues from engine timestamps, with per-chunk language metadata and a truthful processing report.
+- [ ] Verify transcription accuracy, timestamp quality, model confidence interpretation, and resource limits using real representative media.
 - [ ] Test representative Japanese, English, Persian, and multilingual anime audio; automated tests do not prove semantic accuracy.
 - [ ] Benchmark realistic file sizes, duration, memory, timeouts, and chunk-boundary behavior.
 - [ ] Add automatic language detection and multilingual/code-switch handling where the chosen engine supports them.
@@ -52,8 +54,8 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Evaluate music and sound-event detection as a separate optional pipeline.
 
 ## Phase 5 — Subtitle generation and localization workflow
-- [ ] Reconcile overlapping chunk results without losing or duplicating dialogue.
-- [ ] Generate valid SRT and WebVTT files from transcription results.
+- [x] Reconcile exact-text, high-overlap duplicates from adjacent chunks conservatively; preserve non-matching cues.
+- [x] Generate SRT and WebVTT files from actual timestamped model segments.
 - [ ] Offer translation/localization through the agent model with cue identity and timecodes preserved.
 - [ ] Apply project glossary, character names, honorifics, style guide, punctuation, and line-length/readability rules.
 - [ ] Add human-review flags for uncertain speech, names, songs, overlapping speakers, and low-confidence segments.
@@ -105,4 +107,5 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [x] Add an offline runtime-probe Skill and standalone diagnostic script, with tests and package inclusion.
 - [ ] Execute the runtime-probe Skill in the actual Agensi-connected agent; record its output and test blockers.
 - [ ] Verify file access, Python, subprocess permissions, FFmpeg/FFprobe, ASR prerequisites, output delivery, and runtime limits using a small user-approved sample.
-- [ ] Do not implement media ingestion/ASR until the live probe determines which capabilities actually work.
+- [x] Implement a local-first pipeline with explicit runtime/model gates and no install/download behavior.
+- [ ] Do not claim Agensi compatibility or run the pipeline there until the live probe determines which capabilities actually work.
