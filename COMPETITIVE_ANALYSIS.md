@@ -14,6 +14,8 @@ Marketplace pages and Agensi creator documentation were reviewed on 2026-12-26. 
 | subtitle generator pro ($8) | Local transcription, translation, batch processing, and burned-in captions are advertised | Competing only on feature count would be weak. |
 | Shortform Kinetic Captions | ASS caption generation from timestamped transcripts for vertical/social formats | Styled short-form captioning is an adjacent niche. |
 | media-to-transcript | Local ASR with optional diarization, but requires Apple Silicon hardware | Some advanced transcription features exist, but hardware compatibility can be narrow. |
+| transcribe — Local transcription & speaker diarization | Local FluidAudio/Parakeet transcription with optional diarization; macOS 14+ and Apple Silicon required | Diarization is available in local workflows, but the platform requirement is restrictive. |
+| Sonolytica | Advertises local CLI multimodal extraction: OCR, visual objects, shot boundaries, music/acoustic analysis and diarization | A multimodal research lead, not a feature we can assume or reuse; verify license, dependencies and hardware. |
 
 Sources:
 - https://www.agensi.io/skills/video-transcriber
@@ -22,6 +24,8 @@ Sources:
 - https://www.agensi.io/skills/subtitle-generator-pro
 - https://www.agensi.io/skills/shortform-kinetic-captions-9-16-ass-subtitle-builder
 - https://www.agensi.io/skills/media-to-transcript
+- https://www.agensi.io/skills/transcribe-local-transcription-speaker-diarization
+- https://www.agensi.io/skills/sonolytica
 
 ## Product opportunity
 
