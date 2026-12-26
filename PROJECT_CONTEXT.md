@@ -1,56 +1,55 @@
 # Project Context
 
-## Mission
+## Mission — source of truth
 
-Build a professional, commercially useful subtitle skill pack for Agensi. The product should be substantially more capable than a basic subtitle generator while remaining lightweight, safe, transparent, agent-native, and practical to use.
+Build **Anime-Subtitle for Agensi**: an Agensi-native Skill product that brings the core purpose and user-facing workflow of the original Anime-Subtitle project into an AI-agent environment.
+The primary job is not merely subtitle-file cleanup. It is to help a user turn an anime/video file into accurate, synchronized subtitles, then review, localize/translate, quality-check, and export them. The original project defines the product's functional requirements; the Agensi environment defines how those capabilities must be delivered.
+
+**Original project:** https://github.com/edris099/Anime-Subtitle  
+**Agensi implementation repository:** https://github.com/edris099/AI-Subtitle-Agent
+
+## Required end-to-end product workflow
+1. Accept a user-selected anime/video file and confirm supported input and output locations.
+2. Extract audio and inspect media duration using an explicitly available, safe media-processing capability.
+3. Transcribe speech with timestamps, prioritizing a zero-paid-cost local/offline route where the Agensi runtime genuinely supports it.
+4. Support long media through bounded/chunked processing, overlap handling, cancellation where available, and recovery/reporting for partial failures.
+5. Reconcile chunk boundaries and validate timestamped segments.
+6. Generate SRT and WebVTT outputs.
+7. Offer subtitle translation/localization through the agent's available model while preserving cue identity, timing, protected markup, glossary terms, and style requirements.
+8. Run structural, timing, readability, and localization QA; report uncertainty and items needing human review.
+9. Deliver the generated files and a clear processing report without overwriting source media or existing outputs.
+
+A user should be able to request the main job in ordinary language, not manually orchestrate unrelated utilities. The Skill should guide the agent through the workflow, select only capabilities actually available, explain missing prerequisites, and never pretend a stage succeeded when it did not.
+
+## Functional parity with the original Anime-Subtitle
+The original repository currently documents and implements video-to-audio extraction through FFmpeg/FFprobe; overlapping audio chunking; offline Faster-Whisper transcription with model, language, CPU/CUDA, and compute-type choices; Cloudflare Workers AI Whisper as an optional online engine; segment normalization, overlap reconciliation, diagnostics, progress/cancellation hooks; SRT and WebVTT export; and a Windows GUI/CLI.
+The Agensi product must preserve the **core video-to-subtitle outcome**, not copy the Windows GUI. It should adapt the workflow to agent interaction and Agensi's real execution model. Feature parity must be measured stage by stage and documented; a feature is not complete merely because a Skill mentions it.
 
 ## Non-negotiable product principles
-
 1. **Maximum practical quality:** prioritize reliable results, robust edge-case handling, and useful workflows over superficial feature count.
-2. **Zero-cost implementation:** do not spend even one cent on development tools, paid APIs, subscriptions, model endpoints, or hosted services. Prefer standard-library code and free local tools.
-3. **No quality theater:** do not advertise an unimplemented feature, untested behavior, or unsupported accuracy claim.
-4. **Privacy by default:** source media and subtitle files stay local in the scripts. No hidden telemetry, uploads, analytics, or unannounced network calls.
+2. **Zero paid development cost:** do not add paid APIs, subscriptions, model endpoints, or hosted services. A free/local route is preferred. Clearly disclose any optional online route and its privacy/cost implications.
+3. **No quality theater:** do not advertise unimplemented features, untested behavior, or unsupported accuracy claims.
+4. **Privacy by default:** source media stays local where possible. Any upload or external processing requires clear disclosure and user consent; no hidden telemetry or transfers.
 5. **Explicit consent:** do not install dependencies, download model weights, contact external services, overwrite user files, or delete user data without clear permission.
-6. **Agensi-first design:** the deliverable must work as an Agensi skill pack, not merely as a desktop app copied into a ZIP.
-7. **Separate repositories:** this repository is independent from Anime-Subtitle. Do not modify the original repository as part of this project's work.
+6. **Agensi-native design:** design for actual Skill instructions, temporary script execution, available agent tools, file handling, runtime limits, and security review. Do not assume desktop GUI, persistent package folders, arbitrary shell access, installed FFmpeg, or installed ML libraries.
+7. **Separate repositories:** keep this implementation independent. Do not modify the original Anime-Subtitle repository without explicit permission.
+8. **Source/license discipline:** the original repository currently has no detected license file. Do not copy its source code until ownership and reuse rights are confirmed. Architecture and documented behavior may inform an independent implementation; record provenance and decisions.
 
-## Product scope
+## Current implementation status
+The current SubtitleCraft prototype provides useful supporting capabilities: SRT/WebVTT parsing, conversion, timing operations, structural QA; translation batch preparation/application with cue IDs and source fingerprints; glossary and timing-integrity audits; deterministic packaging and automated tests.
+These are supporting building blocks, **not the main product and not end-to-end Anime-Subtitle for Agensi**. Video/audio ingestion and speech transcription are not implemented in the current pack. Keep reusable modules where they fit, but prioritize the missing end-to-end workflow.
 
-The planned pack covers:
-- subtitle localization using an AI agent, with cue IDs and timing preserved;
-- project glossary and style-guide workflows;
-- subtitle integrity and quality audits;
-- deterministic glossary consistency and source/translation timing checks;
-- safe timecode repair and format conversion;
-- optional local video/audio transcription when required local tools are available;
-- batch processing and repeatable project reports.
-
-Initial formats: SRT and WebVTT. Other formats are added only after a defined parser, writer, round-trip tests, and documented limitations exist.
-
-## Relationship to Anime-Subtitle
-
-Original desktop app: https://github.com/edris099/Anime-Subtitle
-
-It remains a standalone Windows GUI product. This repository may consult its user requirements, tests, and architecture, but must not import or assume its GUI, package layout, environment, or runtime dependencies. No code is copied until source ownership and licensing are verified and the reuse is technically suitable. New Agensi scripts should be purpose-built and independently testable.
+## Agensi feasibility gate
+Before implementing transcription, establish what an Agensi-connected agent can actually do: receive/read video/audio attachments; invoke scripts and pass file paths safely; execute external binaries such as FFmpeg/FFprobe; access Python packages such as Faster-Whisper/PyAV; persist or return generated files; enforce execution time, memory, and file-size limits.
+Do not assume these capabilities. If a capability is unavailable, design a transparent fallback (for example, user-provided audio/transcript, or an explicitly consented external engine) and label the limitation. The product must not claim offline transcription in Agensi until a real compatible-agent test proves it.
 
 ## User / assistant working agreement
-
 The product owner supplies goals, rough prompts, examples, and product decisions. The assistant is responsible for technical design, implementation, repository operations, tests, code review, documentation, and release preparation wherever connected tools permit. Ask the owner only for information or account actions that genuinely require their decision, consent, or private access.
-
-Do not ask the owner to write code or run routine developer commands when the connected tools can perform the work. Be explicit when a task cannot be completed without local access or user action.
+Do not ask the owner to write code or run routine developer commands when connected tools can perform the work.
 
 ## Quality and change-control rules
-
-Before every repository change:
-- inspect the target branch and current file contents;
-- work on a dedicated branch, not directly on main;
-- keep changes focused and reviewable;
-- inspect the resulting diff and repository state;
-- run the relevant tests and security checks where execution is available;
-- report exactly what ran, what passed, what failed, and what could not be tested.
-
-Never say tests passed unless they were actually executed and the results were observed. Never call code production-ready solely because it looks correct.
+Before every repository change: inspect the target branch and current file contents; work on a dedicated branch, not directly on main; keep changes focused and reviewable; inspect the resulting diff and repository state; run relevant tests and security checks where execution is available; report exactly what ran, what passed, what failed, and what could not be tested.
+Never say tests passed unless actually executed and observed. Never call code production-ready solely because it looks correct.
 
 ## Truthful commercial claims
-
-The target is Agensi, but marketplace approval, ranking, sales volume, conversion rate, and income are not guaranteed. Listing terms, payout requirements, platform limits, and competitor offerings must be rechecked before submission.
+Agensi approval, ranking, sales volume, conversion, and income are not guaranteed. Verify platform terms, creator eligibility, payout requirements, technical limits, and marketplace rules before submission.
