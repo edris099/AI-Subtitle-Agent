@@ -40,7 +40,7 @@ def module_available(name: str) -> bool:
         return False
 
 
-def run_command(args: list[str], timeout: int) -> dict[str, Any]:
+def run_command(args: list[str], timeout: int, include_output: bool = False) -> dict[str, Any]:
     """Run a fixed, argument-array command; never invoke a shell."""
     try:
         result = subprocess.run(
@@ -63,11 +63,14 @@ def run_command(args: list[str], timeout: int) -> dict[str, Any]:
 
     output = (result.stdout or result.stderr or "").strip()
     first_line = output.splitlines()[0][:240] if output else ""
-    return {
+    report = {
         "status": "success" if result.returncode == 0 else "nonzero_exit",
         "returncode": result.returncode,
         "first_line": first_line,
     }
+    if include_output:
+        report["output"] = result.stdout
+    return report
 
 
 def check_temp_writing() -> dict[str, Any]:
@@ -119,23 +122,18 @@ def inspect_media(path_text: str, ffprobe_path: str | None,
         "format=format_name,duration,size:stream=codec_type,codec_name,width,height,sample_rate,channels",
         "-of", "json", str(resolved),
     ]
-    command = run_command(args, MEDIA_TIMEOUT_SECONDS)
+    command = run_command(args, MEDIA_TIMEOUT_SECONDS, include_output=True)
     if command["status"] != "success":
-        result["metadata_probe"] = command
+        result["metadata_probe"] = {
+            "status": command["status"],
+            "returncode": command.get("returncode"),
+        }
         return result
     try:
-        metadata = json.loads(command.get("first_line", "") or "{}")
+        metadata = json.loads(command.get("output", "") or "{}")
     except json.JSONDecodeError:
-        # ffprobe JSON may span multiple lines; the full structured output is fetched below.
-        try:
-            completed = subprocess.run(
-                args, capture_output=True, text=True, timeout=MEDIA_TIMEOUT_SECONDS,
-                check=False, shell=False,
-            )
-            metadata = json.loads(completed.stdout) if completed.returncode == 0 else {}
-        except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError):
-            result["metadata_probe"] = "invalid_ffprobe_output"
-            return result
+        result["metadata_probe"] = "invalid_ffprobe_output"
+        return result
 
     fmt = metadata.get("format", {})
     streams = metadata.get("streams", [])
