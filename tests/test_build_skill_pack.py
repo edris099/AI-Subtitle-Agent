@@ -16,9 +16,10 @@ class PackageBuilderTests(unittest.TestCase):
         self.assertIn("skills/anime-subtitle/SKILL.md", report["files"])
         primary = (pack.ROOT / "skills/anime-subtitle/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("Current implementation boundary", primary)
-        self.assertIn("does **not yet contain a verified end-to-end video ingestion", primary)
+        self.assertIn("implemented locally, not Agensi-verified", primary)
         self.assertIn("Do not upload media", primary)
-        self.assertEqual(len(report["script_sizes"]), 4)
+        self.assertIn("scripts/media_pipeline.py", report["script_sizes"])
+        self.assertEqual(len(report["script_sizes"]), 5)
         self.assertTrue(all(size < pack.MAX_SCRIPT_BYTES for size in report["script_sizes"].values()))
 
     def test_frontmatter_rejects_missing_description(self):
@@ -41,6 +42,7 @@ class PackageBuilderTests(unittest.TestCase):
                 self.assertIn("MANIFEST.sha256", names)
                 self.assertIn("scripts/subtitle_qc.py", names)
                 self.assertIn("scripts/agensi_runtime_probe.py", names)
+                self.assertIn("scripts/media_pipeline.py", names)
                 self.assertIn("skills/agensi-runtime-probe/SKILL.md", names)
                 self.assertIn("skills/anime-subtitle/SKILL.md", names)
                 self.assertIn("skills/subtitle-localization/SKILL.md", names)
