@@ -2,6 +2,11 @@
 
 All entries describe changes that have been committed and inspected. Test status is stated explicitly.
 
+## 2026-12-26 — Creator eligibility and IP terms
+- Rechecked the current Agensi Terms of Service and Creator documentation.
+- Recorded the 18+ eligibility/legal-capacity requirement and the non-exclusive worldwide distribution licence that applies when a creator lists a skill.
+- Release/payout compliance must be confirmed before any marketplace submission; do not falsify age or account details.
+
 ## 2026-12-26 — Agensi package builder
 - Added a deterministic ZIP builder that includes only the selected product files and checks SKILL.md frontmatter, unique Skill names, per-script size, archive paths, ZIP CRC, SHA-256 manifest, and the 50 MB ceiling.
 - Added five package-builder tests and made the CI workflow build/verify the ZIP on every Python matrix job.

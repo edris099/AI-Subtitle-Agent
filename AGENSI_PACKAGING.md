@@ -40,9 +40,16 @@ Every submission undergoes an automated 8-point scan covering:
 
 The platform also performs human review. Passing an automated scan does not guarantee marketplace approval.
 
+## Creator eligibility and IP terms
+
+Agensi's Terms of Service, last updated 2026-12-17, state that a person must be at least 18 and have legal capacity to enter a binding agreement to use the platform, including listing a skill for sale. Use accurate account details; do not falsify age or identity or attempt to bypass eligibility controls. If a parent/guardian may act as the actual account holder and creator under their own details and responsibility, obtain confirmation from Agensi first rather than assuming this is permitted.
+
+The same Terms state that creators retain full ownership and grant Agensi a non-exclusive, worldwide licence to display, distribute, and deliver the listed skill through the platform and agent connection. A buyer receives a permanent, personal, non-transferable licence and may not copy, export, redistribute, or resell the skill. Verify the current Terms again before listing.
+
 ## Our packaging policy
 
 - Keep the ZIP below 50 MB with a substantial safety margin.
+- Confirm creator eligibility and account/payout requirements before any submission or paid listing.
 - Target far below 1,000 files.
 - Include only necessary text and source scripts.
 - Never package model weights, installers, binaries, or virtual environments.
