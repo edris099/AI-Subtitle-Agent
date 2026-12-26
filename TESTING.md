@@ -24,7 +24,7 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 
 ## Latest verified CI
 
-GitHub Actions run 51993234857 completed successfully on commit d87d08f519534bbb885c7fd95d337d18c84ad981. The matching pull-request run 51993240621 also passed. The Python 3.11, 3.12 and 3.13 jobs all completed the following steps successfully:
+GitHub Actions run 51993406563 completed successfully on commit f07a6c58885dc67972516f7a65cb11db8bc64e93. The Python 3.11, 3.12 and 3.13 jobs all completed the following steps successfully:
 - compile scripts, tests and tools;
 - run unit tests;
 - build and verify the Agensi Skill pack.
