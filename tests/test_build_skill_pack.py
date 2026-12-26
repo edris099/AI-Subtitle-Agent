@@ -14,6 +14,10 @@ class PackageBuilderTests(unittest.TestCase):
         report = pack.validate_sources()
         self.assertEqual(report["skill_count"], 6)
         self.assertIn("skills/anime-subtitle/SKILL.md", report["files"])
+        primary = (pack.ROOT / "skills/anime-subtitle/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("Current implementation boundary", primary)
+        self.assertIn("does **not yet contain a verified end-to-end video ingestion", primary)
+        self.assertIn("Do not upload media", primary)
         self.assertEqual(len(report["script_sizes"]), 4)
         self.assertTrue(all(size < pack.MAX_SCRIPT_BYTES for size in report["script_sizes"].values()))
 
