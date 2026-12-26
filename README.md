@@ -4,7 +4,7 @@ An Agensi-native adaptation of the original Anime-Subtitle project. Its primary 
 
 **Original desktop project:** https://github.com/edris099/Anime-Subtitle  
 **Agensi implementation:** edris099/AI-Subtitle-Agent  
-**Status:** Foundation prototype; end-to-end transcription in Agensi is not implemented or verified yet.  
+**Status:** Local video-to-SRT/VTT pipeline implemented in the development branch; execution inside Agensi remains unverified.  
 **Principle:** maximum practical quality with zero paid development costs.
 
 ## Product goal
@@ -24,9 +24,9 @@ The current prototype contains supporting components:
 - translation batch preparation/application with stable cue IDs and source fingerprints;
 - glossary and timing-integrity audits;
 - one primary Anime-Subtitle Skill plus five supporting Skills, including an offline Agensi runtime capability probe;
-- four standalone scripts, a deterministic ZIP builder, SHA-256 manifest, and automated tests.
+- five standalone scripts, including a local video-to-SRT/VTT pipeline, a deterministic ZIP builder, SHA-256 manifest, and automated tests.
 
-**Critical gap:** the current package does not yet accept video, extract audio, or perform speech-to-text in Agensi. The runtime probe is diagnostic only; it is not the video transcription pipeline. The repository is therefore not yet the complete Agensi version of Anime-Subtitle and must not be marketed as a complete subtitle generator.
+**Current boundary:** the development branch now includes an independently written local pipeline for FFprobe inspection, FFmpeg audio chunk extraction, CPU/int8 Faster-Whisper transcription from an existing local CTranslate2 model, overlap reconciliation, and SRT/VTT plus a JSON report. It never installs packages or downloads model weights. This code has passed local mock-based tests, but has not been executed in Agensi; runtime permissions, model availability, accuracy, resource limits, and file delivery remain unverified. The repository is not yet the complete Agensi product.
 
 ## Relationship to the original project
 
