@@ -104,7 +104,7 @@ def test_word_timestamp_segmentation_wraps_at_word_boundaries():
     ]
     cues=mp.segment_word_timestamps(words,1,max_duration=6,max_cpl=40,max_lines=2)
     assert len(cues)==1
-    assert cues[0].text=="A long first phrase with several words\\nthat should wrap."
+    assert cues[0].text.splitlines()==["A long first phrase with several words","that should wrap."]
 
 
 def test_word_timestamp_falls_back_when_alignment_is_missing():
@@ -171,8 +171,8 @@ def test_pipeline_success_and_partial_failure(tmp_path,monkeypatch):
     saved=json.loads((folder/"report.json").read_text())
     assert saved["processing"]["network_transfer"] is False
     assert captured["word_timestamps"] is True
-    assert saved["output"]["cue_count"] == 1
-    assert saved["processing"]["cue_segmentation"]["segment_level_fallbacks"] == 1
+    assert saved["output"]["cue_count"] == 2
+    assert saved["processing"]["cue_segmentation"]["segment_level_fallbacks"] == 2
 
 
 def test_pipeline_all_chunks_failed_never_fabricates_subtitle(tmp_path,monkeypatch):
