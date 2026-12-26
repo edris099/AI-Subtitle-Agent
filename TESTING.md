@@ -23,18 +23,19 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 - Offline Agensi runtime probe: module discovery without package imports, subprocess invocation with shell disabled, timeout handling, temp-directory checks, media path access and one-call ffprobe metadata parsing, privacy/cost flags, and JSON CLI output.
 - Package builder validation of all Skill frontmatter, unique names, required package files, per-script size limits, ZIP paths/CRC, SHA-256 manifest, and output replacement behavior.
 
-## Latest verified CI baseline (before primary Skill addition)
+## Latest verified CI
 
-GitHub Actions run 51994237827 completed successfully on Python 3.11, 3.12 and 3.13. All three jobs completed compileall, unit tests, and package validation successfully. Each job reported **40 passed**.
+GitHub Actions run 51995182480 completed successfully on commit `5ef19ff30213887c28faac04411c6ab290ba311d` across Python 3.11, 3.12 and 3.13. All three jobs completed compilation, unit tests and package validation. Each job reported **40 passed**.
 
 The Python 3.13 package build reported:
-- 5 supporting Skills and 4 standalone scripts;
-- 11 ZIP entries including MANIFEST.sha256;
-- 28,851 bytes total;
-- all four scripts below Agensi's 20 KB target;
-- ZIP CRC check passed.
+- 6 Skills: one primary Anime-Subtitle orchestrator and five supporting Skills;
+- 4 standalone scripts;
+- 12 ZIP entries including `MANIFEST.sha256`;
+- 32,495 bytes total;
+- script sizes: 14,743; 17,333; 10,394; and 8,339 bytes (all below 20 KB);
+- ZIP CRC passed, and all 11 manifest SHA-256 entries were independently verified.
 
-The artifact upload succeeded on Python 3.13 and was skipped on 3.11/3.12 by workflow conditions. CI validates the current supporting scripts and package structure only; it is not an Agensi live-agent or transcription-accuracy test.
+CI validates the scripts, package structure and deterministic ZIP only. It does not prove that the target Agensi agent can execute the probe, process video, transcribe accurately, or deliver subtitle files.
 
 ## Not covered yet
 
@@ -51,7 +52,3 @@ See AGENSI_CAPABILITY_MATRIX.md for the documented/unknown capability split and 
 
 Report the exact interpreter/platform and commands executed. A local pass does not imply Agensi approval or full release readiness.
 
-
-## Primary Skill packaging change
-
-The primary user-facing entry point is `skills/anime-subtitle/SKILL.md`. The package builder discovers Skill files automatically; its automated assertions now require this primary Skill to be included. The CI result for this change is pending and must be checked before treating the package update as validated.
