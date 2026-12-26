@@ -24,9 +24,9 @@ The current prototype contains supporting components:
 - translation batch preparation/application with stable cue IDs and source fingerprints;
 - glossary and timing-integrity audits;
 - one primary Anime-Subtitle Skill plus five supporting Skills, including an offline Agensi runtime capability probe;
-- five standalone scripts, including a local video-to-SRT/VTT pipeline, a deterministic ZIP builder, SHA-256 manifest, and automated tests.
+- six standalone scripts, including the local video-to-SRT/VTT engine and an audio/visual preflight plus OCR module, a deterministic ZIP builder, SHA-256 manifest, and automated tests.
 
-**Current boundary:** the development branch now includes an independently written local pipeline for FFprobe inspection, FFmpeg audio chunk extraction, CPU/int8 Faster-Whisper transcription from an existing local CTranslate2 model, overlap reconciliation, and SRT/VTT plus a JSON report. It never installs packages or downloads model weights. This code has passed local mock-based tests, but has not been executed in Agensi; runtime permissions, model availability, accuracy, resource limits, and file delivery remain unverified. The repository is not yet the complete Agensi product.
+**Current boundary:** the development branch now includes an independently written local video-to-SRT/VTT pipeline plus a separate media-analysis stage for audio level/silence preflight, FFmpeg scene-change candidates, and optional bounded Tesseract OCR with installed-language checks. Sampled frames are deleted by default; retaining them requires `--keep-frames`. The analysis module passed unit tests and a local FFmpeg/Tesseract smoke test. These components do not perform diarization, music/effect classification, or character identification. They have not been executed in Agensi; runtime permissions, model availability, accuracy, resource limits, and file delivery remain unverified. The repository is not yet the complete Agensi product.
 
 ## Relationship to the original project
 

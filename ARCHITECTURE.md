@@ -30,6 +30,10 @@ These are distinct capabilities, not features that can be assumed to come from o
 
 The development branch contains `scripts/media_pipeline.py`: FFprobe inspection, FFmpeg extraction of bounded mono/16 kHz audio chunks, and transcription using an already-installed Faster-Whisper CTranslate2 model with CPU/int8 and offline-only loading. It writes timestamped SRT/VTT and a JSON report in a new output directory. Unit tests mock the media tools and model; actual inference and execution inside Agensi have not been verified. Runtime permissions and model/resource availability remain release gates.
 
+## Implemented local audio/visual analysis
+
+The development branch contains `scripts/media_analysis.py`, which performs FFprobe stream inspection, FFmpeg signal-level audio assessment (mean/peak volume and silence spans), FFmpeg scene-change candidate extraction, and optional Tesseract OCR over a bounded sample of frames. OCR language data must already be installed; available languages are checked before frame extraction. Temporary frames are removed by default, with explicit `--keep-frames` for timestamped visual review where the connected agent can inspect images. The module is locally unit-tested and has passed a real FFmpeg/Tesseract smoke test. It does not classify speech versus music/effects, perform diarization, recognize characters, or understand scene semantics; Agensi runtime execution remains unverified.
+
 ## Target workflow layers
 ### 1. Agent orchestration
 The primary Anime-Subtitle Skill interprets ordinary-language requests, checks media and runtime capabilities, obtains consent for optional downloads/external processing, selects the feasible path, manages the workflow, and reports progress, uncertainty, warnings, failures, and output files.

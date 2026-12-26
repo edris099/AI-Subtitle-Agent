@@ -38,3 +38,12 @@ Run only after the actual agent preflight has verified local file access, subpro
     python scripts/media_pipeline.py --input "/exact/selected/episode.mp4" --output-dir "/selected/output" --model-dir "/exact/local/faster-whisper-ct2" --format srt
 
 The output directory must already exist. The model directory must already exist and contain `config.json`, `model.bin`, and `tokenizer.json`; Faster-Whisper must already be installed. The script forces CPU/int8 and `local_files_only=True`, extracts bounded 5-minute mono/16 kHz chunks with 3-second overlap, detects language per chunk unless overridden, and writes to a new `anime-subtitle-*` directory. It creates a subtitle only when actual timed segments exist and writes a processing report. Exit code 0 means success, 3 partial output, and 2 blocked/failed. No package/model downloads, network transfer, paid service, or source overwrite is permitted. Diarization, OCR, sound-event analysis, translation and visual synchronization are outside this stage.
+
+
+## media_analysis.py
+
+Run after the agent preflight verifies local file access, FFmpeg/FFprobe and output-directory access:
+
+    python scripts/media_analysis.py --input "/exact/selected/episode.mp4" --output-dir "/selected/output"
+
+This always performs signal-level audio volume/silence assessment and FFmpeg scene-change candidate extraction (bounded to 30 minutes by default). For optional OCR, add `--ocr --ocr-languages eng+jpn`; only language packs already installed in Tesseract are accepted. Missing language data is reported as unavailable; nothing is downloaded. Use `--keep-frames` only when the connected agent can inspect the retained, timestamp-indexed images. Without that flag frames are deleted after OCR. The result is `media-analysis.json` in a new unique output directory. OCR results are raw text candidates and may include burned-in dialogue subtitles; do not automatically merge them into dialogue. This script does not perform diarization, music/effect classification, character recognition or semantic scene analysis.

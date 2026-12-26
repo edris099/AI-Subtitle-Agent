@@ -19,7 +19,8 @@ class PackageBuilderTests(unittest.TestCase):
         self.assertIn("implemented locally, not Agensi-verified", primary)
         self.assertIn("Do not upload media", primary)
         self.assertIn("scripts/media_pipeline.py", report["script_sizes"])
-        self.assertEqual(len(report["script_sizes"]), 5)
+        self.assertIn("scripts/media_analysis.py", report["script_sizes"])
+        self.assertEqual(len(report["script_sizes"]), 6)
         self.assertTrue(all(size < pack.MAX_SCRIPT_BYTES for size in report["script_sizes"].values()))
 
     def test_frontmatter_rejects_missing_description(self):
@@ -43,6 +44,7 @@ class PackageBuilderTests(unittest.TestCase):
                 self.assertIn("scripts/subtitle_qc.py", names)
                 self.assertIn("scripts/agensi_runtime_probe.py", names)
                 self.assertIn("scripts/media_pipeline.py", names)
+                self.assertIn("scripts/media_analysis.py", names)
                 self.assertIn("skills/agensi-runtime-probe/SKILL.md", names)
                 self.assertIn("skills/anime-subtitle/SKILL.md", names)
                 self.assertIn("skills/subtitle-localization/SKILL.md", names)

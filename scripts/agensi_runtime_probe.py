@@ -26,6 +26,13 @@ MODULES = (
     "PIL",
     "pytesseract",
     "onnxruntime",
+    "pyannote.audio",
+    "speechbrain",
+    "whisperx",
+    "torchaudio",
+    "transformers",
+    "easyocr",
+    "paddleocr",
 )
 COMMANDS = ("ffmpeg", "ffprobe", "whisper-cli", "yt-dlp", "tesseract")
 VERSION_TIMEOUT_SECONDS = 8

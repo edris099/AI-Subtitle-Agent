@@ -1,3 +1,11 @@
+## 2026-12-26 — Offline audio/visual analysis and OCR stage
+
+- Added standalone `scripts/media_analysis.py` for FFprobe media inspection, FFmpeg audio-level and silence statistics, scene-change candidate timestamps, and optional sampled-frame Tesseract OCR.
+- OCR checks installed language data (for example `eng+jpn+fas`) and never downloads it. Frames are removed after OCR by default; `--keep-frames` explicitly retains timestamp-indexed samples for a runtime that can inspect them.
+- Added limits on analysis duration, frame count, scene candidates, command timeouts, output size and local-file protocol; subprocess execution is shell-free and the source media is never modified.
+- Added 14 focused regression tests. Local integration smoke test with real FFmpeg and Tesseract detected audio/video streams, produced audio statistics and scene candidates, and extracted the test overlay `HELLO WORLD`; source media remained intact.
+- Not implemented by this stage: speaker diarization, speech/music/effect separation, semantic scene understanding, visible-character identification, and voice-to-character matching. Agensi execution remains unverified.
+
 ## 2026-12-26 — Local video-to-subtitle pipeline foundation
 
 - Added standalone `scripts/media_pipeline.py`: local FFprobe inspection, FFmpeg mono/16 kHz audio chunk extraction, overlap-aware chunk handling, and Faster-Whisper CPU/int8 transcription from an existing local CTranslate2 model.

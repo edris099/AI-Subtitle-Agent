@@ -61,7 +61,11 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Add human-review flags for uncertain speech, names, songs, overlapping speakers, and low-confidence segments.
 - [ ] Provide repeatable project reports and safe batch processing.
 - [ ] Add cautious character-to-voice association only when contextual evidence supports it.
-- [ ] Add video-frame access, OCR for relevant on-screen text, and visual synchronization only after Agensi frame-processing feasibility is proven.
+- [x] Implement local FFmpeg scene-change candidate sampling and optional Tesseract OCR over bounded video-frame samples; check language packs and never auto-download them.
+- [x] Add signal-level audio preflight for mean/peak volume and silence regions; do not claim music/speech/effect classification from these statistics.
+- [ ] Verify the media-analysis script, frame access, OCR languages, and generated-report delivery in a real Agensi agent.
+- [ ] Add semantic visual-text classification and visual synchronization only when the agent can inspect retained sampled frames.
+- [ ] Implement speaker diarization, music/effect classification and speech/music separation only through existing, demonstrably available local models/tools.
 - [ ] Add story-context-aware localization without inventing unavailable plot facts.
 - [ ] Preserve series-level names, terminology, character, and style continuity across episodes using explicit project state.
 - [ ] Add configurable subtitle style profiles and readability controls.

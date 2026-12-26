@@ -20,6 +20,7 @@ SCRIPT_PATHS = (
     "scripts/subtitle_glossary.py",
     "scripts/agensi_runtime_probe.py",
     "scripts/media_pipeline.py",
+    "scripts/media_analysis.py",
 )
 REQUIRED_ROOT_FILES = ("README.md",)
 SKILL_ROOT = "skills"

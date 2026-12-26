@@ -21,6 +21,14 @@ class RuntimeProbeTests(unittest.TestCase):
         with patch.object(probe.importlib.util, "find_spec", side_effect=ValueError):
             self.assertFalse(probe.module_available("broken_module"))
 
+    def test_optional_diarization_and_ocr_engines_are_discovered_without_importing(self):
+        expected = {"pyannote.audio", "speechbrain", "whisperx", "torchaudio",
+                    "transformers", "easyocr", "paddleocr"}
+        self.assertTrue(expected.issubset(set(probe.MODULES)))
+        with patch.object(probe.importlib.util, "find_spec", return_value=None) as find_spec:
+            self.assertFalse(probe.module_available("pyannote.audio"))
+        find_spec.assert_called_once_with("pyannote.audio")
+
     def test_run_command_uses_argument_array_without_shell(self):
         fake = subprocess.CompletedProcess(args=["python"], returncode=0,
                                             stdout="probe-ok\n", stderr="")
