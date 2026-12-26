@@ -23,12 +23,12 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 - Offline Agensi runtime probe: module discovery without package imports, subprocess invocation with shell disabled, timeout handling, temp-directory checks, media path access and one-call ffprobe metadata parsing, privacy/cost flags, and JSON CLI output.
 - Package builder validation of all Skill frontmatter, unique names, required package files, per-script size limits, ZIP paths/CRC, SHA-256 manifest, and output replacement behavior.
 
-## Latest verified CI
+## Latest verified CI baseline (before primary Skill addition)
 
 GitHub Actions run 51994237827 completed successfully on Python 3.11, 3.12 and 3.13. All three jobs completed compileall, unit tests, and package validation successfully. Each job reported **40 passed**.
 
 The Python 3.13 package build reported:
-- 5 Skills and 4 standalone scripts;
+- 6 Skills (one primary orchestrator plus five supporting Skills) and 4 standalone scripts;
 - 11 ZIP entries including MANIFEST.sha256;
 - 28,851 bytes total;
 - all four scripts below Agensi's 20 KB target;
@@ -50,3 +50,8 @@ The artifact upload succeeded on Python 3.13 and was skipped on 3.11/3.12 by wor
 See AGENSI_CAPABILITY_MATRIX.md for the documented/unknown capability split and the live-agent probe required before implementing the media pipeline.
 
 Report the exact interpreter/platform and commands executed. A local pass does not imply Agensi approval or full release readiness.
+
+
+## Primary Skill packaging change
+
+The primary user-facing entry point is `skills/anime-subtitle/SKILL.md`. The package builder discovers Skill files automatically; its automated assertions now require this primary Skill to be included. The CI result for this change is pending and must be checked before treating the package update as validated.
