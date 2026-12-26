@@ -52,3 +52,14 @@ See AGENSI_CAPABILITY_MATRIX.md for the documented/unknown capability split and 
 
 Report the exact interpreter/platform and commands executed. A local pass does not imply Agensi approval or full release readiness.
 
+
+
+## Local media pipeline test coverage
+
+- FFprobe audio stream selection and no-audio failure.
+- Symbolic-link rejection for input/output/model paths; subprocess calls are shell-free and timeout-bounded.
+- Offline model asset checks and CPU/int8 `local_files_only` constructor arguments.
+- Chunk range/overlap validation, timestamp rebasing/clamping, exact-text overlap reconciliation, SRT/VTT rendering, and no-overwrite output.
+- Success, partial and failed chunk outcomes; failed transcription never creates a fabricated subtitle.
+
+The pipeline's FFmpeg and Faster-Whisper integration is mocked in unit tests. Real model inference and Agensi execution remain unverified.
