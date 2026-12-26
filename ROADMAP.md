@@ -84,3 +84,13 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 
 ## Release gate
 A phase is not complete because files or Skill instructions exist. It is complete only when acceptance criteria are implemented, tested, reviewed, and documented. “Implemented locally” is not “verified in Agensi.” The release's defining acceptance test is: a user gives the Agensi agent an anime/video file and receives a timestamped subtitle file plus an honest QA report, with all prerequisites, consent, and limitations handled correctly.
+
+## Additional approved scope
+- [x] Record owner approval for 38 additional capabilities; bilingual subtitle output and SDH subtitle output are explicitly excluded.
+- [ ] Convert the approved additions into testable acceptance criteria and feasibility states.
+- [ ] Evaluate character/relationship continuity, figurative-language and vocal-event interpretation, off-screen and overlapping dialogue, and cross-episode project context using existing Agensi models/tools only.
+- [ ] Evaluate audio preflight, noise reduction, music/effect separation, scene changes, visible-character evidence, and animated-text OCR only where runtime media/frame access permits.
+- [ ] Evaluate ASS export, dubbing-script preparation, intelligent segmentation, collision prevention, Persian/RTL rendering, and styling preservation.
+- [ ] Evaluate project glossary/character records, supported project memory, translation comparison, targeted reprocessing, interruption recovery, batch processing, and user preference profiles.
+- [ ] Evaluate multi-engine comparison, genuine per-cue confidence, omission detection, visual sync review, preview/editing, hard-subtitle rendering, and embedded subtitle tracks.
+- [ ] Ensure every stage uses existing permitted Agensi capabilities; do not build/train a model, introduce paid services, or claim unsupported functionality.
