@@ -29,3 +29,11 @@ jobs:
         run: python -m pytest -q
       - name: Build and verify Agensi skill pack
         run: python tools/build_skill_pack.py --output "$RUNNER_TEMP/subtitlecraft-suite.zip"
+      - name: Upload validated Agensi pack
+        if: matrix.python-version == '3.13'
+        uses: actions/upload-artifact@v7
+        with:
+          name: subtitlecraft-agensi-pack
+          path: ${{ runner.temp }}/subtitlecraft-suite.zip
+          if-no-files-found: error
+          retention-days: 7
