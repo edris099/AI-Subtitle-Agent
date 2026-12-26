@@ -1,30 +1,37 @@
 # Roadmap
 
-Status labels: **Planned** · **In progress** · **Implemented** · **Verified**
+Status labels: **Planned** · **In progress** · **Implemented locally** · **Verified in CI / Agensi**
 
 ## Phase 0 — Foundation
 - [x] Confirm repository separation and target marketplace.
 - [x] Record zero-paid-cost and quality principles.
 - [x] Research current Agensi packaging and security constraints.
 - [x] Identify direct marketplace competitors and product differentiation.
-- [ ] Complete initial architecture review and freeze MVP acceptance criteria.
+- [x] Establish project context, architecture, security and decision documents.
 
 ## Phase 1 — Core subtitle engine
-- [ ] Implement a self-contained SRT/WebVTT parser and writer.
-- [ ] Preserve Unicode text, cue ordering, and supported WebVTT metadata.
-- [ ] Validate timestamps, malformed cues, duplicate cues, overlaps, empty text, and sequence integrity.
-- [ ] Implement deterministic timecode operations: offset, rate scale, clipping, and safe reindexing.
-- [ ] Add language-aware reading-speed and line-layout profiles; do not apply English limits blindly to every language.
-- [ ] Create machine-readable JSON and human-readable Markdown audit reports.
-- [ ] Add regression fixtures for malformed, mixed-encoding, large, and adversarial input files.
+- [x] Implement standalone SRT/WebVTT parsing and writing.
+- [x] Preserve supported WebVTT headers, cue identifiers/settings, and NOTE/STYLE/REGION blocks.
+- [x] Validate timestamps, malformed cues, empty cue text, and basic sequence integrity.
+- [x] Detect cue order, overlaps, duplicate IDs, and adjacent repeated text.
+- [x] Add optional line-count, CPL, and CPS checks without universal language defaults.
+- [x] Implement deterministic time offset and scaling operations.
+- [x] Implement SRT/WebVTT conversion with metadata-loss warnings.
+- [x] Add JSON audit reports and safe output path behavior.
+- [x] Add a local unit-test suite for core parser, audit, timing, and file-safety behavior.
+- [ ] Expand regression fixtures for malformed, mixed-encoding, large, and adversarial input files.
+- [ ] Execute the supported Python matrix in GitHub Actions and review all results.
 
 ## Phase 2 — Agent localization workflow
-- [ ] Design a stable cue-ID exchange format for translation batches.
-- [ ] Extract source cues with limited neighboring context for the agent.
-- [ ] Apply user-provided glossary, character names, terminology, tone, and locale guidance.
-- [ ] Re-import translated cues and reject missing, duplicate, reordered, or altered IDs.
-- [ ] Verify that timing and structural metadata remain unchanged unless the user requests edits.
-- [ ] Add a bilingual review report for untranslated text, glossary mismatches, placeholders, and cue-count differences.
+- [x] Design a stable cue-ID exchange format for translation batches.
+- [x] Include limited neighboring context and project target-language metadata.
+- [x] Fingerprint the source file to reject stale translation responses.
+- [x] Reject missing, duplicate, extra, or empty translations.
+- [x] Preserve source timecodes and supported WebVTT metadata.
+- [x] Verify protected tags/placeholders remain intact.
+- [ ] Add project glossary file support and term-consistency reports.
+- [ ] Add language/locale style profiles and bilingual review findings.
+- [ ] Add batch-size stress tests and large-project behavior tests.
 
 ## Phase 3 — Safe repair and production workflows
 - [ ] Add dry-run repair plans before applying changes.
@@ -41,12 +48,13 @@ Status labels: **Planned** · **In progress** · **Implemented** · **Verified**
 - [ ] Benchmark model/device choices on representative hardware; do not promise a fixed speed or accuracy.
 
 ## Phase 5 — Agensi skill pack
-- [ ] Create focused SKILL.md files for localization, QA, timing/format, and optional transcription.
-- [ ] Keep each script self-contained; target less than 20 KB of logic per script.
-- [ ] Use only text/code files accepted by Agensi; no bundled binaries or dependency directories.
-- [ ] Validate frontmatter, archive structure, file count, ZIP size, dependency declarations, and security-sensitive patterns.
-- [ ] Test with a real compatible agent before submission.
-- [ ] Prepare accurate listing copy, usage examples, permission disclosures, and limitations.
+- [x] Create focused SKILL.md files for localization, QA, and timing/format.
+- [x] Keep each standalone script under Agensi's recommended 20 KB guideline.
+- [x] Use standard-library scripts; no bundled dependencies, binaries, or model weights.
+- [x] Document Agensi script execution and package constraints.
+- [ ] Validate the complete ZIP structure, frontmatter, file count, ZIP size, and security-sensitive patterns.
+- [ ] Test all three skills with a real compatible Agensi-connected agent.
+- [ ] Prepare final listing copy, usage examples, permission disclosures, and limitations.
 
 ## Phase 6 — Release readiness
 - [ ] Run unit, integration, round-trip, cross-platform, and security tests.
@@ -57,4 +65,4 @@ Status labels: **Planned** · **In progress** · **Implemented** · **Verified**
 
 ## Release gate
 
-A phase is not complete because its files exist. It is complete only when its acceptance criteria are implemented, tested, reviewed, and documented.
+A phase is not complete because its files exist. It is complete only when its acceptance criteria are implemented, tested, reviewed, and documented. “Implemented locally” is not the same as “verified by Agensi” or “verified in all supported Python versions.”

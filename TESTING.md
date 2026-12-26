@@ -1,0 +1,32 @@
+# Testing and Verification
+
+## Local baseline
+
+The project targets Python 3.11+ and has no third-party runtime dependencies. Tests use pytest.
+
+    python -m compileall -q scripts tests
+    python -m pip install pytest
+    python -m pytest -q
+
+## Current test coverage
+
+- Timestamp parsing and formatting, including short WebVTT timestamps.
+- SRT/WebVTT parsing, malformed timing, BOM, multiline cues, cue identifiers/settings, and WebVTT notes.
+- Structural audits for sequence anomalies, ordering, overlaps, empty cues, duplicate text, and optional CPL/CPS/line-count limits.
+- Warnings when converting WebVTT features that SRT cannot represent.
+- Shift CLI behavior and file safety (no in-place output and no silent overwrite).
+- Stable translation IDs, contextual batches, source fingerprints, exact cue coverage, duplicate/missing/extra translations, and CLI prepare/apply round trips.
+- Preservation of timing and WebVTT metadata during translation.
+- Rejection of changed protected tags and placeholders.
+
+## Not covered yet
+
+- Comparative semantic translation accuracy.
+- Full Unicode grapheme segmentation and rendered pixel widths.
+- Every WebVTT edge case and all nonstandard SRT dialects.
+- High-volume stress tests, fuzzing, and exhaustive malicious-input behavior.
+- Windows/macOS execution and the GitHub Python 3.11/3.12 CI matrix.
+- Agensi production execution and marketplace security review.
+- Synchronization accuracy against the actual audio/video.
+
+Report the exact interpreter/platform and commands executed. A local pass does not imply Agensi approval or full release readiness.
