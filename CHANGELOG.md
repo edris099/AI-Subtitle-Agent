@@ -1,3 +1,11 @@
+## 2026-12-26 — Offline Agensi runtime capability probe
+
+- Added an offline, read-only diagnostic Skill and standalone Python script to report local Python, subprocess, temporary write, FFmpeg/FFprobe, ASR-package discovery, and optional explicitly selected media metadata.
+- Media inspection restricts FFprobe to the local file protocol; the probe does not use network, install packages, download model weights, upload media, invoke paid Agensi tools, read environment-variable values, or modify source media.
+- Added 10 automated tests covering command safety, media metadata, missing paths, temporary write handling, privacy flags and JSON output; expanded the package to five Skills and four scripts.
+- Verification: GitHub Actions run 51994237827 passed **40 tests** and package validation on Python 3.11, 3.12 and 3.13. The 11-entry ZIP measured 28,851 bytes and passed CRC validation.
+- Not verified: execution of this diagnostic inside a real Agensi-connected agent.
+
 ## 2026-12-26 — Agensi runtime capability probe
 
 - Added an offline, read-only diagnostic Skill and standalone Python script to report local Python, subprocess, temporary write, FFmpeg/FFprobe, ASR-package discovery, and optional explicitly selected media metadata.
