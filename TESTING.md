@@ -22,7 +22,14 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 - Glossary schema validation, target-language mismatch, required-term checks, whole-word matching, cue-count checks, and exact timecode preservation.
 - Package builder validation of all Skill frontmatter, unique names, required package files, per-script size limits, ZIP paths/CRC, SHA-256 manifest, and output replacement behavior.
 
-The current suite has 30 tests. GitHub Actions run 51988700816 completed successfully on Ubuntu 24.04 with Python 3.11, 3.12, and 3.13; every job reported 30 passed, compileall succeeded, and the ZIP build/CRC check succeeded. Each job created a 9-file package (README, four SKILL.md files, three scripts, and MANIFEST.sha256) measuring 23,896 bytes.
+## Latest verified CI
+
+GitHub Actions run 51993032678 completed successfully on the current documentation head (commit b437debb07ebf72470811c72543147d97737aaba). The Python 3.11, 3.12 and 3.13 jobs all completed the following steps successfully:
+- compile scripts, tests and tools;
+- run unit tests;
+- build and verify the Agensi Skill pack.
+
+The build-artifact upload step succeeded on Python 3.13 and was skipped on 3.11/3.12 by workflow conditions. This CI validates the current supporting scripts, tests and package structure only.
 
 ## Not covered yet
 
@@ -32,6 +39,9 @@ The current suite has 30 tests. GitHub Actions run 51988700816 completed success
 - High-volume stress tests, fuzzing, and exhaustive malicious-input behavior.
 - Windows/macOS execution; CI currently targets Ubuntu 24.04 with Python 3.11, 3.12, and 3.13.
 - Agensi production execution and marketplace security review.
-- Synchronization accuracy against the actual audio/video.
+- Video/audio ingestion, speech recognition accuracy, speaker diarization, OCR, sound-event classification, or synchronization against the actual audio/video.
+- Output-file delivery, command permissions, file size, memory, or time limits in a real Agensi-connected agent.
+
+See AGENSI_CAPABILITY_MATRIX.md for the documented/unknown capability split and the live-agent probe required before implementing the media pipeline.
 
 Report the exact interpreter/platform and commands executed. A local pass does not imply Agensi approval or full release readiness.
