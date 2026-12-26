@@ -50,3 +50,7 @@ No Agensi end-to-end execution or marketplace approval has been verified. No sal
 
 ## Additional approved scope
 The owner has approved 38 additional capabilities beyond the initial 16; bilingual subtitle output and SDH subtitle output are explicitly excluded. The expanded scope is recorded in `PRODUCT_REQUIREMENTS.md`. The Skill will orchestrate existing Agensi models and tools; this project does not build or train an AI model. All additions remain planned until Agensi runtime support and end-to-end behavior are verified. No paid services, hidden media transfers, or unsupported feature claims are permitted.
+
+
+## Agensi runtime findings
+See [AGENSI_CAPABILITY_MATRIX.md](AGENSI_CAPABILITY_MATRIX.md) for the public-documentation review and live-agent verification checklist. Agensi delivers Skill instructions and text files to the connected agent; scripts execute in that agent's temporary session. Local media processing therefore depends on the specific agent having verified file, Python, and subprocess access. The zero-cost baseline is local-first and must not invoke paid Agensi tools. No Agensi-connected end-to-end video test has been completed yet.
