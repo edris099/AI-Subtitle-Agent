@@ -32,11 +32,7 @@ Run this diagnostic before attempting video-to-subtitle processing when runtime 
 
 ## Step 1 — Run the base diagnostic
 
-Fetch `scripts/agensi_runtime_probe.py` from the Skill pack and run the supplied temporary script unchanged:
-
-```text
-python "<EXACT_TEMPORARY_SCRIPT_PATH>"
-```
+Fetch the exact `scripts/agensi_runtime_probe.py` file from the Skill pack. Use Agensi's normal script-execution flow: the connected agent writes the fetched file unchanged to a temporary file, executes it, and removes it afterward. Invoke Python on that temporary file using the agent's documented execution mechanism; do not treat an illustrative path placeholder as a literal command or invent a persistent package path.
 
 If the agent's script runner requires a different invocation, use only its documented Python invocation. Do not create a replacement script if Python execution is blocked.
 
