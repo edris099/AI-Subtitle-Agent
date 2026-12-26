@@ -79,6 +79,44 @@ def test_cues_rebase_clamp_and_ignore_invalid():
     assert mp.cues_from(segments,chunk,60)==[mp.Cue(22,24,"hi",2)]
 
 
+def test_word_timestamp_segmentation_preserves_model_times_and_sentence_boundaries():
+    chunk=mp.Chunk(2,10,20)
+    segment=SimpleNamespace(words=[
+        SimpleNamespace(start=0.0,end=0.25,word="This "),
+        SimpleNamespace(start=0.25,end=0.45,word="is "),
+        SimpleNamespace(start=0.45,end=0.9,word="one."),
+        SimpleNamespace(start=1.5,end=1.9,word="Next "),
+        SimpleNamespace(start=1.9,end=2.4,word="line."),
+    ])
+    cues,stats=mp.cues_from_word_timestamps([segment],chunk,60)
+    assert cues==[
+        mp.Cue(10.0,10.9,"This is one.",2),
+        mp.Cue(11.5,12.4,"Next line.",2),
+    ]
+    assert stats=={"word_timed_segments":1,"segment_level_fallbacks":0}
+
+
+def test_word_timestamp_segmentation_wraps_at_word_boundaries():
+    words=[
+        mp.TimedWord(0.0,0.2,"A long first phrase "),
+        mp.TimedWord(0.2,0.4,"with several words "),
+        mp.TimedWord(0.4,0.6,"that should wrap."),
+    ]
+    cues=mp.segment_word_timestamps(words,1,max_duration=6,max_cpl=22,max_lines=2)
+    assert len(cues)==1
+    assert cues[0].text=="A long first phrase\\nwith several words that should wrap."
+
+
+def test_word_timestamp_falls_back_when_alignment_is_missing():
+    chunk=mp.Chunk(1,0,10)
+    segment=SimpleNamespace(start=1,end=2,text="Fallback text",words=[
+        SimpleNamespace(start=0.0,end=None,word="Fallback ")
+    ])
+    cues,stats=mp.cues_from_word_timestamps([segment],chunk,10)
+    assert cues==[mp.Cue(1,2,"Fallback text",1)]
+    assert stats=={"word_timed_segments":0,"segment_level_fallbacks":1}
+
+
 def test_reconcile_removes_only_matching_overlap():
     chunks=[mp.Chunk(1,0,10),mp.Chunk(2,8,18)]
     cues=[mp.Cue(8.5,9.5,"Hello!",1),mp.Cue(8.55,9.55,"hello",2),mp.Cue(8.6,9.6,"different",2)]

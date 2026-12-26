@@ -26,6 +26,12 @@ class Cue:
     text: str
     chunk: int
 
+@dataclass(frozen=True)
+class TimedWord:
+    start: float
+    end: float
+    text: str
+
 class PipelineError(RuntimeError):
     pass
 
@@ -130,6 +136,117 @@ def cues_from(segments: Any, chunk: Chunk, duration: float) -> list[Cue]:
         if b>a: result.append(Cue(a,b,text,chunk.index))
     return result
 
+def word_tokens(segment: Any, chunk: Chunk, duration: float) -> list[TimedWord] | None:
+    raw = getattr(segment, "words", None)
+    if raw is None:
+        return None
+    try:
+        values = list(raw)
+    except TypeError:
+        return None
+    if not values:
+        return None
+    words = []
+    for item in values:
+        try:
+            start, end = float(item.start), float(item.end)
+            token = item.word
+        except (AttributeError, TypeError, ValueError):
+            return None
+        if not isinstance(token, str) or not token.strip() or not math.isfinite(start) or not math.isfinite(end) or end <= start:
+            return None
+        start = max(chunk.start, min(chunk.end, chunk.start + start))
+        end = max(chunk.start, min(chunk.end, chunk.start + end, duration))
+        if end <= start:
+            return None
+        words.append(TimedWord(start, end, token))
+    return words
+
+
+def _word_text(words: list[TimedWord], max_cpl: int | None) -> str:
+    if max_cpl is None:
+        return "".join(item.text for item in words).strip()
+    lines = []
+    current = ""
+    for item in words:
+        token = item.text
+        candidate = current + token
+        if current and len(candidate.strip()) > max_cpl:
+            lines.append(current.rstrip())
+            current = token.strip()
+        else:
+            current = candidate if current else token.strip()
+    if current.strip():
+        lines.append(current.rstrip())
+    return "\\n".join(lines)
+
+
+def _sentence_end(token: str) -> bool:
+    return re.search(r"""[.!?。！？…][\\\"'’”»）)\\]}}]*$""", token.strip()) is not None
+
+
+def _fits_word_group(words: list[TimedWord], max_duration: float, max_cpl: int,
+                     max_lines: int, max_cps: float | None) -> bool:
+    duration = words[-1].end - words[0].start
+    if duration > max_duration:
+        return False
+    rendered = _word_text(words, max_cpl)
+    lines = rendered.splitlines() or [rendered]
+    if len(lines) > max_lines:
+        return False
+    visible_chars = len(re.sub(r"\\s", "", rendered))
+    return max_cps is None or duration <= 0 or visible_chars / duration <= max_cps
+
+
+def segment_word_timestamps(words: list[TimedWord], chunk_index: int, *,
+                            max_duration: float = 6.0, max_cpl: int = 42,
+                            max_lines: int = 2, max_cps: float | None = None,
+                            max_gap: float = 0.8) -> list[Cue]:
+    if not words:
+        return []
+    ordered = sorted(words, key=lambda item: (item.start, item.end))
+    cues = []
+    current: list[TimedWord] = []
+
+    def emit() -> None:
+        if current:
+            text = _word_text(current, max_cpl)
+            if text:
+                cues.append(Cue(current[0].start, current[-1].end, text, chunk_index))
+
+    for word in ordered:
+        if current:
+            gap = word.start - current[-1].end
+            boundary = gap > max_gap or _sentence_end(current[-1].text)
+            if boundary or not _fits_word_group(current + [word], max_duration, max_cpl, max_lines, max_cps):
+                emit()
+                current = []
+        current.append(word)
+    emit()
+    return cues
+
+
+def cues_from_word_timestamps(segments: Any, chunk: Chunk, duration: float, *,
+                              max_duration: float = 6.0, max_cpl: int = 42,
+                              max_lines: int = 2, max_cps: float | None = None,
+                              max_gap: float = 0.8) -> tuple[list[Cue], dict[str, int]]:
+    cues = []
+    word_timed_segments = 0
+    segment_level_fallbacks = 0
+    for segment in segments:
+        words = word_tokens(segment, chunk, duration)
+        if words is None:
+            segment_level_fallbacks += 1
+            cues.extend(cues_from([segment], chunk, duration))
+        else:
+            word_timed_segments += 1
+            cues.extend(segment_word_timestamps(
+                words, chunk.index, max_duration=max_duration, max_cpl=max_cpl,
+                max_lines=max_lines, max_cps=max_cps, max_gap=max_gap))
+    return cues, {"word_timed_segments": word_timed_segments,
+                  "segment_level_fallbacks": segment_level_fallbacks}
+
+
 def normalize(text: str) -> str:
     value=unicodedata.normalize("NFKC",text).casefold()
     return " ".join("".join(c for c in value if c.isalnum() or c.isspace()).split())
@@ -178,16 +295,42 @@ def run(args: argparse.Namespace) -> dict[str,Any]:
     media=probe(source,ffprobe)
     if media.duration>args.max_duration: raise PipelineError("Media exceeds configured maximum duration.")
     chunks=chunks_for(media.duration,args.chunk_seconds,args.overlap_seconds)
+    max_cue_duration = getattr(args, "max_cue_duration", 6.0)
+    max_cpl = getattr(args, "max_cpl", 42)
+    max_lines = getattr(args, "max_lines", 2)
+    max_cps = getattr(args, "max_cps", None)
+    max_word_gap = getattr(args, "max_word_gap", 0.8)
+    word_timestamps = getattr(args, "word_timestamps", True)
+    if not math.isfinite(max_cue_duration) or not 0.5 <= max_cue_duration <= 15:
+        raise PipelineError("Maximum cue duration must be 0.5–15 seconds.")
+    if not isinstance(max_cpl, int) or isinstance(max_cpl, bool) or not 10 <= max_cpl <= 100:
+        raise PipelineError("Maximum characters per line must be 10–100.")
+    if not isinstance(max_lines, int) or isinstance(max_lines, bool) or not 1 <= max_lines <= 3:
+        raise PipelineError("Maximum cue lines must be 1–3.")
+    if max_cps is not None and (not math.isfinite(max_cps) or not 1 <= max_cps <= 60):
+        raise PipelineError("Maximum reading speed must be 1–60 characters per second.")
+    if not math.isfinite(max_word_gap) or not 0 <= max_word_gap <= 3:
+        raise PipelineError("Maximum inter-word gap must be 0–3 seconds.")
     model=load_model(args.model_dir,args.cpu_threads)
     try: work=Path(tempfile.mkdtemp(prefix="anime-subtitle-",dir=str(out)))
     except OSError as exc: raise PipelineError("Could not create output workspace.") from exc
     all_cues=[]; languages=[]; failures=[]
+    segmentation_stats={"word_timed_segments":0,"segment_level_fallbacks":0}
     for chunk in chunks:
         audio=work/f"audio-{chunk.index:04}.wav"
         try:
             extract(ffmpeg,source,media.audio_index,chunk,audio,args.ffmpeg_timeout)
             segments,info=model.transcribe(str(audio),language=args.language,beam_size=args.beam_size,
-                condition_on_previous_text=False,vad_filter=True)
+                condition_on_previous_text=False,vad_filter=True,word_timestamps=word_timestamps)
+            if word_timestamps:
+                chunk_cues, stats = cues_from_word_timestamps(
+                    segments, chunk, media.duration, max_duration=max_cue_duration,
+                    max_cpl=max_cpl, max_lines=max_lines, max_cps=max_cps, max_gap=max_word_gap)
+                all_cues.extend(chunk_cues)
+                for key, value in stats.items(): segmentation_stats[key] += value
+            else:
+                all_cues.extend(cues_from(segments,chunk,media.duration))
+                segmentation_stats["segment_level_fallbacks"] += 1
             record={"chunk":chunk.index}; language=getattr(info,"language",None)
             if isinstance(language,str) and language: record["language"]=language
             prob=getattr(info,"language_probability",None)
@@ -205,6 +348,9 @@ def run(args: argparse.Namespace) -> dict[str,Any]:
       "processing":{"engine":"faster-whisper","model":Path(args.model_dir).name,"device":"cpu","compute_type":"int8",
         "language_override":args.language,"chunk_count":len(chunks),"completed_chunks":len(chunks)-len(failures),
         "failed_chunks":failures,"boundary_duplicates_removed":removed,"languages_by_chunk":languages,
+        "word_timestamps_requested":word_timestamps,"cue_segmentation":segmentation_stats,
+        "segmentation_limits":{"max_cue_duration_seconds":max_cue_duration,"max_characters_per_line":max_cpl,
+          "max_lines":max_lines,"max_characters_per_second":max_cps,"max_inter_word_gap_seconds":max_word_gap},
         "network_transfer":False,"package_installation":False,"model_download":False},
       "output":{"format":args.format,"cue_count":len(final)},
       "limitations":["Engine confidence is not proof of transcript correctness.",
@@ -231,6 +377,13 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--ffmpeg-timeout",type=float,default=900)
     p.add_argument("--cpu-threads",type=int,default=max(1,min(4,os.cpu_count() or 1)))
     p.add_argument("--beam-size",type=int,default=5)
+    p.add_argument("--word-timestamps",action=argparse.BooleanOptionalAction,default=True,
+        help="Use genuine model word times for cue segmentation (fallback to segment times when absent).")
+    p.add_argument("--max-cue-duration",type=float,default=6.0)
+    p.add_argument("--max-cpl",type=int,default=42,help="Generic baseline; select a locale-specific value when known.")
+    p.add_argument("--max-lines",type=int,default=2)
+    p.add_argument("--max-cps",type=float,default=None,help="Optional locale-specific reading-speed limit.")
+    p.add_argument("--max-word-gap",type=float,default=0.8)
     return p
 
 def main(argv: Sequence[str]|None=None) -> int:
