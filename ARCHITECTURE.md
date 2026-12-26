@@ -63,3 +63,7 @@ The detailed status matrix and source links are maintained in AGENSI_CAPABILITY_
 **Zero-cost baseline:** local processing only, in a command-capable agent after a live preflight probe. Agensi's hosted tools are paid per use and must not be required or invoked by this project's baseline. Media must not be uploaded to hosted providers. The connected agent's existing model performs orchestration and language reasoning; this project does not build/train an AI model.
 
 A public Agensi marketplace Skill, Video Transcriber, documents a local FFmpeg + Whisper workflow, which is useful evidence that a local path exists for at least one command-capable setup. It is not proof of compatibility for our target agent and its code must not be copied. A real-agent probe remains mandatory before implementation claims.
+
+
+## Runtime diagnostic gate
+Before selecting an audio-transcription implementation, use the supporting Anime-Subtitle Runtime Capability Probe Skill. Its standalone script checks the local OS/Python, child-process availability, temporary-file write access, FFmpeg/FFprobe discovery and selected package metadata. An explicitly selected media path can be inspected with FFprobe for container and stream metadata. It does not install or download dependencies, inspect model caches, upload media, or prove transcription/output-delivery support. The probe must be run in the actual connected agent; CI tests of the script are not a substitute.
