@@ -22,6 +22,6 @@
 - Final public product/pack name and marketplace listing title.
 - Exact MVP thresholds and language-specific QA defaults.
 - Whether ASS/SSA should be part of a paid follow-up release.
-- Whether local transcription belongs in the first pack or a separate optional skill.
+- How to expose and enable the local transcription route in the target Agensi agent, after the deferred live-runtime probe confirms its actual capabilities.
 - Public repository license, once source ownership and release intent are confirmed.
 - Initial listing price, after a buyer-journey test and comparison refresh.
