@@ -1,3 +1,10 @@
+## 2026-12-26 — Agensi runtime capability probe
+
+- Added an offline, read-only diagnostic Skill and standalone Python script to report local Python, subprocess, temporary write, FFmpeg/FFprobe, ASR-package discovery, and optional explicitly selected media metadata.
+- The diagnostic does not use the network, install dependencies, download model weights, upload media, invoke paid Agensi tools, read environment-variable values, or modify source media.
+- Added automated tests for command safety, media metadata, missing paths, temporary write handling, privacy flags, and package inclusion.
+- The live check has not yet been run in a real Agensi-connected agent.
+
 # Changelog
 
 All entries describe changes that have been committed and inspected. Test status is stated explicitly.
