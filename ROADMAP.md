@@ -94,3 +94,13 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Evaluate project glossary/character records, supported project memory, translation comparison, targeted reprocessing, interruption recovery, batch processing, and user preference profiles.
 - [ ] Evaluate multi-engine comparison, genuine per-cue confidence, omission detection, visual sync review, preview/editing, hard-subtitle rendering, and embedded subtitle tracks.
 - [ ] Ensure every stage uses existing permitted Agensi capabilities; do not build/train a model, introduce paid services, or claim unsupported functionality.
+
+
+## Phase 0A — Agensi runtime evidence and live probe
+- [x] Review current public documentation for Skill loading, script execution, package rules, media tools, file limits, and tool billing.
+- [x] Record findings and source URLs in AGENSI_CAPABILITY_MATRIX.md.
+- [x] Confirm the published local Video Transcriber Skill is evidence of a local FFmpeg/Whisper workflow in at least one command-capable setup, not a universal runtime guarantee.
+- [x] Establish the baseline architecture: local-first, zero paid Agensi tools, no hidden media transfer, and no new model training.
+- [ ] Select the actual target Agensi-connected command-capable agent for live probing.
+- [ ] Verify file access, Python, subprocess permissions, FFmpeg/FFprobe, ASR prerequisites, output delivery, and runtime limits using a small user-approved sample.
+- [ ] Do not implement media ingestion/ASR until the live probe determines which capabilities actually work.
