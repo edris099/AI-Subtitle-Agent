@@ -15,13 +15,18 @@ A user should be able to request this as one coherent job. The primary Skill mus
 
 ## Approved product scope
 
-The owner has approved the initial 16 capabilities plus 38 additional approved capabilities documented in [`PRODUCT_REQUIREMENTS.md`](PRODUCT_REQUIREMENTS.md), including multilingual detection, diarization, cautious character/voice association, sound-event handling, OCR, context-aware localization, terminology continuity, story context, audio/video synchronization, iterative correction, uncertainty review, style profiles, multi-episode processing, output controls, and detailed reports. These are requirements for future implementation, not claims about current functionality. Every capability must pass Agensi feasibility and privacy gates.
+The owner approved the initial 16 capabilities plus 38 additional capabilities documented in [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md). Bilingual subtitle output and SDH subtitles are explicitly excluded. These capabilities are requirements for future implementation, not claims about current functionality. Every capability must pass Agensi feasibility, privacy, cost, and quality gates.
 
 ## What exists today
 
-The current prototype contains 
+The current prototype contains supporting components:
+- SRT/WebVTT parsing, serialization, conversion, timing operations, and structural QA;
+- translation batch preparation/application with stable cue IDs and source fingerprints;
+- glossary and timing-integrity audits;
+- five supporting Skill instructions, including an offline Agensi runtime capability probe;
+- four standalone scripts, a deterministic ZIP builder, SHA-256 manifest, and automated tests.
 
-**Critical gap:** the current package does not yet accept video, extract audio, or perform speech-to-text in Agensi. It is therefore not yet the Agensi version of the original Anime-Subtitle and must not be marketed as a complete subtitle generator.
+**Critical gap:** the current package does not yet accept video, extract audio, or perform speech-to-text in Agensi. The runtime probe is diagnostic only; it is not the video transcription pipeline. The repository is therefore not yet the complete Agensi version of Anime-Subtitle and must not be marketed as a complete subtitle generator.
 
 ## Relationship to the original project
 
@@ -35,22 +40,23 @@ Agensi's actual support for video/audio attachments, filesystem access, subproce
 
 - No packages or model weights are installed/downloaded without explicit user consent.
 - No media is uploaded to an external service without clear disclosure and consent.
-- An optional online engine must disclose provider, privacy, and possible cost implications.
+- No paid Agensi tools or paid hosted services are part of the zero-cost baseline.
 - Never claim offline transcription or end-to-end support until a real compatible Agensi agent test proves it.
 
 ## Development and validation
 
-Project documents: PROJECT_CONTEXT.md (mission and working agreement), ROADMAP.md (implementation sequence), ARCHITECTURE.md, AGENSI_PACKAGING.md, SECURITY.md, TESTING.md, DECISIONS.md, and CHANGELOG.md.
+Project documents: PROJECT_CONTEXT.md, PRODUCT_REQUIREMENTS.md, ROADMAP.md, ARCHITECTURE.md, AGENSI_CAPABILITY_MATRIX.md, AGENSI_PACKAGING.md, SECURITY.md, TESTING.md, DECISIONS.md, COMPETITIVE_ANALYSIS.md, and CHANGELOG.md.
 
-The package builder validates Skill frontmatter, standalone script size, archive paths, SHA-256 manifest, ZIP integrity, and platform file-size limit. Existing CI validates the current prototype only; it does not prove that transcription works inside Agensi.
+The package builder validates Skill frontmatter, standalone script size, archive paths, SHA-256 manifest, ZIP integrity, and platform file-size limit. CI validates the current scripts and package structure; it does not prove that transcription works inside Agensi.
 
 ## Honest release status
 
-No Agensi end-to-end execution or marketplace approval has been verified. No sales, ranking, or income are guaranteed. The current unit tests do not prove speech-recognition accuracy, media compatibility, audio synchronization, or real-agent behavior.
+No Agensi end-to-end video-to-subtitle execution or marketplace approval has been verified. No sales, ranking, or income are guaranteed. Unit tests do not prove speech-recognition accuracy, media compatibility, audio synchronization, or real-agent behavior.
 
 ## Additional approved scope
-The owner has approved 38 additional capabilities beyond the initial 16; bilingual subtitle output and SDH subtitle output are explicitly excluded. The expanded scope is recorded in `PRODUCT_REQUIREMENTS.md`. The Skill will orchestrate existing Agensi models and tools; this project does not build or train an AI model. All additions remain planned until Agensi runtime support and end-to-end behavior are verified. No paid services, hidden media transfers, or unsupported feature claims are permitted.
 
+The owner approved 38 additional capabilities beyond the initial 16. The two excluded suggestions remain excluded. The Skill orchestrates existing Agensi models and tools; this project does not build or train an AI model.
 
 ## Agensi runtime findings
-See [AGENSI_CAPABILITY_MATRIX.md](AGENSI_CAPABILITY_MATRIX.md) for the public-documentation review and live-agent verification checklist. Agensi delivers Skill instructions and text files to the connected agent; scripts execute in that agent's temporary session. Local media processing therefore depends on the specific agent having verified file, Python, and subprocess access. The zero-cost baseline is local-first and must not invoke paid Agensi tools. No Agensi-connected end-to-end video test has been completed yet.
+
+See [AGENSI_CAPABILITY_MATRIX.md](AGENSI_CAPABILITY_MATRIX.md) for the public-documentation review and live-agent verification checklist. The new [Runtime Capability Probe](skills/agensi-runtime-probe/SKILL.md) reports local Python, subprocess, FFmpeg/FFprobe, selected package availability, and optional explicitly selected media metadata without installing, downloading, uploading, or altering source media. It has not yet been executed inside a real Agensi-connected agent.
