@@ -2,7 +2,7 @@
 
 - Added `skills/anime-subtitle/SKILL.md` as the single user-facing entry point for video-to-subtitle requests, with capability preflight, local/native processing gates, consent boundaries, QA and delivery reporting.
 - The Skill explicitly states that the current package still lacks a verified Agensi video-ingestion, audio-extraction and speech-to-text pipeline; it must stop rather than invent subtitles when no supported route exists.
-- Updated package tests to require the primary Skill. CI validation for this commit is pending.
+- Updated package tests to require the primary Skill. GitHub Actions run 51995182480 passed all 40 tests on Python 3.11, 3.12 and 3.13; the 12-entry, 32,495-byte ZIP passed CRC and manifest checks.
 
 ## 2026-12-26 — Offline Agensi runtime capability probe
 
