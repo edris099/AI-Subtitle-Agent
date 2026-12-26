@@ -13,6 +13,10 @@ The defining workflow is: accept an anime/video file; inspect media and extract 
 
 A user should be able to request this as one coherent job. The primary Skill must orchestrate the workflow; the user should not need to manually combine several unrelated utility Skills.
 
+## Approved product scope
+
+The owner has approved all 16 expanded capabilities documented in [`PRODUCT_REQUIREMENTS.md`](PRODUCT_REQUIREMENTS.md), including multilingual detection, diarization, cautious character/voice association, sound-event handling, OCR, context-aware localization, terminology continuity, story context, audio/video synchronization, iterative correction, uncertainty review, style profiles, multi-episode processing, output controls, and detailed reports. These are requirements for future implementation, not claims about current functionality. Every capability must pass Agensi feasibility and privacy gates.
+
 ## What exists today
 
 The current prototype contains useful **supporting components**: SRT/WebVTT parsing, serialization, conversion, timing operations, and structural QA; translation batch preparation/application with stable cue IDs and source fingerprints; glossary and timing-integrity audits; four supporting Skill instructions; a deterministic ZIP builder, SHA-256 manifest, and automated tests.
