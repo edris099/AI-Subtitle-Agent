@@ -63,7 +63,17 @@ Proceed only when the connected agent can demonstrate one of these routes:
 
 Do not treat FFmpeg availability, package discovery, or a model's general language ability as proof of speech transcription. Do not choose an online fallback automatically. If neither route is demonstrably available, stop and provide the precise capability gap and the safest next step.
 
-### 4. Transcribe and reconcile
+The repository now includes `scripts/media_pipeline.py` for the local route. Use it only when the agent has verified the exact input path, an existing user-selected output directory, FFmpeg/FFprobe, the Faster-Whisper package, and an exact local CTranslate2 model directory containing `config.json`, `model.bin`, and `tokenizer.json`. Do not guess missing paths. The script loads the model with CPU/int8 and `local_files_only=True`; it will not install or download anything. If any prerequisite is missing, stop before invoking it.
+
+### 4. Run the implemented local media pipeline
+
+When the local prerequisites above are verified, fetch the exact shared file `scripts/media_pipeline.py` and execute it unchanged using Agensi's documented standalone script runner. Supply only exact paths the user selected or the agent explicitly exposes: `--input`, `--output-dir`, and `--model-dir`; choose `--format srt` or `--format vtt`, and add `--language` only when requested. The output directory must already exist.
+
+The script inspects streams, extracts 5-minute mono/16 kHz audio chunks with overlap, transcribes on CPU/int8, rebases timestamps, reconciles only exact-text high-overlap duplicates, and creates a new output directory containing a subtitle (only when real timed segments exist) and `report.json`. It returns success, partial, blocked, or failed status. Deliver only files actually created and accessible to the agent. A partial result must be labelled partial; a failed run must not be represented as a successful subtitle.
+
+If any prerequisite is unavailable, do not call the script and do not install/download anything. Use a permitted native agent route only when that route itself has demonstrated timestamped media transcription.
+
+### 5. Transcribe, review and reconcile
 
 When a valid route is available:
 
@@ -101,4 +111,6 @@ Use **not tested** when evidence is unavailable. Separate engine confidence from
 
 ## Current implementation boundary
 
-The repository's current prototype contains subtitle parsing/conversion, timing and structural QA, localization-batch integrity, glossary auditing, packaging, and the runtime probe. It does **not yet contain a verified end-to-end video ingestion, audio extraction, or speech-to-text pipeline for Agensi**. The preflight script is diagnostic only. Unless the connected agent itself exposes a verified, permitted media-transcription capability, this Skill must stop after the preflight and report that the core pipeline is not yet available. Do not present this prototype as a complete subtitle generator.
+The development branch contains a standalone local media pipeline for FFprobe inspection, FFmpeg audio chunk extraction, local Faster-Whisper CPU/int8 transcription, timestamp reconciliation, and SRT/VTT output with a JSON report. The loader requires existing local model files and offline-only loading; it performs no installs or downloads. The pipeline has local mock-based unit tests, but no real FFmpeg/model inference or real Agensi execution has been verified. Therefore it is **implemented locally, not Agensi-verified**. Do not claim it works in a connected agent until a controlled live-agent test proves file access, subprocess permission, tool/model availability, resource fit, inference, and file delivery.
+
+The current stage does not implement diarization, character identification, OCR, sound-event classification, translation, visual synchronization, or the remaining approved capabilities. These remain separate planned stages. Do not present the prototype as a complete subtitle generator.
