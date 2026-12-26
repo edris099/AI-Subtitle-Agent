@@ -72,6 +72,9 @@ class RuntimeProbeTests(unittest.TestCase):
         self.assertEqual([x["type"] for x in result["metadata_probe"]["streams"]],
                          ["video", "audio"])
         run.assert_called_once()
+        args = run.call_args.args[0]
+        self.assertIn("-protocol_whitelist", args)
+        self.assertEqual(args[args.index("-protocol_whitelist") + 1], "file")
         self.assertNotIn(temp, json.dumps(result))
 
     def test_media_metadata_is_not_attempted_without_ffprobe_or_subprocess(self):
