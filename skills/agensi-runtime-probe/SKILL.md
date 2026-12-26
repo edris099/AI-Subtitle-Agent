@@ -35,7 +35,7 @@ Run this diagnostic before attempting video-to-subtitle processing when runtime 
 Fetch `scripts/agensi_runtime_probe.py` from the Skill pack and run the supplied temporary script unchanged:
 
 ```text
-python agensi_runtime_probe.py
+python "<EXACT_TEMPORARY_SCRIPT_PATH>"
 ```
 
 If the agent's script runner requires a different invocation, use only its documented Python invocation. Do not create a replacement script if Python execution is blocked.
@@ -55,7 +55,7 @@ A missing executable or package is a finding, not permission to install it.
 Only after the user explicitly selects a small local sample and confirms that the agent may inspect its path, run:
 
 ```text
-python agensi_runtime_probe.py --media "EXACT_USER_SELECTED_PATH"
+python "<EXACT_TEMPORARY_SCRIPT_PATH>" --media "EXACT_USER_SELECTED_PATH"
 ```
 
 This checks that the exact file is readable and, if FFprobe and subprocess execution are available, asks FFprobe for container, duration and stream metadata. It does not extract audio, decode the whole video, transcribe, upload, or copy the media.
