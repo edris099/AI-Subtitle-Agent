@@ -1,15 +1,16 @@
-# Roadmap
+# Roadmap — Anime-Subtitle for Agensi
 
 Status labels: **Planned** · **In progress** · **Implemented locally** · **Verified in CI / Agensi**
 
-## Phase 0 — Foundation
-- [x] Confirm repository separation and target marketplace.
-- [x] Record zero-paid-cost and quality principles.
-- [x] Research current Agensi packaging and security constraints.
-- [x] Identify direct marketplace competitors and product differentiation.
-- [x] Establish project context, architecture, security and decision documents.
+## Phase 0 — Correct product direction and feasibility
+- [x] Keep the Windows desktop repository separate and unchanged.
+- [x] Identify the original product's actual workflow and engine capabilities from its README and architecture.
+- [x] Correct this repository's mission: build the Agensi-native version of Anime-Subtitle, not a generic subtitle utility pack.
+- [ ] Verify Agensi runtime capabilities with a real connected agent: media attachments, file access, script execution, subprocesses, installed packages, output-file delivery, time/memory/file limits.
+- [ ] Record an explicit capability matrix and select a technically honest transcription architecture.
+- [ ] Confirm source-code licensing before copying any original implementation. Until then, use documented behavior as requirements and implement independently.
 
-## Phase 1 — Core subtitle engine
+## Phase 1 — Preserve and harden reusable subtitle foundations
 - [x] Implement standalone SRT/WebVTT parsing and writing.
 - [x] Preserve supported WebVTT headers, cue identifiers/settings, and NOTE/STYLE/REGION blocks.
 - [x] Validate timestamps, malformed cues, empty cue text, and basic sequence integrity.
@@ -18,53 +19,52 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Implement deterministic time offset and scaling operations.
 - [x] Implement SRT/WebVTT conversion with metadata-loss warnings.
 - [x] Add JSON audit reports and safe output path behavior.
-- [x] Add a local unit-test suite for core parser, audit, timing, and file-safety behavior.
-- [ ] Expand regression fixtures for malformed, mixed-encoding, large, and adversarial input files.
-- [x] Execute the supported Python matrix in GitHub Actions and review all results for the core prototype.
+- [x] Design stable cue-ID translation batches, source fingerprints, stale-response rejection, protected-token checks, and timing preservation.
+- [x] Add glossary and timing-integrity audits.
+- [ ] Expand regression fixtures for malformed, mixed-encoding, large, and adversarial inputs.
+- [ ] Add language/locale style profiles, bilingual review, and batch stress tests.
+- [ ] Keep these modules as supporting stages in the full video-to-subtitle workflow, not as the product's sole purpose.
 
-## Phase 2 — Agent localization workflow
-- [x] Design a stable cue-ID exchange format for translation batches.
-- [x] Include limited neighboring context and project target-language metadata.
-- [x] Fingerprint the source file to reject stale translation responses.
-- [x] Reject missing, duplicate, extra, or empty translations.
-- [x] Preserve source timecodes and supported WebVTT metadata.
-- [x] Verify protected tags/placeholders remain intact.
-- [x] Add a standalone glossary schema and deterministic term-consistency/timing-integrity audit.
-- [ ] Add language/locale style profiles and bilingual review findings.
-- [ ] Add batch-size stress tests and large-project behavior tests.
+## Phase 2 — End-to-end video/audio ingestion for Agensi
+- [ ] Define the Agensi media input/output contract and supported formats/size limits.
+- [ ] Implement safe media inspection and audio extraction only using capabilities verified in Phase 0.
+- [ ] Probe FFmpeg/FFprobe availability without installing or downloading anything.
+- [ ] Add bounded audio chunking with overlap, cleanup rules, cancellation/timeouts where supported, and partial-failure reports.
+- [ ] Preserve originals and never overwrite source files by default.
+- [ ] Test malformed media, missing codecs/tools, oversized inputs, path edge cases, and interrupted jobs.
 
-## Phase 3 — Safe repair and production workflows
-- [ ] Add dry-run repair plans before applying changes.
-- [ ] Add batch folder workflows with explicit file selection and predictable output names.
-- [ ] Add project manifests and reproducible reports.
-- [ ] Add safe merge/split and duplicate-cue review.
-- [ ] Preserve the source file; never overwrite it by default.
+## Phase 3 — Speech-to-text engine (the core missing capability)
+- [ ] Establish whether Faster-Whisper/PyAV can run in the actual Agensi script environment; do not infer this from ordinary Python CI.
+- [ ] Prefer a zero-paid-cost local/offline transcription engine when technically supported.
+- [ ] Require explicit consent before installing packages or downloading model weights; do not bundle binaries or model weights.
+- [ ] Define a clearly disclosed optional online transcription path only if necessary and permitted; never silently upload media or imply it is free/private.
+- [ ] Produce timestamped segments with language and uncertainty/diagnostic metadata.
+- [ ] Test representative Japanese, English, Persian, and multilingual anime audio; automated tests do not prove semantic accuracy.
+- [ ] Benchmark realistic file sizes, duration, memory, timeouts, and chunk-boundary behavior.
 
-## Phase 4 — Optional local transcription
-- [ ] Probe FFmpeg/FFprobe and Faster-Whisper prerequisites without installing anything.
-- [ ] Support local transcription only when prerequisites are present or explicitly approved.
-- [ ] Require explicit consent before downloading model weights.
-- [ ] Generate SRT/VTT and carry transcription uncertainty into the QA report.
-- [ ] Benchmark model/device choices on representative hardware; do not promise a fixed speed or accuracy.
+## Phase 4 — Subtitle generation and localization workflow
+- [ ] Reconcile overlapping chunk results without losing or duplicating dialogue.
+- [ ] Generate valid SRT and WebVTT files from transcription results.
+- [ ] Offer translation/localization through the agent model with cue identity and timecodes preserved.
+- [ ] Apply project glossary, character names, honorifics, style guide, punctuation, and line-length/readability rules.
+- [ ] Add human-review flags for uncertain speech, names, songs, overlapping speakers, and low-confidence segments.
+- [ ] Provide repeatable project reports and safe batch processing.
 
-## Phase 5 — Agensi skill pack
-- [x] Create focused SKILL.md files for localization, QA, glossary/timing-integrity audit, and timing/format.
-- [x] Keep each standalone script under Agensi's recommended 20 KB guideline.
-- [x] Use standard-library scripts; no bundled dependencies, binaries, or model weights.
-- [x] Document Agensi script execution and package constraints.
-- [x] Add a deterministic ZIP builder that validates required files/frontmatter, per-script size, paths, manifest, ZIP integrity, and the 50 MB limit.
-- [x] Verify the builder and expanded 30-test suite in GitHub Actions on Python 3.11, 3.12, and 3.13.
-- [ ] Test all four skills with a real compatible Agensi-connected agent.
-- [ ] Prepare final listing copy, usage examples, permission disclosures, and limitations.
+## Phase 5 — Unified Agensi Skill experience
+- [ ] Create one primary Anime-Subtitle Skill that orchestrates the complete workflow in ordinary language.
+- [ ] Keep supporting Skills/tools only where they materially improve the main job; avoid presenting a collection of utilities as the finished product.
+- [ ] Make capability detection, user consent, error recovery, and output delivery explicit.
+- [ ] Test the complete workflow with a real compatible Agensi-connected agent from video input to downloadable subtitle output.
+- [ ] Validate packaged scripts in the same standalone temporary-file execution mode Agensi uses.
 
-## Phase 6 — Release readiness
-- [x] Run the automated 30-test unit suite, compile checks, and package build across Python 3.11, 3.12, and 3.13 on Ubuntu 24.04.
-- [ ] Run broader integration, round-trip, cross-platform, and adversarial security tests.
-- [ ] Review all paths, subprocess calls, external URLs, environment-variable use, and file-write behavior.
-- [ ] Confirm every claimed feature exists and has tests.
-- [ ] Recheck current Agensi terms, packaging, pricing guidance, and competing listings.
-- [ ] Submit only after the package and listing have passed the internal release checklist.
+## Phase 6 — Quality, security, and release readiness
+- [x] Deterministic ZIP builder validates required files/frontmatter, script sizes, paths, manifest, ZIP integrity, and platform file-size limit.
+- [x] Existing 30-test prototype suite and Python 3.11/3.12/3.13 CI matrix were verified on the recorded commit; re-run after new changes.
+- [ ] Run integration, round-trip, cross-platform, adversarial, malformed-media, and large-file tests.
+- [ ] Review subprocess argument construction, path handling, external URLs, environment-variable use, credential handling, and file-write behavior.
+- [ ] Verify every product claim against implemented and tested behavior.
+- [ ] Recheck current Agensi terms, packaging, security rules, creator eligibility, and payout requirements.
+- [ ] Submit only after end-to-end agent testing and internal release gates pass.
 
 ## Release gate
-
-A phase is not complete because its files exist. It is complete only when its acceptance criteria are implemented, tested, reviewed, and documented. “Implemented locally” is not the same as “verified by Agensi” or “verified in all supported Python versions.”
+A phase is not complete because files or Skill instructions exist. It is complete only when acceptance criteria are implemented, tested, reviewed, and documented. “Implemented locally” is not “verified in Agensi.” The release's defining acceptance test is: a user gives the Agensi agent an anime/video file and receives a timestamped subtitle file plus an honest QA report, with all prerequisites, consent, and limitations handled correctly.
