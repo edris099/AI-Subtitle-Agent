@@ -1,0 +1,142 @@
+import json
+import subprocess
+from pathlib import Path
+from types import SimpleNamespace
+import pytest
+from scripts import media_pipeline as mp
+
+
+def test_probe_selects_audio_stream_and_restricts_protocol(monkeypatch,tmp_path):
+    media=tmp_path/"clip.mp4"; media.write_bytes(b"media")
+    payload={"format":{"duration":"12.5","format_name":"mp4"},
+             "streams":[{"index":0,"codec_type":"video"},{"index":2,"codec_type":"audio","codec_name":"aac"}]}
+    seen={}
+    def fake(args,timeout):
+        seen["args"]=args
+        return subprocess.CompletedProcess(args,0,json.dumps(payload),"")
+    monkeypatch.setattr(mp,"command",fake)
+    info=mp.probe(media,"ffprobe")
+    assert (info.duration,info.audio_index,info.audio_codec)==(12.5,2,"aac")
+    assert "-protocol_whitelist" in seen["args"] and "file" in seen["args"]
+
+
+def test_probe_rejects_missing_audio(monkeypatch,tmp_path):
+    media=tmp_path/"silent.mp4"; media.write_bytes(b"x")
+    payload={"format":{"duration":"3"},"streams":[{"index":0,"codec_type":"video"}]}
+    monkeypatch.setattr(mp,"command",lambda *a,**k:subprocess.CompletedProcess([],0,json.dumps(payload),""))
+    with pytest.raises(mp.PipelineError,match="no audio"):
+        mp.probe(media,"ffprobe")
+
+
+def test_local_paths_reject_symlinks(tmp_path):
+    file=tmp_path/"f"; file.write_text("x")
+    link=tmp_path/"link"; link.symlink_to(file)
+    with pytest.raises(mp.PipelineError,match="symbolic link"): mp.local_file(str(link),"input")
+    with pytest.raises(mp.PipelineError,match="symbolic link"): mp.local_dir(str(link),"output")
+
+
+def test_subprocess_is_shell_free_bounded_and_timeout_limited(monkeypatch):
+    captured={}
+    def fake(args,**kwargs):
+        captured.update(kwargs); return subprocess.CompletedProcess(args,0,"ok","")
+    monkeypatch.setattr(mp.subprocess,"run",fake)
+    assert mp.command(["ffmpeg","-i","file.mp4"],10).stdout=="ok"
+    assert captured["shell"] is False and captured["stdin"]==subprocess.DEVNULL
+    assert captured["timeout"]==10
+
+
+def test_chunking_has_overlap_and_rejects_invalid_values():
+    result=mp.chunks_for(610,300,3)
+    assert [(x.start,x.end) for x in result]==[(0,300),(297,597),(594,610)]
+    assert mp.chunks_for(20,300,3)[0].end==20
+    for args in [(float("nan"),300,3),(0,300,3),(60,30,30),(60,20,1)]:
+        with pytest.raises(mp.PipelineError): mp.chunks_for(*args)
+
+
+def test_model_requires_local_assets_before_import(tmp_path,monkeypatch):
+    model=tmp_path/"model"; model.mkdir()
+    for name in ("config.json","model.bin"): (model/name).write_bytes(b"x")
+    monkeypatch.setattr(mp.importlib,"import_module",lambda _:(_ for _ in ()).throw(AssertionError()))
+    with pytest.raises(mp.PipelineError,match="tokenizer.json"): mp.load_model(str(model),2)
+
+
+def test_model_forces_cpu_int8_and_offline(tmp_path,monkeypatch):
+    model=tmp_path/"model"; model.mkdir()
+    for name in ("config.json","model.bin","tokenizer.json"): (model/name).write_bytes(b"x")
+    called={}
+    class Fake:
+        def __init__(self,path,device="auto",compute_type="default",cpu_threads=0,num_workers=1,local_files_only=False):
+            called.update(device=device,compute_type=compute_type,cpu_threads=cpu_threads,
+                          num_workers=num_workers,local_files_only=local_files_only)
+    monkeypatch.setattr(mp.importlib,"import_module",lambda _:SimpleNamespace(WhisperModel=Fake))
+    mp.load_model(str(model),3)
+    assert called=={"device":"cpu","compute_type":"int8","cpu_threads":3,"num_workers":1,"local_files_only":True}
+
+
+def test_cues_rebase_clamp_and_ignore_invalid():
+    chunk=mp.Chunk(2,20,40)
+    segments=[SimpleNamespace(start=2,end=4,text=" hi "),SimpleNamespace(start=float("nan"),end=5,text="bad")]
+    assert mp.cues_from(segments,chunk,60)==[mp.Cue(22,24,"hi",2)]
+
+
+def test_reconcile_removes_only_matching_overlap():
+    chunks=[mp.Chunk(1,0,10),mp.Chunk(2,8,18)]
+    cues=[mp.Cue(8.5,9.5,"Hello!",1),mp.Cue(8.55,9.55,"hello",2),mp.Cue(8.6,9.6,"different",2)]
+    result,removed=mp.reconcile(cues,chunks)
+    assert removed==1 and len(result)==2
+
+
+def test_render_and_no_overwrite(tmp_path):
+    cues=[mp.Cue(1.25,2.5,"Hello",1)]
+    assert "00:00:01,250 --> 00:00:02,500" in mp.render(cues,"srt")
+    assert "00:00:01.250 --> 00:00:02.500" in mp.render(cues,"vtt")
+    target=tmp_path/"out.srt"; mp.write_new(target,mp.render(cues,"srt"))
+    with pytest.raises(mp.PipelineError,match="overwrite"): mp.write_new(target,"changed")
+
+
+def args_for(source,out,model,**extra):
+    values=dict(input=str(source),output_dir=str(out),model_dir=str(model),ffprobe="ffprobe",ffmpeg="ffmpeg",
+        format="srt",language=None,chunk_seconds=30.0,overlap_seconds=3.0,max_duration=3600,
+        ffmpeg_timeout=10.0,cpu_threads=2,beam_size=2)
+    values.update(extra); return SimpleNamespace(**values)
+
+
+def setup_files(tmp_path):
+    source=tmp_path/"video.mp4"; source.write_bytes(b"video")
+    out=tmp_path/"out"; out.mkdir()
+    model=tmp_path/"model"; model.mkdir()
+    for name in ("config.json","model.bin","tokenizer.json"): (model/name).write_bytes(b"x")
+    return source,out,model
+
+
+def test_pipeline_success_and_partial_failure(tmp_path,monkeypatch):
+    source,out,model=setup_files(tmp_path)
+    monkeypatch.setattr(mp,"executable",lambda value,name:name)
+    monkeypatch.setattr(mp,"probe",lambda *a:mp.Media(61,"mp4",1,"aac"))
+    engine=SimpleNamespace(transcribe=lambda *a,**k:([SimpleNamespace(start=1,end=2,text=" words")],
+        SimpleNamespace(language="en",language_probability=.9)))
+    monkeypatch.setattr(mp,"load_model",lambda *a:engine)
+    count={"n":0}
+    def fake_extract(*a):
+        count["n"]+=1
+        if count["n"]==2: raise mp.PipelineError("chunk failure")
+        a[4].write_bytes(b"0"*100)
+    monkeypatch.setattr(mp,"extract",fake_extract)
+    report=mp.run(args_for(source,out,model))
+    assert report["status"]=="partial"
+    folder=Path(report["output"]["directory"])
+    assert (folder/"subtitles.srt").exists() and (folder/"report.json").exists()
+    saved=json.loads((folder/"report.json").read_text())
+    assert saved["processing"]["network_transfer"] is False
+
+
+def test_pipeline_all_chunks_failed_never_fabricates_subtitle(tmp_path,monkeypatch):
+    source,out,model=setup_files(tmp_path)
+    monkeypatch.setattr(mp,"executable",lambda value,name:name)
+    monkeypatch.setattr(mp,"probe",lambda *a:mp.Media(20,"mp4",1,"aac"))
+    monkeypatch.setattr(mp,"load_model",lambda *a:SimpleNamespace())
+    monkeypatch.setattr(mp,"extract",lambda *a:(_ for _ in ()).throw(mp.PipelineError("failed")))
+    report=mp.run(args_for(source,out,model))
+    folder=Path(report["output"]["directory"])
+    assert report["status"]=="failed" and not (folder/"subtitles.srt").exists()
+    assert (folder/"report.json").exists()
