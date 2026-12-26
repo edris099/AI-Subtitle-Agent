@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
-MAX_SCRIPT_BYTES = 20 * 1024
+MAX_SCRIPT_BYTES = 20_000
 MAX_ARCHIVE_BYTES = 50 * 1024 * 1024
 SCRIPT_PATHS = (
     "scripts/subtitle_localize.py",
@@ -79,7 +79,7 @@ def validate_sources(root: Path = ROOT) -> dict:
         size = path.stat().st_size
         script_sizes[relative] = size
         if size >= MAX_SCRIPT_BYTES:
-            raise ValueError(f"{relative} is {size} bytes; Agensi's per-script target is below {MAX_SCRIPT_BYTES} bytes")
+            raise ValueError(f"{relative} is {size} bytes; Agensi's per-script limit is {MAX_SCRIPT_BYTES} bytes")
     if len(skills) < 2:
         raise ValueError("A multi-skill pack requires at least two SKILL.md files")
     return {

@@ -67,7 +67,7 @@ def command(args: Sequence[str], timeout: float, limit: int=2_000_000) -> subpro
     except FileNotFoundError as exc: raise PipelineError(f"{Path(args[0]).name} executable not found.") from exc
     except subprocess.TimeoutExpired as exc: raise PipelineError(f"{Path(args[0]).name} timed out.") from exc
     except OSError as exc: raise PipelineError(f"Could not start {Path(args[0]).name}.") from exc
-    if len((result.stdout or "").encode("utf-8"))>limit: raise PipelineError("Tool output exceeded metadata limit.")
+    if len((result.stdout or "").encode("utf-8"))>limit: raise PipelineError("Tool output too large.")
     if result.returncode:
         detail=re.sub(r"\s+"," ",result.stderr or "").strip()[:3000]
         raise PipelineError(f"{Path(args[0]).name} failed ({result.returncode}): {detail}")
@@ -84,13 +84,13 @@ def probe(path: Path, ffprobe: str) -> Media:
         index=int(audio["index"])
     except PipelineError: raise
     except (ValueError,TypeError,KeyError,StopIteration,json.JSONDecodeError) as exc:
-        raise PipelineError("FFprobe returned invalid metadata or the file has no audio stream.") from exc
+        raise PipelineError("Invalid media metadata or no audio.") from exc
     if not math.isfinite(duration) or duration<=0 or index<0: raise PipelineError("Invalid media duration or audio stream.")
     return Media(duration,str(data["format"].get("format_name","unknown")),index,str(audio.get("codec_name","unknown")))
 
 def chunks_for(duration: float, seconds: float, overlap: float) -> list[Chunk]:
-    if not math.isfinite(duration) or duration<=0: raise PipelineError("Media duration must be finite and positive.")
-    if not math.isfinite(seconds) or not 30<=seconds<=1800: raise PipelineError("Chunk length must be 30–1,800 seconds.")
+    if not math.isfinite(duration) or duration<=0: raise PipelineError("Invalid media duration.")
+    if not math.isfinite(seconds) or not 30<=seconds<=1800: raise PipelineError("Invalid chunk length.")
     if not math.isfinite(overlap) or not 0<=overlap<=30 or overlap>=seconds:
         raise PipelineError("Overlap must be 0–30 seconds and shorter than a chunk.")
     result=[]; start=0.0
@@ -114,7 +114,7 @@ def load_model(value: str, threads: int) -> Any:
         return cls(str(path),device="cpu",compute_type="int8",cpu_threads=threads,num_workers=1,local_files_only=True)
     except PipelineError: raise
     except (ImportError,AttributeError) as exc:
-        raise PipelineError("faster-whisper is not installed; no package will be installed.") from exc
+        raise PipelineError("faster-whisper unavailable; installation disabled.") from exc
     except Exception as exc: raise PipelineError(f"Local model could not be loaded ({type(exc).__name__}).") from exc
 
 def extract(ffmpeg: str, source: Path, stream: int, chunk: Chunk, output: Path, timeout: float) -> None:
@@ -279,10 +279,10 @@ def write_new(path: Path, content: str) -> None:
 
 def run(args: argparse.Namespace) -> dict[str,Any]:
     source=local_file(args.input,"Input media"); out=local_dir(args.output_dir,"Output directory")
-    if args.max_duration<=0 or args.max_duration>86400: raise PipelineError("Maximum duration must be 1 second–24 hours.")
+    if args.max_duration<=0 or args.max_duration>86400: raise PipelineError("Invalid maximum duration.")
     ffprobe,ffmpeg=executable(args.ffprobe,"ffprobe"),executable(args.ffmpeg,"ffmpeg")
     media=probe(source,ffprobe)
-    if media.duration>args.max_duration: raise PipelineError("Media exceeds configured maximum duration.")
+    if media.duration>args.max_duration: raise PipelineError("Media too long.")
     chunks=chunks_for(media.duration,args.chunk_seconds,args.overlap_seconds)
     max_cue_duration = getattr(args, "max_cue_duration", 6.0)
     max_cpl = getattr(args, "max_cpl", 42)
@@ -343,9 +343,9 @@ def run(args: argparse.Namespace) -> dict[str,Any]:
           "max_lines":max_lines,"max_characters_per_second":max_cps,"max_inter_word_gap_seconds":max_word_gap},
         "network_transfer":False,"package_installation":False,"model_download":False},
       "output":{"format":args.format,"cue_count":len(final)},
-      "limitations":["Engine confidence is not proof of transcript correctness.",
-        "Diarization, OCR, sound-event analysis, translation and visual sync are not in this stage.",
-        "Only exact-text, high-overlap chunk duplicates are reconciled."]}
+      "limitations":["Engine confidence is not verified correctness.",
+        "Diarization, OCR, translation and visual sync are separate stages.",
+        "Only exact-text chunk duplicates are reconciled."]}
     if final:
         name="subtitles.srt" if args.format=="srt" else "subtitles.vtt"
         write_new(work/name,render(final,args.format)); report["output"]["subtitle_file"]=name
@@ -354,21 +354,20 @@ def run(args: argparse.Namespace) -> dict[str,Any]:
     return report
 
 def parser() -> argparse.ArgumentParser:
-    p=argparse.ArgumentParser(description="Local video-to-SRT/VTT using existing tools and model files.")
-    p.add_argument("--input",required=True,help="Exact user-selected local video/audio file.")
-    p.add_argument("--output-dir",required=True,help="Existing user-selected output directory.")
-    p.add_argument("--model-dir",required=True,help="Existing local Faster-Whisper CTranslate2 model.")
+    p=argparse.ArgumentParser()
+    p.add_argument("--input",required=True)
+    p.add_argument("--output-dir",required=True)
+    p.add_argument("--model-dir",required=True)
     p.add_argument("--ffmpeg"); p.add_argument("--ffprobe")
     p.add_argument("--format",choices=("srt","vtt"),default="srt")
-    p.add_argument("--language",help="Optional language code; omit for per-chunk detection.")
+    p.add_argument("--language")
     p.add_argument("--chunk-seconds",type=float,default=300)
     p.add_argument("--overlap-seconds",type=float,default=3)
     p.add_argument("--max-duration",type=float,default=21600)
     p.add_argument("--ffmpeg-timeout",type=float,default=900)
     p.add_argument("--cpu-threads",type=int,default=max(1,min(4,os.cpu_count() or 1)))
     p.add_argument("--beam-size",type=int,default=5)
-    p.add_argument("--word-timestamps",action=argparse.BooleanOptionalAction,default=True,
-)
+    p.add_argument("--word-timestamps",action=argparse.BooleanOptionalAction,default=True)
     p.add_argument("--max-cue-duration",type=float,default=6.0)
     p.add_argument("--max-cpl",type=int,default=42)
     p.add_argument("--max-lines",type=int,default=2)
