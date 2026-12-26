@@ -18,6 +18,7 @@ SCRIPT_PATHS = (
     "scripts/subtitle_localize.py",
     "scripts/subtitle_qc.py",
     "scripts/subtitle_glossary.py",
+    "scripts/agensi_runtime_probe.py",
 )
 REQUIRED_ROOT_FILES = ("README.md",)
 SKILL_ROOT = "skills"
