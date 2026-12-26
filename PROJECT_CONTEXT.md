@@ -21,6 +21,10 @@ The primary job is not merely subtitle-file cleanup. It is to help a user turn a
 
 A user should be able to request the main job in ordinary language, not manually orchestrate unrelated utilities. The Skill should guide the agent through the workflow, select only capabilities actually available, explain missing prerequisites, and never pretend a stage succeeded when it did not.
 
+## Approved expanded product scope
+
+The owner has approved all capabilities in `PRODUCT_REQUIREMENTS.md`: automatic and multilingual language detection, speaker diarization, cautious character-to-voice association, music/effect handling, visual OCR, context-aware localization, terminology continuity, story context, audio/video synchronization, iterative correction, uncertainty review, style profiles, multi-episode batch continuity, output controls, and comprehensive reports. These are approved requirements, not implemented features. Their feasibility depends on verified Agensi capabilities and the zero-paid-cost/privacy constraints. See `PRODUCT_REQUIREMENTS.md` for detailed acceptance expectations.
+
 ## Functional parity with the original Anime-Subtitle
 The original repository currently documents and implements video-to-audio extraction through FFmpeg/FFprobe; overlapping audio chunking; offline Faster-Whisper transcription with model, language, CPU/CUDA, and compute-type choices; Cloudflare Workers AI Whisper as an optional online engine; segment normalization, overlap reconciliation, diagnostics, progress/cancellation hooks; SRT and WebVTT export; and a Windows GUI/CLI.
 The Agensi product must preserve the **core video-to-subtitle outcome**, not copy the Windows GUI. It should adapt the workflow to agent interaction and Agensi's real execution model. Feature parity must be measured stage by stage and documented; a feature is not complete merely because a Skill mentions it.
