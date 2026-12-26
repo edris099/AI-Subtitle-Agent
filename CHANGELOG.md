@@ -1,3 +1,11 @@
+## 2026-12-26 — Local video-to-subtitle pipeline foundation
+
+- Added standalone `scripts/media_pipeline.py`: local FFprobe inspection, FFmpeg mono/16 kHz audio chunk extraction, overlap-aware chunk handling, and Faster-Whisper CPU/int8 transcription from an existing local CTranslate2 model.
+- The loader requires local model assets and `local_files_only=True`; no dependency install, model download, online fallback, paid service, or media upload is performed.
+- Added SRT/WebVTT rendering, per-chunk language metadata, partial-failure reports, unique output workspaces, and no-overwrite file creation.
+- Added focused tests for local-file safety, shell-free subprocesses, model/offline gates, chunking, timestamps, reconciliation, and success/partial/failure output paths.
+- Local verification: pipeline tests and compilation passed. Real FFmpeg/Whisper inference and Agensi runtime execution are not yet verified.
+
 ## 2026-12-26 — Primary Anime-Subtitle workflow entry point
 
 - Added `skills/anime-subtitle/SKILL.md` as the single user-facing entry point for video-to-subtitle requests, with capability preflight, local/native processing gates, consent boundaries, QA and delivery reporting.
