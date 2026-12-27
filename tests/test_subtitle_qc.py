@@ -135,22 +135,22 @@ class FileSafetyTests(unittest.TestCase):
 
 
     def test_vtt_cue_ids_with_reserved_prefixes_are_not_metadata(self):
-        source = ("WEBVTT\\n\\nNOTEBOOK\\n00:00:00.000 --> 00:00:01.000\\nOne\\n\\n"
-                  "STYLEGUIDE\\n00:00:01.000 --> 00:00:02.000\\nTwo\\n\\n"
-                  "REGION_NAME\\n00:00:02.000 --> 00:00:03.000\\nThree")
+        source = ("WEBVTT\n\nNOTEBOOK\n00:00:00.000 --> 00:00:01.000\nOne\n\n"
+                  "STYLEGUIDE\n00:00:01.000 --> 00:00:02.000\nTwo\n\n"
+                  "REGION_NAME\n00:00:02.000 --> 00:00:03.000\nThree")
         doc = qc.parse_vtt(source)
         self.assertEqual([cue.identifier for cue in doc.cues],
                          ["NOTEBOOK", "STYLEGUIDE", "REGION_NAME"])
         rendered, _ = qc.serialize(doc, "vtt")
-        self.assertIn("NOTEBOOK\\n00:00:00.000", rendered)
+        self.assertIn("NOTEBOOK\n00:00:00.000", rendered)
 
     def test_srt_parser_enforces_cue_count_limit(self):
         old = qc.MAX_CUES
         qc.MAX_CUES = 1
         try:
             with self.assertRaisesRegex(ValueError, "cue safety limit"):
-                qc.parse_srt("1\\n00:00:00,000 --> 00:00:01,000\\nOne\\n\\n"
-                             "2\\n00:00:01,000 --> 00:00:02,000\\nTwo")
+                qc.parse_srt("1\n00:00:00,000 --> 00:00:01,000\nOne\n\n"
+                             "2\n00:00:01,000 --> 00:00:02,000\nTwo")
         finally:
             qc.MAX_CUES = old
 
