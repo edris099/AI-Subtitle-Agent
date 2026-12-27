@@ -157,7 +157,7 @@ def verify_manifest(archive: zipfile.ZipFile) -> int:
         if match is None:
             raise ValueError("ZIP SHA-256 manifest contains an invalid line")
         digest, name = match.groups()
-        if not _safe_archive_name(name) or name in expected:
+        if not _safe_archive_name(name) or name in expected or name not in names:
             raise ValueError(f"Unsafe or duplicate manifest path: {name}")
         info = archive.getinfo(name)
         if stat.S_IFMT(info.external_attr >> 16) == stat.S_IFLNK:
