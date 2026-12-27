@@ -1,3 +1,12 @@
+## 2026-12-27 — Deep review validation fixes
+
+- Rejected non-finite `--max-duration` values before media processing; added a regression test for NaN.
+- Made glossary QA fail on empty translated cues even when no required glossary term happens to occur in the corresponding source cue.
+- Tightened WebVTT signature validation across localization, glossary audit, structural QA, style inspection and collision repair. The parser now requires the exact `WEBVTT` header token (with only the permitted header whitespace/text form) and rejects malformed prefix strings.
+- Added regression coverage for all five WebVTT parser entry points, plus empty-translation and NaN-duration cases.
+- Final CI run `52125354789` passed on Python 3.11/3.12/3.13. The pack contains 6 Skills, 12 scripts and 20 ZIP entries; built archive 83,452 bytes. Artifact `17982107600` is 82,346 bytes (SHA-256 `e9bfba9b41a5e955978e42d0b876d94cb60bf8609388f4c100c7c2ef510f48f8`).
+- These checks do not substitute for real Faster-Whisper inference, human-labelled accuracy evaluation, or a live Agensi end-to-end test.
+
 ## 2026-12-27 — Per-cue word probability reporting (A32, partial local)
 
 - Extended the local Faster-Whisper pipeline to preserve native per-word `probability` values and report each cue's mean/min only when every word in that cue has a valid numeric probability in `[0,1]`.

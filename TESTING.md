@@ -38,15 +38,13 @@ A local integration smoke test generated a short synthetic MP4 with FFmpeg and r
 
 ## Latest verified CI
 
-GitHub Actions PR run **52121980613** passed on code/test commit `4eb993bb5f3cf9483f86d081f1b5a494c607efd1` across Python 3.11, 3.12 and 3.13. Every matrix job compiled the project, ran **174 tests plus 14 subtests**, and built/verified the package successfully.
+GitHub Actions run **52125354789** passed on `main` commit `d4da992c9729398339b286332a38f77593964890` across Python 3.11, 3.12 and 3.13. All three matrix jobs completed compilation, unit tests, and Agensi package validation successfully.
 
-The Python 3.13 package build reported:
-- 6 Skills, 12 standalone scripts and 20 ZIP entries;
-- 82,920 bytes for the built Skill ZIP;
-- script sizes: `subtitle_localize.py` 19,619; `subtitle_qc.py` 19,710; `subtitle_glossary.py` 15,411; `agensi_runtime_probe.py` 8,466; `media_pipeline.py` 19,989; `media_analysis.py` 18,046; `subtitle_collision.py` 19,292; `subtitle_style.py` 17,923; `subtitle_glossary_store.py` 11,452; `subtitle_character_store.py` 16,908; `subtitle_preferences.py` 9,824; `subtitle_engine_compare.py` 17,834. Every script remains below the 20,000-byte limit;
-- ZIP paths and CRCs passed; all archive entries matched the SHA-256 manifest.
+The package contains 6 Skills, 12 standalone scripts and 20 ZIP entries. The built Skill ZIP is **83,452 bytes**. Every script remains below the enforced 20,000-byte limit; `media_pipeline.py` is **19,980 bytes**. ZIP CRC/path checks passed and all 19 packaged files matched `MANIFEST.sha256`.
 
-The uploaded artifact is `subtitlecraft-agensi-pack` (ID **17981316750**, 81,810 bytes; uploaded SHA-256 `0411fe41b9ce6d0e0a9f18564408c82dddcb6c4dcc0447dd84cfec2b87fb6db7`). A32 unit tests exercise word-probability handling, but CI mocks Faster-Whisper; real inference, calibration against human-labelled speech, Agensi runtime compatibility and end-to-end file delivery remain unverified.
+The uploaded artifact is `subtitlecraft-agensi-pack` (ID **17982107600**, 82,346 bytes; SHA-256 `e9bfba9b41a5e955978e42d0b876d94cb60bf8609388f4c100c7c2ef510f48f8`; expires 2027-01-03). Regression coverage now includes non-finite media-duration rejection, empty translated-cue detection, and strict WebVTT header validation across the five subtitle parsers.
+
+CI still mocks Faster-Whisper and media tools. Real inference, confidence calibration against human-labelled speech, Agensi runtime compatibility, actual RTL player rendering and end-to-end file delivery remain unverified.
 
 ## Not covered yet
 
