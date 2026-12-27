@@ -53,8 +53,12 @@ class PreferenceProfileTests(unittest.TestCase):
         data = prefs.load_profile(Path(three["output"]))
         self.assertNotIn("ep-1", data["projects"])
         self.assertIn("ep-2", data["projects"])
+        self.assertEqual(data["revision"], 4)
         four = prefs.reset_profile(Path(three["output"]), self.root / "four.json")
-        self.assertEqual(prefs.load_profile(Path(four["output"])), prefs.initial_profile())
+        reset = prefs.load_profile(Path(four["output"]))
+        self.assertEqual(reset["defaults"], prefs.initial_profile()["defaults"])
+        self.assertEqual(reset["projects"], {})
+        self.assertEqual(reset["revision"], 5)
 
     def test_no_overwrite_input_alias_or_symlink(self):
         with self.assertRaisesRegex(ValueError, "different file"):
@@ -84,7 +88,7 @@ class PreferenceProfileTests(unittest.TestCase):
 
     def test_profile_validation_rejects_malformed_schema_and_project_overflow(self):
         broken = self.root / "broken.json"
-        broken.write_text(json.dumps({"schema": prefs.SCHEMA, "version": 1, "defaults": {}, "projects": {}}))
+        broken.write_text(json.dumps({"schema": prefs.SCHEMA, "version": 1, "revision": 1, "defaults": {}, "projects": {}}))
         with self.assertRaisesRegex(ValueError, "unknown keys or omit"):
             prefs.load_profile(broken)
         oversized = prefs.initial_profile()
