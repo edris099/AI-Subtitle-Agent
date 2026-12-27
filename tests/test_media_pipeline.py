@@ -197,3 +197,14 @@ def test_pipeline_all_chunks_failed_never_fabricates_subtitle(tmp_path,monkeypat
     folder=Path(report["output"]["directory"])
     assert report["status"]=="failed" and not (folder/"subtitles.srt").exists()
     assert (folder/"report.json").exists()
+
+
+def test_reconcile_finds_duplicate_after_more_than_eight_dense_cues():
+    chunks=[mp.Chunk(1,0,20),mp.Chunk(2,8,28)]
+    cues=[mp.Cue(8.0,10.0,"Anchor dialogue",1)]
+    cues.extend(mp.Cue(8.05+i*0.04,8.07+i*0.04,f"intervening {i}",1) for i in range(10))
+    cues.append(mp.Cue(8.5,10.5,"anchor dialogue",2))
+    result,removed=mp.reconcile(cues,chunks)
+    assert removed==1
+    assert sum(mp.normalize(cue.text)=="anchor dialogue" for cue in result)==1
+    assert any(cue.chunk==1 and cue.text=="Anchor dialogue" for cue in result)
