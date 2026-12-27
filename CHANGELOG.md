@@ -1,3 +1,10 @@
+## 2026-12-27 — Translation version comparison (A26)
+
+- Added a local `compare` command to the subtitle localization script for two SRT/WebVTT candidates against the source.
+- Reports literal cue-text differences, cue-count gaps, source-relative time deltas, labels and source/version SHA-256 fingerprints; expanded details and text previews are bounded.
+- Added regression coverage for different translations, missing/extra cues, timing tolerance, mixed SRT/WebVTT inputs, CLI report writing, overwrite protection and invalid arguments.
+- The script does not judge semantic accuracy or rank a winner; positional alignment can drift after inserted/deleted cues and requires contextual human review.
+
 ## 2026-12-27 — Capability ledger and consistency/security hardening
 
 - Added `CAPABILITY_STATUS.md` as the canonical status and acceptance ledger for all 16 core and 38 supplementary approved capabilities. It distinguishes partial local foundations, planned work, exclusions and Agensi verification gates.
