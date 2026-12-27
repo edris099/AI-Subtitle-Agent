@@ -21,6 +21,7 @@ SCRIPT_PATHS = (
     "scripts/agensi_runtime_probe.py",
     "scripts/media_pipeline.py",
     "scripts/media_analysis.py",
+    "scripts/subtitle_collision.py",
 )
 REQUIRED_ROOT_FILES = ("README.md",)
 SKILL_ROOT = "skills"
