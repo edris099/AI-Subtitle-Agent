@@ -9,11 +9,13 @@ import re
 import stat
 import sys
 import tempfile
+import unicodedata
 import zipfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_SCRIPT_BYTES = 20_000
+MIN_SCRIPT_HEADROOM_BYTES = 500
 MAX_ARCHIVE_BYTES = 50 * 1024 * 1024
 SCRIPT_PATHS = (
     "scripts/subtitle_localize.py",
@@ -91,8 +93,12 @@ def validate_sources(root: Path = ROOT) -> dict:
         path = root / relative
         size = path.stat().st_size
         script_sizes[relative] = size
-        if size >= MAX_SCRIPT_BYTES:
-            raise ValueError(f"{relative} is {size} bytes; Agensi's per-script limit is {MAX_SCRIPT_BYTES} bytes")
+        if size > MAX_SCRIPT_BYTES - MIN_SCRIPT_HEADROOM_BYTES:
+            budget = MAX_SCRIPT_BYTES - MIN_SCRIPT_HEADROOM_BYTES
+            raise ValueError(
+                f"{relative} is {size} bytes; project budget is {budget} bytes "
+                f"to retain at least {MIN_SCRIPT_HEADROOM_BYTES} bytes below the {MAX_SCRIPT_BYTES}-byte Agensi guideline"
+            )
     if len(skills) < 2:
         raise ValueError("A multi-skill pack requires at least two SKILL.md files")
     return {
@@ -100,6 +106,7 @@ def validate_sources(root: Path = ROOT) -> dict:
         "skill_count": len(skills),
         "skills": skills,
         "script_sizes": script_sizes,
+        "script_headroom_bytes": {name: MAX_SCRIPT_BYTES - size for name, size in script_sizes.items()},
         "file_count": len(files) + 1,
     }
 
@@ -113,11 +120,23 @@ def _manifest(root: Path, files: list[Path]) -> str:
 
 
 def _safe_archive_name(name: str) -> bool:
-    if not name or "\x00" in name or "\\" in name:
+    if not name or "\x00" in name or "\\" in name or PurePosixPath(name).is_absolute():
         return False
     parts = name.split("/")
-    return (not PurePosixPath(name).is_absolute()
-            and all(part not in ("", ".", "..") and ":" not in part for part in parts))
+    for part in parts:
+        if part in ("", ".", "..") or part.startswith("-"):
+            return False
+        try:
+            if len(part.encode("utf-8")) > 255:
+                return False
+        except UnicodeEncodeError:
+            return False
+        for char in part:
+            category = unicodedata.category(char)
+            allowed = category[0] in ("L", "M", "N") or char in " .-_"
+            if not allowed or category[0] == "C":
+                return False
+    return True
 
 
 def verify_manifest(archive: zipfile.ZipFile) -> int:
