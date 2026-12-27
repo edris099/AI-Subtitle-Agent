@@ -122,7 +122,7 @@ def parse_vtt(text: str) -> Document:
         first = block_lines[0].strip()
         matches = [index for index, line in enumerate(block_lines) if TIMING.match(line)]
         metadata = (first in ("STYLE", "REGION", "NOTE") or first.startswith(("NOTE ", "NOTE\t", "REGION ", "REGION\t")))
-        if metadata:
+        if not matches and metadata:
             blocks.append(block)
             continue
         if len(matches) != 1 or matches[0] not in (0, 1):
