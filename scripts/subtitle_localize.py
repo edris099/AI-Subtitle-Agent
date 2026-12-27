@@ -132,9 +132,10 @@ def parse(path: Path) -> tuple[Document, str]:
         rows = block.splitlines()
         positions = [i for i, line in enumerate(rows) if TIMING.match(line)]
         first = rows[0].strip()
-        metadata = (first == "STYLE" or first == "REGION" or first.startswith(("NOTE", "REGION ", "REGION\\t")))
-        if not positions and metadata:
+        metadata = (first in ("STYLE", "REGION", "NOTE") or first.startswith(("NOTE ", "NOTE\\t", "REGION ", "REGION\\t")))
+        if metadata:
             blocks.append(block)
+            continue
             continue
         if len(positions) != 1 or positions[0] not in (0, 1):
             raise ValueError(f"WebVTT block {number} is malformed")
