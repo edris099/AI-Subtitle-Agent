@@ -57,7 +57,7 @@ def executable(value: str|None, name: str) -> str:
 
 def command(args: Sequence[str], timeout: float, limit: int=2_000_000):
     if not args or any(not isinstance(x,str) or "\\x00" in x for x in args):
-        raise PipelineError("Invalid args.")
+        raise PipelineError("Bad args.")
     try:
         with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
             result=subprocess.run(list(args),stdin=subprocess.DEVNULL,stdout=out,stderr=err,
@@ -83,8 +83,8 @@ def probe(path: Path, ffprobe: str) -> Media:
         index=int(audio["index"])
     except PipelineError: raise
     except (ValueError,TypeError,KeyError,StopIteration,json.JSONDecodeError) as exc:
-        raise PipelineError("Invalid media or no audio.") from exc
-    if not math.isfinite(duration) or duration<=0 or index<0: raise PipelineError("Invalid media duration or audio stream.")
+        raise PipelineError("Invalid media/no audio.") from exc
+    if not math.isfinite(duration) or duration<=0 or index<0: raise PipelineError("Invalid duration/audio stream.")
     return Media(duration,str(data["format"].get("format_name","unknown")),index,str(audio.get("codec_name","unknown")))
 
 def chunks_for(duration: float, seconds: float, overlap: float) -> list[Chunk]:
@@ -147,7 +147,7 @@ def word_tokens(segment: Any, chunk: Chunk, duration: float) -> list[TimedWord] 
         if end<=start: return None
         try: prob=float(item.probability)
         except (AttributeError,TypeError,ValueError,OverflowError): prob=None
-        if prob is not None and not 0<=prob<=1: prob=None
+        if prob is None or not 0<=prob<=1 or type(item.probability) is bool: prob=None
         words.append(TimedWord(start,end,token,prob))
     return words
 
@@ -242,7 +242,7 @@ def reconcile(cues: list[Cue], chunks: list[Chunk]) -> tuple[list[Cue],int]:
     return sorted(kept,key=lambda c:(c.start,c.end)),removed
 
 def stamp(value: float, marker: str) -> str:
-    if not math.isfinite(value) or value<0: raise PipelineError("Invalid subtitle timestamp.")
+    if not math.isfinite(value) or value<0: raise PipelineError("Invalid subtitle time.")
     ms=round(value*1000); h,ms=divmod(ms,3_600_000); m,ms=divmod(ms,60_000); s,ms=divmod(ms,1000)
     return f"{h:02}:{m:02}:{s:02}{marker}{ms:03}"
 
