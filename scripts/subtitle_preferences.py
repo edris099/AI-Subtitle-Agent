@@ -76,6 +76,15 @@ def initial_profile() -> dict:
     return {"schema": SCHEMA, "version": 1, "revision": 1, "defaults": dict(DEFAULTS), "projects": {}}
 
 
+def _unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
 def load_profile(path: Path) -> dict:
     path = path.expanduser()
     if path.is_symlink():
@@ -88,8 +97,8 @@ def load_profile(path: Path) -> dict:
     if len(raw) > MAX_BYTES:
         raise ValueError("Preference profile exceeds the 1 MB safety limit")
     try:
-        data = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        data = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_json_object)
+    except (UnicodeDecodeError, ValueError) as exc:
         raise ValueError(f"Invalid UTF-8 preference JSON: {exc}") from exc
     validate_profile(data)
     return data
@@ -154,7 +163,7 @@ def set_preference(source: Path, output: Path, key: str, value, project_id: str 
         scope = "project"
     data["revision"] += 1
     path = write_new(output, data, source)
-    return {"status": "written", "output": str(path), "scope": scope, "project_id": project_id, "key": key}
+    return {"status": "written", "output": str(path), "scope": scope, "project_id": project_id, "key": key, "revision": data["revision"]}
 
 
 def reset_profile(source: Path, output: Path, project_id: str | None = None) -> dict:
@@ -170,7 +179,7 @@ def reset_profile(source: Path, output: Path, project_id: str | None = None) -> 
         data["revision"] = revision
         scope = "project"
     path = write_new(output, data, source)
-    return {"status": "reset", "output": str(path), "scope": scope, "project_id": project_id}
+    return {"status": "reset", "output": str(path), "scope": scope, "project_id": project_id, "revision": data["revision"]}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -199,10 +208,10 @@ def main(argv: list[str] | None = None) -> int:
             result = {"status": "created", "output": str(write_new(args.out, initial_profile()))}
         elif args.command == "validate":
             data = load_profile(args.profile)
-            result = {"status": "valid", "version": data["version"], "project_count": len(data["projects"])}
+            result = {"status": "valid", "version": data["version"], "revision": data["revision"], "project_count": len(data["projects"])}
         elif args.command == "resolve":
             data = load_profile(args.profile)
-            result = {"status": "resolved", "project_id": args.project_id,
+            result = {"status": "resolved", "revision": data["revision"], "project_id": args.project_id,
                       "settings": resolve_profile(data, args.project_id)}
         elif args.command == "set":
             value = json.loads(args.value_json)
