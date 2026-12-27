@@ -1,3 +1,11 @@
+## 2026-12-27 — User preference profiles (A30, local foundation)
+
+- Added an explicit user-managed JSON preference profile with typed subtitle/localization preferences, schema version and monotonically increasing revision.
+- Added default settings and per-project overrides, validate/resolve/set/reset CLI commands, duplicate-key rejection, 1 MB/500-project limits, and versioned no-overwrite output.
+- Connected both primary/localization Skills to optional user-selected profiles only; direct request instructions win and no automatic profile search, saving, or application occurs.
+- Added the preferences script to the Agensi package and regression tests for lifecycle, validation, revision history, project isolation, symlinks, and package inclusion.
+- Profile settings are only applied where the selected localization/QA/style tool supports them. Real Agensi execution and end-user workflow compatibility remain unverified.
+
 ## 2026-12-27 — Translation version comparison (A26)
 
 - Added a local `compare` command to the subtitle localization script for two SRT/WebVTT candidates against the source.
