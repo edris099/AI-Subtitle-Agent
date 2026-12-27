@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import os
 import re
+import stat
 import sys
 import tempfile
 import zipfile
@@ -111,6 +112,14 @@ def _manifest(root: Path, files: list[Path]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _safe_archive_name(name: str) -> bool:
+    if not name or "\\0" in name or "\\" in name:
+        return False
+    parts = name.split("/")
+    return (not PurePosixPath(name).is_absolute()
+            and all(part not in ("", ".", "..") and ":" not in part for part in parts))
+
+
 def verify_manifest(archive: zipfile.ZipFile) -> int:
     names = archive.namelist()
     if len(names) != len(set(names)) or names.count("MANIFEST.sha256") != 1:
@@ -125,9 +134,11 @@ def verify_manifest(archive: zipfile.ZipFile) -> int:
         if match is None:
             raise ValueError("ZIP SHA-256 manifest contains an invalid line")
         digest, name = match.groups()
-        item = PurePosixPath(name)
-        if item.is_absolute() or ".." in item.parts or "\\\\" in name or name in expected:
+        if not _safe_archive_name(name) or name in expected:
             raise ValueError(f"Unsafe or duplicate manifest path: {name}")
+        info = archive.getinfo(name)
+        if stat.S_IFMT(info.external_attr >> 16) == stat.S_IFLNK:
+            raise ValueError(f"ZIP symlinks are forbidden: {name}")
         expected[name] = digest
     if set(expected) != set(names) - {"MANIFEST.sha256"}:
         raise ValueError("ZIP file list does not match the SHA-256 manifest")
@@ -168,8 +179,7 @@ def build_archive(output: Path, root: Path = ROOT) -> dict:
             if bad is not None:
                 raise ValueError(f"ZIP CRC check failed for {bad}")
             for name in names:
-                item = PurePosixPath(name)
-                if item.is_absolute() or ".." in item.parts or "\\" in name:
+                if not _safe_archive_name(name):
                     raise ValueError(f"Unsafe archive path: {name}")
             if len(names) != len(files) + 1:
                 raise ValueError("ZIP file count does not match the manifest")
