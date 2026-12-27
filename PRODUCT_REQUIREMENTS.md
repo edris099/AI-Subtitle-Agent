@@ -4,6 +4,8 @@ Status: **Approved scope / partial local implementation / Agensi runtime unverif
 
 This document records the product owner's approval to include all capabilities below. Approval means these are requirements and roadmap goals; it does not mean they are implemented, available in Agensi, or guaranteed to work perfectly.
 
+For a single, current implementation view of all 16 core and 38 supplementary requirements, see `CAPABILITY_STATUS.md`. That ledger records local evidence, limitations and the next acceptance gate; this document remains the source of approved scope.
+
 ## Primary user outcome
 
 The user gives the Skill an anime/video file. The Skill should understand the available media and runtime capabilities, process the audio and relevant visual information, produce accurately timed subtitles, optionally translate/localize them, run layered quality checks, and return subtitle files with an honest report. The user should not have to manually coordinate separate utility Skills.
