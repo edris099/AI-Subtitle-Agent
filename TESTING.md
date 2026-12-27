@@ -38,16 +38,16 @@ A local integration smoke test generated a short synthetic MP4 with FFmpeg and r
 
 ## Latest verified CI
 
-GitHub Actions PR run **52103519419** passed on product commit `615c10105203f3d1d8aa0d33788acc3c3f89e367` across Python 3.11, 3.12 and 3.13. Every matrix job compiled the project, ran **158 tests plus 14 subtests**, and built/verified the package successfully.
+GitHub Actions run **52104803265** passed on code/test commit `275ee8ca5a9f71f0073c54e8f9074e33ff00792a` across Python 3.11, 3.12 and 3.13. Every matrix job compiled the project, ran **171 tests plus 14 subtests**, and built/verified the package successfully.
 
 The Python 3.13 package build reported:
-- 6 Skills, 11 standalone scripts and 19 ZIP entries;
-- 76,492 bytes for the built Skill ZIP;
-- script sizes: `subtitle_localize.py` 19,619; `subtitle_qc.py` 19,710; `subtitle_glossary.py` 15,411; `agensi_runtime_probe.py` 8,466; `media_pipeline.py` 19,997; `media_analysis.py` 18,046; `subtitle_collision.py` 19,292; `subtitle_style.py` 17,923; `subtitle_glossary_store.py` 11,452; `subtitle_character_store.py` 16,908; `subtitle_preferences.py` 9,824. All are below the enforced 20,000-byte per-script limit;
+- 6 Skills, 12 standalone scripts and 20 ZIP entries;
+- 82,834 bytes for the built Skill ZIP;
+- script sizes: `subtitle_localize.py` 19,619; `subtitle_qc.py` 19,710; `subtitle_glossary.py` 15,411; `agensi_runtime_probe.py` 8,466; `media_pipeline.py` 19,997; `media_analysis.py` 18,046; `subtitle_collision.py` 19,292; `subtitle_style.py` 17,923; `subtitle_glossary_store.py` 11,452; `subtitle_character_store.py` 16,908; `subtitle_preferences.py` 9,824; `subtitle_engine_compare.py` 17,834. All are below the 20,000-byte per-script limit;
 - ZIP paths and CRCs passed; every archive entry's SHA-256 matched the manifest.
 
-The uploaded artifact is `subtitlecraft-agensi-pack` (ID **17973638325**, 75,454 bytes; expires 2027-01-03; uploaded SHA-256 `2fc8f072258c32553de35fc5038b78a3a941baee4cee8199cefadd81b038aee1`). Tests cover A26's deterministic cue-position report and A30's explicit profile validation, revisions, per-project overrides and reset. CI does not prove semantic translation quality, actual Agensi runtime compatibility, real Faster-Whisper accuracy, player rendering/RTL shaping, or end-to-end file delivery. A23, A24 and A30 are user-managed files, not automatic Agensi memory.
- 
+The uploaded artifact is `subtitlecraft-agensi-pack` (ID **17973857934**, 81,722 bytes; uploaded SHA-256 `16c5c2e2012122700dec2c264781e1bba48bda6d95bf14df256f3bd5be860e30`). This verifies local code/package behavior only. A31 still requires two permitted engines to be separately run on a user-approved difficult segment in the real target environment; the comparator does not run engines, establish measured accuracy, prove omissions, or select a winner. Real Faster-Whisper inference, Agensi runtime compatibility and end-to-end file delivery remain unverified.
+
 ## Not covered yet
 
 - Comparative semantic translation accuracy.
