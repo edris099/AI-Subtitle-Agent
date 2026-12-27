@@ -197,6 +197,34 @@ def _conflicts(cues: list[Cue], gap_ms: int) -> list[dict]:
     return result
 
 
+def _validate_timeline(cues: list[Cue]) -> None:
+    if not cues:
+        raise ValueError("No subtitle cues found")
+    for index, cue in enumerate(cues):
+        if cue.start_ms < 0 or cue.end_ms <= cue.start_ms:
+            raise ValueError(f"Cue {index + 1} has invalid timing")
+        if index and cue.start_ms < cues[index - 1].start_ms:
+            raise ValueError("Cues are out of chronological start order; refusing to reorder subtitle meaning")
+
+
+def audit_collisions(doc: Document, min_gap: float = 0.08) -> dict:
+    if not math.isfinite(min_gap) or min_gap < 0:
+        raise ValueError("minimum gap must be finite and non-negative")
+    _validate_timeline(doc.cues)
+    gap_ms = int(math.ceil(min_gap * 1000 - 1e-9))
+    conflicts = _conflicts(doc.cues, gap_ms)
+    return {
+        "schema": "subtitlecraft.collision-audit.v1",
+        "format": doc.fmt,
+        "cue_count": len(doc.cues),
+        "minimum_gap_seconds": round(gap_ms / 1000, 3),
+        "conflict_cue_count": len(conflicts),
+        "conflicts": conflicts,
+        "status": "conflicts_found" if conflicts else "clean",
+        "note": "Timecode-only check; it cannot determine whether overlapping dialogue is intentional.",
+    }
+
+
 def resolve_collisions(doc: Document, min_gap: float = 0.08, min_duration: float = 0.8,
                        allow_shift: bool = False) -> tuple[Document, dict]:
     for label, value, allow_zero in (("minimum gap", min_gap, True),
@@ -206,13 +234,7 @@ def resolve_collisions(doc: Document, min_gap: float = 0.08, min_duration: float
             raise ValueError(f"{label} must be finite and {requirement}")
     gap_ms = int(math.ceil(min_gap * 1000 - 1e-9))
     min_duration_ms = int(math.ceil(min_duration * 1000 - 1e-9))
-    if not doc.cues:
-        raise ValueError("No subtitle cues found")
-    for index, cue in enumerate(doc.cues):
-        if cue.start_ms < 0 or cue.end_ms <= cue.start_ms:
-            raise ValueError(f"Cue {index + 1} has invalid timing")
-        if index and cue.start_ms < doc.cues[index - 1].start_ms:
-            raise ValueError("Cues are out of chronological start order; refusing to reorder subtitle meaning")
+    _validate_timeline(doc.cues)
 
     clones = [Cue(c.start_ms, c.end_ms, c.text, c.identifier, c.settings) for c in doc.cues]
     by_original_id = {id(original): clone for original, clone in zip(doc.cues, clones)}
@@ -324,8 +346,12 @@ def write_new_output(destination: Path, content: str) -> Path:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Detect and conservatively resolve SRT/WebVTT timing collisions.")
+    parser = argparse.ArgumentParser(description="Audit and conservatively resolve SRT/WebVTT timing collisions.")
     sub = parser.add_subparsers(dest="command", required=True)
+    audit = sub.add_parser("audit", help="Report timing conflicts without changing subtitle files")
+    audit.add_argument("input", type=Path)
+    audit.add_argument("--min-gap", type=float, default=0.08)
+    audit.add_argument("--report", type=Path)
     command = sub.add_parser("resolve", help="Write a collision-repaired copy and JSON findings")
     command.add_argument("input", type=Path)
     command.add_argument("--out", type=Path)
@@ -341,6 +367,19 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         doc = load_document(args.input)
+        if args.command == "audit":
+            report = audit_collisions(doc, args.min_gap)
+            report_path = args.report
+            if report_path:
+                if report_path.is_symlink():
+                    raise ValueError("Report must not be a symbolic link")
+                resolved_report = report_path.expanduser().resolve()
+                if resolved_report == args.input.expanduser().resolve():
+                    raise ValueError("Report path must differ from source subtitle")
+                report["report_file"] = str(resolved_report)
+                write_new_output(resolved_report, json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return 1 if report["conflict_cue_count"] else 0
         output = args.out or args.input.with_name(args.input.stem + ".resolved" + args.input.suffix)
         if output.is_symlink():
             raise ValueError("Output must not be a symbolic link")

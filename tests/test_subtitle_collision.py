@@ -18,6 +18,26 @@ def make_srt(*pairs):
 
 
 class CollisionRepairTests(unittest.TestCase):
+    def test_audit_reports_conflicts_without_mutating_or_creating_repaired_subtitle(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / "episode.srt"
+            original = make_srt((0, 3000, "First"), (2500, 4000, "Second")) + "\n"
+            source.write_text(original, encoding="utf-8")
+            report_path = Path(temp) / "audit.json"
+            code = collision.main(["audit", str(source), "--report", str(report_path)])
+            self.assertEqual(code, 1)
+            self.assertEqual(source.read_text(encoding="utf-8"), original)
+            self.assertFalse((Path(temp) / "episode.resolved.srt").exists())
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual(report["status"], "conflicts_found")
+            self.assertEqual(report["conflict_cue_count"], 1)
+
+    def test_audit_returns_zero_for_clean_timeline(self):
+        doc = collision.parse_srt(make_srt((0, 1000, "First"), (1080, 2000, "Second")))
+        report = collision.audit_collisions(doc)
+        self.assertEqual(report["status"], "clean")
+        self.assertEqual(report["conflict_cue_count"], 0)
+
     def test_trims_previous_end_and_preserves_later_cue(self):
         doc = collision.parse_srt(make_srt((0, 3000, "First"), (2500, 4000, "Second")))
         repaired, report = collision.resolve_collisions(doc)
