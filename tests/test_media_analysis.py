@@ -48,11 +48,22 @@ def test_runner_is_shell_free_and_timeout_bounded(monkeypatch):
     seen = {}
     def fake(args, **kwargs):
         seen.update(kwargs)
-        return subprocess.CompletedProcess(args, 0, "ok", "")
+        kwargs["stdout"].write(b"ok")
+        return subprocess.CompletedProcess(args, 0, None, None)
     monkeypatch.setattr(ma.subprocess, "run", fake)
     assert ma.run_command(["ffmpeg", "-i", "x"], 30).stdout == "ok"
     assert seen["shell"] is False and seen["stdin"] == subprocess.DEVNULL
     assert seen["timeout"] == 30
+
+
+
+def test_runner_enforces_output_limit_without_pipe_capture(monkeypatch):
+    def fake(args, **kwargs):
+        kwargs["stdout"].write(b"too much")
+        return subprocess.CompletedProcess(args, 0, None, None)
+    monkeypatch.setattr(ma.subprocess, "run", fake)
+    with pytest.raises(ma.AnalysisError, match="safety limit"):
+        ma.run_command(["ffmpeg"], 30, output_limit=2)
 
 
 def test_audio_preflight_parses_volume_and_silence(monkeypatch, tmp_path):
