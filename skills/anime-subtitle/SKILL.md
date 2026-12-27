@@ -41,6 +41,11 @@ Use only capabilities actually available in the connected agent. This Skill does
 
 ### 1. Understand the request and input
 
+- Optional user preference profile (A30): apply one only when the user explicitly selects/supplies the exact JSON file and asks to use it for this task. Fetch `scripts/subtitle_preferences.py` from the pack, run `validate PROFILE.json`, then `resolve PROFILE.json [--project-id USER-SUPPLIED-SLUG]`. Do not search for profiles, create or update them automatically, or treat them as Agensi persistent memory. Current-turn instructions override the resolved settings.
+- Apply only supported fields: language/locale only when localization is requested; tone and non-speech policy as translation guidance; CPL/line/CPS limits to compatible QA tools; WebVTT style profile only through the WebVTT style tool. Report settings that cannot be enforced and do not claim SRT global styling.
+- Save or reset a profile only after an explicit user request, using the same temporary script's `set` or `reset` command and a new output path. Never overwrite the selected profile.
+
+
 - Identify the exact user-provided video/audio attachment or explicitly selected local file. Do not infer a path or inspect unrelated files.
 - Unless the user specifies otherwise, use the spoken language as the subtitle language and SRT as the default output.
 - Translation/localization is optional. Ask for the target language only when the user requests translation but has not specified it.
