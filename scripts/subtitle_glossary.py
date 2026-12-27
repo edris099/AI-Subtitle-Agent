@@ -99,8 +99,69 @@ def load_glossary(path: Path, target_language: str = "") -> list[dict]:
         payload = json.loads(_read(path))
     except json.JSONDecodeError as exc:
         raise ValueError(f"Glossary is not valid JSON: {exc}") from exc
-    if not isinstance(payload, dict) or payload.get("schema") != "subtitlecraft.glossary.v1":
-        raise ValueError("Expected glossary schema subtitlecraft.glossary.v1")
+    if not isinstance(payload, dict):
+        raise ValueError("Glossary must be a JSON object")
+    schema = payload.get("schema")
+    if schema == "subtitlecraft.series-glossary.v1":
+        series = payload.get("series")
+        if (not isinstance(series, dict) or payload.get("version") != 1
+                or isinstance(payload.get("version"), bool)):
+            raise ValueError("Series glossary is missing valid metadata or version")
+        declared = series.get("target_language")
+        if target_language and isinstance(declared, str) and declared.strip():
+            if declared.strip().casefold() != target_language.strip().casefold():
+                raise ValueError("Glossary target_language does not match the requested language")
+        entries = payload.get("entries")
+        if not isinstance(entries, list) or len(entries) > 500:
+            raise ValueError("Series glossary entries must be an array of at most 500 items")
+        normalized = []
+        seen_ids: set[str] = set()
+        seen_sources: set[str] = set()
+        for index, entry in enumerate(entries, 1):
+            if not isinstance(entry, dict):
+                raise ValueError(f"Glossary entry {index} must be an object")
+            entry_id = entry.get("id")
+            source, target = entry.get("source"), entry.get("target")
+            if not isinstance(entry_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", entry_id) or entry_id in seen_ids:
+                raise ValueError(f"Glossary entry {index} has a missing or duplicate id")
+            seen_ids.add(entry_id)
+            if not isinstance(source, str) or not isinstance(target, str):
+                raise ValueError(f"Glossary entry {index} needs string source and target terms")
+            source, target = source.strip(), target.strip()
+            if (not source or not target or len(source) > 200 or len(target) > 200
+                    or any(char in source + target for char in "\r\n\0")):
+                raise ValueError(f"Glossary entry {index} has an invalid source or target")
+            aliases = entry.get("aliases", [])
+            target_aliases = entry.get("target_aliases", [])
+            if (not isinstance(aliases, list) or not isinstance(target_aliases, list)
+                    or len(aliases) > 20 or len(target_aliases) > 20
+                    or any(not isinstance(item, str) or not item.strip() or len(item) > 200
+                           or any(char in item for char in "\r\n\0") for item in aliases + target_aliases)):
+                raise ValueError(f"Glossary entry {entry_id} has invalid aliases")
+            status = entry.get("status", "candidate")
+            if not isinstance(status, str) or status not in ("candidate", "approved", "rejected"):
+                raise ValueError(f"Glossary entry {entry_id} has an invalid review status")
+            case_sensitive = entry.get("case_sensitive", False)
+            whole_word = entry.get("whole_word", False)
+            required = entry.get("required", True)
+            if not all(isinstance(flag, bool) for flag in (case_sensitive, whole_word, required)):
+                raise ValueError(f"Glossary entry {entry_id} flags must be booleans")
+            sources = [source, *aliases]
+            targets = [target, *target_aliases]
+            for term in sources:
+                key = term.casefold()
+                if key in seen_sources:
+                    raise ValueError(f"Ambiguous series glossary source term: {term}")
+                seen_sources.add(key)
+            if source.casefold() in {item.casefold() for item in aliases}:
+                raise ValueError(f"Series glossary entry {entry_id} repeats its canonical term in aliases")
+            if status == "approved":
+                normalized.append({"source": source, "sources": sources, "target": target,
+                                   "targets": targets, "case_sensitive": case_sensitive,
+                                   "whole_word": whole_word, "required": required})
+        return normalized
+    if schema != "subtitlecraft.glossary.v1":
+        raise ValueError("Expected glossary schema subtitlecraft.glossary.v1 or subtitlecraft.series-glossary.v1")
     declared = payload.get("target_language")
     if target_language and isinstance(declared, str) and declared.strip():
         if declared.strip().casefold() != target_language.strip().casefold():
@@ -129,11 +190,10 @@ def load_glossary(path: Path, target_language: str = "") -> list[dict]:
         if key in seen:
             raise ValueError(f"Duplicate glossary source term: {source}")
         seen.add(key)
-        normalized.append({"source": source, "target": target,
-                           "case_sensitive": case_sensitive, "whole_word": whole_word,
-                           "required": required})
+        normalized.append({"source": source, "sources": [source], "target": target,
+                           "targets": [target], "case_sensitive": case_sensitive,
+                           "whole_word": whole_word, "required": required})
     return normalized
-
 
 def _contains(text: str, term: str, case_sensitive: bool, whole_word: bool) -> bool:
     if whole_word:
@@ -169,12 +229,17 @@ def audit(source_path: Path, translated_path: Path, glossary_path: Path,
         for entry in glossary:
             if not entry["required"]:
                 continue
-            if _contains(original.text, entry["source"], entry["case_sensitive"], entry["whole_word"]):
+            matched_sources = [term for term in entry["sources"]
+                               if _contains(original.text, term, entry["case_sensitive"], entry["whole_word"])]
+            if matched_sources:
                 checked += 1
-                if not _contains(result.text, entry["target"], entry["case_sensitive"], entry["whole_word"]):
+                matched_targets = [term for term in entry["targets"]
+                                   if _contains(result.text, term, entry["case_sensitive"], entry["whole_word"])]
+                if not matched_targets:
                     issues.append({"severity": "warning", "code": "GLOSSARY_MISMATCH", "cue_id": cue_id,
-                                   "source_term": entry["source"], "required_target": entry["target"],
-                                   "message": "Required glossary term was not found in the translated cue"})
+                                   "source_term": matched_sources[0], "required_target": entry["target"],
+                                   "accepted_targets": entry["targets"],
+                                   "message": "Required approved glossary term was not found in the translated cue"})
     errors = sum(issue["severity"] == "error" for issue in issues)
     warnings = len(issues) - errors
     return {"schema": "subtitlecraft.glossary-audit.v1", "target_language": target_language or None,

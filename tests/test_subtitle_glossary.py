@@ -79,6 +79,61 @@ class GlossaryAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "schema"):
             glossary.audit(self.source, self.translated, self.glossary, "Persian")
 
+
+    def test_series_glossary_uses_only_approved_terms_and_aliases(self):
+        self.source.write_text(
+            "1\n00:00:01,000 --> 00:00:02,000\nUzumaki appears.\n\n"
+            "2\n00:00:03,000 --> 00:00:04,000\nSasuke waits.\n",
+            encoding="utf-8",
+        )
+        self.translated.write_text(
+            "1\n00:00:01,000 --> 00:00:02,000\nناروتو اوزوماکی می‌آید.\n\n"
+            "2\n00:00:03,000 --> 00:00:04,000\nساسکه منتظر است.\n",
+            encoding="utf-8",
+        )
+        self.glossary.write_text(json.dumps({
+            "schema": "subtitlecraft.series-glossary.v1",
+            "version": 1,
+            "series": {"id": "demo", "name": "Demo", "source_language": "Japanese", "target_language": "Persian"},
+            "entries": [
+                {"id": "naruto", "source": "Naruto", "aliases": ["Uzumaki"],
+                 "target": "ناروتو", "target_aliases": ["ناروتو اوزوماکی"],
+                 "status": "approved", "category": "character", "required": True, "whole_word": True},
+                {"id": "sasuke", "source": "Sasuke", "target": "ساسکه",
+                 "status": "candidate", "category": "character", "required": True, "whole_word": True},
+            ],
+        }, ensure_ascii=False), encoding="utf-8")
+        report = glossary.audit(self.source, self.translated, self.glossary, "Persian")
+        self.assertTrue(report["summary"]["passed"])
+        self.assertEqual(report["glossary_entries"], 1)
+        self.assertEqual(report["term_occurrences_checked"], 1)
+
+    def test_series_glossary_reports_missing_approved_canonical_target(self):
+        self.source.write_text("1\n00:00:01,000 --> 00:00:02,000\nUzumaki appears.\n", encoding="utf-8")
+        self.translated.write_text("1\n00:00:01,000 --> 00:00:02,000\nناروتو می‌آید.\n", encoding="utf-8")
+        self.glossary.write_text(json.dumps({
+            "schema": "subtitlecraft.series-glossary.v1",
+            "version": 1,
+            "series": {"id": "demo", "name": "Demo", "source_language": "Japanese", "target_language": "Persian"},
+            "entries": [{"id": "naruto", "source": "Naruto", "aliases": ["Uzumaki"],
+                         "target": "ناروتو اوزوماکی", "status": "approved", "required": True,
+                         "whole_word": True}],
+        }, ensure_ascii=False), encoding="utf-8")
+        report = glossary.audit(self.source, self.translated, self.glossary, "Persian")
+        self.assertEqual(report["summary"]["warnings"], 1)
+        self.assertEqual(report["issues"][0]["source_term"], "Uzumaki")
+        self.assertEqual(report["issues"][0]["required_target"], "ناروتو اوزوماکی")
+
+    def test_series_glossary_target_language_mismatch_is_rejected(self):
+        self.glossary.write_text(json.dumps({
+            "schema": "subtitlecraft.series-glossary.v1",
+            "version": 1,
+            "series": {"id": "demo", "name": "Demo", "source_language": "Japanese", "target_language": "Persian"},
+            "entries": [],
+        }), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            glossary.load_glossary(self.glossary, "German")
+
     def test_target_language_mismatch_rejected(self):
         with self.assertRaisesRegex(ValueError, "does not match"):
             glossary.load_glossary(self.glossary, "German")
