@@ -113,7 +113,7 @@ def _manifest(root: Path, files: list[Path]) -> str:
 
 
 def _safe_archive_name(name: str) -> bool:
-    if not name or "\\0" in name or "\\" in name:
+    if not name or "\x00" in name or "\\" in name:
         return False
     parts = name.split("/")
     return (not PurePosixPath(name).is_absolute()

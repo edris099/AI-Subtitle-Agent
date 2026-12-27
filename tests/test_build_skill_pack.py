@@ -144,7 +144,7 @@ class PackageBuilderTests(unittest.TestCase):
                 digest = hashlib.sha256(payload).hexdigest()
                 with zipfile.ZipFile(output, "w") as archive:
                     archive.writestr(name, payload)
-                    archive.writestr("MANIFEST.sha256", f"{digest}  {name}\\n")
+                    archive.writestr("MANIFEST.sha256", f"{digest}  {name}\n")
                 with zipfile.ZipFile(output) as archive:
                     with self.assertRaisesRegex(ValueError, "Unsafe or duplicate manifest path"):
                         pack.verify_manifest(archive)
@@ -156,7 +156,7 @@ class PackageBuilderTests(unittest.TestCase):
             info.external_attr = (0o120777 << 16)
             with zipfile.ZipFile(output, "w") as archive:
                 archive.writestr(info, payload)
-                archive.writestr("MANIFEST.sha256", f"{digest}  linked.txt\\n")
+                archive.writestr("MANIFEST.sha256", f"{digest}  linked.txt\n")
             with zipfile.ZipFile(output) as archive:
                 with self.assertRaisesRegex(ValueError, "ZIP symlinks are forbidden"):
                     pack.verify_manifest(archive)
