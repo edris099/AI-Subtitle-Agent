@@ -201,7 +201,7 @@ def _contains(text: str, term: str, case_sensitive: bool, whole_word: bool) -> b
         return term in text if case_sensitive else term.casefold() in text.casefold()
     if whole_word:
         flags = 0 if case_sensitive else re.IGNORECASE
-        return re.search(r"(?<!\w)" + re.escape(term) + r"(?!\\w)", text, flags) is not None
+        return re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", text, flags) is not None
     if case_sensitive:
         return term in text
     return term.casefold() in text.casefold()
