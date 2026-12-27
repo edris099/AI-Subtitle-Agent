@@ -56,6 +56,12 @@ def selected_files(root: Path = ROOT) -> list[Path]:
         raise ValueError("No skills/*/SKILL.md files were found")
     files.extend(skill_files)
     files.extend(root / name for name in SCRIPT_PATHS)
+    for path in files:
+        current = root
+        for part in path.relative_to(root).parts:
+            current = current / part
+            if current.is_symlink():
+                raise ValueError(f"Package source must not contain symbolic links: {path.relative_to(root)}")
     missing = [str(path.relative_to(root)) for path in files if not path.is_file()]
     if missing:
         raise FileNotFoundError("Required package files are missing: " + ", ".join(missing))
@@ -103,6 +109,32 @@ def _manifest(root: Path, files: list[Path]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def verify_manifest(archive: zipfile.ZipFile) -> int:
+    names = archive.namelist()
+    if len(names) != len(set(names)) or names.count("MANIFEST.sha256") != 1:
+        raise ValueError("ZIP has duplicate entries or no unique SHA-256 manifest")
+    try:
+        lines = archive.read("MANIFEST.sha256").decode("utf-8").splitlines()
+    except (UnicodeDecodeError, KeyError) as exc:
+        raise ValueError("ZIP SHA-256 manifest is missing or invalid UTF-8") from exc
+    expected = {}
+    for line in lines:
+        match = re.fullmatch(r"([0-9a-f]{64})  (.+)", line)
+        if match is None:
+            raise ValueError("ZIP SHA-256 manifest contains an invalid line")
+        digest, name = match.groups()
+        item = PurePosixPath(name)
+        if item.is_absolute() or ".." in item.parts or "\\\\" in name or name in expected:
+            raise ValueError(f"Unsafe or duplicate manifest path: {name}")
+        expected[name] = digest
+    if set(expected) != set(names) - {"MANIFEST.sha256"}:
+        raise ValueError("ZIP file list does not match the SHA-256 manifest")
+    for name, digest in expected.items():
+        if hashlib.sha256(archive.read(name)).hexdigest() != digest:
+            raise ValueError(f"SHA-256 verification failed for {name}")
+    return len(expected)
+
+
 def build_archive(output: Path, root: Path = ROOT) -> dict:
     report = validate_sources(root)
     files = [root / name for name in report["files"]]
@@ -137,6 +169,8 @@ def build_archive(output: Path, root: Path = ROOT) -> dict:
                     raise ValueError(f"Unsafe archive path: {name}")
             if len(names) != len(files) + 1:
                 raise ValueError("ZIP file count does not match the manifest")
+            if verify_manifest(archive) != len(files):
+                raise ValueError("ZIP SHA-256 manifest count does not match selected files")
         size = temporary.stat().st_size
         if size > MAX_ARCHIVE_BYTES:
             raise ValueError(f"ZIP exceeds Agensi's 50 MB limit: {size} bytes")
