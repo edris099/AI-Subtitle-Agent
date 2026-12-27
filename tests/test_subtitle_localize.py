@@ -152,5 +152,42 @@ class LocalizationTests(unittest.TestCase):
             loc.apply(source_with_tokens, translations, self.root / "tokens-short-placeholder.srt", False)
 
 
+
+    def test_vtt_ids_with_reserved_prefixes_are_parsed_as_cues(self):
+        source = self.root / "reserved.vtt"
+        source.write_text(
+            "WEBVTT\\n\\nNOTEBOOK\\n00:00:00.000 --> 00:00:01.000\\nOne\\n\\n"
+            "STYLEGUIDE\\n00:00:01.000 --> 00:00:02.000\\nTwo\\n\\n"
+            "REGION_NAME\\n00:00:02.000 --> 00:00:03.000\\nThree",
+            encoding="utf-8",
+        )
+        doc, _ = loc.parse(source)
+        self.assertEqual([cue.identifier for cue in doc.cues],
+                         ["NOTEBOOK", "STYLEGUIDE", "REGION_NAME"])
+        self.assertIn("STYLEGUIDE", loc.serialize(doc))
+
+    def test_parser_enforces_cue_count_and_rejects_symlink_input(self):
+        source = self.root / "many.srt"
+        source.write_text(
+            "1\\n00:00:00,000 --> 00:00:01,000\\nOne\\n\\n"
+            "2\\n00:00:01,000 --> 00:00:02,000\\nTwo",
+            encoding="utf-8",
+        )
+        old = loc.MAX_CUES
+        loc.MAX_CUES = 1
+        try:
+            with self.assertRaisesRegex(ValueError, "cue safety limit"):
+                loc.parse(source)
+        finally:
+            loc.MAX_CUES = old
+        link = self.root / "linked.srt"
+        try:
+            link.symlink_to(source)
+        except (OSError, NotImplementedError):
+            self.skipTest("Symbolic links unavailable")
+        with self.assertRaisesRegex(ValueError, "symbolic link"):
+            loc.parse(link)
+
+
 if __name__ == "__main__":
     unittest.main()
