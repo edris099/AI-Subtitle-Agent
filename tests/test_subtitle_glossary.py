@@ -149,9 +149,9 @@ class GlossaryAuditTests(unittest.TestCase):
     def test_vtt_cue_ids_starting_with_reserved_prefixes_are_parsed(self):
         path = self.root / "reserved.vtt"
         path.write_text(
-            "WEBVTT\\n\\nNOTEBOOK\\n00:00:00.000 --> 00:00:01.000\\nOne\\n\\n"
-            "STYLEGUIDE\\n00:00:01.000 --> 00:00:02.000\\nTwo\\n\\n"
-            "REGION_NAME\\n00:00:02.000 --> 00:00:03.000\\nThree",
+            "WEBVTT\n\nNOTEBOOK\n00:00:00.000 --> 00:00:01.000\nOne\n\n"
+            "STYLEGUIDE\n00:00:01.000 --> 00:00:02.000\nTwo\n\n"
+            "REGION_NAME\n00:00:02.000 --> 00:00:03.000\nThree",
             encoding="utf-8",
         )
         cues = glossary.parse_subtitles(path)
