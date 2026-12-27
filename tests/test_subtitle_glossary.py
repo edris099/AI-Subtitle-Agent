@@ -139,5 +139,11 @@ class GlossaryAuditTests(unittest.TestCase):
             glossary.load_glossary(self.glossary, "German")
 
 
+
+    def test_whole_word_matching_supports_japanese_text_without_spaces(self):
+        self.assertTrue(glossary._contains("彼はナルトが好き", "ナルト", False, True))
+        self.assertFalse(glossary._contains("彼はサスケが好き", "ナルト", False, True))
+
+
 if __name__ == "__main__":
     unittest.main()
