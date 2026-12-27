@@ -23,7 +23,8 @@ class PackageBuilderTests(unittest.TestCase):
         self.assertIn("scripts/subtitle_collision.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_style.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_glossary_store.py", report["script_sizes"])
-        self.assertEqual(len(report["script_sizes"]), 9)
+        self.assertIn("scripts/subtitle_character_store.py", report["script_sizes"])
+        self.assertEqual(len(report["script_sizes"]), 10)
         self.assertTrue(all(size < pack.MAX_SCRIPT_BYTES for size in report["script_sizes"].values()))
 
     def test_frontmatter_rejects_missing_description(self):
@@ -51,6 +52,7 @@ class PackageBuilderTests(unittest.TestCase):
                 self.assertIn("scripts/subtitle_collision.py", names)
                 self.assertIn("scripts/subtitle_style.py", names)
                 self.assertIn("scripts/subtitle_glossary_store.py", names)
+                self.assertIn("scripts/subtitle_character_store.py", names)
                 self.assertIn("skills/agensi-runtime-probe/SKILL.md", names)
                 self.assertIn("skills/anime-subtitle/SKILL.md", names)
                 self.assertIn("skills/subtitle-localization/SKILL.md", names)
