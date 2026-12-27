@@ -13,10 +13,11 @@
 | D-009 | Local transcription is optional and requires preflight and explicit approval for installs/downloads. | Accepted | Avoid automatic network activity and hidden setup costs. |
 | D-010 | Build a cohesive suite around localization QA, timing integrity, and project workflows. | Accepted | Generic transcription and basic translation already have marketplace competitors. |
 | D-011 | No source code is copied from Anime-Subtitle until ownership/licensing and suitability are reviewed. | Accepted | The visible root tree did not show a LICENSE file; avoid unverified reuse assumptions. |
-| D-012 | Non-trivial changes start on a feature/foundation branch and are reviewed before merge; owner-authorized, low-risk documentation-only fixes may be committed directly to `main`. Code changes to `main` require explicit authorization within the approved scope. | Accepted | Protect `main` while allowing the owner's explicitly approved small maintenance changes. |
+| D-012 | Low-risk bug fixes, bounded improvements and small in-scope features may be committed directly to `main` without repeated confirmation after review and relevant tests. Use a feature branch and obtain explicit approval for architectural, breaking, high-risk, destructive or scope-expanding changes. | Accepted | The owner authorized autonomous routine maintenance while retaining approval gates for material decisions and risky changes. |
 | D-013 | Glossary verification is a separate standalone skill/script. | Accepted | Preserve Agensi's per-script size and isolation constraints while adding deterministic terminology checks. |
 | D-014 | Prefer genuine word-level model timestamps for cue segmentation; fall back to actual segment timestamps when unavailable. | Accepted | Avoid invented timing while producing readable cues through configurable duration, line, CPL, CPS and pause limits. |
 | D-015 | Keep `CAPABILITY_STATUS.md` as the canonical status ledger for every approved requirement. | Accepted | Prevent approval, documentation, partial local foundations, CI verification and real Agensi verification from being conflated. |
+| D-016 | Preserve all existing features, files and behavior; remove or replace them only when the owner explicitly authorizes it. | Accepted | Prevent accidental loss of existing project functionality during fixes and improvements. |
 
 ## Open decisions
 

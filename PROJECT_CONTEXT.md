@@ -70,7 +70,8 @@ The product owner supplies goals, rough prompts, examples, and product decisions
 Do not ask the owner to write code or run routine developer commands when connected tools can perform the work.
 
 ## Quality and change-control rules
-Before every repository change: inspect the target branch and current file contents; work on a dedicated branch, not directly on main; keep changes focused and reviewable; inspect the resulting diff and repository state; run relevant tests and security checks where execution is available; report exactly what ran, what passed, what failed, and what could not be tested.
+Before every repository change: inspect the current target branch and file contents; keep the patch focused and reviewable; inspect the resulting diff and repository state; run relevant tests and security checks where execution is available; report exactly what ran, what passed, what failed, and what could not be tested. For low-risk fixes and small improvements within the owner-approved scope, direct commits to `main` are authorized after review and successful relevant tests; do not request repeated confirmation for each routine change. Use a dedicated branch and obtain explicit owner approval for architectural changes, breaking changes, scope expansion, destructive operations, or high-risk work.
+Preserve existing features and files. Do not remove or replace existing capabilities, files, or behavior unless the owner explicitly authorizes that removal.
 Never say tests passed unless actually executed and observed. Never call code production-ready solely because it looks correct.
 
 ## Truthful commercial claims
@@ -86,3 +87,10 @@ The official public documentation review is recorded in AGENSI_CAPABILITY_MATRIX
 
 ## Runtime probe
 A read-only Agensi Runtime Capability Probe is included in this repository to help establish the actual connected agent's local Python, subprocess, FFmpeg/FFprobe, package and optional media-path capabilities. It must not install, download, upload, read secrets, or overwrite user files. Its results are unknown until a real Agensi-connected agent runs it.
+
+
+## Verified project baseline — 2026-12-27
+
+- The last code-bearing baseline is commit `a5a10140788753223d61e88be602b9a10be39c15`; CI run `52163374512` passed on Python 3.11/3.12/3.13 with 199 tests plus 62 subtests per job, compilation and package validation. The verified Skill ZIP is 84,708 bytes with SHA-256 `a617c8eea7f8d7f70ae9451caff293067ec12b5891812c9e3dc8b64e35f46db4`.
+- Documentation-only synchronization commits `9a32965de944a8c706ce228f80dadf6c02fc96c7` and `2dc701e888f4dad07d0afb99b5758276be01319f` each passed their CI runs (`52163861675` and `52164054871`); each matrix job passed compilation, 199 tests plus 62 subtests, and package validation. No product code or package inputs were changed by those documentation commits.
+- `main` is currently unprotected; there are no open PRs or issues. No LICENSE has been selected. Real Faster-Whisper inference, trusted-subtitle accuracy, connected-Agent/Agensi execution and output delivery remain unverified. No listing publication or payout action has been taken.
