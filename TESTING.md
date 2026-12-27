@@ -23,6 +23,7 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 - Stable translation IDs, contextual batches, source fingerprints, exact cue coverage, duplicate/missing/extra translations, CLI prepare/apply round trips, and reserved-prefix WebVTT cue identifiers.
 - A26 translation comparison: positional SRT/WebVTT alignment, literal text differences, missing/extra cues, configurable source-timing tolerance, input-path separation, report output safety, and preview/detail limits.
 - A30 preference profiles: schema/field validation, unique JSON keys, revision increments, default/project precedence, reset scopes, project count/ID limits, CLI lifecycle, path alias/no-overwrite rules, and symlink protection.
+- A30 preference profiles: schema/field validation, unique JSON keys, revision increments, default/project precedence, reset scopes, project count/ID limits, CLI lifecycle, path alias/no-overwrite rules, and symlink protection.
 - Preservation of timing and WebVTT metadata during translation.
 - Rejection of changed protected tags and placeholders.
 - Legacy and series-glossary schema validation, target-language mismatch, required-term checks, source/target alias handling, approved-only enforcement, Latin whole-word boundaries and CJK exact-substring matching (without morphological word-boundary detection), cue-count limits, symlink rejection, and exact timecode preservation.
@@ -37,16 +38,16 @@ A local integration smoke test generated a short synthetic MP4 with FFmpeg and r
 
 ## Latest verified CI
 
-GitHub Actions PR run **52102619277** passed on product commit `4009032ce8326e8f1c52c67b1ebd18c5e549c4d7` across Python 3.11, 3.12 and 3.13. Every matrix job compiled the project, ran **149 tests plus seven subtests**, and built/verified the package successfully.
+GitHub Actions PR run **52103519419** passed on product commit `615c10105203f3d1d8aa0d33788acc3c3f89e367` across Python 3.11, 3.12 and 3.13. Every matrix job compiled the project, ran **158 tests plus 14 subtests**, and built/verified the package successfully.
 
 The Python 3.13 package build reported:
-- 6 Skills, 10 standalone scripts and 18 ZIP entries;
-- 72,276 bytes for the built Skill ZIP;
-- script sizes: 19,619; 19,710; 15,411; 8,466; 19,997; 18,046; 19,292; 17,923; 11,452; and 16,908 bytes (all below the enforced 20,000-byte per-script limit);
+- 6 Skills, 11 standalone scripts and 19 ZIP entries;
+- 76,492 bytes for the built Skill ZIP;
+- script sizes: `subtitle_localize.py` 19,619; `subtitle_qc.py` 19,710; `subtitle_glossary.py` 15,411; `agensi_runtime_probe.py` 8,466; `media_pipeline.py` 19,997; `media_analysis.py` 18,046; `subtitle_collision.py` 19,292; `subtitle_style.py` 17,923; `subtitle_glossary_store.py` 11,452; `subtitle_character_store.py` 16,908; `subtitle_preferences.py` 9,824. All are below the enforced 20,000-byte per-script limit;
 - ZIP paths and CRCs passed; every archive entry's SHA-256 matched the manifest.
 
-The uploaded artifact is `subtitlecraft-agensi-pack` (ID **17973231940**, 71,311 bytes; expires 2027-01-03; uploaded SHA-256 `870c2a50de494ebf742c60e1fc70d39d3df6188b3ad5f31db42c2138e4ac1282`). CI covers A26's deterministic cue-position and timing-difference report, not semantic translation quality. It does not prove real Faster-Whisper accuracy, target-agent runtime compatibility, subtitle delivery in Agensi, actual visual RTL rendering, audio synchronization of collision-repaired subtitles, target-player rendering/font availability for WebVTT style profiles, automatic persistent project memory, visual character identification, or voice-to-character association. A23 and A24 continuity is file-based and requires explicitly retaining and reusing each project JSON file.
-
+The uploaded artifact is `subtitlecraft-agensi-pack` (ID **17973638325**, 75,454 bytes; expires 2027-01-03; uploaded SHA-256 `2fc8f072258c32553de35fc5038b78a3a941baee4cee8199cefadd81b038aee1`). Tests cover A26's deterministic cue-position report and A30's explicit profile validation, revisions, per-project overrides and reset. CI does not prove semantic translation quality, actual Agensi runtime compatibility, real Faster-Whisper accuracy, player rendering/RTL shaping, or end-to-end file delivery. A23, A24 and A30 are user-managed files, not automatic Agensi memory.
+ 
 ## Not covered yet
 
 - Comparative semantic translation accuracy.
