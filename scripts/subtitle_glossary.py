@@ -26,7 +26,7 @@ class Cue:
 
 def _read(path: Path) -> str:
     if path.is_symlink():
-        raise ValueError(f\"Input must not be a symbolic link: {path.name}\")
+        raise ValueError(f"Input must not be a symbolic link: {path.name}")
     if not path.is_file():
         raise ValueError(f"Not a regular file: {path}")
     if path.stat().st_size > MAX_INPUT_BYTES:
@@ -83,7 +83,7 @@ def parse_subtitles(path: Path) -> list[Cue]:
         first = rows[0].strip()
         metadata = (fmt == ".vtt" and
                     (first in ("NOTE", "STYLE", "REGION") or
-                     first.startswith(("NOTE ", "NOTE\\t", "REGION ", "REGION\\t"))))
+                     first.startswith(("NOTE ", "NOTE\t", "REGION ", "REGION\t"))))
         if metadata:
             continue
         positions = [i for i, line in enumerate(rows) if TIMING.match(line)]
