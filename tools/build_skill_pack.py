@@ -137,7 +137,7 @@ def _safe_archive_name(name: str) -> bool:
             return False
         for char in part:
             category = unicodedata.category(char)
-            allowed = category[0] in ("L", "M", "N") or char in " .-_"
+            allowed = category[0] in ("L", "N") or char in " .-_"
             if not allowed or category[0] == "C":
                 return False
     return True
