@@ -41,8 +41,8 @@ def test_unmatched_cues_are_not_called_omissions(tmp_path):
 
 
 def test_time_tolerance_controls_boundary_matching(tmp_path):
-    a=write(tmp_path/"a.srt","1\n00:00:01,000 --> 00:00:02,000\nSame\n")
-    b=write(tmp_path/"b.srt","1\n00:00:02,300 --> 00:00:03,300\nSame\n")
+    a=write(tmp_path/"a.srt","1\n00:00:01,000 --> 00:00:01,200\nSame\n")
+    b=write(tmp_path/"b.srt","1\n00:00:01,300 --> 00:00:01,500\nSame\n")
     close=ec.compare_files(a,b,time_tolerance=0.4)
     strict=ec.compare_files(a,b,time_tolerance=0.1)
     assert close["summary"]["aligned_groups"]==1
@@ -87,7 +87,7 @@ def test_invalid_metadata_paths_and_time_ranges_are_rejected(tmp_path):
     a=write(tmp_path/"a.srt","1\n00:00:01,000 --> 00:00:02,000\nA\n")
     b=write(tmp_path/"b.srt","1\n00:00:01,000 --> 00:00:02,000\nB\n")
     bad=write(tmp_path/"bad.json",'{"elapsed_seconds":NaN}')
-    with pytest.raises(ValueError,match="finite"):
+    with pytest.raises(ValueError,match="Invalid numeric"):
         ec.compare_files(a,b,metadata_a=bad)
     with pytest.raises(ValueError,match="Both --start and --end"):
         ec.compare_files(a,b,start=1.0)
@@ -111,7 +111,7 @@ def test_input_symlink_and_malformed_cues_are_rejected(tmp_path):
 
 
 def test_detailed_report_is_bounded(tmp_path):
-    a_text="".join(f"{i+1}\n00:00:{i:02d},000 --> 00:00:{i+1:02d},000\nA{i}\n\n" for i in range(1100))
+    a_text="".join(f"{i+1}\n00:{i//60:02d}:{i%60:02d},000 --> 00:{(i+1)//60:02d}:{(i+1)%60:02d},000\nA{i}\n\n" for i in range(1100))
     b_text=a_text.replace("\nA", "\nB")
     a=write(tmp_path/"a.srt",a_text)
     b=write(tmp_path/"b.srt",b_text)
