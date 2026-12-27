@@ -53,6 +53,10 @@ Use the agent's available model to translate when requested. Preserve cue IDs, t
 ### 6. Deterministic support scripts
 Existing standalone scripts provide SRT/WebVTT parsing and conversion, time operations, translation batch integrity, glossary checks, and QA. They are supporting components in the main workflow, not a substitute for video ingestion and speech recognition.
 
+## Explicit user-managed preferences (A30)
+
+`scripts/subtitle_preferences.py` stores a schema-versioned JSON file with a monotonic revision, subtitle/localization defaults and per-project overrides. It is read only when the user explicitly selects the file for a task; the agent must not search for or create a profile automatically. Direct instructions in the current request take precedence. `target_language`/`target_locale` are only relevant when localization is requested; tone and non-speech policy are translation guidance; CPL/line/CPS values go only to compatible QA tools; WebVTT style profiles are applied only by the supported style utility. The profile does not provide automatic project memory, semantic enforcement, or Agensi persistence. Mutations require an explicit request and write a new file without overwriting the selected one.
+
 ## Agensi packaging constraints
 Agensi executes packaged scripts as temporary standalone files. Each script must work without importing sibling files from the ZIP. Keep scripts below the documented recommended size, avoid bundled binaries/model weights/dependency folders, and validate the final ZIP. The agent must not assume a persistent extracted package directory.
 
