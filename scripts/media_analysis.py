@@ -165,7 +165,9 @@ def scene_changes(ffmpeg: str, source: Path, media: MediaInfo,
     for value in values:
         if not unique or value - unique[-1] > 0.05:
             unique.append(value)
-    return {"status": "success", "threshold": threshold, "scene_change_count": len(unique),
+    return {"status": "success", "threshold": threshold,
+            "assessment_limit_seconds": round(min(media.duration, duration_limit), 3),
+            "scene_change_count": len(unique),
             "timestamps_seconds": [round(x, 3) for x in unique[:max_scenes]],
             "truncated": len(unique) > max_scenes,
             "interpretation": "Candidate visual cuts from FFmpeg scene score; not semantic scene understanding."}
@@ -248,6 +250,7 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
         raise AnalysisError("ffprobe is unavailable; media cannot be safely inspected.")
     media = probe_media(source, ffprobe)
     duration_limit = min(media.duration, args.max_duration)
+    duration_truncated = media.duration > args.max_duration + 0.001
     try:
         work = Path(tempfile.mkdtemp(prefix="anime-subtitle-analysis-", dir=str(output)))
     except OSError as exc:
@@ -258,6 +261,12 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
                   "container": media.container, "audio_stream": media.audio_stream,
                   "audio_codec": media.audio_codec, "video_stream": media.video_stream,
                   "video_codec": media.video_codec, "width": media.width, "height": media.height},
+        "analysis_window": {
+            "requested_limit_seconds": round(args.max_duration, 3),
+            "processed_duration_seconds": round(duration_limit, 3),
+            "truncated": duration_truncated,
+            "status": "partial" if duration_truncated else "complete",
+        },
         "analysis": {},
         "privacy": {"network_used": False, "media_uploaded": False,
                     "packages_installed": False, "models_downloaded": False,
@@ -316,12 +325,18 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
                         frame.unlink()
                     except OSError:
                         pass
+    if args.ocr:
+        report["analysis"]["ocr"]["assessment_limit_seconds"] = round(duration_limit, 3)
     stage_statuses = [item.get("status") for item in report["analysis"].values()]
-    if any(status in ("failed", "partial") for status in stage_statuses):
+    if duration_truncated:
+        report["limitations"].append(
+            "Analysis was truncated at the configured duration limit; the unprocessed tail of the media was not inspected."
+        )
+    if duration_truncated or any(status in ("failed", "partial") for status in stage_statuses):
         report["status"] = "partial"
     if not stage_statuses or all(status in ("unavailable", "not_requested") for status in stage_statuses):
         report["status"] = "partial"
-    report["output_directory"] = str(work)
+    report["output_directory_name"] = work.name
     report["report_file"] = "media-analysis.json"
     write_report(work, report)
     return report
