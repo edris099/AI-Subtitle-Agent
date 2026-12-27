@@ -158,12 +158,14 @@ class LocalizationTests(unittest.TestCase):
         source.write_text(
             "WEBVTT\n\nNOTEBOOK\n00:00:00.000 --> 00:00:01.000\nOne\n\n"
             "STYLEGUIDE\n00:00:01.000 --> 00:00:02.000\nTwo\n\n"
-            "REGION_NAME\n00:00:02.000 --> 00:00:03.000\nThree",
+            "REGION_NAME\n00:00:02.000 --> 00:00:03.000\nThree\n\nNOTE\n00:00:03.000 --> 00:00:04.000\nFour\n\n"
+            "STYLE\n00:00:04.000 --> 00:00:05.000\nFive\n\n"
+            "REGION\n00:00:05.000 --> 00:00:06.000\nSix",
             encoding="utf-8",
         )
         doc, _ = loc.parse(source)
         self.assertEqual([cue.identifier for cue in doc.cues],
-                         ["NOTEBOOK", "STYLEGUIDE", "REGION_NAME"])
+                         ["NOTEBOOK", "STYLEGUIDE", "REGION_NAME", "NOTE", "STYLE", "REGION"])
         self.assertIn("STYLEGUIDE", loc.serialize(doc))
 
     def test_parser_enforces_cue_count_and_rejects_symlink_input(self):
