@@ -15,7 +15,7 @@ A user should be able to request this as one coherent job. The primary Skill mus
 
 ## Approved product scope
 
-The owner approved the initial 16 capabilities plus 38 additional capabilities documented in [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md). Bilingual subtitle output and SDH subtitles are explicitly excluded. Some capabilities are implemented locally and others remain planned or partial. See `ROADMAP.md` for their actual status. Approval is not proof of implementation or Agensi availability; every capability must pass privacy, cost, feasibility, and quality gates.
+The owner approved the initial 16 capabilities plus 38 additional capabilities documented in [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md). Bilingual subtitle output and SDH subtitles are explicitly excluded. Some capabilities are implemented locally and others remain planned or partial. See `CAPABILITY_STATUS.md` for the canonical implementation status and next acceptance gate for every approved capability; `ROADMAP.md` tracks delivery order. Approval is not proof of implementation or Agensi availability; every capability must pass privacy, cost, feasibility, and quality gates.
 
 ## What exists today
 
@@ -45,7 +45,7 @@ Agensi's actual support for video/audio attachments, filesystem access, subproce
 
 ## Development and validation
 
-Project documents: PROJECT_CONTEXT.md, PRODUCT_REQUIREMENTS.md, ROADMAP.md, ARCHITECTURE.md, AGENSI_CAPABILITY_MATRIX.md, AGENSI_PACKAGING.md, SECURITY.md, TESTING.md, DECISIONS.md, COMPETITIVE_ANALYSIS.md, and CHANGELOG.md.
+Project documents: PROJECT_CONTEXT.md, PRODUCT_REQUIREMENTS.md, **CAPABILITY_STATUS.md** (canonical status ledger for all 54 approved capabilities), ROADMAP.md, ARCHITECTURE.md, AGENSI_CAPABILITY_MATRIX.md, AGENSI_PACKAGING.md, SECURITY.md, TESTING.md, DECISIONS.md, COMPETITIVE_ANALYSIS.md, and CHANGELOG.md.
 
 The package builder validates Skill frontmatter, standalone script size, archive paths, SHA-256 manifest, ZIP integrity, and platform file-size limit. CI validates the current scripts and package structure; it does not prove that transcription works inside Agensi.
 
