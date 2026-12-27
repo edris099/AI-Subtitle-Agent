@@ -162,10 +162,12 @@ def parse_vtt(text: str) -> Document:
     for number, block in enumerate(chunks(body), 1):
         lines = block.splitlines()
         first = lines[0].strip()
-        if first == "STYLE" or first.startswith(("NOTE", "REGION")):
+        positions = [index for index, line in enumerate(lines) if TIMING.match(line)]
+        metadata = (first == "STYLE" or first == "REGION" or first == "NOTE"
+                    or first.startswith(("NOTE ", "NOTE\\t", "REGION ", "REGION\\t")))
+        if not positions and metadata:
             blocks.append(block)
             continue
-        positions = [index for index, line in enumerate(lines) if TIMING.match(line)]
         if len(positions) != 1 or positions[0] not in (0, 1):
             raise ValueError(f"WebVTT block {number}: malformed cue")
         pos = positions[0]
