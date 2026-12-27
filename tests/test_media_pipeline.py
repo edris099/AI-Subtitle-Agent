@@ -38,11 +38,22 @@ def test_local_paths_reject_symlinks(tmp_path):
 def test_subprocess_is_shell_free_bounded_and_timeout_limited(monkeypatch):
     captured={}
     def fake(args,**kwargs):
-        captured.update(kwargs); return subprocess.CompletedProcess(args,0,"ok","")
+        captured.update(kwargs); kwargs["stdout"].write(b"ok")
+        return subprocess.CompletedProcess(args,0,None,None)
     monkeypatch.setattr(mp.subprocess,"run",fake)
     assert mp.command(["ffmpeg","-i","file.mp4"],10).stdout=="ok"
     assert captured["shell"] is False and captured["stdin"]==subprocess.DEVNULL
     assert captured["timeout"]==10
+
+
+
+def test_subprocess_output_limit_is_enforced_without_pipe_capture(monkeypatch):
+    def fake(args, **kwargs):
+        kwargs["stdout"].write(b"too much")
+        return subprocess.CompletedProcess(args, 0, None, None)
+    monkeypatch.setattr(mp.subprocess, "run", fake)
+    with pytest.raises(mp.PipelineError, match="Output too large"):
+        mp.command(["tool"], 5, limit=2)
 
 
 def test_chunking_has_overlap_and_rejects_invalid_values():
