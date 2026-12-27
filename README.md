@@ -21,7 +21,7 @@ The owner approved the initial 16 capabilities plus 38 additional capabilities d
 
 The current prototype contains supporting components:
 - SRT/WebVTT parsing, serialization, conversion, timing operations, structural QA, and opt-in collision repair;
-- translation batch preparation/application with stable cue IDs and source fingerprints;
+- translation batch preparation/application with stable cue IDs and source fingerprints, plus deterministic A26 comparison of two translation versions against their source;
 - glossary and timing-integrity audits plus a portable series glossary with aliases and human-approved terminology states;
 - one primary Anime-Subtitle Skill plus five supporting Skills, including an offline Agensi runtime capability probe;
 - ten standalone scripts, including the local video-to-SRT/VTT engine, audio/visual preflight and OCR, collision repair, WebVTT style profiles, a user-managed series glossary store, and a human-reviewed character database; the packager validates script limits, a SHA-256 manifest, ZIP integrity, and automated tests.
