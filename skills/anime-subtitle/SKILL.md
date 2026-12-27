@@ -44,7 +44,7 @@ Use only capabilities actually available in the connected agent. This Skill does
 - Identify the exact user-provided video/audio attachment or explicitly selected local file. Do not infer a path or inspect unrelated files.
 - Unless the user specifies otherwise, use the spoken language as the subtitle language and SRT as the default output.
 - Translation/localization is optional. Ask for the target language only when the user requests translation but has not specified it.
-- Record the requested output format and any stated style, terminology, or episode context.
+- Record the requested output format and any stated style, terminology, or episode context. When a project/series glossary is supplied, keep its file with the project and apply only its explicitly approved terms; do not assume the agent has persistent cross-episode memory.
 
 ### 2. Run a capability preflight
 
@@ -99,7 +99,7 @@ When a valid route is available:
 - First run `scripts/subtitle_collision.py audit INPUT.srt --report collision-audit.json`; this reports timing conflicts without changing the subtitle file. Show the findings and obtain explicit approval before running `resolve` to create a repaired copy. The default repair trims earlier cue ends only when they remain at least 0.8 seconds long; unresolved overlaps are retained and reported. Never use `--allow-shift` unless the user explicitly approves the risk of moving subtitles away from source-audio timing.
 - The subtitle QA audit reports a per-cue Unicode direction profile (RTL, LTR, mixed or neutral) and a job summary. This is diagnostic metadata, not language detection or proof of player rendering. Preserve Persian/Arabic/Hebrew text exactly; never reverse characters or inject bidi controls automatically. Visual RTL correctness must be checked in the target subtitle player.
 - For presentation metadata, run `scripts/subtitle_style.py inspect INPUT.vtt --report style-report.json`. Only after the user selects a profile, run `apply INPUT.vtt --profile standard|high-contrast|compact --out styled.vtt --report style-report.json`. The tool preserves custom WebVTT STYLE/REGION blocks, cue IDs/settings and inline markup; it adds only missing cue-position defaults and replaces only its own managed profile block. Do not apply a profile to SRT: SRT has no standard embedded global font/color/position stylesheet, though existing inline markup remains preserved. Verify visual output in the target player.
-- If translation is requested, preserve cue IDs and source timecodes. Use the localization workflow and glossary checks where available. Do not claim semantic translation quality solely from structural checks.
+- If translation is requested, preserve cue IDs and source timecodes. Use the localization workflow and glossary checks where available. When a series glossary is supplied, treat only approved entries as binding; candidates/rejected terms must not constrain translation. Reuse the same user-managed JSON glossary across episodes when the user requests continuity. Do not claim semantic translation quality solely from structural checks.
 - Never report unsupported formats or visual/audio capabilities as completed.
 
 ### 6. Deliver files and processing report

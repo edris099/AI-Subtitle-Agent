@@ -34,12 +34,12 @@ The scripts do not call a translation API. The selected agent model performs tra
 
 1. Inspect only the user-selected SRT or VTT file. Do not scan unrelated folders.
 2. Ask before installing packages, downloading models, contacting external services, or overwriting files. The script requires only the Python standard library.
-3. Fetch scripts/subtitle_localize.py from this skill pack's file index. Agensi supplies the exact script as a temporary file. Run that supplied file with:
+3. Fetch `scripts/subtitle_localize.py` from this Skill pack's file index. Agensi supplies the exact script as a temporary file. Run that supplied file with the command syntax below. When a series glossary is used, also fetch `scripts/subtitle_glossary_store.py` and `scripts/subtitle_glossary.py` from the same file index. Run each exact supplied temporary file; do not assume a persistent unpacked scripts directory, retype/modify scripts, or import sibling helpers:
    
    prepare "SOURCE.srt" --out "translation-batches.json" --target-language "TARGET LANGUAGE" --batch-size 40 --context 1
 
    Do not assume the ZIP is unpacked in a persistent folder. Do not retype or modify the script, and do not import a sibling helper. For local repository tests, prefix with python scripts/subtitle_localize.py.
-4. When a series glossary is supplied, inspect it with `scripts/subtitle_glossary_store.py validate GLOSSARY.json`. Treat only entries with `status: "approved"` as binding translation terminology. Prefer each canonical target; an approved target alias is acceptable only where the glossary allows it. Candidate and rejected entries are review notes, not translation instructions.
+4. When a series glossary is supplied, invoke the fetched `subtitle_glossary_store.py` temporary file with `validate GLOSSARY.json`. Treat only entries with `status: "approved"` as binding translation terminology. Prefer each canonical target; an approved target alias is acceptable only where the glossary allows it. Candidate and rejected entries are review notes, not translation instructions.
    - If the user asks to start a new persistent project glossary, create one in a user-selected project folder with:
    
      `init --out "series-glossary.json" --series-id "series-id" --series-name "Series Name" --source-language "SOURCE" --target-language "TARGET"`
@@ -65,7 +65,7 @@ The scripts do not call a translation API. The selected agent model performs tra
    `python scripts/subtitle_glossary.py "SOURCE.srt" "SOURCE.translated.srt" --glossary "series-glossary.approved.json" --target-language "TARGET" --report "glossary-audit.json"`
 
    For local tests, prefix with python scripts/subtitle_localize.py. Keep the output extension consistent with the source. The tool rejects missing, duplicate, extra, empty, or stale translations and checks protected tokens.
-8. Run Subtitle QA Inspector on the result using target-language limits agreed with the user. Then run the glossary audit with the same series glossary file and target language; report every required-term mismatch:
+8. Run Subtitle QA Inspector on the result using target-language limits agreed with the user. Then invoke the fetched `subtitle_glossary.py` temporary file for the glossary audit with the same series glossary file and target language; report every required-term mismatch:
 9. Report output paths, translated cue count, warnings, glossary mismatches, and model used if known. Structural checks do not prove semantic accuracy.
 
 ## Safety
