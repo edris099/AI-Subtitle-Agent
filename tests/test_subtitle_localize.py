@@ -196,9 +196,9 @@ class LocalizationTests(unittest.TestCase):
             path = self.root / name
             path.write_text(data, encoding="utf-8")
             return path
-        source = write("source.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nHello\\n\\n2\\n00:00:02,500 --> 00:00:04,000\\nHow are you?\\n")
-        version_a = write("a.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nBonjour\\n\\n2\\n00:00:02,500 --> 00:00:04,000\\nComment ça va?\\n")
-        version_b = write("b.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nSalut\\n\\n2\\n00:00:02,500 --> 00:00:04,000\\nComment ça va?\\n")
+        source = write("source.srt", "1\n00:00:01,000 --> 00:00:02,000\nHello\n\n2\n00:00:02,500 --> 00:00:04,000\nHow are you?\n")
+        version_a = write("a.srt", "1\n00:00:01,000 --> 00:00:02,000\nBonjour\n\n2\n00:00:02,500 --> 00:00:04,000\nComment ça va?\n")
+        version_b = write("b.srt", "1\n00:00:01,000 --> 00:00:02,000\nSalut\n\n2\n00:00:02,500 --> 00:00:04,000\nComment ça va?\n")
         report = loc.compare_versions(source, version_a, version_b, "natural", "literal")
         self.assertEqual(report["summary"]["changed"], 1)
         self.assertEqual(report["summary"]["identical"], 1)
@@ -210,9 +210,9 @@ class LocalizationTests(unittest.TestCase):
             path = self.root / name
             path.write_text(data, encoding="utf-8")
             return path
-        source = write("base.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nOne\\n\\n2\\n00:00:02,500 --> 00:00:04,000\\nTwo\\n")
-        a = write("short.srt", "1\\n00:00:01,200 --> 00:00:02,200\\nUn\\n")
-        b = write("long.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nUno\\n\\n2\\n00:00:02,500 --> 00:00:04,000\\nDos\\n\\n3\\n00:00:04,500 --> 00:00:05,000\\nExtra\\n")
+        source = write("base.srt", "1\n00:00:01,000 --> 00:00:02,000\nOne\n\n2\n00:00:02,500 --> 00:00:04,000\nTwo\n")
+        a = write("short.srt", "1\n00:00:01,200 --> 00:00:02,200\nUn\n")
+        b = write("long.srt", "1\n00:00:01,000 --> 00:00:02,000\nUno\n\n2\n00:00:02,500 --> 00:00:04,000\nDos\n\n3\n00:00:04,500 --> 00:00:05,000\nExtra\n")
         report = loc.compare_versions(source, a, b, time_tolerance=0.05)
         counts = report["summary"]
         self.assertEqual(counts["missing_a"], 1)
@@ -222,9 +222,9 @@ class LocalizationTests(unittest.TestCase):
 
     def test_compare_versions_supports_webvtt_and_mixed_formats(self):
         source, a, b = self.root / "source.vtt", self.root / "a.vtt", self.root / "b.srt"
-        source.write_text("WEBVTT\\nLanguage: en\\n\\nNOTE source note\\n\\n00:01.000 --> 00:02.000\\nHello\\n", encoding="utf-8")
-        a.write_text("WEBVTT\\n\\n00:01.000 --> 00:02.000\\nHola\\n", encoding="utf-8")
-        b.write_text("1\\n00:00:01,000 --> 00:00:02,000\\nSalut\\n", encoding="utf-8")
+        source.write_text("WEBVTT\nLanguage: en\n\nNOTE source note\n\n00:01.000 --> 00:02.000\nHello\n", encoding="utf-8")
+        a.write_text("WEBVTT\n\n00:01.000 --> 00:02.000\nHola\n", encoding="utf-8")
+        b.write_text("1\n00:00:01,000 --> 00:00:02,000\nSalut\n", encoding="utf-8")
         report = loc.compare_versions(source, a, b)
         self.assertEqual(report["source"]["file"], "source.vtt")
         self.assertEqual(report["version_b"]["format"], "srt")
@@ -233,7 +233,7 @@ class LocalizationTests(unittest.TestCase):
     def test_compare_cli_writes_report_and_refuses_input_overwrite(self):
         paths = [self.root / name for name in ("src.srt","a.srt","b.srt")]
         for path, text in zip(paths, ("Source","A","B")):
-            path.write_text("1\\n00:00:01,000 --> 00:00:02,000\\n" + text + "\\n", encoding="utf-8")
+            path.write_text("1\n00:00:01,000 --> 00:00:02,000\n" + text + "\n", encoding="utf-8")
         report = self.root / "report.json"
         args = ["compare", *(str(x) for x in paths), "--out", str(report)]
         self.assertEqual(loc.main(args), 0)
