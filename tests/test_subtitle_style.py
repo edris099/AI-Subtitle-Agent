@@ -71,8 +71,8 @@ class StyleProfileTests(unittest.TestCase):
         self.assertEqual(style.serialize(first).count("subtitlecraft-profile:"), 1)
 
     def test_region_cues_do_not_receive_conflicting_line_or_size_defaults(self):
-        source = ("WEBVTT\\n\\nREGION\\nid:bottom\\nwidth:100%\\nlines:3\\n\\n"
-                  "regional\\n00:00:01.000 --> 00:00:03.000 region:bottom\\nText")
+        source = ("WEBVTT\n\nREGION\nid:bottom\nwidth:100%\nlines:3\n\n"
+                  "regional\n00:00:01.000 --> 00:00:03.000 region:bottom\nText")
         doc = style.parse_vtt(source)
         styled, _ = style.apply_profile(doc, "standard")
         settings = styled.cues[0].settings.split()
