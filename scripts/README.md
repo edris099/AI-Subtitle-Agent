@@ -51,9 +51,13 @@ This always performs signal-level audio volume/silence assessment and FFmpeg sce
 
 ## subtitle_collision.py
 
-Use only after the user has approved timing repair:
+Audit first; this command does not change the subtitle:
+
+    python scripts/subtitle_collision.py audit input.srt --report collision-audit.json
+
+Only after the user approves timing repair, create a new output file:
 
     python scripts/subtitle_collision.py resolve input.srt --out repaired.srt --report collision-report.json
     python scripts/subtitle_collision.py resolve input.vtt --min-gap 0.08 --min-duration 0.8 --out repaired.vtt --report collision-report.json
 
-The default policy trims the end of earlier conflicting cues only when every affected cue retains at least the configured minimum duration (0.8 seconds by default). If that cannot be done safely, the conflict remains and the command returns exit code 3 with a partial report. `--allow-shift` explicitly permits moving later cues forward while retaining their duration; this can reduce synchronization with source audio and must require user approval. The input is never overwritten. The report lists conflict cues, each timing change, unresolved conflicts, and the selected policy. The script is standalone and uses only the Python standard library.
+The `audit` command reports conflicts without altering or creating a repaired subtitle (exit code 1 means conflicts; 0 means clean). The default `resolve` policy trims the end of earlier conflicting cues only when every affected cue retains at least the configured minimum duration (0.8 seconds by default). If that cannot be done safely, the conflict remains and the command returns exit code 3 with a partial report. `--allow-shift` explicitly permits moving later cues forward while retaining their duration; this can reduce synchronization with source audio and must require user approval. The input is never overwritten. The report lists conflict cues, each timing change, unresolved conflicts, and the selected policy. The script is standalone and uses only the Python standard library.

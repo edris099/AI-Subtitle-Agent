@@ -16,7 +16,7 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 - Structural audits for sequence anomalies, ordering, overlaps, empty cues, duplicate text, and optional CPL/CPS/line-count limits.
 - Warnings when converting WebVTT features that SRT cannot represent.
 - Shift CLI behavior and file safety (no in-place output and no silent overwrite).
-- Collision repair: safe prior-cue trimming, minimum-duration protection, explicit forward-shift behavior, chronology preservation, WebVTT metadata retention, unresolved-conflict reporting, output safety, and CLI exit states.
+- Collision audit and repair: read-only conflict detection, safe prior-cue trimming, minimum-duration protection, explicit forward-shift behavior, chronology preservation, WebVTT metadata retention, unresolved-conflict reporting, output safety, and CLI exit states.
 - Stable translation IDs, contextual batches, source fingerprints, exact cue coverage, duplicate/missing/extra translations, and CLI prepare/apply round trips.
 - Preservation of timing and WebVTT metadata during translation.
 - Rejection of changed protected tags and placeholders.

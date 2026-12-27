@@ -62,7 +62,13 @@ Character metrics count Unicode code points after removing simple markup tags; t
 
 ## Optional timing repair
 
-When the user explicitly approves a repair, fetch and run the standalone `scripts/subtitle_collision.py` unchanged:
+First run the separate, read-only collision audit:
+
+    audit INPUT.srt --report collision-audit.json
+
+Exit code 1 means timing conflicts were found; exit code 0 means the configured spacing check is clean. This audit never changes the source subtitle.
+
+Only after the user explicitly approves a repair, fetch and run the standalone `scripts/subtitle_collision.py` unchanged:
 
     resolve INPUT.srt --out repaired.srt --report collision-report.json
 

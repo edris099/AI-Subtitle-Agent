@@ -1,5 +1,5 @@
 ## 2026-12-27 — Conservative subtitle collision repair (A20)
-- Added standalone standard-library SRT/WebVTT collision detection and repair.
+- Added standalone standard-library SRT/WebVTT collision audit and repair commands; audit is read-only and resolve writes a new copy.
 - The default repair trims conflicting earlier cue ends only when all affected cues retain the configured minimum duration; otherwise it preserves and reports the conflict.
 - Forward shifts are disabled by default and require the explicit `--allow-shift` option because they can reduce audio synchronization.
 - The tool preserves source text, cue ordering, WebVTT identifiers/settings and NOTE/STYLE/REGION blocks, and writes a new output file without overwriting the input.
