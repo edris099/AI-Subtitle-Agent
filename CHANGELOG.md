@@ -1,3 +1,13 @@
+## 2026-12-27 — Human-reviewed series character database (A24)
+- Added portable `subtitle_character_store.py` for character-database initialization, validation, candidate insertion, record updates, review-state changes, and exact name resolution.
+- Added stable character IDs, per-language canonical names and aliases, broad character kind, user-provided description/notes, and candidate/approved/rejected states.
+- New characters always start as candidates; a separate explicit review-state change is required for approval.
+- Approved names/aliases must be unambiguous per language; candidate matches require review and rejected records are ignored.
+- Resolution uses exact names after Unicode NFKC normalization and case folding; no fuzzy matching is performed.
+- All changes write new files, reject symlinks and refuse overwrite.
+- Updated the primary and localization Skills to use approved records as manual references only; no visual identification, diarization or voice/character association is implied.
+- Added lifecycle, ambiguity, locale, Unicode, resolution and file-safety regression tests.
+
 ## 2026-12-27 — Series glossary lifecycle and approved terminology (A23)
 - Added portable `subtitle_glossary_store.py` for glossary initialization, validation, candidate-term addition, and explicit status changes.
 - Added stable entry IDs, series/source/target language metadata, categories, canonical source/target terms, source aliases, acceptable target aliases, matching flags, required-term flags, and review notes.

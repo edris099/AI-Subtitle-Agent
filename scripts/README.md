@@ -95,3 +95,25 @@ Only after a person reviews and confirms the term, change its state in another n
     python scripts/subtitle_glossary_store.py set-status series-glossary.next.json --entry-id character-name --status approved --out series-glossary.approved.json
 
 Allowed categories: `character`, `place`, `term`, `honorific`, `sound`, and `other`. States are `candidate`, `approved`, and `rejected`. Each entry has a stable lowercase ID, canonical source/target, up to 20 source aliases and 20 acceptable target aliases, matching flags, a required-term flag, and review notes. Source terms/aliases must be globally unambiguous. Only approved entries are loaded by `subtitle_glossary.py`; a matching source alias may use the canonical target or one approved target alias. This workflow is file-based: retain and explicitly reuse the JSON file across episodes. All mutations write a new file; no existing glossary is overwritten.
+
+
+## subtitle_character_store.py
+
+Create a separate project character database (JSON; no external database or agent-memory service):
+
+    python scripts/subtitle_character_store.py init --out characters.json --series-id demo-series --series-name "Demo Series" --source-language ja --target-language fa
+
+Add a character record as a candidate. Names are keyed by lowercase language tags:
+
+    python scripts/subtitle_character_store.py add characters.json --record-json '{"id":"character-naruto","names":{"ja":{"canonical":"ナルト","aliases":["うずまきナルト","Naruto"]},"fa":{"canonical":"ناروتو","aliases":["ناروتو اوزوماکی"]}},"kind":"person","description":"Human-reviewed fictional character profile.","notes":"Review spelling against the series glossary."}' --out characters.candidate.json
+
+After a person confirms the record, approve it in a new version:
+
+    python scripts/subtitle_character_store.py set-status characters.candidate.json --character-id character-naruto --status approved --out characters.approved.json
+
+Validate a file or resolve a name/alias:
+
+    python scripts/subtitle_character_store.py validate characters.approved.json
+    python scripts/subtitle_character_store.py resolve characters.approved.json --language fa --name "ناروتو اوزوماکی"
+
+Record edits use `update INPUT --character-id ID --record-json JSON --out NEW.json`; this preserves the review state. Review-state changes require the separate `set-status` command. Kinds are `person`, `animal`, `creature`, and `other`; statuses are `candidate`, `approved`, and `rejected`. Each record has a stable ID, canonical names plus up to 20 aliases per language, a description and notes. Approved names/aliases must be unambiguous per language. Resolution is exact after Unicode NFKC normalization and case folding; there is no fuzzy matching. Candidate matches return `review_required`; rejected records are ignored. All changes write a new database file and never overwrite the selected input. Retain and explicitly reuse the JSON file across episodes. The database does not detect characters in video frames, diarize voices, or infer character relationships.
