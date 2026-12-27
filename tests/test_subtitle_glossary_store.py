@@ -53,6 +53,12 @@ class SeriesGlossaryStoreTests(unittest.TestCase):
         self.assertEqual(saved["entries"][0]["aliases"], ["Uzumaki"])
         self.assertEqual(saved["entries"][0]["target_aliases"], ["ناروتو اوزوماکی"])
 
+    def test_add_cannot_create_an_approved_entry_directly(self):
+        with self.assertRaisesRegex(ValueError, "must start as candidates"):
+            store.add_entry(self.source, self.root / "bad.json",
+                            json.dumps(self.entry(status="approved"), ensure_ascii=False))
+        self.assertFalse((self.root / "bad.json").exists())
+
     def test_set_status_requires_explicit_review_and_writes_new_copy(self):
         candidate = self.root / "candidate.json"
         store.add_entry(self.source, candidate, json.dumps(self.entry(), ensure_ascii=False))

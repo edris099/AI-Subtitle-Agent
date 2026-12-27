@@ -184,6 +184,9 @@ def add_entry(source: Path, output: Path, entry_json: str) -> dict:
         raise ValueError(f"Entry JSON is invalid: {exc}") from exc
     if not isinstance(entry, dict):
         raise ValueError("Entry JSON must be one object")
+    if entry.get("status", "candidate") != "candidate":
+        raise ValueError("New terms must start as candidates; use set-status after human review")
+    entry["status"] = "candidate"
     payload["entries"].append(entry)
     report = validate_payload(payload)
     report["output"] = str(write_new(output, payload, source))
