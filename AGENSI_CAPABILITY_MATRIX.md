@@ -40,7 +40,7 @@ Status meanings:
 | Agensi tool execution and billing | Excluded from baseline | Tool use is quoted and charged to the buyer's balance at actual cost. | No Agensi tool may be required or invoked unless the owner explicitly changes the zero-cost requirement. |
 | Output-file delivery from local scripts | Unknown / agent-specific | Agensi documents links for outputs created by Agensi tools, not a universal local-script attachment contract. | Test how each supported agent returns generated SRT/VTT files to its user. |
 | Long-running work / cancellation / checkpoints | Unknown / agent-specific | Agensi tool jobs can be tracked, but this does not establish local script job control. | Test timeouts, interruption recovery and safe checkpointing for local processing. |
-| Persistent episode/project memory | Unknown / agent-specific | No general Skill-owned persistent memory guarantee is established by the reviewed docs. | Use explicit user-managed project files or supported agent memory only after testing and consent. |
+| User-managed project files and persistent episode/project memory | Unknown / agent-specific | No general Skill-owned persistent memory guarantee is established by the reviewed docs. A30 preference profiles, A23 glossaries and A24 character records are explicit user-managed JSON files, not agent memory. | Use only an exact user-selected file; do not search for, save or apply profiles automatically. Test file delivery and current-request override behavior in the target agent. |
 
 ## Official documentation reviewed
 
