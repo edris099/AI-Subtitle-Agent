@@ -35,7 +35,7 @@ A local integration smoke test generated a short synthetic MP4 with FFmpeg and r
 
 ## Latest verified CI
 
-GitHub Actions PR run **52099314490** passed on product commit `f086432084d465ffd92f9844a0d632b4095d9288` across Python 3.11, 3.12 and 3.13. Each matrix job compiled the project, ran **143 tests** (plus four parameterized subtests), and built/verified the package successfully.
+GitHub Actions PR run **52099314490** passed on product commit `b660e291cfce9aa6901756d60a46ff95fae93e70` across Python 3.11, 3.12 and 3.13. Each matrix job compiled the project, ran **143 tests** (plus four parameterized subtests), and built/verified the package successfully.
 
 The Python 3.13 package build reported:
 - 6 Skills: one primary Anime-Subtitle orchestrator and five supporting Skills;
