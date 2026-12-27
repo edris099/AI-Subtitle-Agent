@@ -1,3 +1,13 @@
+## 2026-12-27 — Subprocess and WebVTT parser hardening
+
+- Corrected embedded-NUL validation in both media subprocess wrappers so invalid arguments are rejected before invoking the operating-system process API.
+- Corrected whitespace normalization for FFmpeg/tool error details, keeping diagnostic messages compact and predictable.
+- Fixed glossary auditing of valid WebVTT NOTE/REGION metadata blocks that use a tab after the reserved keyword.
+- Added regression tests for both subprocess wrappers and the tab-separated NOTE case.
+- Re-ran the packaged media-analysis CLI against a generated 5-second MP4: FFprobe identified H.264/AAC, FFmpeg reported audio levels, scene analysis completed, and Tesseract recovered `HELLO WORLD` from all 3 sampled frames. No upload or source modification occurred.
+- CI run `52126403594` passed on Python 3.11/3.12/3.13. Package: 6 Skills, 12 scripts, 20 ZIP entries; built ZIP 83,447 bytes. Artifact `17982733115` is 82,340 bytes (SHA-256 `c121971bc1b195e4ac9e098505e4cbecfb1e773c7b7b5fc4e6ee288aee4eeceb`).
+- These checks do not prove ASR accuracy, Faster-Whisper runtime availability, or Agensi end-to-end compatibility.
+
 ## 2026-12-27 — Deep review validation fixes
 
 - Rejected non-finite `--max-duration` values before media processing; added a regression test for NaN.

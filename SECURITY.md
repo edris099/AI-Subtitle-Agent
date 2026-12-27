@@ -12,6 +12,8 @@ Treat every subtitle, video, audio file, glossary, and project manifest as user 
 - No broad environment-variable harvesting.
 - No remote shell scripts, privilege escalation, disk operations, or obfuscated code.
 - No use of shell=True for subprocess execution.
+- Reject embedded NUL characters in subprocess arguments before process creation; invoke external tools with argument arrays only.
+- Treat output-size checks accurately: current media wrappers check the combined temporary-file output size after a child process exits; this is not a real-time disk quota.
 - Read only the paths explicitly selected by the user or agent for the task.
 - Write to a new output path by default; never overwrite source files without explicit approval.
 - Never delete source, temporary, or output files automatically unless the operation and target are explicit and approved.

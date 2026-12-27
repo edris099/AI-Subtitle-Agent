@@ -89,9 +89,9 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 
 ## Phase 7 — Quality, security, and release readiness
 - [x] Deterministic ZIP builder validates required files/frontmatter, rejects symlinked sources/outputs, enforces script sizes, verifies each ZIP entry against the SHA-256 manifest, checks ZIP integrity and the platform file-size limit.
-- [x] The current main-branch CI run 52125354789 passed compilation, all unit tests, and Agensi package validation on Python 3.11, 3.12, and 3.13; rerun after subsequent changes.
+- [x] The current main-branch CI run 52126403594 passed compilation, all unit tests, and Agensi package validation on Python 3.11, 3.12, and 3.13; rerun after subsequent changes.
 - [ ] Run integration, round-trip, cross-platform, adversarial, malformed-media, and large-file tests.
-- [ ] Review subprocess argument construction, path handling, external URLs, environment-variable use, credential handling, and file-write behavior.
+- [x] Review subprocess argument construction, path handling, external URLs, environment-variable use, credential handling, and file-write behavior; the packaged Python scripts have no shell=True, eval/exec, direct network-call or environment-harvesting patterns in the static review.
 - [ ] Verify every product claim against implemented and tested behavior.
 - [ ] Recheck current Agensi terms, packaging, security rules, creator eligibility, and payout requirements.
 - [ ] Submit only after end-to-end agent testing and internal release gates pass.
