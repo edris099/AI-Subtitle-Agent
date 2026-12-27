@@ -22,6 +22,7 @@ SCRIPT_PATHS = (
     "scripts/media_pipeline.py",
     "scripts/media_analysis.py",
     "scripts/subtitle_collision.py",
+    "scripts/subtitle_style.py",
 )
 REQUIRED_ROOT_FILES = ("README.md",)
 SKILL_ROOT = "skills"
