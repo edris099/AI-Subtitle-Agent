@@ -232,6 +232,19 @@ def test_runner_rejects_embedded_nul_before_execution(monkeypatch):
         ma.run_command(["tool\x00argument"], 1)
 
 
+def test_runner_redacts_absolute_paths_from_tool_errors(monkeypatch, tmp_path):
+    source = tmp_path / "private-video.mp4"
+    source.write_bytes(b"video")
+    def failing(args, **kwargs):
+        kwargs["stderr"].write(f"failed to read {source}".encode())
+        return subprocess.CompletedProcess(args, 2, None, None)
+    monkeypatch.setattr(ma.subprocess, "run", failing)
+    with pytest.raises(ma.AnalysisError) as error:
+        ma.run_command(["ffmpeg", "-i", str(source)], 1)
+    assert str(source) not in str(error.value)
+    assert source.name in str(error.value)
+
+
 def test_runner_error_detail_collapses_whitespace(monkeypatch):
     def failing(args, **kwargs):
         kwargs["stderr"].write(b"first line\n\t second   line")
