@@ -266,7 +266,7 @@ def test_pipeline_report_contains_per_cue_uncalibrated_word_probabilities(tmp_pa
     monkeypatch.setattr(mp,"load_model",lambda *a:SimpleNamespace(transcribe=transcribe))
     monkeypatch.setattr(mp,"extract",lambda *a:a[4].write_bytes(b"0"*100))
     report=mp.run(args_for(source,out,model,chunk_seconds=30,overlap_seconds=0))
-    saved=json.loads((Path(report["output"]["directory"])/"report.json").read_text())
+    saved=json.loads((out/report["output"]["directory_name"]/"report.json").read_text())
     confidence=saved["cue_confidence"]
     assert confidence["source"]=="Faster-Whisper word.probability"
     assert confidence["calibrated"] is False
