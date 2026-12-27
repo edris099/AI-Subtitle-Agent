@@ -151,12 +151,15 @@ class GlossaryAuditTests(unittest.TestCase):
         path.write_text(
             "WEBVTT\n\nNOTEBOOK\n00:00:00.000 --> 00:00:01.000\nOne\n\n"
             "STYLEGUIDE\n00:00:01.000 --> 00:00:02.000\nTwo\n\n"
-            "REGION_NAME\n00:00:02.000 --> 00:00:03.000\nThree",
+            "REGION_NAME\n00:00:02.000 --> 00:00:03.000\nThree\n\n"
+            "NOTE\n00:00:03.000 --> 00:00:04.000\nFour\n\n"
+            "STYLE\n00:00:04.000 --> 00:00:05.000\nFive\n\n"
+            "REGION\n00:00:05.000 --> 00:00:06.000\nSix",
             encoding="utf-8",
         )
         cues = glossary.parse_subtitles(path)
-        self.assertEqual(len(cues), 3)
-        self.assertEqual([cue.text for cue in cues], ["One", "Two", "Three"])
+        self.assertEqual(len(cues), 6)
+        self.assertEqual([cue.text for cue in cues], ["One", "Two", "Three", "Four", "Five", "Six"])
 
     def test_parser_rejects_symlink_and_excessive_cue_count(self):
         link = self.root / "linked.srt"
