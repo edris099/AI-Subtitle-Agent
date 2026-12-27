@@ -117,3 +117,27 @@ Validate a file or resolve a name/alias:
     python scripts/subtitle_character_store.py resolve characters.approved.json --language fa --name "ناروتو اوزوماکی"
 
 Record edits use `update INPUT --character-id ID --record-json JSON --out NEW.json`; this preserves the review state. Review-state changes require the separate `set-status` command. Kinds are `person`, `animal`, `creature`, and `other`; statuses are `candidate`, `approved`, and `rejected`. Each record has a stable ID, canonical names plus up to 20 aliases per language, a description and notes. Approved names/aliases must be unambiguous per language. Resolution is exact after Unicode NFKC normalization and case folding; there is no fuzzy matching. Candidate matches return `review_required`; rejected records are ignored. All changes write a new database file and never overwrite the selected input. Retain and explicitly reuse the JSON file across episodes. The database does not detect characters in video frames, diarize voices, or infer character relationships.
+
+## subtitle_preferences.py (A30)
+
+Initialize a preference profile only when the user asks to create one:
+
+    python scripts/subtitle_preferences.py init --out preferences.v1.json
+
+Validate and resolve the exact user-selected profile; a project ID is optional and must be explicitly supplied:
+
+    python scripts/subtitle_preferences.py validate preferences.v1.json
+    python scripts/subtitle_preferences.py resolve preferences.v1.json --project-id episode-01
+
+Save one explicitly requested preference to a new version:
+
+    python scripts/subtitle_preferences.py set preferences.v1.json --key tone --value-json '"casual"' --out preferences.v2.json
+    python scripts/subtitle_preferences.py set preferences.v2.json --key max_cpl --value-json 38 --project-id episode-01 --out preferences.v3.json
+
+Reset all preferences or one project's overrides to a new file:
+
+    python scripts/subtitle_preferences.py reset preferences.v3.json --out preferences.reset.json
+    python scripts/subtitle_preferences.py reset preferences.v3.json --project-id episode-01 --out preferences.project-reset.json
+
+Fields: `target_language`, `target_locale`, `tone` (`natural`/`literal`/`formal`/`casual`), `style_profile` (`standard`/`high-contrast`/`compact`), `max_cpl` (10–100), `max_lines` (1–3), `max_cps` (1–60 or null), and `non_speech_policy` (`preserve`/`translate`/`review`). Defaults are inherited by project overrides. Schema version is fixed at 1; each mutation increments the profile `revision`. Every mutation writes a new file and refuses input/output aliasing, existing destinations, and symlinks. Profiles are limited to 1 MB and 500 projects. No profile is searched for or applied automatically; the JSON is user-managed data, not Agensi memory.
+
