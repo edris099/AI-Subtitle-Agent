@@ -93,7 +93,7 @@ class DirectionTests(unittest.TestCase):
         self.assertEqual(profile["numeric_characters"], 3)
 
     def test_direction_summary_and_unicode_round_trip(self):
-        source = "1\\n00:00:00,000 --> 00:00:02,000\\nسلام John ۱۲۳"
+        source = "1\n00:00:00,000 --> 00:00:02,000\nسلام John ۱۲۳"
         doc = qc.parse_srt(source)
         report = qc.audit(doc)
         self.assertEqual(report["direction_summary"]["rtl_base_cues"], 1)
