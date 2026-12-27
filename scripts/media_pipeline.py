@@ -243,20 +243,22 @@ def normalize(text: str) -> str:
     return " ".join("".join(c for c in value if c.isalnum() or c.isspace()).split())
 
 def reconcile(cues: list[Cue], chunks: list[Chunk]) -> tuple[list[Cue],int]:
-    centers={c.index:(c.start+c.end)/2 for c in chunks}; kept=[]; removed=0
+    centers={c.index:(c.start+c.end)/2 for c in chunks}; kept=[]; removed=0; groups={}
     for cue in sorted(cues,key=lambda c:(c.start,c.end,c.chunk)):
         key=normalize(cue.text); match=None
-        for i in range(max(0,len(kept)-8),len(kept)):
+        for start,i in reversed(groups.get(key,())):
+            if cue.start-start>3.0: break
             old=kept[i]; overlap=max(0.0,min(old.end,cue.end)-max(old.start,cue.start))
             shorter=min(old.end-old.start,cue.end-cue.start)
-            if old.chunk!=cue.chunk and key and key==normalize(old.text) and shorter>0 and overlap/shorter>=.65 and abs(old.start-cue.start)<=1.5:
+            if old.chunk!=cue.chunk and shorter>0 and overlap/shorter>=.65 and abs(old.start-cue.start)<=1.5:
                 match=i; break
-        if match is None: kept.append(cue)
+        if match is None:
+            match=len(kept); kept.append(cue)
+            if key: groups.setdefault(key,[]).append((cue.start,match))
         else:
             old=kept[match]
-            od=abs((old.start+old.end)/2-centers.get(old.chunk,old.start))
-            nd=abs((cue.start+cue.end)/2-centers.get(cue.chunk,cue.start))
-            if nd<od: kept[match]=cue
+            if abs((cue.start+cue.end)/2-centers.get(cue.chunk,cue.start))<abs((old.start+old.end)/2-centers.get(old.chunk,old.start)):
+                kept[match]=cue; groups[key].append((cue.start,match))
             removed+=1
     return sorted(kept,key=lambda c:(c.start,c.end)),removed
 
@@ -345,10 +347,10 @@ def run(args: argparse.Namespace) -> dict[str,Any]:
           "max_lines":max_lines,"max_characters_per_second":max_cps,"max_inter_word_gap_seconds":max_word_gap},
         "network_transfer":False,"package_installation":False,"model_download":False},
       "output":{"format":args.format,"cue_count":len(final)},
-      "limitations":["Model inference has no internal hard timeout.","Engine confidence is not verified correctness.",
-        "Diarization, OCR, translation and visual sync are separate stages.",
-        "Only exact-text chunk duplicates are reconciled.",
-        "Segment fallback may exceed cue limits."]}
+      "limitations":["Inference has no timeout.","Engine confidence is unverified.",
+        "Diarization, OCR, translation and sync are separate.",
+        "Exact-text duplicates only.",
+        "Fallback may exceed cue limits."]}
     if final:
         name="subtitles.srt" if args.format=="srt" else "subtitles.vtt"
         write_new(work/name,render(final,args.format)); report["output"]["subtitle_file"]=name
