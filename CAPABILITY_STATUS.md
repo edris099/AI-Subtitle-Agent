@@ -4,7 +4,7 @@
 **Scope:** 16 core requirements + 38 supplementary requirements  
 **Release state:** Partial local prototype; real Faster-Whisper inference and Agensi end-to-end execution are not verified.
 
-This file is the single source of truth for implementation status. \`PRODUCT_REQUIREMENTS.md\` defines what is approved; this ledger states what exists and what evidence is still required; \`ROADMAP.md\` tracks delivery order.
+This file is the single source of truth for implementation status. `PRODUCT_REQUIREMENTS.md` defines what is approved; this ledger states what exists and what evidence is still required; `ROADMAP.md` tracks delivery order.
 
 ## Status definitions
 
@@ -94,4 +94,4 @@ No requirement is marked fully complete or Agensi-verified. A partial status mus
 4. **Visual and RTL validation:** confirm OCR, frame access, Persian shaping, WebVTT rendering and any timing changes in representative target players.
 5. **Expanded capabilities:** implement and verify each planned requirement separately; do not treat approval, documentation or a supporting Skill as evidence of completion.
 
-**Current CI baseline (2026-12-27):** PR run \`52096850985\` passed 142 tests plus four parameterized subtests on Python 3.11, 3.12 and 3.13. The pack contains 6 Skills, 10 standalone scripts and 18 ZIP entries. This is code/package verification only; it is not Agensi runtime or ASR-accuracy verification.
+**Current CI baseline (2026-12-27):** PR run `52096850985` passed 142 tests plus four parameterized subtests on Python 3.11, 3.12 and 3.13. The pack contains 6 Skills, 10 standalone scripts and 18 ZIP entries. This is code/package verification only; it is not Agensi runtime or ASR-accuracy verification.
