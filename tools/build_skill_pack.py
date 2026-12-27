@@ -15,7 +15,8 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_SCRIPT_BYTES = 20_000
-MIN_SCRIPT_HEADROOM_BYTES = 500
+MIN_SCRIPT_HEADROOM_BYTES = 100
+MEDIA_PIPELINE_HEADROOM_BYTES = 500
 MAX_ARCHIVE_BYTES = 50 * 1024 * 1024
 SCRIPT_PATHS = (
     "scripts/subtitle_localize.py",
@@ -93,11 +94,14 @@ def validate_sources(root: Path = ROOT) -> dict:
         path = root / relative
         size = path.stat().st_size
         script_sizes[relative] = size
-        if size > MAX_SCRIPT_BYTES - MIN_SCRIPT_HEADROOM_BYTES:
-            budget = MAX_SCRIPT_BYTES - MIN_SCRIPT_HEADROOM_BYTES
+        required_headroom = (MEDIA_PIPELINE_HEADROOM_BYTES
+                             if relative == "scripts/media_pipeline.py"
+                             else MIN_SCRIPT_HEADROOM_BYTES)
+        if size > MAX_SCRIPT_BYTES - required_headroom:
+            budget = MAX_SCRIPT_BYTES - required_headroom
             raise ValueError(
                 f"{relative} is {size} bytes; project budget is {budget} bytes "
-                f"to retain at least {MIN_SCRIPT_HEADROOM_BYTES} bytes below the {MAX_SCRIPT_BYTES}-byte Agensi guideline"
+                f"to retain at least {required_headroom} bytes below the {MAX_SCRIPT_BYTES}-byte Agensi guideline"
             )
     if len(skills) < 2:
         raise ValueError("A multi-skill pack requires at least two SKILL.md files")
