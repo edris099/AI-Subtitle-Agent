@@ -1,6 +1,6 @@
 # Agensi Packaging and Submission Rules
 
-This document records the current Agensi requirements checked on 2026-12-26. Recheck the live documentation before every submission because limits and policies may change.
+This document records Agensi public requirements rechecked on 2026-12-27. Recheck the live documentation before every submission because limits and policies may change. Recheck the live documentation before every submission because limits and policies may change.
 
 ## Product status references
 
@@ -25,6 +25,12 @@ Approved scope is defined in `PRODUCT_REQUIREMENTS.md`; current feature status a
 - Bundled dependencies such as node_modules, site-packages, and Python virtual environments are not allowed.
 - Executables and compiled files are rejected or flagged.
 - Images and PDFs may be in a ZIP, but the agent cannot read them; use text for all essential instructions and data.
+- File and folder names must follow Agensi's published character allowlist and 255-byte name limit; reject leading dashes and control/invisible characters.
+
+## Before testing and upload
+
+- Agensi's packaging guide says to test the Skill with your own agent first; a marketplace listing is served to users only once it is live. A local package test or a private/manual agent test must not be described as a live marketplace test.
+- The current package's filenames and folder names were manually checked against the published naming rules. The package builder does not yet enforce the full filename character allowlist automatically.
 
 ## Critical script execution behavior
 
