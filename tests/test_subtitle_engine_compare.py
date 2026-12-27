@@ -111,8 +111,8 @@ def test_input_symlink_and_malformed_cues_are_rejected(tmp_path):
 
 
 def test_candidate_pair_limit_blocks_dense_alignment(tmp_path):
-    a_text="".join(f"{i+1}\\n00:00:01,000 --> 00:00:04,000\\nA{i}\\n\\n" for i in range(502))
-    b_text="".join(f"{i+1}\\n00:00:01,000 --> 00:00:04,000\\nB{i}\\n\\n" for i in range(502))
+    a_text="".join(f"{i+1}\n00:00:01,000 --> 00:00:04,000\nA{i}\n\n" for i in range(502))
+    b_text="".join(f"{i+1}\n00:00:01,000 --> 00:00:04,000\nB{i}\n\n" for i in range(502))
     a=write(tmp_path/"dense-a.srt",a_text)
     b=write(tmp_path/"dense-b.srt",b_text)
     with pytest.raises(ValueError,match="too dense"):
