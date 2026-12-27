@@ -84,7 +84,7 @@ def parse_subtitles(path: Path) -> list[Cue]:
         positions = [i for i, line in enumerate(rows) if TIMING.match(line)]
         metadata = (fmt == ".vtt" and
                     (first in ("NOTE", "STYLE", "REGION") or
-                     first.startswith(("NOTE ", "NOTE\\t", "REGION ", "REGION\\t"))))
+                     first.startswith(("NOTE ", "NOTE\t", "REGION ", "REGION\t"))))
         if not positions and metadata:
             continue
         if len(positions) != 1 or (fmt == ".vtt" and positions[0] not in (0, 1)):

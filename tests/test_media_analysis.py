@@ -213,3 +213,21 @@ def test_keep_frames_is_explicit_and_records_timestamp(tmp_path, monkeypatch):
     entry = report["analysis"]["ocr"]["retained_frames"][0]
     assert entry["timestamp_seconds"] == 0
     assert (Path(report["output_directory"]) / entry["file"]).is_file()
+
+
+def test_runner_rejects_embedded_nul_before_execution(monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("subprocess must not be invoked for NUL arguments")
+    monkeypatch.setattr(ma.subprocess, "run", forbidden)
+    with pytest.raises(ma.AnalysisError, match="Invalid subprocess arguments"):
+        ma.run_command(["tool\x00argument"], 1)
+
+
+def test_runner_error_detail_collapses_whitespace(monkeypatch):
+    def failing(args, **kwargs):
+        kwargs["stderr"].write(b"first line\n\t second   line")
+        return subprocess.CompletedProcess(args, 2, None, None)
+    monkeypatch.setattr(ma.subprocess, "run", failing)
+    with pytest.raises(ma.AnalysisError, match="first line second line"):
+        ma.run_command(["tool"], 1)
+

@@ -67,7 +67,7 @@ def executable(name: str) -> str | None:
 
 
 def run_command(args: Sequence[str], timeout: float, output_limit: int = 2_000_000) -> subprocess.CompletedProcess[str]:
-    if not args or any(not isinstance(arg, str) or "\\x00" in arg for arg in args):
+    if not args or any(not isinstance(arg, str) or "\x00" in arg for arg in args):
         raise AnalysisError("Invalid subprocess arguments.")
     try:
         with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
@@ -84,7 +84,7 @@ def run_command(args: Sequence[str], timeout: float, output_limit: int = 2_000_0
     except OSError as exc:
         raise AnalysisError(f"Could not start {Path(args[0]).name}.") from exc
     if result.returncode:
-        detail = re.sub(r"\\s+", " ", stderr).strip()[:2500]
+        detail = re.sub(r"\s+", " ", stderr).strip()[:2500]
         raise AnalysisError(f"{Path(args[0]).name} failed ({result.returncode}): {detail}")
     return subprocess.CompletedProcess(args,result.returncode,stdout,stderr)
 

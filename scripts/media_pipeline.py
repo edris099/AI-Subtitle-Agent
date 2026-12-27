@@ -56,7 +56,7 @@ def executable(value: str|None, name: str) -> str:
     return found
 
 def command(args: Sequence[str], timeout: float, limit: int=2_000_000):
-    if not args or any(not isinstance(x,str) or "\\x00" in x for x in args):
+    if not args or any(not isinstance(x,str) or "\x00" in x for x in args):
         raise PipelineError("Bad args.")
     try:
         with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
@@ -66,7 +66,7 @@ def command(args: Sequence[str], timeout: float, limit: int=2_000_000):
             out.seek(0); stdout=out.read(limit+1).decode("utf-8","replace")
             if result.returncode:
                 err.seek(0)
-                detail=re.sub(r"\\s+"," ",err.read(12000).decode("utf-8","replace")).strip()[:3000]
+                detail=re.sub(r"\s+"," ",err.read(12000).decode("utf-8","replace")).strip()[:3000]
                 raise PipelineError(f"{Path(args[0]).name} failed ({result.returncode}): {detail}")
     except subprocess.TimeoutExpired as exc: raise PipelineError(f"{Path(args[0]).name} timed out.") from exc
     except OSError as exc: raise PipelineError(f"Could not start {Path(args[0]).name}.") from exc

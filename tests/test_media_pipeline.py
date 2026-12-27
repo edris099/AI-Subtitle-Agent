@@ -269,3 +269,21 @@ def test_nan_max_duration_is_rejected_before_processing(tmp_path):
     with pytest.raises(mp.PipelineError, match="maximum duration"):
         mp.run(args_for(source, out, model, max_duration=float("nan")))
 
+
+
+def test_subprocess_rejects_embedded_nul_before_execution(monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("subprocess must not be invoked for NUL arguments")
+    monkeypatch.setattr(mp.subprocess, "run", forbidden)
+    with pytest.raises(mp.PipelineError, match="Bad args"):
+        mp.command(["tool\x00argument"], 1)
+
+
+def test_subprocess_error_detail_collapses_whitespace(monkeypatch):
+    def failing(args, **kwargs):
+        kwargs["stderr"].write(b"first line\n\t second   line")
+        return subprocess.CompletedProcess(args, 2, None, None)
+    monkeypatch.setattr(mp.subprocess, "run", failing)
+    with pytest.raises(mp.PipelineError, match="first line second line"):
+        mp.command(["tool"], 1)
+

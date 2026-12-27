@@ -196,5 +196,17 @@ class GlossaryAuditTests(unittest.TestCase):
 
 
 
+    def test_vtt_note_blocks_allow_tab_after_reserved_keyword(self):
+        path = self.root / "tab-note.vtt"
+        path.write_text(
+            "WEBVTT\n\nNOTE\tcomment\nThis is metadata, not a cue.\n\n"
+            "00:00:00.000 --> 00:00:01.000\nHello\n",
+            encoding="utf-8",
+        )
+        cues = glossary.parse_subtitles(path)
+        self.assertEqual(len(cues), 1)
+        self.assertEqual(cues[0].text, "Hello")
+
+
 if __name__ == "__main__":
     unittest.main()
