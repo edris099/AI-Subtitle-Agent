@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 MAX_INPUT_BYTES = 20 * 1024 * 1024
+MAX_CUES = 100_000
 STAMP = r"(?:\d{2,}:)?\d{2}:\d{2}[,.]\d{1,3}"
 TIMING = re.compile(r"^\s*(" + STAMP + r")\s+-->\s+(" + STAMP + r")(?:\s+.*)?$")
 CJK = re.compile(r"[\u2e80-\u2eff\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
@@ -24,6 +25,8 @@ class Cue:
 
 
 def _read(path: Path) -> str:
+    if path.is_symlink():
+        raise ValueError(f\"Input must not be a symbolic link: {path.name}\")
     if not path.is_file():
         raise ValueError(f"Not a regular file: {path}")
     if path.stat().st_size > MAX_INPUT_BYTES:
@@ -77,7 +80,11 @@ def parse_subtitles(path: Path) -> list[Cue]:
     cues: list[Cue] = []
     for number, block in enumerate(_blocks(body), 1):
         rows = block.splitlines()
-        if fmt == ".vtt" and rows[0].strip().startswith(("NOTE", "STYLE", "REGION")):
+        first = rows[0].strip()
+        metadata = (fmt == ".vtt" and
+                    (first in ("NOTE", "STYLE", "REGION") or
+                     first.startswith(("NOTE ", "NOTE\\t", "REGION ", "REGION\\t"))))
+        if metadata:
             continue
         positions = [i for i, line in enumerate(rows) if TIMING.match(line)]
         if len(positions) != 1 or (fmt == ".vtt" and positions[0] not in (0, 1)):
@@ -90,6 +97,8 @@ def parse_subtitles(path: Path) -> list[Cue]:
             raise ValueError(f"Cue {number} ends at or before it starts")
         cue_text = "\n".join(rows[pos + 1:]).strip()
         cues.append(Cue(start, end, cue_text))
+        if len(cues) > MAX_CUES:
+            raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     if not cues:
         raise ValueError(f"No subtitle cues found in {path.name}")
     return cues
