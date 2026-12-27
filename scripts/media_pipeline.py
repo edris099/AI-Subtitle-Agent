@@ -65,7 +65,7 @@ def command(args: Sequence[str], timeout: float, limit: int=2_000_000):
         with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
             result=subprocess.run(list(args),stdin=subprocess.DEVNULL,stdout=out,stderr=err,
                 timeout=timeout,shell=False,check=False)
-            if out.tell()>limit: raise PipelineError("Output too large.")
+            if out.tell()+err.tell()>limit: raise PipelineError("Output too large.")
             out.seek(0); stdout=out.read(limit+1).decode("utf-8","replace")
             if result.returncode:
                 err.seek(0)
