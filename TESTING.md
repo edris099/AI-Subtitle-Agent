@@ -16,6 +16,7 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 - Structural audits for sequence anomalies, ordering, overlaps, empty cues, duplicate text, and optional CPL/CPS/line-count limits.
 - Warnings when converting WebVTT features that SRT cannot represent.
 - Shift CLI behavior and file safety (no in-place output and no silent overwrite).
+- Collision repair: safe prior-cue trimming, minimum-duration protection, explicit forward-shift behavior, chronology preservation, WebVTT metadata retention, unresolved-conflict reporting, output safety, and CLI exit states.
 - Stable translation IDs, contextual batches, source fingerprints, exact cue coverage, duplicate/missing/extra translations, and CLI prepare/apply round trips.
 - Preservation of timing and WebVTT metadata during translation.
 - Rejection of changed protected tags and placeholders.
@@ -46,6 +47,8 @@ The uploaded GitHub Actions artifact is `subtitlecraft-agensi-pack` (artifact ID
 - Full Unicode grapheme segmentation and rendered pixel widths.
 - Every WebVTT edge case and all nonstandard SRT dialects.
 - High-volume stress tests, fuzzing, and exhaustive malicious-input behavior.
+- Whether simultaneous subtitle cues represent intentional overlapping dialogue; collision repair is a timecode-only operation and requires human review for this distinction.
+- Synchronization impact of repaired timecodes against representative source audio.
 - Windows/macOS execution; CI currently targets Ubuntu 24.04 with Python 3.11, 3.12, and 3.13.
 - Agensi production execution and marketplace security review.
 - Video/audio ingestion, speech recognition accuracy, speaker diarization, OCR, sound-event classification, or synchronization against the actual audio/video.

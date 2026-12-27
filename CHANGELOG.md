@@ -1,3 +1,11 @@
+## 2026-12-27 — Conservative subtitle collision repair (A20)
+- Added standalone standard-library SRT/WebVTT collision detection and repair.
+- The default repair trims conflicting earlier cue ends only when all affected cues retain the configured minimum duration; otherwise it preserves and reports the conflict.
+- Forward shifts are disabled by default and require the explicit `--allow-shift` option because they can reduce audio synchronization.
+- The tool preserves source text, cue ordering, WebVTT identifiers/settings and NOTE/STYLE/REGION blocks, and writes a new output file without overwriting the input.
+- Added bounded input/cue/concurrent-cue limits and regression tests for safe trimming, partial results, explicit shifting, chronology, metadata preservation, and output safety.
+- Intentional simultaneous dialogue and actual source-audio synchronization still require review.
+
 ## 2026-12-27 — RTL-aware subtitle QA foundation
 - Added dependency-free Unicode bidirectional profiling to subtitle audits: per-cue base direction, mixed-direction content, and RTL/LTR/numeric character counts.
 - Added aggregate RTL/LTR/mixed/neutral cue counts to audit JSON.

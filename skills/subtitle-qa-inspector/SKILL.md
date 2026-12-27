@@ -60,6 +60,14 @@ The script reads UTF-8/UTF-16 text with a 20 MB limit and does not modify the so
 
 Character metrics count Unicode code points after removing simple markup tags; they do not measure grapheme clusters or rendered pixel width.
 
+## Optional timing repair
+
+When the user explicitly approves a repair, fetch and run the standalone `scripts/subtitle_collision.py` unchanged:
+
+    resolve INPUT.srt --out repaired.srt --report collision-report.json
+
+The default policy trims earlier cue end times only when the configured minimum retained duration is met. It never silently moves a later cue. If a safe trim is impossible, it returns a partial status and lists the unresolved conflict. Use `--allow-shift` only after explicit user approval because shifting later cues may reduce synchronization with source audio. The source subtitle is never overwritten; inspect and re-audit the new output.
+
 ## Repair policy and interpretation
 
 Show cue number/ID, severity, measured value, and suggested action. Do not modify the input automatically. Apply only user-approved repairs through the separate timing toolkit, write to a new path, and re-audit.

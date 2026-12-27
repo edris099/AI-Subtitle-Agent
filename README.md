@@ -20,13 +20,13 @@ The owner approved the initial 16 capabilities plus 38 additional capabilities d
 ## What exists today
 
 The current prototype contains supporting components:
-- SRT/WebVTT parsing, serialization, conversion, timing operations, and structural QA;
+- SRT/WebVTT parsing, serialization, conversion, timing operations, structural QA, and opt-in collision repair;
 - translation batch preparation/application with stable cue IDs and source fingerprints;
 - glossary and timing-integrity audits;
 - one primary Anime-Subtitle Skill plus five supporting Skills, including an offline Agensi runtime capability probe;
-- six standalone scripts, including the local video-to-SRT/VTT engine and an audio/visual preflight plus OCR module, a deterministic ZIP builder, SHA-256 manifest, and automated tests.
+- seven standalone scripts, including the local video-to-SRT/VTT engine, audio/visual preflight and OCR module, and a conservative SRT/WebVTT collision repair tool; the packager validates script limits, a SHA-256 manifest, ZIP integrity, and automated tests.
 
-**Current boundary:** the development branch contains an independently written local video-to-SRT/VTT pipeline plus audio/visual preflight, scene-change candidates, and optional bounded Tesseract OCR. A19 cue segmentation uses genuine word timestamps where available, with sentence/pause boundaries, a 6-second default maximum cue duration, 42-character generic CPL, two-line default, optional locale-specific CPS, and a 0.8-second default word gap; it falls back to actual segment timestamps when word alignment is unavailable and records the fallback count. The media-analysis module passed a local FFmpeg/Tesseract synthetic smoke test. CI mocks Faster-Whisper and FFmpeg integrations; real speech inference, model accuracy, diarization, music/effect classification, character identification, and Agensi execution remain unverified. The media scripts make no model/package downloads, hidden network transfer, or source overwrite. This is not yet the complete Agensi product.
+**Current boundary:** the development branch contains an independently written local video-to-SRT/VTT pipeline plus audio/visual preflight, scene-change candidates, and optional bounded Tesseract OCR. A19 cue segmentation uses genuine word timestamps where available, with sentence/pause boundaries, a 6-second default maximum cue duration, 42-character generic CPL, two-line default, optional locale-specific CPS, and a 0.8-second default word gap; it falls back to actual segment timestamps when word alignment is unavailable and records the fallback count. A20 collision repair is a separate opt-in local utility: it trims earlier cue ends only when minimum duration is retained, reports conflicts that cannot be safely repaired, and requires explicit approval before shifting later cues. The media-analysis module passed a local FFmpeg/Tesseract synthetic smoke test. CI mocks Faster-Whisper and FFmpeg integrations; real speech inference, model accuracy, diarization, music/effect classification, character identification, and Agensi execution remain unverified. The media scripts make no model/package downloads, hidden network transfer, or source overwrite. This is not yet the complete Agensi product.
 
 ## Relationship to the original project
 

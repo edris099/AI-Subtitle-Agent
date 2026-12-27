@@ -46,7 +46,8 @@ The development branch now includes:
 - Audio/visual preflight: signal-level volume/silence analysis, scene-change candidates, and optional bounded Tesseract OCR with installed-language checks.
 - A19 intelligent cue segmentation using genuine word timestamps when supplied by the engine, sentence/pause boundaries, line/CPL/duration controls, optional CPS, and explicit segment-timestamp fallback reporting.
 - RTL/Unicode QA foundation: per-cue bidi base/content direction for RTL, LTR, mixed and neutral text, with RTL/LTR/numeric character counts and unchanged source text; actual rendering/shaping in subtitle players remains unverified.
-- A six-Skill/six-script packager with a conservative 20,000-byte per-script limit, SHA-256 manifest, and CI validation.
+- A standalone SRT/WebVTT collision resolver that trims earlier cue ends only when minimum retained duration is preserved, reports unresolved overlaps, and requires explicit approval for forward shifts.
+- A six-Skill/seven-script packager with a conservative 20,000-byte per-script limit, SHA-256 manifest, and CI validation.
 
 This is **implemented locally, not end-to-end verified**. Faster-Whisper inference against real speech is not yet validated; CI mocks the model and media tools. The connected Agensi runtime, model availability, accuracy, permissions, resource limits, and output delivery remain unverified. Most approved expanded capabilities are still pending. Do not present this prototype as a finished Agensi product.
 

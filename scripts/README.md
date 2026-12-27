@@ -47,3 +47,13 @@ Run after the agent preflight verifies local file access, FFmpeg/FFprobe and out
     python scripts/media_analysis.py --input "/exact/selected/episode.mp4" --output-dir "/selected/output"
 
 This always performs signal-level audio volume/silence assessment and FFmpeg scene-change candidate extraction (bounded to 30 minutes by default). For optional OCR, add `--ocr --ocr-languages eng+jpn`; only language packs already installed in Tesseract are accepted. Missing language data is reported as unavailable; nothing is downloaded. Use `--keep-frames` only when the connected agent can inspect the retained, timestamp-indexed images. Without that flag frames are deleted after OCR. The result is `media-analysis.json` in a new unique output directory. OCR results are raw text candidates and may include burned-in dialogue subtitles; do not automatically merge them into dialogue. This script does not perform diarization, music/effect classification, character recognition or semantic scene analysis.
+
+
+## subtitle_collision.py
+
+Use only after the user has approved timing repair:
+
+    python scripts/subtitle_collision.py resolve input.srt --out repaired.srt --report collision-report.json
+    python scripts/subtitle_collision.py resolve input.vtt --min-gap 0.08 --min-duration 0.8 --out repaired.vtt --report collision-report.json
+
+The default policy trims the end of earlier conflicting cues only when every affected cue retains at least the configured minimum duration (0.8 seconds by default). If that cannot be done safely, the conflict remains and the command returns exit code 3 with a partial report. `--allow-shift` explicitly permits moving later cues forward while retaining their duration; this can reduce synchronization with source audio and must require user approval. The input is never overwritten. The report lists conflict cues, each timing change, unresolved conflicts, and the selected policy. The script is standalone and uses only the Python standard library.
