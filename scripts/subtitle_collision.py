@@ -106,7 +106,7 @@ def parse_srt(text: str) -> Document:
 
 def parse_vtt(text: str) -> Document:
     lines = text.lstrip("\ufeff").rstrip().splitlines()
-    if not lines or not re.fullmatch(r"WEBVTT(?:[ \\t].*)?", lines[0]) or "-->" in lines[0]:
+    if not lines or not re.fullmatch(r"WEBVTT(?:[ \t].*)?", lines[0]) or "-->" in lines[0]:
         raise ValueError("WebVTT file must begin with WEBVTT")
     separator = next((index for index, line in enumerate(lines[1:], 1) if not line.strip()), None)
     if separator is None:

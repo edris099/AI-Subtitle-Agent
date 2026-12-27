@@ -120,7 +120,7 @@ def parse(path: Path) -> tuple[Document, str]:
         raise ValueError("Only .srt and .vtt source files are supported")
     normalized = text.lstrip("\ufeff").rstrip()
     lines = normalized.splitlines()
-    if not lines or not re.fullmatch(r"WEBVTT(?:[ \\t].*)?", lines[0]) or "-->" in lines[0]:
+    if not lines or not re.fullmatch(r"WEBVTT(?:[ \t].*)?", lines[0]) or "-->" in lines[0]:
         raise ValueError("WebVTT file must begin with WEBVTT")
     separator = next((i for i, line in enumerate(lines[1:], 1) if not line.strip()), None)
     if separator is None:
