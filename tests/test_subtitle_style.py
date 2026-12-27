@@ -17,9 +17,9 @@ class StyleProfileTests(unittest.TestCase):
             "REGION\nid:bottom\nwidth:100%\nlines:3\n\n"
             "NOTE preserve this note\n\n"
             "speaker-one\n"
-            "00:00:01.000 --> 00:00:03.000 align:start <v Alice><i>Hello</i></v>\n\n"
+            "00:00:01.000 --> 00:00:03.000 align:start\n<v Alice><i>Hello</i></v>\n\n"
             "speaker-two\n"
-            "00:00:03.000 --> 00:00:04.000 line:10% <b>World</b>"
+            "00:00:03.000 --> 00:00:04.000 line:10%\n<b>World</b>"
         )
 
     def test_inspect_reports_styles_regions_settings_and_inline_markup(self):
@@ -42,9 +42,9 @@ class StyleProfileTests(unittest.TestCase):
         self.assertIn("::cue(.speaker) { color: cyan; }", rendered)
         self.assertIn("REGION\nid:bottom\nwidth:100%\nlines:3", rendered)
         self.assertIn("NOTE preserve this note", rendered)
-        self.assertIn("speaker-one\n00:00:01.000 --> 00:00:03.000 align:start line:85% position:50% size:90%",
+        self.assertIn("speaker-one\n00:00:01.000 --> 00:00:03.000 align:start line:85% position:50% size:90%\n<v Alice><i>Hello</i></v>",
                       rendered)
-        self.assertIn("speaker-two\n00:00:03.000 --> 00:00:04.000 line:10% position:50% size:90% align:middle",
+        self.assertIn("speaker-two\n00:00:03.000 --> 00:00:04.000 line:10% position:50% size:90% align:middle\n<b>World</b>",
                       rendered)
         self.assertIn("<v Alice><i>Hello</i></v>", rendered)
         self.assertIn("<b>World</b>", rendered)
