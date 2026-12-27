@@ -4,7 +4,7 @@ An Agensi-native adaptation of the original Anime-Subtitle project. Its primary 
 
 **Original desktop project:** https://github.com/edris099/Anime-Subtitle  
 **Agensi implementation:** edris099/AI-Subtitle-Agent  
-**Status:** Local video-to-SRT/VTT pipeline, audio/visual preflight, OCR, and A19 word-timed cue segmentation implemented; real ASR inference and Agensi execution remain unverified.  
+**Status:** Local video-to-SRT/VTT pipeline, audio/visual preflight, OCR, A19 word-timed cue segmentation, and Unicode RTL direction profiling in subtitle QA implemented; real ASR inference, actual RTL player rendering, and Agensi execution remain unverified.  
 **Principle:** maximum practical quality with zero paid development costs.
 
 ## Product goal

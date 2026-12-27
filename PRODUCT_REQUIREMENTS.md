@@ -84,7 +84,7 @@ A17. **Advanced ASS export** — support ASS subtitle output where implementatio
 A18. **Dubbing/voice-over script output** — prepare dialogue text for dubbing workflows without claiming to generate audio.
 A19. **Intelligent cue segmentation** — use genuine model word timestamps when available; segment cues at sentence endings and meaningful pauses, enforce configurable cue duration/line/CPL/read-speed limits, and fall back to valid segment timestamps when word alignment is unavailable. The current local implementation uses a 6-second maximum cue duration, 42 characters per line, two lines, an optional locale-specific CPS limit, and a 0.8-second inter-word gap. It does not infer visual boundaries.
 A20. **Subtitle collision prevention** — detect and resolve cue overlaps and conflicts.
-A21. **Persian and RTL support** — handle right-to-left text, shaping, punctuation, and mixed-direction text correctly.
+A21. **Persian and RTL support** — handle right-to-left text, shaping, punctuation, and mixed-direction text correctly. **Partial local foundation:** subtitle QA now reports per-cue Unicode bidirectional base/content direction and RTL/LTR/numeric character counts without changing source text. Actual shaping, punctuation behavior, and rendered output must still be verified in representative subtitle players; direction metadata alone does not satisfy the full requirement.
 A22. **Subtitle styling preservation** — preserve or configure supported font, color, position, and style metadata.
 
 ### Project and workflow management
