@@ -24,33 +24,30 @@ class Cue:
     end: float
     text: str
     chunk: int
+    probabilities: tuple[float, ...] = ()
 
 @dataclass(frozen=True)
 class TimedWord:
     start: float
     end: float
     text: str
+    probability: float | None = None
 
 class PipelineError(RuntimeError):
     pass
 
-def local_file(value: str, label: str) -> Path:
+def local_path(value: str, label: str, directory: bool=False) -> Path:
     raw=Path(value).expanduser()
     if raw.is_symlink(): raise PipelineError(f"{label} must not be a symbolic link.")
     try: path=raw.resolve(strict=True)
     except (OSError,RuntimeError) as exc: raise PipelineError(f"{label} is unavailable.") from exc
-    if not path.is_file(): raise PipelineError(f"{label} must be a regular file.")
-    try:
-        with path.open("rb") as f: f.read(1)
-    except OSError as exc: raise PipelineError(f"{label} is not readable.") from exc
-    return path
-
-def local_dir(value: str, label: str) -> Path:
-    raw=Path(value).expanduser()
-    if raw.is_symlink(): raise PipelineError(f"{label} must not be a symbolic link.")
-    try: path=raw.resolve(strict=True)
-    except (OSError,RuntimeError) as exc: raise PipelineError(f"{label} is unavailable.") from exc
-    if not path.is_dir(): raise PipelineError(f"{label} must be an existing directory.")
+    if directory:
+        if not path.is_dir(): raise PipelineError(f"{label} must be a directory.")
+    else:
+        if not path.is_file(): raise PipelineError(f"{label} must be a regular file.")
+        try:
+            with path.open("rb") as f: f.read(1)
+        except OSError as exc: raise PipelineError(f"{label} is not readable.") from exc
     return path
 
 def executable(value: str|None, name: str) -> str:
@@ -86,25 +83,24 @@ def probe(path: Path, ffprobe: str) -> Media:
         index=int(audio["index"])
     except PipelineError: raise
     except (ValueError,TypeError,KeyError,StopIteration,json.JSONDecodeError) as exc:
-        raise PipelineError("Invalid media metadata or no audio.") from exc
+        raise PipelineError("Invalid media or no audio.") from exc
     if not math.isfinite(duration) or duration<=0 or index<0: raise PipelineError("Invalid media duration or audio stream.")
     return Media(duration,str(data["format"].get("format_name","unknown")),index,str(audio.get("codec_name","unknown")))
 
 def chunks_for(duration: float, seconds: float, overlap: float) -> list[Chunk]:
     if not math.isfinite(duration) or duration<=0: raise PipelineError("Invalid media duration.")
     if not math.isfinite(seconds) or not 30<=seconds<=1800: raise PipelineError("Invalid chunk length.")
-    if not math.isfinite(overlap) or not 0<=overlap<=30 or overlap>=seconds:
-        raise PipelineError("Overlap must be 0–30 seconds and shorter than a chunk.")
+    if not math.isfinite(overlap) or not 0<=overlap<=30 or overlap>=seconds: raise PipelineError("Invalid chunk overlap.")
     result=[]; start=0.0
     while start<duration:
         end=min(start+seconds,duration); result.append(Chunk(len(result)+1,start,end))
         if end>=duration: break
         start=end-overlap
-        if len(result)>1000: raise PipelineError("Media requires more than 1,000 chunks.")
+        if len(result)>1000: raise PipelineError("More than 1,000 chunks required.")
     return result
 
 def load_model(value: str, threads: int) -> Any:
-    path=local_dir(value,"Model directory")
+    path=local_path(value,"Model directory",True)
     for name in ("config.json","model.bin","tokenizer.json"):
         file=path/name
         if file.is_symlink() or not file.is_file():
@@ -112,7 +108,7 @@ def load_model(value: str, threads: int) -> Any:
     try:
         cls=importlib.import_module("faster_whisper").WhisperModel
         if "local_files_only" not in inspect.signature(cls).parameters:
-            raise PipelineError("Faster-Whisper offline loading cannot be confirmed.")
+            raise PipelineError("Offline loading unverified.")
         return cls(str(path),device="cpu",compute_type="int8",cpu_threads=threads,num_workers=1,local_files_only=True)
     except PipelineError: raise
     except (ImportError,AttributeError) as exc:
@@ -138,31 +134,21 @@ def cues_from(segments: Any, chunk: Chunk, duration: float) -> list[Cue]:
     return result
 
 def word_tokens(segment: Any, chunk: Chunk, duration: float) -> list[TimedWord] | None:
-    raw = getattr(segment, "words", None)
-    if raw is None:
-        return None
-    try:
-        values = list(raw)
-    except TypeError:
-        return None
-    if not values:
-        return None
-    words = []
+    try: values=list(getattr(segment,"words",None) or ())
+    except TypeError: return None
+    if not values: return None
+    words=[]
     for item in values:
-        try:
-            start, end = float(item.start), float(item.end)
-            token = item.word
-        except (AttributeError, TypeError, ValueError):
-            return None
-        if not isinstance(token, str) or not token.strip() or not math.isfinite(start) or not math.isfinite(end) or end <= start:
-            return None
-        start = max(chunk.start, min(chunk.end, chunk.start + start))
-        end = max(chunk.start, min(chunk.end, chunk.start + end, duration))
-        if end <= start:
-            return None
-        words.append(TimedWord(start, end, token))
+        try: start,end=float(item.start),float(item.end); token=item.word
+        except (AttributeError,TypeError,ValueError): return None
+        if not isinstance(token,str) or not token.strip() or not math.isfinite(start) or not math.isfinite(end) or end<=start: return None
+        start=max(chunk.start,min(chunk.end,chunk.start+start))
+        end=max(chunk.start,min(chunk.end,chunk.start+end,duration))
+        if end<=start: return None
+        prob=getattr(item,"probability",None)
+        if isinstance(prob,bool) or not isinstance(prob,(int,float)) or not math.isfinite(prob) or not 0<=prob<=1: prob=None
+        words.append(TimedWord(start,end,token,prob))
     return words
-
 
 def _word_text(words, max_cpl):
     lines=[]; line=""
@@ -175,10 +161,8 @@ def _word_text(words, max_cpl):
     if lines: lines[0]=lines[0].lstrip()
     return "\n".join(lines)
 
-
 def _sentence_end(token):
     return token.rstrip().endswith((".", "!", "?", "。", "！", "？", "…"))
-
 
 def _fits_word_group(words, max_duration, max_cpl, max_lines, max_cps):
     duration=words[-1].end-words[0].start
@@ -187,7 +171,6 @@ def _fits_word_group(words, max_duration, max_cpl, max_lines, max_cps):
     if len(rendered.splitlines())>max_lines: return False
     chars=len("".join(rendered.split()))
     return max_cps is None or duration<=0 or chars/duration<=max_cps
-
 
 def segment_word_timestamps(words: list[TimedWord], chunk_index: int, *,
                             max_duration: float = 6.0, max_cpl: int = 42,
@@ -203,7 +186,9 @@ def segment_word_timestamps(words: list[TimedWord], chunk_index: int, *,
         if current:
             text = _word_text(current, max_cpl)
             if text:
-                cues.append(Cue(current[0].start, current[-1].end, text, chunk_index))
+                probs=tuple(w.probability for w in current)
+                cues.append(Cue(current[0].start,current[-1].end,text,chunk_index,
+                                probs if all(p is not None for p in probs) else ()))
 
     for word in ordered:
         if current:
@@ -216,27 +201,20 @@ def segment_word_timestamps(words: list[TimedWord], chunk_index: int, *,
     emit()
     return cues
 
-
 def cues_from_word_timestamps(segments: Any, chunk: Chunk, duration: float, *,
                               max_duration: float = 6.0, max_cpl: int = 42,
                               max_lines: int = 2, max_cps: float | None = None,
                               max_gap: float = 0.8) -> tuple[list[Cue], dict[str, int]]:
-    cues = []
-    word_timed_segments = 0
-    segment_level_fallbacks = 0
+    cues=[]; timed=fallback=0
     for segment in segments:
-        words = word_tokens(segment, chunk, duration)
+        words=word_tokens(segment,chunk,duration)
         if words is None:
-            segment_level_fallbacks += 1
-            cues.extend(cues_from([segment], chunk, duration))
+            fallback+=1; cues.extend(cues_from([segment],chunk,duration))
         else:
-            word_timed_segments += 1
-            cues.extend(segment_word_timestamps(
-                words, chunk.index, max_duration=max_duration, max_cpl=max_cpl,
-                max_lines=max_lines, max_cps=max_cps, max_gap=max_gap))
-    return cues, {"word_timed_segments": word_timed_segments,
-                  "segment_level_fallbacks": segment_level_fallbacks}
-
+            timed+=1
+            cues.extend(segment_word_timestamps(words,chunk.index,max_duration=max_duration,
+                max_cpl=max_cpl,max_lines=max_lines,max_cps=max_cps,max_gap=max_gap))
+    return cues,{"word_timed_segments":timed,"segment_level_fallbacks":fallback}
 
 def normalize(text: str) -> str:
     value=unicodedata.normalize("NFKC",text).casefold()
@@ -282,7 +260,7 @@ def write_new(path: Path, content: str) -> None:
     except OSError as exc: raise PipelineError(f"Could not write {path.name}.") from exc
 
 def run(args: argparse.Namespace) -> dict[str,Any]:
-    source=local_file(args.input,"Input media"); out=local_dir(args.output_dir,"Output directory")
+    source=local_path(args.input,"Input media"); out=local_path(args.output_dir,"Output directory",True)
     if args.max_duration<=0 or args.max_duration>86400: raise PipelineError("Invalid maximum duration.")
     ffprobe,ffmpeg=executable(args.ffprobe,"ffprobe"),executable(args.ffmpeg,"ffmpeg")
     media=probe(source,ffprobe)
@@ -295,7 +273,7 @@ def run(args: argparse.Namespace) -> dict[str,Any]:
     max_word_gap = getattr(args, "max_word_gap", 0.8)
     word_timestamps = getattr(args, "word_timestamps", True)
     if not math.isfinite(max_cue_duration) or not 0.5 <= max_cue_duration <= 15:
-        raise PipelineError("Cue duration must be 0.5–15s.")
+        raise PipelineError("Cue duration out of range.")
     if not isinstance(max_cpl, int) or isinstance(max_cpl, bool) or not 10 <= max_cpl <= 100:
         raise PipelineError("CPL must be 10–100.")
     if not isinstance(max_lines, int) or isinstance(max_lines, bool) or not 1 <= max_lines <= 3:
@@ -335,6 +313,9 @@ def run(args: argparse.Namespace) -> dict[str,Any]:
             try: audio.unlink(missing_ok=True)
             except OSError: pass
     final,removed=reconcile(all_cues,chunks)
+    scores=[{"cue":i,"mean":round(sum(c.probabilities)/len(c.probabilities),6) if c.probabilities else None,
+             "min":round(min(c.probabilities),6) if c.probabilities else None,
+             "words":len(c.probabilities)} for i,c in enumerate(final,1)]
     status="success" if final and not failures else "partial" if final else "failed"
     report={"schema":"anime-subtitle.pipeline-report.v1","version":"0.1.0","status":status,
       "input":{"filename":source.name,"duration_seconds":round(media.duration,3),"format":media.format,
@@ -347,10 +328,9 @@ def run(args: argparse.Namespace) -> dict[str,Any]:
           "max_lines":max_lines,"max_characters_per_second":max_cps,"max_inter_word_gap_seconds":max_word_gap},
         "network_transfer":False,"package_installation":False,"model_download":False},
       "output":{"format":args.format,"cue_count":len(final)},
-      "limitations":["Inference has no timeout.","Engine confidence is unverified.",
-        "Diarization, OCR, translation and sync are separate.",
-        "Exact-text duplicates only.",
-        "Fallback may exceed cue limits."]}
+      "cue_confidence":{"source":"Faster-Whisper word.probability","calibrated":False,"scores":scores},
+      "limitations":["No model timeout.","Probabilities are uncalibrated.",
+        "Other stages may not run.","Review fallback cues."]}
     if final:
         name="subtitles.srt" if args.format=="srt" else "subtitles.vtt"
         write_new(work/name,render(final,args.format)); report["output"]["subtitle_file"]=name
