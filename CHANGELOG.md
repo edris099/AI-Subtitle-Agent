@@ -4,6 +4,7 @@
 - Reports literal cue-text differences, cue-count gaps, source-relative time deltas, labels and source/version SHA-256 fingerprints; expanded details and text previews are bounded.
 - Added regression coverage for different translations, missing/extra cues, timing tolerance, mixed SRT/WebVTT inputs, CLI report writing, overwrite protection and invalid arguments.
 - The script does not judge semantic accuracy or rank a winner; positional alignment can drift after inserted/deleted cues and requires contextual human review.
+- CI PR run `52102619277` passed 149 tests plus seven subtests on Python 3.11, 3.12 and 3.13; the 18-entry package passed ZIP/manifest checks (72,276-byte archive; artifact `17973231940`, SHA-256 `870c2a50de494ebf742c60e1fc70d39d3df6188b3ad5f31db42c2138e4ac1282`).
 
 ## 2026-12-27 — Capability ledger and consistency/security hardening
 
