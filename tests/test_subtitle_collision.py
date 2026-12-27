@@ -117,8 +117,7 @@ class CollisionRepairTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             source = Path(temp) / "episode.srt"
             source.write_text(make_srt((0, 1000, "One")), encoding="utf-8")
-            with self.assertRaises(SystemExit):
-                collision.main(["resolve", str(source), "--out", str(source)])
+            self.assertEqual(collision.main(["resolve", str(source), "--out", str(source)]), 2)
             output = Path(temp) / "existing.srt"
             output.write_text("existing", encoding="utf-8")
             self.assertEqual(collision.main(["resolve", str(source), "--out", str(output)]), 2)
