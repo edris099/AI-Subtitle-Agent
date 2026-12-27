@@ -68,6 +68,8 @@ def read_text(path: Path) -> str:
     if path.stat().st_size > MAX_INPUT_BYTES:
         raise ValueError(f"Input exceeds the {MAX_INPUT_BYTES // (1024 * 1024)} MB safety limit")
     raw = path.read_bytes()
+    if len(raw) > MAX_INPUT_BYTES:
+        raise ValueError(f"Input exceeds the {MAX_INPUT_BYTES // (1024 * 1024)} MB safety limit")
     for encoding in ("utf-8-sig", "utf-16"):
         try:
             return raw.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")
@@ -297,6 +299,8 @@ def resolve_collisions(doc: Document, min_gap: float = 0.08, min_duration: float
 
 
 def write_new_output(destination: Path, content: str) -> Path:
+    if destination.is_symlink():
+        raise ValueError("Output must not be a symbolic link")
     target = destination.expanduser().resolve()
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
@@ -338,6 +342,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         doc = load_document(args.input)
         output = args.out or args.input.with_name(args.input.stem + ".resolved" + args.input.suffix)
+        if output.is_symlink():
+            raise ValueError("Output must not be a symbolic link")
+        if args.report and args.report.is_symlink():
+            raise ValueError("Report must not be a symbolic link")
         output_path = output.expanduser().resolve()
         source_path = args.input.expanduser().resolve()
         if output_path == source_path:

@@ -112,6 +112,19 @@ class CollisionRepairTests(unittest.TestCase):
             self.assertEqual(report["status"], "resolved")
             self.assertEqual(report["conflicts_after"], 0)
 
+    def test_output_symlink_is_rejected_without_writing_through_it(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            target = root / "outside.srt"
+            link = root / "linked-output.srt"
+            try:
+                link.symlink_to(target)
+            except (OSError, NotImplementedError):
+                self.skipTest("Symbolic links are unavailable in this environment")
+            with self.assertRaisesRegex(ValueError, "symbolic link"):
+                collision.write_new_output(link, "do not write")
+            self.assertFalse(target.exists())
+
     def test_cli_returns_partial_when_safe_trim_is_impossible(self):
         with tempfile.TemporaryDirectory() as temp:
             source = Path(temp) / "episode.srt"
