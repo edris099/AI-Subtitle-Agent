@@ -133,7 +133,7 @@ class CharacterStoreTests(unittest.TestCase):
             ]})
         with self.assertRaisesRegex(ValueError, "language tag"):
             store.validate_payload({**self.base, "characters": [
-                self.record(names={"Japanese": {"canonical": "ナルト", "aliases": []}})
+                self.record(names={"ja": {"canonical": "ナルト", "aliases": []}, "Japanese": {"canonical": "Naruto", "aliases": []}})
             ]})
 
     def test_alias_and_profile_limits_are_enforced(self):
