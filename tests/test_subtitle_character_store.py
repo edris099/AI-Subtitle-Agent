@@ -79,6 +79,26 @@ class CharacterStoreTests(unittest.TestCase):
         store.set_status(candidate, rejected, "character-naruto", "rejected")
         self.assertEqual(store.resolve_name(rejected, "ja", "Naruto")["status"], "not_found")
 
+    def test_candidate_name_collision_blocks_automatic_approved_resolution(self):
+        candidate = self.root / "candidate.json"
+        store.add_character(self.source, candidate, json.dumps(self.record(), ensure_ascii=False))
+        approved = self.root / "approved.json"
+        store.set_status(candidate, approved, "character-naruto", "approved")
+        conflicting = self.record(
+            id="character-sasuke",
+            names={
+                "ja": {"canonical": "サスケ", "aliases": ["Naruto"]},
+                "fa": {"canonical": "ساسکه", "aliases": []},
+            },
+        )
+        with_existing_candidate = self.root / "ambiguous.json"
+        store.add_character(approved, with_existing_candidate,
+                            json.dumps(conflicting, ensure_ascii=False))
+        result = store.resolve_name(with_existing_candidate, "ja", "Naruto")
+        self.assertEqual(result["status"], "review_required")
+        self.assertEqual(result["approved_match_ids"], ["character-naruto"])
+        self.assertEqual(result["candidate_ids"], ["character-sasuke"])
+
     def test_approving_conflicting_alias_is_rejected(self):
         records = [
             self.record(),

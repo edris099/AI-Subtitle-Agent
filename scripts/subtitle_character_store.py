@@ -277,14 +277,15 @@ def resolve_name(path: Path, language: str, name: str) -> dict:
             approved.append(item)
         elif character["status"] == "candidate":
             candidates.append(character["id"])
+    if candidates:
+        return {"schema": "subtitlecraft.character-resolution.v1", "status": "review_required",
+                "language": language, "query": name, "candidate_ids": sorted(candidates),
+                "approved_match_ids": sorted(item["character_id"] for item in approved)}
     if len(approved) == 1:
         return {"schema": "subtitlecraft.character-resolution.v1", "status": "resolved",
                 "language": language, "query": name, **approved[0]}
     if len(approved) > 1:
         raise ValueError("Ambiguous approved character match; review the database")
-    if candidates:
-        return {"schema": "subtitlecraft.character-resolution.v1", "status": "review_required",
-                "language": language, "query": name, "candidate_ids": sorted(candidates)}
     return {"schema": "subtitlecraft.character-resolution.v1", "status": "not_found",
             "language": language, "query": name}
 
