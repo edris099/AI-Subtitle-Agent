@@ -33,7 +33,7 @@ A local integration smoke test generated a short synthetic MP4 with FFmpeg and r
 
 ## Latest verified CI
 
-GitHub Actions PR run **52096452409** passed on product commit `3ab757e9bb9735fa032b31b6d9df2177e8c1247d` across Python 3.11, 3.12 and 3.13. Each matrix job compiled the project, ran **142 tests** (plus four parameterized subtests), and built/verified the package successfully.
+GitHub Actions PR run **52096549126** passed on product commit `4a26edd460efe2f2600636aacbe0695501c5528c` across Python 3.11, 3.12 and 3.13. Each matrix job compiled the project, ran **142 tests** (plus four parameterized subtests), and built/verified the package successfully.
 
 The Python 3.13 package build reported:
 - 6 Skills: one primary Anime-Subtitle orchestrator and five supporting Skills;
@@ -43,7 +43,7 @@ The Python 3.13 package build reported:
 - script sizes: 15,299; 19,694; 15,391; 8,466; 19,928; 18,046; 19,276; 17,905; 11,452; and 16,908 bytes (all below the project's enforced 20,000-byte per-script limit);
 - all ZIP paths and CRCs passed; every archive entry's SHA-256 matched the manifest.
 
-The uploaded GitHub Actions artifact is `subtitlecraft-agensi-pack` (artifact ID `17971316023`, 69,455 bytes; expires 2027-01-03). Its uploaded-artifact SHA-256 digest is `bc794706fc7c1377250f6b64e8f60e3bda3079f1c007e941eefc5298b113959b`. CI validates code, package structure, ZIP integrity and packaging limits. It does not prove real Faster-Whisper accuracy, target-agent runtime compatibility, subtitle delivery in Agensi, actual visual RTL rendering, audio synchronization of collision-repaired subtitles, target-player rendering/font availability for WebVTT style profiles, automatic persistent project memory, visual character identification, or voice-to-character association. A23 and A24 continuity is file-based and requires explicitly retaining and reusing each project JSON file.
+The uploaded GitHub Actions artifact is `subtitlecraft-agensi-pack` (artifact ID `17970713679`, 69,455 bytes; expires 2027-01-03). Its uploaded-artifact SHA-256 digest is `d1c8a40edd2a460dd91a01a7f4d31688c27d5ef886a81fa59e72b88fa74378e2`. CI validates code, package structure, ZIP integrity and packaging limits. It does not prove real Faster-Whisper accuracy, target-agent runtime compatibility, subtitle delivery in Agensi, actual visual RTL rendering, audio synchronization of collision-repaired subtitles, target-player rendering/font availability for WebVTT style profiles, automatic persistent project memory, visual character identification, or voice-to-character association. A23 and A24 continuity is file-based and requires explicitly retaining and reusing each project JSON file.
 
 ## Not covered yet
 
