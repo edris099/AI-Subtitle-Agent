@@ -1,11 +1,11 @@
 ## 2026-12-27 — Deep audit and evidence refresh
 
-- Rechecked the current main-branch code-bearing commit and CI: run `52129141455`, commit `fd54291ba686a6c9535223241c5e2df4301f4c5c`, with 192 tests plus 25 subtests passing on Python 3.11, 3.12 and 3.13.
-- Independently downloaded and verified the exact CI package: 6 Skills, 12 standalone scripts, 20 ZIP entries, 19 manifest entries, valid CRCs and matching SHA-256 hashes. The Skill ZIP is 83,888 bytes; `media_pipeline.py` is 19,986 bytes.
+- Rechecked the current main-branch code-bearing commit and CI: run `52160896714`, package-input commit `b2c30e5544ceaa3c9d2b945b282869c77e577096`, with 192 tests plus 25 subtests passing on Python 3.11, 3.12 and 3.13.
+- Independently downloaded and verified the exact CI package: 6 Skills, 12 standalone scripts, 20 ZIP entries, 19 manifest entries, valid CRCs and matching SHA-256 hashes. The final Skill ZIP is 83,935 bytes (SHA-256 `c38d8ae416aa548f635343edb5e2a3027d6b965ffced41b62ffac71875492b2f`); `media_pipeline.py` is 19,986 bytes.
 - Re-ran local synthetic media-analysis with FFmpeg, FFprobe and Tesseract; OCR recovered `HELLO WORLD` in all 3 sampled frames, and the source media hash was unchanged. Basic SRT QA, SRT-to-WebVTT conversion, WebVTT QA and collision audit also passed.
 - Re-ran the runtime probe only in the audit container; Faster-Whisper and CTranslate2 were unavailable. This is not an Agensi-agent test and does not validate ASR inference.
 - Reproduced a duration-cap reporting defect in `media_analysis.py` and a symbolic-link handling inconsistency in `agensi_runtime_probe.py`; also recorded report-path privacy, timeout wording, packaging filename-validation and script-size-headroom risks in `DEEP_AUDIT_2026-12-27.md`.
-- Synchronized the CI baseline and Agensi documentation references. **No application code or packaged script was changed during this audit.**
+- Synchronized the CI baseline and Agensi documentation references. **No application code or packaged script was changed during this audit. The final package artifact is `17996482688` (82,815 bytes; SHA-256 `997533c850c60f8c35a2f63c4a2f2d6fa3aa83cef1abe567ec31211f0e11aac0`).**
 
 ## 2026-12-27 — Subprocess and WebVTT parser hardening
 
