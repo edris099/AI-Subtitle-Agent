@@ -4,6 +4,8 @@
 - Uses bounded temporal-overlap components to report literal text agreement/disagreement, unmatched cues, split/merged segmentation, timing deltas, transcript SHA-256 and optional user-supplied engine/run metadata including elapsed time, memory and CPU fields.
 - Added 13 tests covering SRT/VTT, overlap matching, split/merge, unmatched semantics, interval selection, metadata, tolerance, output safety, malformed input, pair-check bounds and report-detail bounds.
 - The comparison is heuristic. It does not measure WER/CER or semantic correctness, prove omitted dialogue, independently verify user-supplied metrics, or select a winner. Two permitted engines must still be run separately on a user-approved difficult segment in the actual target environment.
+- CI run `52104803265` passed 171 tests plus 14 subtests on Python 3.11/3.12/3.13; package validation passed with 6 Skills, 12 scripts and 20 ZIP entries (82,834-byte built archive; artifact `17973857934`, 81,722 bytes, SHA-256 `16c5c2e2012122700dec2c264781e1bba48bda6d95bf14df256f3bd5be860e30`).
+
 ## 2026-12-27 — User preference profiles (A30, local foundation)
 
 - Added an explicit user-managed JSON preference profile with typed subtitle/localization preferences, schema version and monotonically increasing revision.
