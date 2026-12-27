@@ -97,3 +97,7 @@ The current packaging guide says scripts are run unchanged from temporary files 
 3. Test locally with a short, user-provided media sample plus trusted reference subtitles, without uploads, paid tools, package installation or model downloads.
 4. Test the same packaged skills in a permitted isolated agent environment; record exact agent/model/runtime permissions and whether actual files are delivered.
 5. Only after these gates pass, prepare truthful listing/demo materials and re-evaluate current Agensi requirements. No publishing or paid-marketplace action is part of this audit.
+
+## Final package-input verification after README clarification
+
+The README now explicitly labels development documents as repository-only and not part of the buyer ZIP. The latest package-input commit is `b2c30e5544ceaa3c9d2b945b282869c77e577096`; CI run [52160896714](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52160896714) passed on Python 3.11/3.12/3.13 with 192 tests plus 25 subtests in each job. The validated final Skill ZIP is 83,935 bytes with SHA-256 `c38d8ae416aa548f635343edb5e2a3027d6b965ffced41b62ffac71875492b2f`; wrapper artifact `17996482688` is 82,815 bytes with SHA-256 `997533c850c60f8c35a2f63c4a2f2d6fa3aa83cef1abe567ec31211f0e11aac0`. All 20 ZIP entries pass CRC and manifest checks, and all current paths pass the official filename character/length checks. Documentation-only commits after this package-input commit do not change the contents of the buyer ZIP.
