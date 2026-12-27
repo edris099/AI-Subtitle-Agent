@@ -74,6 +74,14 @@ Only after the user explicitly approves a repair, fetch and run the standalone `
 
 The default policy trims earlier cue end times only when the configured minimum retained duration is met. It never silently moves a later cue. If a safe trim is impossible, it returns a partial status and lists the unresolved conflict. Use `--allow-shift` only after explicit user approval because shifting later cues may reduce synchronization with source audio. The source subtitle is never overwritten; inspect and re-audit the new output.
 
+## Style metadata inspection
+
+For WebVTT styling evidence, fetch and run `scripts/subtitle_style.py` unchanged:
+
+    inspect INPUT.vtt --report style-report.json
+
+The report lists existing STYLE/REGION blocks, cue identifiers/settings, and inline markup. It does not render the subtitle or guarantee target-player compatibility. SRT can report inline markup only; no global style metadata is embedded by this format.
+
 ## Repair policy and interpretation
 
 Show cue number/ID, severity, measured value, and suggested action. Do not modify the input automatically. Apply only user-approved repairs through the separate timing toolkit, write to a new path, and re-audit.

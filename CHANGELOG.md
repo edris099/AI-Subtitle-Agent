@@ -1,3 +1,12 @@
+## 2026-12-27 — Subtitle style preservation and WebVTT profiles (A22)
+- Added standalone `subtitle_style.py` for read-only inspection of SRT/WebVTT style metadata and allowlisted WebVTT presentation profiles.
+- Added `standard`, `high-contrast`, and `compact` profiles using WebVTT STYLE rules for color, background, font family/size/weight/style and text shadow.
+- Added default line/position/size/alignment cue settings only when those settings are absent; existing cue settings are not overwritten.
+- Preserved custom STYLE/REGION/NOTE blocks, header metadata, cue identifiers and inline markup; repeated application replaces only the previous SubtitleCraft-managed profile block.
+- SRT inline markup remains preserved, but standard SRT cannot embed global font/color/position styles.
+- Added regression coverage for inspection, profile idempotency, WebVTT metadata retention, translation/collision round-trips, SRT limitations, and safe output handling.
+- Actual player rendering and font availability remain unverified.
+
 ## 2026-12-27 — Conservative subtitle collision repair (A20)
 - Added standalone standard-library SRT/WebVTT collision audit and repair commands; audit is read-only and resolve writes a new copy.
 - The default repair trims conflicting earlier cue ends only when all affected cues retain the configured minimum duration; otherwise it preserves and reports the conflict.

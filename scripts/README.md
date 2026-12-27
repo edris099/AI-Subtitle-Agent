@@ -61,3 +61,16 @@ Only after the user approves timing repair, create a new output file:
     python scripts/subtitle_collision.py resolve input.vtt --min-gap 0.08 --min-duration 0.8 --out repaired.vtt --report collision-report.json
 
 The `audit` command reports conflicts without altering or creating a repaired subtitle (exit code 1 means conflicts; 0 means clean). The default `resolve` policy trims the end of earlier conflicting cues only when every affected cue retains at least the configured minimum duration (0.8 seconds by default). If that cannot be done safely, the conflict remains and the command returns exit code 3 with a partial report. `--allow-shift` explicitly permits moving later cues forward while retaining their duration; this can reduce synchronization with source audio and must require user approval. The input is never overwritten. The report lists conflict cues, each timing change, unresolved conflicts, and the selected policy. The script is standalone and uses only the Python standard library.
+
+
+## subtitle_style.py
+
+Inspect presentation metadata without changing the source:
+
+    python scripts/subtitle_style.py inspect input.vtt --report style-report.json
+
+Apply a user-selected profile to a new WebVTT file:
+
+    python scripts/subtitle_style.py apply input.vtt --profile standard --out styled.vtt --report style-report.json
+
+Built-in profiles are `standard`, `high-contrast`, and `compact`. They add an allowlisted WebVTT `STYLE` block and fill only missing `line`, `position`, `size`, and `align` cue settings. Existing custom STYLE/REGION/NOTE blocks, header metadata, cue IDs/settings and inline markup are retained; only a previous SubtitleCraft-managed profile block is replaced. Styling values are standards-based, but actual rendering and installed fonts vary by player and require visual review. The utility does not download fonts, use external CSS, edit SRT global styling, or overwrite the input. SRT inline markup is reported/preserved only.

@@ -69,7 +69,8 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Implement speaker diarization, music/effect classification and speech/music separation only through existing, demonstrably available local models/tools.
 - [ ] Add story-context-aware localization without inventing unavailable plot facts.
 - [ ] Preserve series-level names, terminology, character, and style continuity across episodes using explicit project state.
-- [ ] Add configurable subtitle style profiles and readability controls.
+- [x] Add a local WebVTT style inspector and three allowlisted presentation profiles; preserve existing custom style blocks and cue settings.
+- [ ] Verify font availability, rendering, color contrast, and cue placement in representative subtitle players; global embedded styling remains unavailable in SRT.
 - [ ] Add iterative correction with traceable changes and uncertainty-based human-review flags.
 - [ ] Expand reports to include engine/model, detected languages, completed/unsupported stages, warnings, confidence limitations, QA findings, and transfer/privacy disclosures.
 
@@ -100,6 +101,8 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Evaluate audio preflight, noise reduction, music/effect separation, scene changes, visible-character evidence, and animated-text OCR only where runtime media/frame access permits.
 - [x] Add Unicode bidirectional direction profiling to subtitle QA for RTL/LTR/mixed/neutral cue content; preserve source characters unchanged.
 - [ ] Verify actual Persian/RTL rendering in representative subtitle players; direction metadata is not a rendering test.
+- [x] Add partial A22 WebVTT style preservation/configuration: inspect STYLE/REGION metadata, cue settings/IDs and inline markup; apply standard, high-contrast or compact profile without replacing custom style blocks.
+- [ ] Verify A22 visual results across target players and available font families; SRT supports preserved inline markup only.
 - [x] Add standalone SRT/WebVTT collision detection and conservative repair: trim earlier cue ends only when minimum duration is preserved; report unresolved collisions.
 - [ ] Verify collision repair on representative anime subtitles, including intentional simultaneous dialogue and source-audio synchronization.
 - [ ] Evaluate ASS export, dubbing-script preparation, and styling preservation.

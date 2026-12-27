@@ -56,6 +56,15 @@ scale "input.srt" --factor 1.02 --anchor 0 --out "retimed.srt"
 
 A factor above 1 increases distance from the anchor; a factor below 1 reduces it. Confirm the anchor and factor with the user.
 
+## Style preservation and WebVTT profiles
+
+Use `scripts/subtitle_style.py` to inspect or apply supported presentation metadata:
+
+    inspect INPUT.vtt --report style-report.json
+    apply INPUT.vtt --profile standard --out styled.vtt --report style-report.json
+
+Available profiles are `standard`, `high-contrast`, and `compact`. The tool preserves existing custom STYLE/REGION blocks, cue identifiers/settings and inline markup; it replaces only its own previous managed profile block and fills only missing cue settings. Applying a profile creates a new file and must follow the user's style selection. SRT inline tags are preserved, but global fonts, colors and positioning cannot be embedded in standard SRT. Player rendering and available fonts must be tested separately.
+
 ## After the operation
 
 Run Subtitle QA Inspector on the output. Report operation, input/output format, cue count, and conversion warnings. Never claim an offset is acoustically correct unless verified against actual audio/video.
