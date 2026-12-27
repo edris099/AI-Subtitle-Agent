@@ -145,8 +145,9 @@ def word_tokens(segment: Any, chunk: Chunk, duration: float) -> list[TimedWord] 
         start=max(chunk.start,min(chunk.end,chunk.start+start))
         end=max(chunk.start,min(chunk.end,chunk.start+end,duration))
         if end<=start: return None
-        prob=getattr(item,"probability",None)
-        if isinstance(prob,bool) or not isinstance(prob,(int,float)) or not math.isfinite(prob) or not 0<=prob<=1: prob=None
+        try: prob=float(item.probability)
+        except (AttributeError,TypeError,ValueError,OverflowError): prob=None
+        if prob is not None and not 0<=prob<=1: prob=None
         words.append(TimedWord(start,end,token,prob))
     return words
 
@@ -329,8 +330,8 @@ def run(args: argparse.Namespace) -> dict[str,Any]:
         "network_transfer":False,"package_installation":False,"model_download":False},
       "output":{"format":args.format,"cue_count":len(final)},
       "cue_confidence":{"source":"Faster-Whisper word.probability","calibrated":False,"scores":scores},
-      "limitations":["No model timeout.","Probabilities are uncalibrated.",
-        "Other stages may not run.","Review fallback cues."]}
+      "limitations":["No timeout.","Uncalibrated probabilities.",
+        "Optional stages may not run.","Review fallbacks."]}
     if final:
         name="subtitles.srt" if args.format=="srt" else "subtitles.vtt"
         write_new(work/name,render(final,args.format)); report["output"]["subtitle_file"]=name
