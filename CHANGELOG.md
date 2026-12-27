@@ -1,3 +1,11 @@
+## 2026-12-27 — Per-cue word probability reporting (A32, partial local)
+
+- Extended the local Faster-Whisper pipeline to preserve native per-word `probability` values and report each cue's mean/min only when every word in that cue has a valid numeric probability in `[0,1]`.
+- Missing/invalid values and segment-level fallback cues stay unavailable; the report explicitly sets `calibrated: false`. Scores are not correctness percentages, are not used to drop cues, and do not borrow language-detection probability.
+- Added tests for per-cue aggregation, invalid/missing score handling, segment fallback, report metadata and numeric scalar conversion.
+- CI PR run `52121980613` passed 174 tests plus 14 subtests on Python 3.11/3.12/3.13; package validation passed with 6 Skills, 12 scripts and 20 ZIP entries (82,920-byte built archive; artifact `17981316750`, 81,810 bytes, SHA-256 `0411fe41b9ce6d0e0a9f18564408c82dddcb6c4dcc0447dd84cfec2b87fb6db7`). `media_pipeline.py` is 19,989 bytes, below the enforced 20,000-byte limit.
+- Real Faster-Whisper inference and calibration against human-labelled multilingual audio remain release gates.
+
 ## 2026-12-27 — Multi-engine ASR output comparison (A31, partial local)
 
 - Added `subtitle_engine_compare.py` to compare two existing SRT/WebVTT outputs without executing, installing, downloading, or transferring media to an engine.
