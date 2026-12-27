@@ -1,9 +1,9 @@
 ## 2026-12-27 — Final repository and evidence synchronization
 
-- Rechecked the actual GitHub default branch and current `main` HEAD: `a5a10140788753223d61e88be602b9a10be39c15`.
-- Verified CI run [52163374512](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52163374512): Python 3.11, 3.12 and 3.13 all passed compilation, 199 tests plus 62 subtests per job, and package validation.
+- Rechecked the GitHub default branch. The final code-bearing commit is `a5a10140788753223d61e88be602b9a10be39c15`; the following documentation-only sync commit `9a32965de944a8c706ce228f80dadf6c02fc96c7` was also verified.
+- Verified code CI run [52163374512](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52163374512) and subsequent docs-only CI run [52163861675](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52163861675): Python 3.11, 3.12 and 3.13 all passed compilation, 199 tests plus 62 subtests per job, and package validation in both runs.
 - Synchronized the current CI/artifact baseline in `TESTING.md`, `CAPABILITY_STATUS.md`, and `AGENSI_CAPABILITY_MATRIX.md`; clarified historical versus current evidence in `DEEP_AUDIT_2026-12-27.md`.
-- Latest Actions wrapper artifact: `17997800103`, 83,600 bytes, SHA-256 `1766fb7da26edddf4fdf2fadb8d9c81ba6a1b8c44ae819effaa3db2633cf929e`; exact inner Skill ZIP remains 84,708 bytes, SHA-256 `a617c8eea7f8d7f70ae9451caff293067ec12b5891812c9e3dc8b64e35f46db4`.
+- Latest checked Actions wrapper artifact: `17996553998`, 83,600 bytes, SHA-256 `5fd3d32bc3004ae6c82cb5d9a9a0823bd7841aefd911c8b6538f08a4d10f6f01`; exact inner Skill ZIP remains 84,708 bytes, SHA-256 `a617c8eea7f8d7f70ae9451caff293067ec12b5891812c9e3dc8b64e35f46db4` and passed all CRC/manifest checks.
 - Confirmed there are no open PRs or issues, `main` is unprotected, and no LICENSE has been selected. These owner/governance decisions remain open; no settings, licensing or publication changes were made.
 - Real Faster-Whisper inference, trusted-subtitle accuracy, connected-Agent/Agensi execution and output delivery remain unverified. No models or packages were installed, no media was uploaded, and no marketplace listing or payout action was taken.
 
