@@ -133,7 +133,7 @@ def test_full_analysis_creates_report_and_cleans_frames(monkeypatch, tmp_path):
     source.write_bytes(b"x")
     out = tmp_path / "out"
     out.mkdir()
-    media = ma.MediaInfo(30, "mp4", 1, 0, "aac", "h264", 640, 360)
+    media = ma.MediaInfo(35, "mp4", 1, 0, "aac", "h264", 640, 360)
     monkeypatch.setattr(ma, "executable", lambda name: name)
     monkeypatch.setattr(ma, "probe_media", lambda *a: media)
     monkeypatch.setattr(ma, "audio_preflight", lambda *a: {"status": "success"})
@@ -141,13 +141,22 @@ def test_full_analysis_creates_report_and_cleans_frames(monkeypatch, tmp_path):
     monkeypatch.setattr(ma, "extract_frames", lambda *a: [])
     monkeypatch.setattr(ma, "run_ocr", lambda *a: {"status": "success"})
     monkeypatch.setattr(ma, "tesseract_languages", lambda *a: {"eng"})
-    args = Namespace(input=str(source), output_dir=str(out), max_duration=1800,
+    args = Namespace(input=str(source), output_dir=str(out), max_duration=30,
                      sample_interval=10, max_frames=30, scene_threshold=.35,
                      max_scenes=500, ocr=True, ocr_languages="eng", keep_frames=False)
     report = ma.analyze(args)
-    saved = Path(report["output_directory"]) / "media-analysis.json"
+    saved = out / report["output_directory_name"] / "media-analysis.json"
+    assert report["status"] == "partial"
+    assert report["analysis_window"] == {
+        "requested_limit_seconds": 30, "processed_duration_seconds": 30,
+        "truncated": True, "status": "partial",
+    }
+    assert report["analysis"]["ocr"]["assessment_limit_seconds"] == 30
+    serialized = saved.read_text()
     assert saved.is_file()
-    assert json.loads(saved.read_text())["privacy"]["media_uploaded"] is False
+    assert str(tmp_path) not in serialized
+    assert "unprocessed tail" in serialized
+    assert json.loads(serialized)["privacy"]["media_uploaded"] is False
 
 
 def test_invalid_sampling_limits_are_rejected(monkeypatch, tmp_path):
@@ -212,7 +221,7 @@ def test_keep_frames_is_explicit_and_records_timestamp(tmp_path, monkeypatch):
     report = ma.analyze(args)
     entry = report["analysis"]["ocr"]["retained_frames"][0]
     assert entry["timestamp_seconds"] == 0
-    assert (Path(report["output_directory"]) / entry["file"]).is_file()
+    assert (out / report["output_directory_name"] / entry["file"]).is_file()
 
 
 def test_runner_rejects_embedded_nul_before_execution(monkeypatch):
