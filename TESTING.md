@@ -1,5 +1,7 @@
 # Testing and Verification
 
+The canonical requirement-by-requirement implementation state is in `CAPABILITY_STATUS.md`; this document records test coverage and verification evidence, not feature-completion claims.
+
 ## Local baseline
 
 The project targets Python 3.11+ and has no third-party runtime dependencies. Tests use pytest.
@@ -18,7 +20,7 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 - Shift CLI behavior and file safety (no in-place output and no silent overwrite).
 - Collision audit and repair: read-only conflict detection, safe prior-cue trimming, minimum-duration protection, explicit forward-shift behavior, chronology preservation, WebVTT metadata retention, unresolved-conflict reporting, output safety, and CLI exit states.
 - Style metadata: WebVTT STYLE/REGION/NOTE and cue ID/settings inspection, allowlisted profile application, idempotent managed block replacement, preservation of existing custom CSS and inline markup, SRT global-style limitation, and symlink/no-overwrite output safety.
-- Stable translation IDs, contextual batches, source fingerprints, exact cue coverage, duplicate/missing/extra translations, and CLI prepare/apply round trips.
+- Stable translation IDs, contextual batches, source fingerprints, exact cue coverage, duplicate/missing/extra translations, CLI prepare/apply round trips, and reserved-prefix WebVTT cue identifiers.
 - Preservation of timing and WebVTT metadata during translation.
 - Rejection of changed protected tags and placeholders.
 - Legacy and series-glossary schema validation, target-language mismatch, required-term checks, source/target alias handling, approved-only enforcement, Latin whole-word boundaries and CJK exact-substring matching (without morphological word-boundary detection), cue-count limits, symlink rejection, and exact timecode preservation.
@@ -33,7 +35,7 @@ A local integration smoke test generated a short synthetic MP4 with FFmpeg and r
 
 ## Latest verified CI
 
-GitHub Actions PR run **52096766380** passed on product commit `ec9ae1c918659714d7c8302e50550781372e599b` across Python 3.11, 3.12 and 3.13. Each matrix job compiled the project, ran **142 tests** (plus four parameterized subtests), and built/verified the package successfully.
+GitHub Actions PR run **52096850985** passed on product commit `ce92de4f3857a406e7ec7369d605408c00016bb1` across Python 3.11, 3.12 and 3.13. Each matrix job compiled the project, ran **142 tests** (plus four parameterized subtests), and built/verified the package successfully.
 
 The Python 3.13 package build reported:
 - 6 Skills: one primary Anime-Subtitle orchestrator and five supporting Skills;
@@ -43,7 +45,7 @@ The Python 3.13 package build reported:
 - script sizes: 15,299; 19,694; 15,391; 8,466; 19,928; 18,046; 19,276; 17,905; 11,452; and 16,908 bytes (all below the project's enforced 20,000-byte per-script limit);
 - all ZIP paths and CRCs passed; every archive entry's SHA-256 matched the manifest.
 
-The uploaded GitHub Actions artifact is `subtitlecraft-agensi-pack` (artifact ID `17970283717`, 69,455 bytes; expires 2027-01-03). Its uploaded-artifact SHA-256 digest is `0e1a150872ab6d4046eaad91fd6aa103ee4d585aeec08e6e28ad1c3032bdd4a9`. CI validates code, package structure, ZIP integrity and packaging limits. It does not prove real Faster-Whisper accuracy, target-agent runtime compatibility, subtitle delivery in Agensi, actual visual RTL rendering, audio synchronization of collision-repaired subtitles, target-player rendering/font availability for WebVTT style profiles, automatic persistent project memory, visual character identification, or voice-to-character association. A23 and A24 continuity is file-based and requires explicitly retaining and reusing each project JSON file.
+The uploaded GitHub Actions artifact is `subtitlecraft-agensi-pack` (artifact ID `17971046488`, 69,455 bytes; expires 2027-01-03). Its uploaded-artifact SHA-256 digest is `86b4f190b20082b266cf50a996239d99afda426128d66f8e5e67c3f2b3aa9e78`. CI validates code, package structure, ZIP integrity and packaging limits. It does not prove real Faster-Whisper accuracy, target-agent runtime compatibility, subtitle delivery in Agensi, actual visual RTL rendering, audio synchronization of collision-repaired subtitles, target-player rendering/font availability for WebVTT style profiles, automatic persistent project memory, visual character identification, or voice-to-character association. A23 and A24 continuity is file-based and requires explicitly retaining and reusing each project JSON file.
 
 ## Not covered yet
 
@@ -71,7 +73,7 @@ Report the exact interpreter/platform and commands executed. A local pass does n
 - Symbolic-link rejection for input/output/model paths; subprocess calls are shell-free and timeout-bounded, with file-backed output capture and tested output-size limits.
 - Offline model asset checks and CPU/int8 `local_files_only` constructor arguments.
 - Chunk range/overlap validation, timestamp rebasing/clamping, exact-text overlap reconciliation, SRT/VTT rendering, and no-overwrite output.
-- Genuine word-time capture, sentence/pause-aware cue segmentation, line wrapping, fallback to segment times when alignment is missing, and truthful fallback counters.
+- Genuine word-time capture, sentence/pause-aware cue segmentation, line wrapping, fallback to segment times when alignment is missing, truthful fallback counters, and an explicit limitation that fallback cues may exceed word-level layout limits.
 - Success, partial and failed chunk outcomes; failed transcription never creates a fabricated subtitle.
 
 The pipeline's FFmpeg and Faster-Whisper integration is mocked in unit tests. A local synthetic FFmpeg/Tesseract smoke test validates only the media-analysis stage. Real Faster-Whisper inference, subtitle accuracy, and Agensi execution remain unverified.
