@@ -21,7 +21,8 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 - Stable translation IDs, contextual batches, source fingerprints, exact cue coverage, duplicate/missing/extra translations, and CLI prepare/apply round trips.
 - Preservation of timing and WebVTT metadata during translation.
 - Rejection of changed protected tags and placeholders.
-- Glossary schema validation, target-language mismatch, required-term checks, whole-word matching, cue-count checks, and exact timecode preservation.
+- Legacy and series-glossary schema validation, target-language mismatch, required-term checks, source/target alias handling, approved-only enforcement, whole-word matching, cue-count checks, and exact timecode preservation.
+- Series glossary lifecycle: create/validate, add candidate terms, explicit approval/rejection states, stable IDs, ambiguity/alias checks, field limits, safe versioned output, no-overwrite behavior, and symlink protection.
 - Offline Agensi runtime probe: module discovery without package imports, subprocess invocation with shell disabled, timeout handling, temp-directory checks, media path access and one-call ffprobe metadata parsing, privacy/cost flags, and JSON CLI output.
 - Media analysis: stream metadata, invalid media, safe path and subprocess rules, volume/silence parsing, scene timestamp de-duplication, bounded frame extraction, OCR grouping, installed-language checks, explicit frame retention, and report privacy flags.
 - Package builder validation of all Skill frontmatter, unique names, required package files, per-script size limits, ZIP paths/CRC, SHA-256 manifest, and output replacement behavior.

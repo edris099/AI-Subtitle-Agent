@@ -74,3 +74,24 @@ Apply a user-selected profile to a new WebVTT file:
     python scripts/subtitle_style.py apply input.vtt --profile standard --out styled.vtt --report style-report.json
 
 Built-in profiles are `standard`, `high-contrast`, and `compact`. They add an allowlisted WebVTT `STYLE` block and fill only missing `line`, `position`, `size`, and `align` cue settings. Existing custom STYLE/REGION/NOTE blocks, header metadata, cue IDs/settings and inline markup are retained; only a previous SubtitleCraft-managed profile block is replaced. Styling values are standards-based, but actual rendering and installed fonts vary by player and require visual review. The utility does not download fonts, use external CSS, edit SRT global styling, or overwrite the input. SRT inline markup is reported/preserved only.
+
+
+## subtitle_glossary_store.py
+
+Create a project-scoped glossary file (JSON; no external database or agent-memory service):
+
+    python scripts/subtitle_glossary_store.py init --out series-glossary.json --series-id demo-series --series-name "Demo Series" --source-language Japanese --target-language Persian
+
+Validate it:
+
+    python scripts/subtitle_glossary_store.py validate series-glossary.json
+
+Add a term to a new version. New entries always start as candidates:
+
+    python scripts/subtitle_glossary_store.py add series-glossary.json --entry-json '{"id":"character-name","source":"Name","aliases":["Alias"],"target":"Preferred Translation","target_aliases":[],"category":"character","whole_word":true,"required":true,"notes":"Review context"}' --out series-glossary.next.json
+
+Only after a person reviews and confirms the term, change its state in another new version:
+
+    python scripts/subtitle_glossary_store.py set-status series-glossary.next.json --entry-id character-name --status approved --out series-glossary.approved.json
+
+Allowed categories: `character`, `place`, `term`, `honorific`, `sound`, and `other`. States are `candidate`, `approved`, and `rejected`. Each entry has a stable lowercase ID, canonical source/target, up to 20 source aliases and 20 acceptable target aliases, matching flags, a required-term flag, and review notes. Source terms/aliases must be globally unambiguous. Only approved entries are loaded by `subtitle_glossary.py`; a matching source alias may use the canonical target or one approved target alias. This workflow is file-based: retain and explicitly reuse the JSON file across episodes. All mutations write a new file; no existing glossary is overwritten.

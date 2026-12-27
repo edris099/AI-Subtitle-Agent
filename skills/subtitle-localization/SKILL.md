@@ -39,23 +39,39 @@ The scripts do not call a translation API. The selected agent model performs tra
    prepare "SOURCE.srt" --out "translation-batches.json" --target-language "TARGET LANGUAGE" --batch-size 40 --context 1
 
    Do not assume the ZIP is unpacked in a persistent folder. Do not retype or modify the script, and do not import a sibling helper. For local repository tests, prefix with python scripts/subtitle_localize.py.
-4. Read the generated JSON and user glossary/style guide. Translate only each cue's source_text; use neighboring context only to resolve meaning. Preserve speaker labels, formatting tags, placeholders, and non-speech markers.
-5. Return JSON with this structure:
+4. When a series glossary is supplied, inspect it with `scripts/subtitle_glossary_store.py validate GLOSSARY.json`. Treat only entries with `status: "approved"` as binding translation terminology. Prefer each canonical target; an approved target alias is acceptable only where the glossary allows it. Candidate and rejected entries are review notes, not translation instructions.
+   - If the user asks to start a new persistent project glossary, create one in a user-selected project folder with:
+   
+     `init --out "series-glossary.json" --series-id "series-id" --series-name "Series Name" --source-language "SOURCE" --target-language "TARGET"`
+   - Add new terms as candidates in a new glossary copy:
+   
+     `add "series-glossary.json" --entry-json '{"id":"character-name","source":"Name","aliases":["Alias"],"target":"Preferred Translation","target_aliases":[],"category":"character","whole_word":true,"required":true,"notes":"Review context"}' --out "series-glossary.next.json"`
+   - After a human confirms the term and preferred translation, approve it explicitly in another new copy:
+   
+     `set-status "series-glossary.next.json" --entry-id "character-name" --status approved --out "series-glossary.approved.json"`
+   - New entries cannot be created as approved. Do not approve inferred spellings, ambiguous aliases, or uncertain story facts without human review. Keep previous versions; never overwrite the selected glossary file.
+5. Read the generated translation-batch JSON and approved glossary entries. Translate only each cue's `source_text`; use neighboring context only to resolve meaning. Preserve speaker labels, formatting tags, placeholders, and non-speech markers.
+6. Return JSON with this structure:
 
    {"schema":"subtitlecraft.translations.v1","source_sha256":"COPY_EXACTLY_FROM_BATCH_FILE","target_language":"TARGET LANGUAGE","translations":[{"id":"cue-000001","text":"TRANSLATED TEXT"}]}
 
    Include every cue ID exactly once. Do not change IDs or add/remove cues. Do not fabricate unclear dialogue.
-6. Apply translations with the same supplied temporary script:
+7. Apply translations with the same supplied temporary script:
 
    apply "SOURCE.srt" "translations.json" --out "SOURCE.translated.srt"
 
+   Then audit the approved series glossary and timing:
+   
+   `python scripts/subtitle_glossary.py "SOURCE.srt" "SOURCE.translated.srt" --glossary "series-glossary.approved.json" --target-language "TARGET" --report "glossary-audit.json"`
+
    For local tests, prefix with python scripts/subtitle_localize.py. Keep the output extension consistent with the source. The tool rejects missing, duplicate, extra, empty, or stale translations and checks protected tokens.
-7. Run Subtitle QA Inspector on the result using target-language limits agreed with the user.
-8. Report output paths, translated cue count, warnings, and model used if known. Structural checks do not prove semantic accuracy.
+8. Run Subtitle QA Inspector on the result using target-language limits agreed with the user. Then run the glossary audit with the same series glossary file and target language; report every required-term mismatch:
+9. Report output paths, translated cue count, warnings, glossary mismatches, and model used if known. Structural checks do not prove semantic accuracy.
 
 ## Safety
 
-- Never overwrite the source or change timestamps during translation.
+- Never overwrite the source, source glossary, or translated subtitle; create new versioned files.
+- Candidate and rejected terminology must not constrain translation; only explicitly approved series-glossary entries are binding.
 - Never silently drop cue IDs, WebVTT identifiers/settings, header fields, NOTE, STYLE, or REGION blocks.
 - If translation JSON is incomplete or its fingerprint does not match, do not produce a final file.
 - Recommend human review for names, jokes, idioms, lyrics, legal/medical content, and culturally sensitive dialogue.

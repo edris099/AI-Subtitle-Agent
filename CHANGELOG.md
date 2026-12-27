@@ -1,3 +1,12 @@
+## 2026-12-27 — Series glossary lifecycle and approved terminology (A23)
+- Added portable `subtitle_glossary_store.py` for glossary initialization, validation, candidate-term addition, and explicit status changes.
+- Added stable entry IDs, series/source/target language metadata, categories, canonical source/target terms, source aliases, acceptable target aliases, matching flags, required-term flags, and review notes.
+- New entries are always candidates; an explicit separate `set-status` action is required before a term becomes approved.
+- Every mutation writes a new file version, refuses source overwrite and existing destination paths, and rejects symlinks.
+- Extended `subtitle_glossary.py` to audit the series-glossary schema, use only approved entries, and accept source/target aliases.
+- Added tests for aliases, approved-only behavior, missing canonical target, language mismatch, lifecycle and safe file handling.
+- Persistent series continuity depends on explicitly retaining and reusing the project JSON file; no automatic Agensi memory is assumed.
+
 ## 2026-12-27 — Subtitle style preservation and WebVTT profiles (A22)
 - Added standalone `subtitle_style.py` for read-only inspection of SRT/WebVTT style metadata and allowlisted WebVTT presentation profiles.
 - Added `standard`, `high-contrast`, and `compact` profiles using WebVTT STYLE rules for color, background, font family/size/weight/style and text shadow.
