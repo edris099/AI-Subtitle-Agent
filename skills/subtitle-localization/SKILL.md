@@ -26,6 +26,24 @@ The agent performs the language translation; the local script protects cue ident
 
 Confirm the source file and target language. Ask for the target locale, tone, audience, and glossary/style guide when relevant. Do not invent terminology. Without style instructions, use natural concise dialogue while preserving meaning and character voice.
 
+## Optional preference profiles (A30)
+
+Preference files are user-managed, portable JSON; they are not Agensi account memory. Do not search for them, create them, or apply them automatically. Use a profile only when the user explicitly supplies/selects one and asks to apply it to this task. Fetch `scripts/subtitle_preferences.py` as its own temporary file and run it unchanged:
+
+`validate "PREFERENCES.json"`
+
+`resolve "PREFERENCES.json" --project-id "PROJECT-SLUG"`
+
+Omit `--project-id` for defaults only. Use a project slug only when the user identifies it. The resolved JSON includes the current profile revision and effective settings. Direct instructions in the current request override stored settings. A profile never starts translation by itself or authorizes external processing.
+
+Supported preferences: `target_language`/`target_locale` guide localization only when requested; `tone` (`natural`, `literal`, `formal`, `casual`) and `non_speech_policy` (`preserve`, `translate`, `review`) guide the translation prompt; `max_cpl`, `max_lines`, and `max_cps` can be passed to compatible QA tools; `style_profile` (`standard`, `high-contrast`, `compact`) is applied only through the supported WebVTT style tool. Do not claim unsupported enforcement; report any setting that the available model/tool cannot apply. SRT has no standard global embedded style sheet.
+
+Only save or change preferences when the user expressly requests it. Example:
+
+`set "PREFERENCES.json" --key tone --value-json '"casual"' --out "PREFERENCES.next.json"`
+
+Add `--project-id "PROJECT-SLUG"` for a project override. Each change increments the revision and writes a new file; it never replaces the selected input. `reset PROFILE --out NEW.json` resets all defaults and project overrides; adding `--project-id` resets only that project's overrides. Profiles are limited to 1 MB and 500 projects.
+
 ## Privacy and cost
 
 The scripts do not call a translation API. The selected agent model performs translation, so its provider may process subtitle text under its own privacy and billing terms. Disclose this before sending sensitive content to a cloud model. A local agent model may be used where available; do not claim offline operation unless the selected model is local.
