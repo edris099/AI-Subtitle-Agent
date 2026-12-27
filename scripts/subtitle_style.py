@@ -264,7 +264,12 @@ def _apply_defaults(cue: Cue, defaults: dict[str, str]) -> list[str]:
     tokens = cue.settings.split()
     present = {token.split(":", 1)[0] for token in tokens if ":" in token}
     added = []
-    for key, value in defaults.items():
+    safe_defaults = defaults
+    if "region" in present:
+        # WebVTT region association is ignored when line, size or vertical is set.
+        safe_defaults = {key: value for key, value in defaults.items()
+                         if key not in ("line", "size", "vertical")}
+    for key, value in safe_defaults.items():
         if key not in present:
             token = f"{key}:{value}"
             tokens.append(token)
