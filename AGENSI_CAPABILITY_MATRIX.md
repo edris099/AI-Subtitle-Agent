@@ -1,8 +1,8 @@
 # Agensi Capability Matrix — Anime-Subtitle
 
-**Review date:** 2026-12-26  
+**Review date:** 2026-12-27  
 **Review type:** Public Agensi documentation and marketplace evidence review  
-**Status:** Preliminary. This is not a real-agent execution test.
+**Status:** Preliminary public-documentation review, rechecked 2026-12-27. This is not a real-agent execution test.
 
 ## Executive conclusion
 
