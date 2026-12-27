@@ -85,6 +85,10 @@ def run_command(args: Sequence[str], timeout: float, output_limit: int = 2_000_0
         raise AnalysisError(f"Could not start {Path(args[0]).name}.") from exc
     if result.returncode:
         detail = re.sub(r"\s+", " ", stderr).strip()[:2500]
+        for argument in args:
+            candidate = Path(argument)
+            if candidate.is_absolute():
+                detail = detail.replace(argument, candidate.name or "<local-path>")
         raise AnalysisError(f"{Path(args[0]).name} failed ({result.returncode}): {detail}")
     return subprocess.CompletedProcess(args,result.returncode,stdout,stderr)
 
