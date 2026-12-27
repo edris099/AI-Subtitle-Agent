@@ -3,10 +3,10 @@
 - Added `CAPABILITY_STATUS.md` as the canonical status and acceptance ledger for all 16 core and 38 supplementary approved capabilities. It distinguishes partial local foundations, planned work, exclusions and Agensi verification gates.
 - Linked the capability ledger from the product requirements, README, project context, architecture and roadmap; aligned roadmap checkboxes with the current primary Skill and support-script behavior.
 - Hardened A23/A24 stores so a newly written JSON file cannot exceed the reader's 2 MB limit; made missing legacy character status consistently resolve as candidate.
-- Corrected WebVTT metadata recognition so valid cue identifiers such as `NOTEBOOK`, `STYLEGUIDE` and `REGION_NAME` are not mistaken for NOTE/STYLE/REGION blocks.
+- Corrected WebVTT metadata recognition so valid cue identifiers such as `NOTEBOOK`, `STYLEGUIDE` and `REGION_NAME` are not mistaken for NOTE/STYLE/REGION blocks. Exact reserved identifiers are treated as cues when a timing line is present; regression tests cover both exact names and prefixes.
 - Added safe cue-count limits and symlink checks to subtitle parsing/localization paths; documented CJK exact-substring matching rather than implying linguistic word-boundary detection.
 - Hardened the Skill pack builder against symlinked sources/outputs and verified every ZIP entry's SHA-256 against `MANIFEST.sha256`.
-- Changed media-tool subprocess capture to disk-backed temporary files with enforced output limits; documented that Faster-Whisper inference itself has no internal hard timeout.
+- Changed media-tool subprocess capture to disk-backed temporary files with combined stdout+stderr output limits; documented that Faster-Whisper inference itself has no internal hard timeout.
 - Added regression coverage for legacy status defaults, oversize database writes, reserved-prefix WebVTT cues, CJK matching, symlinks, archive tampering and bounded subprocess output.
 - CI verification: PR run `52097811138` passed 142 tests plus four parameterized subtests on Python 3.11, 3.12 and 3.13. The package contains 6 Skills, 10 scripts and 18 ZIP entries (70,716 bytes); artifact `17970699271` uploaded successfully. Per-entry manifest checks passed. This does not verify real ASR accuracy or Agensi runtime compatibility.
 
