@@ -58,20 +58,22 @@ def executable(value: str|None, name: str) -> str:
     if not found: raise PipelineError(f"{name} is unavailable; automatic installation is disabled.")
     return found
 
-def command(args: Sequence[str], timeout: float, limit: int=2_000_000) -> subprocess.CompletedProcess[str]:
-    if not args or any(not isinstance(x,str) or "\x00" in x for x in args):
-        raise PipelineError("Invalid command arguments.")
+def command(args: Sequence[str], timeout: float, limit: int=2_000_000):
+    if not args or any(not isinstance(x,str) or "\\x00" in x for x in args):
+        raise PipelineError("Invalid args.")
     try:
-        result=subprocess.run(list(args),stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
-            text=True,encoding="utf-8",errors="replace",timeout=timeout,shell=False,check=False)
-    except FileNotFoundError as exc: raise PipelineError(f"{Path(args[0]).name} executable not found.") from exc
+        with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+            result=subprocess.run(list(args),stdin=subprocess.DEVNULL,stdout=out,stderr=err,
+                timeout=timeout,shell=False,check=False)
+            if out.tell()>limit: raise PipelineError("Output too large.")
+            out.seek(0); stdout=out.read(limit+1).decode("utf-8","replace")
+            if result.returncode:
+                err.seek(0)
+                detail=re.sub(r"\\s+"," ",err.read(12000).decode("utf-8","replace")).strip()[:3000]
+                raise PipelineError(f"{Path(args[0]).name} failed ({result.returncode}): {detail}")
     except subprocess.TimeoutExpired as exc: raise PipelineError(f"{Path(args[0]).name} timed out.") from exc
     except OSError as exc: raise PipelineError(f"Could not start {Path(args[0]).name}.") from exc
-    if len((result.stdout or "").encode("utf-8"))>limit: raise PipelineError("Tool output too large.")
-    if result.returncode:
-        detail=re.sub(r"\s+"," ",result.stderr or "").strip()[:3000]
-        raise PipelineError(f"{Path(args[0]).name} failed ({result.returncode}): {detail}")
-    return result
+    return subprocess.CompletedProcess(args,result.returncode,stdout,"")
 
 def probe(path: Path, ffprobe: str) -> Media:
     args=[ffprobe,"-v","error","-protocol_whitelist","file","-show_entries",
@@ -291,15 +293,15 @@ def run(args: argparse.Namespace) -> dict[str,Any]:
     max_word_gap = getattr(args, "max_word_gap", 0.8)
     word_timestamps = getattr(args, "word_timestamps", True)
     if not math.isfinite(max_cue_duration) or not 0.5 <= max_cue_duration <= 15:
-        raise PipelineError("Maximum cue duration must be 0.5–15 seconds.")
+        raise PipelineError("Cue duration must be 0.5–15s.")
     if not isinstance(max_cpl, int) or isinstance(max_cpl, bool) or not 10 <= max_cpl <= 100:
-        raise PipelineError("Maximum characters per line must be 10–100.")
+        raise PipelineError("CPL must be 10–100.")
     if not isinstance(max_lines, int) or isinstance(max_lines, bool) or not 1 <= max_lines <= 3:
-        raise PipelineError("Maximum cue lines must be 1–3.")
+        raise PipelineError("Cue lines must be 1–3.")
     if max_cps is not None and (not math.isfinite(max_cps) or not 1 <= max_cps <= 60):
-        raise PipelineError("Maximum reading speed must be 1–60 characters per second.")
+        raise PipelineError("CPS must be 1–60.")
     if not math.isfinite(max_word_gap) or not 0 <= max_word_gap <= 3:
-        raise PipelineError("Maximum inter-word gap must be 0–3 seconds.")
+        raise PipelineError("Word gap must be 0–3s.")
     model=load_model(args.model_dir,args.cpu_threads)
     try: work=Path(tempfile.mkdtemp(prefix="anime-subtitle-",dir=str(out)))
     except OSError as exc: raise PipelineError("Could not create output workspace.") from exc
@@ -343,10 +345,10 @@ def run(args: argparse.Namespace) -> dict[str,Any]:
           "max_lines":max_lines,"max_characters_per_second":max_cps,"max_inter_word_gap_seconds":max_word_gap},
         "network_transfer":False,"package_installation":False,"model_download":False},
       "output":{"format":args.format,"cue_count":len(final)},
-      "limitations":["Engine confidence is not verified correctness.",
+      "limitations":["Model inference has no internal hard timeout.","Engine confidence is not verified correctness.",
         "Diarization, OCR, translation and visual sync are separate stages.",
         "Only exact-text chunk duplicates are reconciled.",
-        "Segment-level timing fallback cannot guarantee word-level cue layout limits."]}
+        "Segment fallback may exceed cue limits."]}
     if final:
         name="subtitles.srt" if args.format=="srt" else "subtitles.vtt"
         write_new(work/name,render(final,args.format)); report["output"]["subtitle_file"]=name
