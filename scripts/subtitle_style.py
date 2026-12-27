@@ -293,7 +293,7 @@ def apply_profile(doc: Document, profile: str) -> tuple[Document, dict]:
         if isinstance(item, str) and MANAGED_RE.search(item):
             continue
         retained.append(item)
-    first_cue = next((index for index, item in enumerate(retained) if isinstance(item, Cue), len(retained))
+    first_cue = next((index for index, item in enumerate(retained) if isinstance(item, Cue)), len(retained))
     retained.insert(first_cue, _style_block(profile))
     defaults_added = []
     for index, cue in enumerate(clones, 1):
