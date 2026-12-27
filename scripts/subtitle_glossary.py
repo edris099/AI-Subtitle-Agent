@@ -81,12 +81,12 @@ def parse_subtitles(path: Path) -> list[Cue]:
     for number, block in enumerate(_blocks(body), 1):
         rows = block.splitlines()
         first = rows[0].strip()
+        positions = [i for i, line in enumerate(rows) if TIMING.match(line)]
         metadata = (fmt == ".vtt" and
                     (first in ("NOTE", "STYLE", "REGION") or
-                     first.startswith(("NOTE ", "NOTE\t", "REGION ", "REGION\t"))))
-        if metadata:
+                     first.startswith(("NOTE ", "NOTE\\t", "REGION ", "REGION\\t"))))
+        if not positions and metadata:
             continue
-        positions = [i for i, line in enumerate(rows) if TIMING.match(line)]
         if len(positions) != 1 or (fmt == ".vtt" and positions[0] not in (0, 1)):
             raise ValueError(f"Subtitle block {number} has no unique valid timing line")
         pos = positions[0]
