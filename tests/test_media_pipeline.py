@@ -199,6 +199,50 @@ def test_pipeline_all_chunks_failed_never_fabricates_subtitle(tmp_path,monkeypat
     assert (folder/"report.json").exists()
 
 
+def test_word_probabilities_are_preserved_and_aggregated_per_cue():
+    chunk=mp.Chunk(1,0,10)
+    segment=SimpleNamespace(words=[
+        SimpleNamespace(start=0,end=.2,word="Hello ",probability=.9),
+        SimpleNamespace(start=.2,end=.5,word="there.",probability=.7)])
+    cues,stats=mp.cues_from_word_timestamps([segment],chunk,10)
+    assert cues[0].probabilities==(.9,.7)
+    assert sum(cues[0].probabilities)/len(cues[0].probabilities)==pytest.approx(.8)
+    assert min(cues[0].probabilities)==pytest.approx(.7)
+    assert stats=={"word_timed_segments":1,"segment_level_fallbacks":0}
+
+
+def test_missing_or_invalid_word_probability_does_not_fake_a_score():
+    chunk=mp.Chunk(1,0,10)
+    segment=SimpleNamespace(words=[
+        SimpleNamespace(start=0,end=.2,word="Hello ",probability=.9),
+        SimpleNamespace(start=.2,end=.5,word="there.",probability=float("nan"))])
+    cues,stats=mp.cues_from_word_timestamps([segment],chunk,10)
+    assert len(cues)==1 and cues[0].text=="Hello there."
+    assert cues[0].probabilities==()
+    assert stats=={"word_timed_segments":1,"segment_level_fallbacks":0}
+
+
+def test_pipeline_report_contains_per_cue_uncalibrated_word_probabilities(tmp_path,monkeypatch):
+    source,out,model=setup_files(tmp_path)
+    monkeypatch.setattr(mp,"executable",lambda value,name:name)
+    monkeypatch.setattr(mp,"probe",lambda *a:mp.Media(20,"mp4",1,"aac"))
+    segment=SimpleNamespace(start=1,end=2,text=" Hello there.",words=[
+        SimpleNamespace(start=1,end=1.4,word=" Hello ",probability=.9),
+        SimpleNamespace(start=1.4,end=2,word="there.",probability=.7)])
+    def transcribe(*args,**kwargs):
+        return ([segment],SimpleNamespace(language="en",language_probability=.9))
+    monkeypatch.setattr(mp,"load_model",lambda *a:SimpleNamespace(transcribe=transcribe))
+    monkeypatch.setattr(mp,"extract",lambda *a:a[4].write_bytes(b"0"*100))
+    report=mp.run(args_for(source,out,model,chunk_seconds=30,overlap_seconds=0))
+    saved=json.loads((Path(report["output"]["directory"])/"report.json").read_text())
+    confidence=saved["cue_confidence"]
+    assert confidence["source"]=="Faster-Whisper word.probability"
+    assert confidence["calibrated"] is False
+    assert confidence["scores"]==[{
+        "cue":1,"start":1.0,"end":2.0,"available":True,
+        "mean_word_probability":.8,"min_word_probability":.7,"word_count":2}]
+
+
 def test_reconcile_finds_duplicate_after_more_than_eight_dense_cues():
     chunks=[mp.Chunk(1,0,20),mp.Chunk(2,8,28)]
     cues=[mp.Cue(8.0,10.0,"Anchor dialogue",1)]
