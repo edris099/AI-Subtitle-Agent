@@ -139,10 +139,10 @@ class StyleProfileTests(unittest.TestCase):
     def test_cue_ids_beginning_with_reserved_words_are_preserved(self):
         source = ("WEBVTT\n\nNOTEBOOK\n00:00:00.000 --> 00:00:01.000\nOne\n\n"
                   "STYLEGUIDE\n00:00:01.000 --> 00:00:02.000\nTwo\n\n"
-                  "REGION_NAME\n00:00:02.000 --> 00:00:03.000\nThree")
+                  "REGION_NAME\n00:00:02.000 --> 00:00:03.000\nThree\n\nNOTE\n00:00:03.000 --> 00:00:04.000\nFour\n\nSTYLE\n00:00:04.000 --> 00:00:05.000\nFive\n\nREGION\n00:00:05.000 --> 00:00:06.000\nSix")
         doc = style.parse_vtt(source)
         self.assertEqual([cue.identifier for cue in doc.cues],
-                         ["NOTEBOOK", "STYLEGUIDE", "REGION_NAME"])
+                         ["NOTEBOOK", "STYLEGUIDE", "REGION_NAME", "NOTE", "STYLE", "REGION"])
 
 
 if __name__ == "__main__":
