@@ -47,6 +47,8 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Define a clearly disclosed optional online transcription path only if necessary and permitted; never silently upload media or imply it is free/private.
 - [x] Produce SRT/WebVTT cues from engine timestamps, with per-chunk language metadata and a truthful processing report.
 - [x] Request genuine word-level timestamps and segment cues using sentence boundaries, pauses, maximum cue duration, CPL/line limits, and optional locale-specific CPS; fall back to segment times when word alignment is unavailable and report fallback counts.
+- [x] Add an A32 per-cue report of Faster-Whisper's native word probabilities (mean/min only when every word is valid); missing and segment-fallback scores stay unavailable and are explicitly uncalibrated.
+- [ ] Validate A32 score calibration/usefulness against human-labelled multilingual anime audio; these are triage indicators, not correctness percentages.
 - [ ] Verify transcription accuracy, timestamp quality, model confidence interpretation, and resource limits using real representative media.
 - [ ] Test representative Japanese, English, Persian, and multilingual anime audio; automated tests do not prove semantic accuracy.
 - [ ] Benchmark realistic file sizes, duration, memory, timeouts, and chunk-boundary behavior.
