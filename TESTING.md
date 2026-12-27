@@ -39,17 +39,17 @@ A repeatable local integration smoke test generated a 5-second synthetic MP4 wit
 
 ## Latest verified CI
 
-GitHub Actions run **[52160896714](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52160896714)** passed on package-input commit `b2c30e5544ceaa3c9d2b945b282869c77e577096` across Python 3.11, 3.12 and 3.13. All three matrix jobs completed compilation, **192 tests plus 25 subtests**, and Agensi package validation successfully.
+GitHub Actions run **[52163186665](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52163186665)** passed on package-input commit `75014b2512247276803777abdc86404f496f2299` across Python 3.11, 3.12 and 3.13. Every matrix job completed compilation, **199 tests plus 62 subtests**, and Agensi package validation successfully.
 
-The package contains 6 Skills, 12 standalone scripts and 20 ZIP entries. The built Skill ZIP is **83,935 bytes** (SHA-256 `c38d8ae416aa548f635343edb5e2a3027d6b965ffced41b62ffac71875492b2f`). Every script is below the builder's strict 20,000-byte rejection threshold; `media_pipeline.py` is **19,986 bytes** (only 14 bytes of headroom). ZIP CRC/path checks passed and all 19 packaged files matched `MANIFEST.sha256`.
+The built Skill ZIP contains 6 Skills, 12 standalone scripts and 20 ZIP entries (19 payload files plus `MANIFEST.sha256`). It is **84,708 bytes**, SHA-256 `a617c8eea7f8d7f70ae9451caff293067ec12b5891812c9e3dc8b64e35f46db4`. ZIP CRC and all 19 manifest hashes passed. The package builder enforces at least 100 bytes of headroom for every script and 500 bytes for `media_pipeline.py`; that script is **19,402 bytes**, leaving **598 bytes** below Agensi's 20,000-byte guideline. The other largest scripts are `subtitle_localize.py` (19,896 bytes) and `subtitle_qc.py` (19,740 bytes), both still above the builder's 100-byte reserve.
 
-The GitHub Actions artifact is `subtitlecraft-agensi-pack` (ID **17996482688**, 82,815 bytes; artifact SHA-256 `997533c850c60f8c35a2f63c4a2f2d6fa3aa83cef1abe567ec31211f0e11aac0`; expires 2027-01-03 19:37:44 UTC). The artifact download is a wrapper ZIP containing the actual 83,935-byte Skill ZIP.
+The GitHub Actions artifact is `subtitlecraft-agensi-pack` (ID **17997268266**, 83,600 bytes; wrapper artifact SHA-256 `e1b67d66a68697d9be101511fa1c5a02d103f81e5300fa829dd9b8eb5705f`; expires 2027-01-03 19:57:16 UTC). The artifact download is a wrapper ZIP containing the actual 84,708-byte Skill ZIP.
 
-The exact artifact was independently downloaded, unpacked and checked: 20 ZIP entries, 19 manifest entries, valid CRCs, no SHA-256 mismatches, 6 Skills and 12 scripts. All packaged Python files compiled, and all 12 CLI entry points returned successfully for `--help`. A fresh synthetic local FFmpeg/FFprobe/Tesseract test detected H.264/AAC metadata and `HELLO WORLD` in all 3 sampled frames; the media source hash remained unchanged. A basic SRT audit, SRT-to-WebVTT conversion, WebVTT audit and collision audit also passed.
+The exact final artifact was downloaded and independently verified: 20 ZIP entries, 19 manifest entries, valid CRCs, no SHA-256 mismatches, 6 Skills and 12 scripts. All 12 packaged Python files compiled and all 12 CLI entry points returned successfully for `--help`. Every current ZIP path passed the Agensi filename allowlist and 255-byte component check.
 
-The runtime probe was exercised in this container only (Linux, CPython 3.13.5, FFmpeg/FFprobe 7.1.5, Tesseract present); Faster-Whisper and CTranslate2 were unavailable. This is not an Agensi-connected agent result.
+A fresh synthetic 35-second MP4 with audio and video was processed using `--max-duration 30`. The real FFmpeg/FFprobe media-analysis run returned exit code 3 and `status: partial`; `analysis_window.truncated` was true, and the audio and scene-analysis windows both reported 30 seconds. The generated JSON contained no absolute local path. A separate real runtime-probe call on a symbolic-link path returned `symbolic_link_rejected`. These synthetic tests validate the bounded analysis and path-safety behavior, not transcription accuracy.
 
-CI mocks Faster-Whisper and relevant media integrations. Real inference, confidence calibration against human-labelled speech, Agensi runtime compatibility, actual RTL player rendering and end-to-end file delivery remain unverified. See `DEEP_AUDIT_2026-12-27.md` for reproduced issues and the remaining acceptance gates.
+CI mocks Faster-Whisper and relevant media integrations. Real inference, confidence calibration against human-labelled speech, Agensi runtime compatibility, actual RTL player rendering and end-to-end file delivery remain unverified. See `DEEP_AUDIT_2026-12-27.md` for resolved findings and remaining acceptance gates.
 
 ## Not covered yet
 
