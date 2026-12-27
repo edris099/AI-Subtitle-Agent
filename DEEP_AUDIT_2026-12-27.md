@@ -77,6 +77,12 @@ The current 20 ZIP entries manually conform to Agensi's published filename/folde
 7. No LICENSE file was found in the original `Anime-Subtitle` repository or this development repository. No original source code was copied; keep provenance clean and decide the development repository's redistribution licence before third-party distribution.
 8. The package builder does not yet automatically check every platform filename naming constraint (F-06).
 
+## Repository governance
+
+- The repository is public and currently has only the `main` branch; there are no open pull requests or issues.
+- GitHub reports `main` as **unprotected**. The project decision register now distinguishes owner-authorized low-risk documentation fixes from non-trivial changes, but that policy is not enforced by branch protection.
+- This is not a package/runtime defect. Before external collaboration or sustained production work, consider requiring pull requests, successful CI and review for non-trivial changes. Do not enable protection without confirming the desired owner workflow.
+
 ## Agensi documentation recheck
 
 Public docs rechecked 2026-12-27:
