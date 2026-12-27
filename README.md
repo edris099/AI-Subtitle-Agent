@@ -45,7 +45,7 @@ Agensi's actual support for video/audio attachments, filesystem access, subproce
 
 ## Development and validation
 
-Project documents: PROJECT_CONTEXT.md, PRODUCT_REQUIREMENTS.md, **CAPABILITY_STATUS.md** (canonical status ledger for all 54 approved capabilities), ROADMAP.md, ARCHITECTURE.md, AGENSI_CAPABILITY_MATRIX.md, AGENSI_PACKAGING.md, SECURITY.md, TESTING.md, DECISIONS.md, COMPETITIVE_ANALYSIS.md, and CHANGELOG.md.
+Project documents: PROJECT_CONTEXT.md, PRODUCT_REQUIREMENTS.md, **CAPABILITY_STATUS.md** (canonical status ledger for all 54 approved capabilities), ROADMAP.md, ARCHITECTURE.md, AGENSI_CAPABILITY_MATRIX.md, AGENSI_PACKAGING.md, SECURITY.md, TESTING.md, **DEEP_AUDIT_2026-12-27.md** (reproduced findings and remaining acceptance gates), DECISIONS.md, COMPETITIVE_ANALYSIS.md, and CHANGELOG.md.
 
 The package builder validates Skill frontmatter, standalone script size, archive paths, SHA-256 manifest, ZIP integrity, and platform file-size limit. CI validates the current scripts and package structure; it does not prove that transcription works inside Agensi.
 
