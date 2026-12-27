@@ -185,6 +185,7 @@ def test_pipeline_success_and_partial_failure(tmp_path,monkeypatch):
     assert captured["word_timestamps"] is True
     assert saved["output"]["cue_count"] == 2
     assert saved["processing"]["cue_segmentation"]["segment_level_fallbacks"] == 2
+    assert all(score["mean"] is None for score in saved["cue_confidence"]["scores"])
 
 
 def test_pipeline_all_chunks_failed_never_fabricates_subtitle(tmp_path,monkeypatch):
@@ -238,9 +239,7 @@ def test_pipeline_report_contains_per_cue_uncalibrated_word_probabilities(tmp_pa
     confidence=saved["cue_confidence"]
     assert confidence["source"]=="Faster-Whisper word.probability"
     assert confidence["calibrated"] is False
-    assert confidence["scores"]==[{
-        "cue":1,"start":1.0,"end":2.0,"available":True,
-        "mean_word_probability":.8,"min_word_probability":.7,"word_count":2}]
+    assert confidence["scores"]==[{"cue":1,"mean":.8,"min":.7,"words":2}]
 
 
 def test_reconcile_finds_duplicate_after_more_than_eight_dense_cues():
