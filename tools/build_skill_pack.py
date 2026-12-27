@@ -136,6 +136,8 @@ def verify_manifest(archive: zipfile.ZipFile) -> int:
 
 
 def build_archive(output: Path, root: Path = ROOT) -> dict:
+    if output.expanduser().is_symlink():
+        raise ValueError("Archive output must not be a symbolic link")
     report = validate_sources(root)
     files = [root / name for name in report["files"]]
     manifest = _manifest(root, files)
