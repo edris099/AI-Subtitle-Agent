@@ -345,7 +345,8 @@ def run(args: argparse.Namespace) -> dict[str,Any]:
       "output":{"format":args.format,"cue_count":len(final)},
       "limitations":["Engine confidence is not verified correctness.",
         "Diarization, OCR, translation and visual sync are separate stages.",
-        "Only exact-text chunk duplicates are reconciled."]}
+        "Only exact-text chunk duplicates are reconciled.",
+        "Segment-level timing fallback cannot guarantee word-level cue layout limits."]}
     if final:
         name="subtitles.srt" if args.format=="srt" else "subtitles.vtt"
         write_new(work/name,render(final,args.format)); report["output"]["subtitle_file"]=name
