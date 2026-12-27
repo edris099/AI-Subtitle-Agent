@@ -157,6 +157,8 @@ def write_new(path: Path, payload: dict, source: Path | None = None) -> Path:
         raise FileExistsError(f"Output already exists: {target}")
     target.parent.mkdir(parents=True, exist_ok=True)
     data = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    if len(data.encode("utf-8")) > MAX_BYTES:
+        raise ValueError("Character database exceeds the 2 MB safety limit")
     temporary = None
     try:
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n",
@@ -226,7 +228,7 @@ def update_character(source: Path, output: Path, character_id: str, record_json:
         raise ValueError(f"Character JSON is invalid: {exc}") from exc
     if not isinstance(record, dict) or record.get("id") != character_id:
         raise ValueError("Updated record must be an object with the same character id")
-    current_status = matches[0]["status"]
+    current_status = matches[0].get("status", "candidate")
     if "status" in record and record["status"] != current_status:
         raise ValueError("Use set-status for review-state changes")
     record["status"] = current_status
@@ -273,9 +275,10 @@ def resolve_name(path: Path, language: str, name: str) -> dict:
             continue
         item = {"character_id": character["id"], "matched_name": matched,
                 "canonical_name": names["canonical"], "match_type": "canonical" if matched == names["canonical"] else "alias"}
-        if character["status"] == "approved":
+        status = character.get("status", "candidate")
+        if status == "approved":
             approved.append(item)
-        elif character["status"] == "candidate":
+        elif status == "candidate":
             candidates.append(character["id"])
     if candidates:
         return {"schema": "subtitlecraft.character-resolution.v1", "status": "review_required",
