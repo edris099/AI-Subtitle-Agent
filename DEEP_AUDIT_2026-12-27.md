@@ -4,15 +4,15 @@
 
 Audited the public `edris099/AI-Subtitle-Agent` repository at code-bearing commit `fd54291ba686a6c9535223241c5e2df4301f4c5c`, the exact GitHub Actions package artifact, all 6 Skill instruction files, all 12 packaged Python scripts, package construction rules, CI configuration, product requirements, capability ledger, security/testing/roadmap documentation, and the current public Agensi packaging/security/Terms documentation.
 
-**Disposition after remediation: the reproduced local code/package issues F-01 through F-07 have been fixed with regression tests and updated documentation.** Final acceptance still depends on the new CI run, a trusted real-media/ground-truth test, and a controlled connected-Agent/Agensi test. The product is not yet a complete or Agensi-verified subtitle generator.
+**Final disposition:** findings F-01 through F-08 are resolved and documented. The final repository HEAD `a5a10140788753223d61e88be602b9a10be39c15` was validated by CI run [52163374512](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52163374512): Python 3.11, 3.12 and 3.13 all passed compilation, **199 tests + 62 subtests**, and package validation. The exact package and latest artifact are recorded in the final verification section below. Remaining release gates are external: real ASR against trusted subtitles and a controlled connected-Agent/Agensi test. The product is not yet a complete or Agensi-verified subtitle generator.
 
-## Verified evidence
+## Initial audit evidence (historical snapshot; superseded by final verification below)
 
 - CI run [52129141455](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52129141455) passed on Python 3.11, 3.12 and 3.13: **192 tests + 25 subtests per matrix job**, compile checks and package validation.
 - Exact built Skill ZIP: 83,888 bytes; SHA-256 `d100da424b0a61bdb7e6035ebb993365dc585d66798025a5972f444255a12d1b`.
 - ZIP integrity: 20 entries, 19 payload files plus `MANIFEST.sha256`; CRC passed; all manifest hashes matched; 6 Skills and 12 scripts found.
 - All 12 packaged scripts compiled and returned successfully for `--help`. Skill-to-script references resolved to files present in the package.
-- Static inspection found no shell-enabled subprocess calls, `eval`/dynamic `exec`, direct HTTP/socket client imports, or environment-variable harvesting in the packaged scripts. The three subprocess execution sites use argument arrays, `shell=False`, and timeouts; the runtime probe's captured-output path is not size-bounded.
+- Static inspection found no shell-enabled subprocess calls, `eval`/dynamic `exec`, direct HTTP/socket client imports, or environment-variable harvesting in the packaged scripts. The three subprocess execution sites use argument arrays, `shell=False`, and timeouts; the runtime probe's captured-output path was not size-bounded at the initial audited revision; this was resolved under F-07.
 - Fresh local synthetic MP4 test: FFprobe identified H.264/AAC; FFmpeg audio preflight and scene analysis completed; Tesseract found `HELLO WORLD` in 3/3 sampled frames. SHA-256 of the input media was unchanged. Report marked no network, upload, install, model download or source modification.
 - Basic SRT structural audit, SRT-to-WebVTT conversion, WebVTT audit and collision audit passed.
 - Runtime probe environment was this audit container only: Linux, CPython 3.13.5, FFmpeg/FFprobe 7.1.5 and Tesseract available; Faster-Whisper and CTranslate2 unavailable. This is **not** evidence about the user's connected Agensi agent.
@@ -75,7 +75,6 @@ The current 20 ZIP entries manually conform to Agensi's published filename/folde
 5. Persian/RTL rendering, font availability, rendered pixel width/grapheme metrics, cross-player styling and real A/V synchronization remain unverified.
 6. Windows/macOS execution, fuzzing, high-volume stress and malformed-media adversarial testing are incomplete.
 7. No LICENSE file was found in the original `Anime-Subtitle` repository or this development repository. No original source code was copied; keep provenance clean and decide the development repository's redistribution licence before third-party distribution.
-8. The package builder does not yet automatically check every platform filename naming constraint (F-06).
 
 ## Repository governance
 
@@ -106,7 +105,7 @@ The current packaging guide says scripts are run unchanged from temporary files 
 
 ## Next acceptance sequence
 
-1. Run the full CI matrix on the final code and documentation state, inspect all test logs, and rebuild/verify the exact package artifact.
+1. **Completed:** final main HEAD `a5a10140788753223d61e88be602b9a10be39c15` passed CI run [52163374512](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52163374512) on Python 3.11/3.12/3.13, with 199 tests + 62 subtests per job, compilation and package validation. Latest wrapper artifact: `17997800103`, 83,600 bytes, SHA-256 `1766fb7da26edddf4fdf2fadb8d9c81ba6a1b8c44ae819effaa3db2633cf929e`; it expires 2027-01-03 19:58:59 UTC. The inner Skill ZIP remains 84,708 bytes with SHA-256 `a617c8eea7f8d7f70ae9451caff293067ec12b5891812c9e3dc8b64e35f46db4`.
 2. Run a no-network local test using a user-approved short media sample and trusted subtitle reference; do not install packages or download weights without separate explicit consent.
 3. Test the packaged Skills in a permitted isolated connected-Agent environment and record actual file input, subprocess, runtime and output-delivery evidence. Do not treat this as marketplace publication.
 4. Only after those gates pass, consider product demo/listing preparation subject to Agensi eligibility and current policies. No publish, payout or paid-marketplace action is part of this remediation.
@@ -130,6 +129,11 @@ Final script sizes include:
 
 A manual synthetic 35-second audio/video file was analyzed with a 30-second cap using the exact final packaged `media_analysis.py`. The real FFmpeg/FFprobe run returned exit code 3 and `partial`; the top-level `analysis_window.truncated` was true, and audio/scene windows both reported 30 seconds. The saved JSON contained no absolute local path. Running the final packaged Runtime Probe against a symbolic link returned `symbolic_link_rejected`. CI adds regressions for error-message path redaction in all three subprocess wrappers, bounded runtime-probe output, timeout-report semantics, filename edge cases and manifest path validation.
 
-**Resolution status:** F-01 through F-08 are resolved and covered by tests or documentation updates. The final package and current CI are verified at the commit above. The only outstanding repository governance items from this audit are manual branch-protection setup (the connected GitHub integration exposes only reads for that setting) and an owner decision on the development repository's LICENSE. Neither was silently changed.
+**Resolution status:** F-01 through F-08 are resolved and covered by tests or documentation updates. The exact package was independently verified, and the final documentation-only repository HEAD also passed CI. The only outstanding repository governance items from this audit are manual branch-protection setup (the connected GitHub integration exposes only reads for that setting) and an owner decision on the development repository's LICENSE. Neither was silently changed.
 
 The remaining product acceptance gates are external to these fixes: real Faster-Whisper inference against trusted human-labelled subtitles, actual connected-Agent/Agensi execution and output-file delivery, real RTL/player rendering, and the planned/partial capabilities in `CAPABILITY_STATUS.md`. This remediation does not claim these have passed.
+
+
+## Final repository-head synchronization — 2026-12-27
+
+The repository's current default branch is `main`, at commit `a5a10140788753223d61e88be602b9a10be39c15`. CI run [52163374512](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52163374512) is `success`; all three Python matrix jobs completed compilation, 199 tests plus 62 subtests, and package validation. The latest Actions wrapper artifact is `17997800103` (83,600 bytes; SHA-256 `1766fb7da26edddf4fdf2fadb8d9c81ba6a1b8c44ae819effaa3db2633cf929e`; expires 2027-01-03 19:58:59 UTC). Its inner Skill ZIP is 84,708 bytes with SHA-256 `a617c8eea7f8d7f70ae9451caff293067ec12b5891812c9e3dc8b64e35f46db4`. The current `main` branch remains unprotected, has no open pull requests or issues, and the repository has no LICENSE. Real Faster-Whisper inference and connected-Agent/Agensi execution remain unverified; no publishing, payout, package/model installation or media upload was performed.
