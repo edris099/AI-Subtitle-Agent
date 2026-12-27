@@ -179,7 +179,9 @@ def test_pipeline_success_and_partial_failure(tmp_path,monkeypatch):
     monkeypatch.setattr(mp,"extract",fake_extract)
     report=mp.run(args_for(source,out,model))
     assert report["status"]=="partial"
-    folder=Path(report["output"]["directory"])
+    folder=out/report["output"]["directory_name"]
+    assert "directory" not in report["output"]
+    assert str(tmp_path) not in json.dumps(report)
     assert (folder/"subtitles.srt").exists() and (folder/"report.json").exists()
     saved=json.loads((folder/"report.json").read_text())
     assert saved["processing"]["network_transfer"] is False
@@ -189,6 +191,23 @@ def test_pipeline_success_and_partial_failure(tmp_path,monkeypatch):
     assert all(score["mean"] is None for score in saved["cue_confidence"]["scores"])
 
 
+def test_pipeline_report_scopes_missing_timeout_to_model_inference(tmp_path,monkeypatch):
+    source,out,model=setup_files(tmp_path)
+    monkeypatch.setattr(mp,"executable",lambda value,name:name)
+    monkeypatch.setattr(mp,"probe",lambda *a:mp.Media(20,"mp4",1,"aac"))
+    segment=SimpleNamespace(start=1,end=2,text=" words")
+    engine=SimpleNamespace(transcribe=lambda *a,**k:([segment],SimpleNamespace(language="en")))
+    monkeypatch.setattr(mp,"load_model",lambda *a:engine)
+    monkeypatch.setattr(mp,"extract",lambda *a:a[4].write_bytes(b"0"*100))
+    report=mp.run(args_for(source,out,model,chunk_seconds=30,overlap_seconds=0))
+    folder=out/report["output"]["directory_name"]
+    saved=json.loads((folder/"report.json").read_text())
+    limitation=saved["limitations"][0]
+    assert "Faster-Whisper model inference" in limitation
+    assert "no internal hard timeout" in limitation
+    assert "FFmpeg/FFprobe subprocesses are timeout-bounded" in limitation
+    assert str(tmp_path) not in json.dumps(saved)
+
 def test_pipeline_all_chunks_failed_never_fabricates_subtitle(tmp_path,monkeypatch):
     source,out,model=setup_files(tmp_path)
     monkeypatch.setattr(mp,"executable",lambda value,name:name)
@@ -196,7 +215,7 @@ def test_pipeline_all_chunks_failed_never_fabricates_subtitle(tmp_path,monkeypat
     monkeypatch.setattr(mp,"load_model",lambda *a:SimpleNamespace())
     monkeypatch.setattr(mp,"extract",lambda *a:(_ for _ in ()).throw(mp.PipelineError("failed")))
     report=mp.run(args_for(source,out,model))
-    folder=Path(report["output"]["directory"])
+    folder=out/report["output"]["directory_name"]
     assert report["status"]=="failed" and not (folder/"subtitles.srt").exists()
     assert (folder/"report.json").exists()
 
