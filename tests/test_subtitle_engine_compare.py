@@ -118,6 +118,16 @@ def test_candidate_pair_limit_blocks_dense_alignment(tmp_path):
     with pytest.raises(ValueError,match="too dense"):
         ec.compare_files(a,b)
 
+def test_long_previous_cue_does_not_count_future_nonoverlapping_pairs(tmp_path):
+    a_text = '1\\n00:00:00,000 --> 00:00:10,000\\nLong\\n\\n' + ''.join(
+        f'{i+2}\\n00:00:02,000 --> 00:00:03,000\\nA{i}\\n\\n' for i in range(501))
+    b_text = ''.join(f'{i+1}\\n00:00:05,000 --> 00:00:06,000\\nB{i}\\n\\n' for i in range(501))
+    a = write(tmp_path/'a.srt', a_text)
+    b = write(tmp_path/'b.srt', b_text)
+    report = ec.compare_files(a, b)
+    assert report['summary']['candidate_pairs_checked'] <= 501
+    assert report['summary']['aligned_groups'] == 0
+
 def test_detailed_report_is_bounded(tmp_path):
     a_text="".join(f"{i+1}\n00:{i//60:02d}:{i%60:02d},000 --> 00:{(i+1)//60:02d}:{(i+1)%60:02d},000\nA{i}\n\n" for i in range(1100))
     b_text=a_text.replace("\nA", "\nB")
