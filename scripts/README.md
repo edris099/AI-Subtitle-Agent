@@ -12,7 +12,7 @@ Commands below are local repository examples:
     python scripts/subtitle_qc.py shift input.srt --offset 1.25 --out shifted.srt
     python scripts/subtitle_qc.py scale input.vtt --factor 1.02 --anchor 0 --out retimed.vtt
 
-Reading-speed and layout thresholds are optional and must be selected for the target locale. There are no universal defaults.
+Reading-speed and layout thresholds are optional and must be selected for the target locale. There are no universal defaults. The JSON audit also includes per-cue Unicode bidirectional direction profiles (RTL/LTR/mixed/neutral); these describe text content only and do not guarantee visual rendering in a particular player. Subtitle text is preserved unchanged.
 
 ## subtitle_localize.py
 

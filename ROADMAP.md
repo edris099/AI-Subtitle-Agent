@@ -98,7 +98,9 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Convert the approved additions into testable acceptance criteria and feasibility states.
 - [ ] Evaluate character/relationship continuity, figurative-language and vocal-event interpretation, off-screen and overlapping dialogue, and cross-episode project context using existing Agensi models/tools only.
 - [ ] Evaluate audio preflight, noise reduction, music/effect separation, scene changes, visible-character evidence, and animated-text OCR only where runtime media/frame access permits.
-- [ ] Evaluate ASS export, dubbing-script preparation, intelligent segmentation, collision prevention, Persian/RTL rendering, and styling preservation.
+- [x] Add Unicode bidirectional direction profiling to subtitle QA for RTL/LTR/mixed/neutral cue content; preserve source characters unchanged.
+- [ ] Verify actual Persian/RTL rendering in representative subtitle players; direction metadata is not a rendering test.
+- [ ] Evaluate ASS export, dubbing-script preparation, collision prevention, and styling preservation.
 - [ ] Evaluate project glossary/character records, supported project memory, translation comparison, targeted reprocessing, interruption recovery, batch processing, and user preference profiles.
 - [x] Implement local intelligent cue segmentation from genuine word timestamps with safe segment-time fallback (A19).
 - [ ] Evaluate multi-engine comparison, genuine per-cue confidence, omission detection, visual sync review, preview/editing, hard-subtitle rendering, and embedded subtitle tracks.

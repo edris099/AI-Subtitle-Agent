@@ -96,6 +96,7 @@ When a valid route is available:
 - When the engine supplies word-level timestamps, request/retain them and segment cues from those genuine times. The local defaults are a 6-second maximum cue duration, 42-character generic CPL, two lines, and a 0.8-second word gap; optional `--max-cps` and the other limits can be set for a locale. Split at sentence endings and meaningful pauses. If word alignment is unavailable or invalid, use the actual segment timestamps and report the fallback; never fabricate word times.
 - Keep cue order, non-empty text, valid timing, and stable cue identity. Avoid overlaps unless simultaneous speech genuinely requires them.
 - Use the supporting subtitle QA/timecode tools when available; run structural and timing checks and report any readability checks that were actually performed.
+- The subtitle QA audit reports a per-cue Unicode direction profile (RTL, LTR, mixed or neutral) and a job summary. This is diagnostic metadata, not language detection or proof of player rendering. Preserve Persian/Arabic/Hebrew text exactly; never reverse characters or inject bidi controls automatically. Visual RTL correctness must be checked in the target subtitle player.
 - If translation is requested, preserve cue IDs and source timecodes. Use the localization workflow and glossary checks where available. Do not claim semantic translation quality solely from structural checks.
 - Never report unsupported formats or visual/audio capabilities as completed.
 

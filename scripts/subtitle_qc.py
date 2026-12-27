@@ -9,6 +9,7 @@ import os
 import re
 import sys
 import tempfile
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Union
@@ -195,6 +196,45 @@ def _visible(text: str) -> str:
     return TAG.sub("", text).replace("\u200b", "")
 
 
+
+def direction_profile(text: str) -> dict:
+    """Describe Unicode bidirectional content without changing subtitle text.
+
+    This is a QA hint, not language detection or a renderer. Players should
+    apply the Unicode Bidirectional Algorithm; subtitle characters must never
+    be reversed manually.
+    """
+    rtl = ltr = numeric = 0
+    first_strong = "neutral"
+    for char in _visible(text):
+        bidi = unicodedata.bidirectional(char)
+        if bidi in ("R", "AL"):
+            rtl += 1
+            if first_strong == "neutral":
+                first_strong = "rtl"
+        elif bidi == "L":
+            ltr += 1
+            if first_strong == "neutral":
+                first_strong = "ltr"
+        elif bidi in ("EN", "AN"):
+            numeric += 1
+    if rtl and ltr:
+        content_direction = "mixed"
+    elif rtl:
+        content_direction = "rtl"
+    elif ltr:
+        content_direction = "ltr"
+    else:
+        content_direction = "neutral"
+    return {
+        "base_direction": first_strong,
+        "content_direction": content_direction,
+        "rtl_characters": rtl,
+        "ltr_characters": ltr,
+        "numeric_characters": numeric,
+    }
+
+
 def audit(doc: Document, max_cpl: int | None = None, max_lines: int | None = None,
           max_cps: float | None = None, overlap_tolerance: float = 0.0) -> dict:
     issues: list[dict] = []
@@ -243,8 +283,17 @@ def audit(doc: Document, max_cpl: int | None = None, max_lines: int | None = Non
         add("warning", "FORMAT_WARNING", None, warning)
     errors = sum(1 for item in issues if item["severity"] == "error")
     warnings = len(issues) - errors
+    cue_directions = [{"cue": index, **direction_profile(cue.text)}
+                      for index, cue in enumerate(doc.cues, 1)]
+    direction_summary = {
+        "rtl_base_cues": sum(item["base_direction"] == "rtl" for item in cue_directions),
+        "ltr_base_cues": sum(item["base_direction"] == "ltr" for item in cue_directions),
+        "mixed_content_cues": sum(item["content_direction"] == "mixed" for item in cue_directions),
+        "neutral_cues": sum(item["base_direction"] == "neutral" for item in cue_directions),
+    }
     return {"schema": "subtitlecraft.audit.v1", "format": doc.fmt, "cue_count": len(doc.cues),
             "summary": {"errors": errors, "warnings": warnings, "passed": errors == 0 and warnings == 0},
+            "direction_summary": direction_summary, "cue_directions": cue_directions,
             "issues": issues}
 
 

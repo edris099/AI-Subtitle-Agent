@@ -76,6 +76,38 @@ class AuditTests(unittest.TestCase):
         self.assertTrue(any("cannot be represented" in warning for warning in warnings))
 
 
+
+class DirectionTests(unittest.TestCase):
+    def test_persian_text_is_reported_as_rtl_without_mutation(self):
+        source = "سلام دنیا"
+        profile = qc.direction_profile(source)
+        self.assertEqual(profile["base_direction"], "rtl")
+        self.assertEqual(profile["content_direction"], "rtl")
+        self.assertGreater(profile["rtl_characters"], 0)
+
+    def test_mixed_persian_latin_and_digits_is_reported_as_mixed(self):
+        profile = qc.direction_profile("سلام John ۱۲۳")
+        self.assertEqual(profile["base_direction"], "rtl")
+        self.assertEqual(profile["content_direction"], "mixed")
+        self.assertGreater(profile["ltr_characters"], 0)
+        self.assertEqual(profile["numeric_characters"], 3)
+
+    def test_direction_summary_and_unicode_round_trip(self):
+        source = "1\\n00:00:00,000 --> 00:00:02,000\\nسلام John ۱۲۳"
+        doc = qc.parse_srt(source)
+        report = qc.audit(doc)
+        self.assertEqual(report["direction_summary"]["rtl_base_cues"], 1)
+        self.assertEqual(report["direction_summary"]["mixed_content_cues"], 1)
+        rendered, _ = qc.serialize(doc, "srt")
+        self.assertIn("سلام John ۱۲۳", rendered)
+        self.assertEqual(doc.cues[0].text, "سلام John ۱۲۳")
+
+    def test_numeric_only_text_has_no_strong_direction(self):
+        profile = qc.direction_profile("۱۲۳ 45")
+        self.assertEqual(profile["base_direction"], "neutral")
+        self.assertEqual(profile["content_direction"], "neutral")
+
+
 class FileSafetyTests(unittest.TestCase):
     def test_no_overwrite_by_default_and_no_in_place_write(self):
         with tempfile.TemporaryDirectory() as tmp:

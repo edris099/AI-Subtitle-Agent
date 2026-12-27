@@ -1,3 +1,10 @@
+## 2026-12-27 — RTL-aware subtitle QA foundation
+- Added dependency-free Unicode bidirectional profiling to subtitle audits: per-cue base direction, mixed-direction content, and RTL/LTR/numeric character counts.
+- Added aggregate RTL/LTR/mixed/neutral cue counts to audit JSON.
+- Preserved original subtitle characters; no manual reversal, automatic bidi-control insertion, language detection, or player-rendering claim is made.
+- Added regression coverage for Persian, mixed Persian/Latin/digits, numeric-only cues, audit summaries, and Unicode round-trip preservation.
+- Actual visual RTL rendering in target subtitle players remains unverified.
+
 ## 2026-12-26 — Word-timed subtitle cue segmentation (A19)
 
 - Added genuine Faster-Whisper word timestamps to the local pipeline and segmented cues using sentence endings, inter-word pauses, maximum cue duration, line count, CPL, and optional locale-specific CPS.
