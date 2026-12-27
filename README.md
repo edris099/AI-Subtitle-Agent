@@ -15,7 +15,7 @@ A user should be able to request this as one coherent job. The primary Skill mus
 
 ## Approved product scope
 
-The owner approved the initial 16 capabilities plus 38 additional capabilities documented in [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md). Bilingual subtitle output and SDH subtitles are explicitly excluded. Some capabilities are implemented locally and others remain planned or partial. See `CAPABILITY_STATUS.md` for the canonical implementation status and next acceptance gate for every approved capability; `ROADMAP.md` tracks delivery order. Approval is not proof of implementation or Agensi availability; every capability must pass privacy, cost, feasibility, and quality gates.
+The owner approved the initial 16 capabilities plus 38 additional capabilities documented in [PRODUCT_REQUIREMENTS.md](https://github.com/edris099/AI-Subtitle-Agent/blob/main/PRODUCT_REQUIREMENTS.md). Bilingual subtitle output and SDH subtitles are explicitly excluded. Some capabilities are implemented locally and others remain planned or partial. See [CAPABILITY_STATUS.md](https://github.com/edris099/AI-Subtitle-Agent/blob/main/CAPABILITY_STATUS.md) for the canonical implementation status and next acceptance gate for every approved capability; `ROADMAP.md` tracks delivery order. Approval is not proof of implementation or Agensi availability; every capability must pass privacy, cost, feasibility, and quality gates.
 
 ## What exists today
 
@@ -59,4 +59,4 @@ The owner approved 38 additional capabilities beyond the initial 16. The two exc
 
 ## Agensi runtime findings
 
-See [AGENSI_CAPABILITY_MATRIX.md](AGENSI_CAPABILITY_MATRIX.md) for the public-documentation review and live-agent verification checklist. The new [Runtime Capability Probe](skills/agensi-runtime-probe/SKILL.md) reports local Python, subprocess, FFmpeg/FFprobe, selected package availability, and optional explicitly selected media metadata without installing, downloading, uploading, or altering source media. It has not yet been executed inside a real Agensi-connected agent.
+See [AGENSI_CAPABILITY_MATRIX.md](https://github.com/edris099/AI-Subtitle-Agent/blob/main/AGENSI_CAPABILITY_MATRIX.md) for the public-documentation review and live-agent verification checklist. The new [Runtime Capability Probe](skills/agensi-runtime-probe/SKILL.md) reports local Python, subprocess, FFmpeg/FFprobe, selected package availability, and optional explicitly selected media metadata without installing, downloading, uploading, or altering source media. It has not yet been executed inside a real Agensi-connected agent.
