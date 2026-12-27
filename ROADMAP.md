@@ -59,6 +59,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Generate SRT and WebVTT files from actual timestamped model segments.
 - [x] Add a localization Skill plus stable cue-ID/fingerprint, protected-markup and timing-preservation workflow. Semantic translation quality remains unverified.
 - [x] Add a deterministic A26 command to compare two subtitle versions against the source by cue position, including literal text and timing differences; semantic quality review remains pending.
+- [x] Add an A31 local comparator for two existing SRT/WebVTT engine outputs, including temporal-overlap alignment, split/merged segmentation and bounded provenance reporting; real two-engine benchmarking remains pending.
 - [x] Add an A30 local JSON preference manager with explicit opt-in, revision history, default/per-project overrides and reset; real Skill/Agensi preference application remains unverified.
 - [x] Add approved-only glossary and character-reference integration plus configurable structural readability checks. Linguistic style profiles and semantic localization QA remain pending.
 - [ ] Add human-review flags for uncertain speech, names, songs, overlapping speakers, and low-confidence segments.
