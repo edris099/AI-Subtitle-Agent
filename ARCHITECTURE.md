@@ -28,7 +28,7 @@ These are distinct capabilities, not features that can be assumed to come from o
 
 ## Implemented local media pipeline
 
-The development branch contains `scripts/media_pipeline.py`: FFprobe inspection, FFmpeg extraction of bounded mono/16 kHz audio chunks, and Faster-Whisper transcription using an already-installed CTranslate2 model with CPU/int8 and offline-only loading. It requests real word-level timestamps and creates cues from them where available; sentence endings and pauses form boundaries, configurable duration/CPL/line limits constrain each cue, optional CPS enables locale-specific reading-speed checks, and unavailable/invalid alignment falls back to genuine segment timestamps. The JSON report records word-timed segments and fallback counts. Unit tests mock media tools and the model; real inference and Agensi execution remain unverified.
+The development branch contains `scripts/media_pipeline.py`: FFprobe inspection, FFmpeg extraction of bounded mono/16 kHz audio chunks, and Faster-Whisper transcription using an already-installed CTranslate2 model with CPU/int8 and offline-only loading. It requests real word-level timestamps and creates cues from them where available; sentence endings and pauses form boundaries, configurable duration/CPL/line limits constrain each cue, optional CPS enables locale-specific reading-speed checks, and unavailable/invalid alignment falls back to genuine segment timestamps. Fallback cues may exceed word-level duration/layout limits; the JSON report records word-timed segments, fallback counts and this limitation. Unit tests mock media tools and the model; real inference and Agensi execution remain unverified.
 
 ## Implemented local audio/visual analysis
 
@@ -70,7 +70,7 @@ The owner has additionally approved 38 capabilities documented in `PRODUCT_REQUI
 
 
 ## Agensi runtime capability gate — public documentation findings
-The detailed status matrix and source links are maintained in AGENSI_CAPABILITY_MATRIX.md. Current official documentation establishes that Skill scripts run unchanged from temporary files in the buyer's agent session, are removed afterward, and cannot rely on bundled dependencies or persistent package directories. Agensi package delivery is text-focused and each script should remain below 20 KB. This is compatible with independent support scripts but does not prove shell, Python, FFmpeg, file-path, frame, or output-attachment support in every connected agent.
+The product capability status ledger and acceptance gates are maintained in `CAPABILITY_STATUS.md`; Agensi runtime evidence and source links are maintained in `AGENSI_CAPABILITY_MATRIX.md`. Current official documentation establishes that Skill scripts run unchanged from temporary files in the buyer's agent session, are removed afterward, and cannot rely on bundled dependencies or persistent package directories. Agensi package delivery is text-focused and each script should remain below 20 KB. This is compatible with independent support scripts but does not prove shell, Python, FFmpeg, file-path, frame, or output-attachment support in every connected agent.
 
 **Zero-cost baseline:** local processing only, in a command-capable agent after a live preflight probe. Agensi's hosted tools are paid per use and must not be required or invoked by this project's baseline. Media must not be uploaded to hosted providers. The connected agent's existing model performs orchestration and language reasoning; this project does not build/train an AI model.
 
