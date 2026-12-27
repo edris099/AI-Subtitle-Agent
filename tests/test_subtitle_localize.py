@@ -82,8 +82,9 @@ class LocalizationTests(unittest.TestCase):
     def test_webvtt_ids_settings_and_notes_are_preserved(self):
         self.source = self.root / "clip.vtt"
         self.source.write_text(
-            "WEBVTT\nLanguage: en\n\nNOTE keep this note\n\n"
-            "cue-a\n00:01.000 --> 00:02.000 align:start\nHello",
+            "WEBVTT\nLanguage: en\n\nSTYLE\n::cue { color: #FFFFFF; }\n\n"
+            "REGION\nid:bottom\nwidth:100%\nlines:3\n\nNOTE keep this note\n\n"
+            "cue-a\n00:01.000 --> 00:02.000 align:start\n<i>Hello</i>",
             encoding="utf-8",
         )
         data = loc.prepare(self.source, self.root / "batches.json", 40, 0, "Spanish")
@@ -96,8 +97,10 @@ class LocalizationTests(unittest.TestCase):
         loc.apply(self.source, translation_file, output, False)
         rendered = output.read_text(encoding="utf-8")
         self.assertIn("Language: en", rendered)
+        self.assertIn("STYLE\n::cue { color: #FFFFFF; }", rendered)
+        self.assertIn("REGION\nid:bottom\nwidth:100%\nlines:3", rendered)
         self.assertIn("NOTE keep this note", rendered)
-        self.assertIn("cue-a\n00:00:01.000 --> 00:00:02.000 align:start\nHola", rendered)
+        self.assertIn("cue-a\n00:00:01.000 --> 00:00:02.000 align:start\n<i>Hola</i>", rendered)
 
     def test_source_with_empty_cue_is_rejected(self):
         self.source.write_text("1\n00:00:00,000 --> 00:00:01,000\n", encoding="utf-8")

@@ -105,15 +105,19 @@ class CollisionRepairTests(unittest.TestCase):
         self.assertEqual(report["changed_cue_count"], 0)
 
     def test_vtt_notes_ids_settings_and_cue_text_survive_repair(self):
-        source = ("WEBVTT\nKind: captions\n\nNOTE preserved note\nextra note text\n\n"
-                  "first\n00:00:00.000 --> 00:00:03.000 align:start\nHello\n\n"
-                  "second\n00:00:02.500 --> 00:00:04.000 line:10%\nWorld")
+        source = ("WEBVTT\nKind: captions\n\nSTYLE\n::cue { color: #FFFFFF; }\n\n"
+                  "REGION\nid:bottom\nwidth:100%\nlines:3\n\n"
+                  "NOTE preserved note\nextra note text\n\n"
+                  "first\n00:00:00.000 --> 00:00:03.000 align:start\n<i>Hello</i>\n\n"
+                  "second\n00:00:02.500 --> 00:00:04.000 line:10%\n<b>World</b>")
         doc = collision.parse_vtt(source)
         repaired, report = collision.resolve_collisions(doc)
         rendered = collision.serialize(repaired)
+        self.assertIn("STYLE\n::cue { color: #FFFFFF; }", rendered)
+        self.assertIn("REGION\nid:bottom\nwidth:100%\nlines:3", rendered)
         self.assertIn("NOTE preserved note\nextra note text", rendered)
-        self.assertIn("first\n00:00:00.000 --> 00:00:02.420 align:start", rendered)
-        self.assertIn("second\n00:00:02.500 --> 00:00:04.000 line:10%", rendered)
+        self.assertIn("first\n00:00:00.000 --> 00:00:02.420 align:start\n<i>Hello</i>", rendered)
+        self.assertIn("second\n00:00:02.500 --> 00:00:04.000 line:10%\n<b>World</b>", rendered)
         self.assertEqual(report["status"], "resolved")
         self.assertEqual(doc.cues[0].end_ms, 3000)
 
