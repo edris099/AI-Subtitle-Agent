@@ -114,3 +114,22 @@ The current packaging guide says scripts are run unchanged from temporary files 
 ## Final package-input verification after README clarification
 
 The README now explicitly labels development documents as repository-only and not part of the buyer ZIP. The latest package-input commit is `b2c30e5544ceaa3c9d2b945b282869c77e577096`; CI run [52160896714](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52160896714) passed on Python 3.11/3.12/3.13 with 192 tests plus 25 subtests in each job. The validated final Skill ZIP is 83,935 bytes with SHA-256 `c38d8ae416aa548f635343edb5e2a3027d6b965ffced41b62ffac71875492b2f`; wrapper artifact `17996482688` is 82,815 bytes with SHA-256 `997533c850c60f8c35a2f63c4a2f2d6fa3aa83cef1abe567ec31211f0e11aac0`. All 20 ZIP entries pass CRC and manifest checks, and all current paths pass the official filename character/length checks. Documentation-only commits after this package-input commit do not change the contents of the buyer ZIP.
+
+## Final remediation verification — 2026-12-27
+
+The complete remediation set was committed and validated in CI run [52163186665](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52163186665), package-input commit `75014b2512247276803777abdc86404f496f2299`. Python 3.11, 3.12 and 3.13 each passed **199 tests plus 62 subtests**, compilation and package validation.
+
+The exact buyer ZIP rebuilt by CI is **84,708 bytes**, SHA-256 `a617c8eea7f8d7f70ae9451caff293067ec12b5891812c9e3dc8b64e35f46db4`. Artifact `17997268266` is 83,600 bytes (wrapper SHA-256 `e1b67d66a68697d9be101511fa1c5a02d103f81e5300fa829dd9b8eb5705f`; expires 2027-01-03 19:57:16 UTC). The inner Skill ZIP was independently downloaded, extracted and verified: 20 entries, 19 manifest payloads, all CRC and SHA-256 checks passed, 6 Skills and 12 scripts. All 12 packaged scripts compiled and returned successful `--help`; every path passed Agensi's exact filename allowlist and 255-byte check.
+
+Final script sizes include:
+- `media_pipeline.py`: 19,402 bytes; 598 bytes below the 20,000-byte guideline. The builder requires at least 500 bytes of headroom for this script.
+- `media_analysis.py`: 19,028 bytes.
+- `subtitle_qc.py`: 19,740 bytes.
+- `subtitle_localize.py`: 19,896 bytes.
+- Every other script also retains at least the builder's 100-byte reserve.
+
+A manual synthetic 35-second audio/video file was analyzed with a 30-second cap using the exact final packaged `media_analysis.py`. The real FFmpeg/FFprobe run returned exit code 3 and `partial`; the top-level `analysis_window.truncated` was true, and audio/scene windows both reported 30 seconds. The saved JSON contained no absolute local path. Running the final packaged Runtime Probe against a symbolic link returned `symbolic_link_rejected`. CI adds regressions for error-message path redaction in all three subprocess wrappers, bounded runtime-probe output, timeout-report semantics, filename edge cases and manifest path validation.
+
+**Resolution status:** F-01 through F-08 are resolved and covered by tests or documentation updates. The final package and current CI are verified at the commit above. The only outstanding repository governance items from this audit are manual branch-protection setup (the connected GitHub integration exposes only reads for that setting) and an owner decision on the development repository's LICENSE. Neither was silently changed.
+
+The remaining product acceptance gates are external to these fixes: real Faster-Whisper inference against trusted human-labelled subtitles, actual connected-Agent/Agensi execution and output-file delivery, real RTL/player rendering, and the planned/partial capabilities in `CAPABILITY_STATUS.md`. This remediation does not claim these have passed.
