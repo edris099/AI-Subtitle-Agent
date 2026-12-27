@@ -75,4 +75,4 @@ Exit status 0 means no findings, 1 means findings were reported, and 2 means inv
 
 ## Limits
 
-The checker uses text matching. It cannot determine semantic equivalence, grammatical inflection, contextual appropriateness, or whether the target term makes the translation sound natural. A missing target string is a review finding, not proof that the translation is wrong. The checker performs no network access, installs no packages, and never modifies subtitle inputs.
+The checker uses text matching. For Latin-like scripts, `whole_word` uses Unicode regex word boundaries; for Japanese/Chinese and other detected CJK terms, it uses exact substring matching, not linguistic word segmentation. It cannot determine semantic equivalence, grammatical inflection, contextual appropriateness, or whether the target term makes the translation sound natural. A missing target string is a review finding, not proof that the translation is wrong. The checker performs no network access, installs no packages, and never modifies subtitle inputs.
