@@ -2,6 +2,10 @@
 
 This document records the current Agensi requirements checked on 2026-12-26. Recheck the live documentation before every submission because limits and policies may change.
 
+## Product status references
+
+Approved scope is defined in `PRODUCT_REQUIREMENTS.md`; current feature status and acceptance gates are in `CAPABILITY_STATUS.md`. Do not infer completion from package inclusion alone.
+
 ## Package format
 
 - Upload one ZIP.
