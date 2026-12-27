@@ -89,7 +89,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 
 ## Phase 7 — Quality, security, and release readiness
 - [x] Deterministic ZIP builder validates required files/frontmatter, rejects symlinked sources/outputs, enforces script sizes, verifies each ZIP entry against the SHA-256 manifest, checks ZIP integrity and the platform file-size limit.
-- [x] Latest validated package-input commit `b2c30e5544ceaa3c9d2b945b282869c77e577096` passed CI run [52160896714](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52160896714): 192 tests + 25 subtests on Python 3.11, 3.12 and 3.13, plus package validation. Later documentation-only commits do not change the packaged scripts or README.
+- [x] Latest validated package-input commit `75014b2512247276803777abdc86404f496f2299` passed CI run [52163186665](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52163186665): 199 tests + 62 subtests on Python 3.11, 3.12 and 3.13, plus package validation. The final 84,708-byte Skill ZIP has 6 Skills, 12 scripts, 20 ZIP entries and passing CRC/manifest checks.
 - [ ] Run integration, round-trip, cross-platform, adversarial, malformed-media, and large-file tests.
 - [x] Review subprocess argument construction, path handling, external URLs, environment-variable use, credential handling, and file-write behavior; the packaged Python scripts have no shell=True, eval/exec, direct network-call or environment-harvesting patterns in the static review.
 - [ ] Verify every product claim against implemented and tested behavior.
