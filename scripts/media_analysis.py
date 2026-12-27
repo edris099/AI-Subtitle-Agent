@@ -67,28 +67,26 @@ def executable(name: str) -> str | None:
 
 
 def run_command(args: Sequence[str], timeout: float, output_limit: int = 2_000_000) -> subprocess.CompletedProcess[str]:
-    if not args or any(not isinstance(arg, str) or "\x00" in arg for arg in args):
+    if not args or any(not isinstance(arg, str) or "\\x00" in arg for arg in args):
         raise AnalysisError("Invalid subprocess arguments.")
     try:
-        result = subprocess.run(
-            list(args), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
-            timeout=timeout, shell=False, check=False,
-        )
+        with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+            result = subprocess.run(list(args), stdin=subprocess.DEVNULL, stdout=out,
+                                    stderr=err, timeout=timeout, shell=False, check=False)
+            if out.tell() + err.tell() > output_limit:
+                raise AnalysisError("Media-tool output exceeded the configured safety limit.")
+            out.seek(0); stdout = out.read(output_limit + 1).decode("utf-8", "replace")
+            err.seek(0); stderr = err.read(output_limit + 1).decode("utf-8", "replace")
     except FileNotFoundError as exc:
         raise AnalysisError(f"{Path(args[0]).name} was not found.") from exc
     except subprocess.TimeoutExpired as exc:
         raise AnalysisError(f"{Path(args[0]).name} timed out.") from exc
     except OSError as exc:
         raise AnalysisError(f"Could not start {Path(args[0]).name}.") from exc
-    size = len((result.stdout or "").encode("utf-8")) + len((result.stderr or "").encode("utf-8"))
-    if size > output_limit:
-        raise AnalysisError("Media-tool output exceeded the configured safety limit.")
     if result.returncode:
-        detail = re.sub(r"\s+", " ", result.stderr or "").strip()[:2500]
+        detail = re.sub(r"\\s+", " ", stderr).strip()[:2500]
         raise AnalysisError(f"{Path(args[0]).name} failed ({result.returncode}): {detail}")
-    return result
-
+    return subprocess.CompletedProcess(args,result.returncode,stdout,stderr)
 
 def probe_media(path: Path, ffprobe: str) -> MediaInfo:
     args = [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-show_entries",
