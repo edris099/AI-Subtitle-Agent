@@ -216,5 +216,16 @@ class CharacterStoreTests(unittest.TestCase):
             store.MAX_BYTES = previous
 
 
+    def test_character_store_rejects_duplicate_json_keys(self):
+        duplicate_source = self.root / "duplicate-source.json"
+        duplicate_source.write_text(
+            '{"schema":"subtitlecraft.character-database.v1","schema":"other"}',
+            encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON key"):
+            store.read_database(duplicate_source)
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON key"):
+            store.add_character(self.source, self.root / "duplicate-record.json",
+                                '{"id":"character-a","id":"character-b"}')
+
 if __name__ == "__main__":
     unittest.main()

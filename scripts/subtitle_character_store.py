@@ -23,6 +23,15 @@ KINDS = {"person", "animal", "creature", "other"}
 CHARACTER_FIELDS = {"id", "names", "kind", "description", "notes", "status"}
 
 
+def _unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
 def _text(value: object, label: str, limit: int, multiline: bool = False) -> str:
     if not isinstance(value, str):
         raise ValueError(f"{label} must be text")
@@ -139,8 +148,8 @@ def read_database(path: Path) -> dict:
     if path.stat().st_size > MAX_BYTES:
         raise ValueError("Character database exceeds the 2 MB safety limit")
     try:
-        payload = json.loads(path.read_text(encoding="utf-8-sig"))
-    except json.JSONDecodeError as exc:
+        payload = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=_unique_json_object)
+    except ValueError as exc:
         raise ValueError(f"Character database is not valid JSON: {exc}") from exc
     validate_payload(payload)
     return payload
@@ -201,8 +210,8 @@ def init_database(output: Path, series_id: str, series_name: str,
 def add_character(source: Path, output: Path, record_json: str) -> dict:
     payload = read_database(source)
     try:
-        record = json.loads(record_json)
-    except json.JSONDecodeError as exc:
+        record = json.loads(record_json, object_pairs_hook=_unique_json_object)
+    except ValueError as exc:
         raise ValueError(f"Character JSON is invalid: {exc}") from exc
     if not isinstance(record, dict):
         raise ValueError("Character JSON must be one object")

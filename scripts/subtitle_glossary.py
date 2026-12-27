@@ -104,10 +104,19 @@ def parse_subtitles(path: Path) -> list[Cue]:
     return cues
 
 
+def _unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
 def load_glossary(path: Path, target_language: str = "") -> list[dict]:
     try:
-        payload = json.loads(_read(path))
-    except json.JSONDecodeError as exc:
+        payload = json.loads(_read(path), object_pairs_hook=_unique_json_object)
+    except ValueError as exc:
         raise ValueError(f"Glossary is not valid JSON: {exc}") from exc
     if not isinstance(payload, dict):
         raise ValueError("Glossary must be a JSON object")

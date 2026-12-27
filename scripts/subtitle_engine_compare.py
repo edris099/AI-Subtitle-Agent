@@ -74,8 +74,13 @@ def parse_subtitles(path: Path, raw: bytes) -> tuple[str, list[Cue]]:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
         raise ValueError("Subtitle input must be UTF-8") from exc
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    if suffix == ".vtt":
+        first = normalized.splitlines()[0] if normalized.splitlines() else ""
+        if not re.fullmatch(r"WEBVTT(?:[ \t].*)?", first) or "-->" in first:
+            raise ValueError("WebVTT file must begin with WEBVTT")
     cues = []
-    for block in re.split(r"\n[ \t]*\n", text.replace("\r\n", "\n").replace("\r", "\n")):
+    for block in re.split(r"\n[ \t]*\n", normalized):
         lines = block.splitlines()
         timing = next((i for i, line in enumerate(lines) if "-->" in line), None)
         if timing is None:

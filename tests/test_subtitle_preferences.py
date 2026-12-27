@@ -107,5 +107,15 @@ class PreferenceProfileTests(unittest.TestCase):
             prefs.validate_profile(oversized)
 
 
+    def test_cli_set_rejects_duplicate_value_json_keys(self):
+        output = self.root / "duplicate-cli.json"
+        result = prefs.main([
+            "set", str(self.profile), "--key", "tone",
+            "--value-json", '{"tone":"formal","tone":"casual"}',
+            "--out", str(output),
+        ])
+        self.assertEqual(result, 2)
+        self.assertFalse(output.exists())
+
 if __name__ == "__main__":
     unittest.main()

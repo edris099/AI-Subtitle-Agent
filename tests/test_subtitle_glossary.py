@@ -208,5 +208,12 @@ class GlossaryAuditTests(unittest.TestCase):
         self.assertEqual(cues[0].text, "Hello")
 
 
+    def test_glossary_loader_rejects_duplicate_json_keys(self):
+        self.glossary.write_text(
+            '{"schema":"subtitlecraft.glossary.v1","schema":"other",'
+            '"target_language":"Persian","entries":[]}', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON key"):
+            glossary.load_glossary(self.glossary)
+
 if __name__ == "__main__":
     unittest.main()

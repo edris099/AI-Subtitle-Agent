@@ -23,6 +23,15 @@ ENTRY_FIELDS = {
 }
 
 
+def _unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
 def _term(value: object, label: str) -> str:
     if not isinstance(value, str):
         raise ValueError(f"{label} must be a string")
@@ -120,8 +129,8 @@ def read_glossary(path: Path) -> dict:
     if path.stat().st_size > MAX_BYTES:
         raise ValueError("Glossary exceeds the 2 MB safety limit")
     try:
-        payload = json.loads(path.read_text(encoding="utf-8-sig"))
-    except json.JSONDecodeError as exc:
+        payload = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=_unique_json_object)
+    except ValueError as exc:
         raise ValueError(f"Glossary is not valid JSON: {exc}") from exc
     validate_payload(payload)
     return payload
@@ -181,8 +190,8 @@ def init_glossary(output: Path, series_id: str, series_name: str,
 def add_entry(source: Path, output: Path, entry_json: str) -> dict:
     payload = read_glossary(source)
     try:
-        entry = json.loads(entry_json)
-    except json.JSONDecodeError as exc:
+        entry = json.loads(entry_json, object_pairs_hook=_unique_json_object)
+    except ValueError as exc:
         raise ValueError(f"Entry JSON is invalid: {exc}") from exc
     if not isinstance(entry, dict):
         raise ValueError("Entry JSON must be one object")

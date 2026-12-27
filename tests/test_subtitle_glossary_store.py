@@ -126,5 +126,16 @@ class SeriesGlossaryStoreTests(unittest.TestCase):
             store.MAX_BYTES = previous
 
 
+    def test_glossary_store_rejects_duplicate_json_keys(self):
+        duplicate_source = self.root / "duplicate-source.json"
+        duplicate_source.write_text(
+            '{"schema":"subtitlecraft.series-glossary.v1","schema":"other"}',
+            encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON key"):
+            store.read_glossary(duplicate_source)
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON key"):
+            store.add_entry(self.source, self.root / "duplicate-entry.json",
+                            '{"id":"term-a","id":"term-b"}')
+
 if __name__ == "__main__":
     unittest.main()

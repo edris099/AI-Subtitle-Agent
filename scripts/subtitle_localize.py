@@ -25,6 +25,15 @@ PROTECTED_TOKEN = re.compile(
 )
 
 
+def _unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
 @dataclass
 class Cue:
     start: float
@@ -252,8 +261,8 @@ def apply(source: Path, translations_path: Path, output: Path, force: bool) -> d
         raise ValueError("Source and translation JSON must be different files")
     raw, _ = read_text(translations_path)
     try:
-        payload = json.loads(raw)
-    except json.JSONDecodeError as exc:
+        payload = json.loads(raw, object_pairs_hook=_unique_json_object)
+    except ValueError as exc:
         raise ValueError(f"Translations file is not valid JSON: {exc}") from exc
     if not isinstance(payload, dict) or payload.get("schema") != "subtitlecraft.translations.v1":
         raise ValueError("Unexpected translation JSON schema")

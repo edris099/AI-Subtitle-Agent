@@ -287,3 +287,17 @@ def test_subprocess_error_detail_collapses_whitespace(monkeypatch):
     with pytest.raises(mp.PipelineError, match="first line second line"):
         mp.command(["tool"], 1)
 
+
+
+
+def test_overlapping_word_timestamps_use_maximum_end_and_gap():
+    words = [
+        mp.TimedWord(0.0, 1.5, "first "),
+        mp.TimedWord(0.5, 0.8, "overlap "),
+        mp.TimedWord(1.4, 1.45, "still "),
+        mp.TimedWord(2.1, 2.2, "next"),
+    ]
+    cues = mp.segment_word_timestamps(words, 1, max_gap=0.5)
+    assert len(cues) == 2
+    assert (cues[0].start, cues[0].end) == (0.0, 1.5)
+    assert (cues[1].start, cues[1].end) == (2.1, 2.2)

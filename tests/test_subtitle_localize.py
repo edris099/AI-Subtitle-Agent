@@ -250,5 +250,15 @@ class LocalizationTests(unittest.TestCase):
                 loc.compare_versions(self.source, *others, time_tolerance=value)
 
 
+    def test_apply_rejects_duplicate_json_object_keys(self):
+        batches = loc.prepare(self.source, self.root / "batches.json", 40, 0, "French")
+        raw = ('{"schema":"subtitlecraft.translations.v1",'
+               '"schema":"subtitlecraft.translations.v1",'
+               f'"source_sha256":"{batches["source_sha256"]}","translations":[]}}')
+        translations = self.root / "duplicate.json"
+        translations.write_text(raw, encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON key"):
+            loc.apply(self.source, translations, self.root / "duplicate.srt", False)
+
 if __name__ == "__main__":
     unittest.main()

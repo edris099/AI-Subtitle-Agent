@@ -214,7 +214,7 @@ def main(argv: list[str] | None = None) -> int:
             result = {"status": "resolved", "revision": data["revision"], "project_id": args.project_id,
                       "settings": resolve_profile(data, args.project_id)}
         elif args.command == "set":
-            value = json.loads(args.value_json)
+            value = json.loads(args.value_json, object_pairs_hook=_unique_json_object)
             result = set_preference(args.profile, args.out, args.key, value, args.project_id)
         else:
             result = reset_profile(args.profile, args.out, args.project_id)

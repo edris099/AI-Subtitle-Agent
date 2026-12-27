@@ -166,16 +166,15 @@ def _sentence_end(token):
     return token.rstrip().endswith((".", "!", "?", "。", "！", "？", "…"))
 
 def _fits_word_group(words, max_duration, max_cpl, max_lines, max_cps):
-    duration=words[-1].end-words[0].start
+    duration=max(w.end for w in words)-words[0].start
     if duration>max_duration: return False
     rendered=_word_text(words,max_cpl)
     if len(rendered.splitlines())>max_lines: return False
     chars=len("".join(rendered.split()))
     return max_cps is None or duration<=0 or chars/duration<=max_cps
 
-def segment_word_timestamps(words: list[TimedWord], chunk_index: int, *,
-                            max_duration: float = 6.0, max_cpl: int = 42,
-                            max_lines: int = 2, max_cps: float | None = None,
+def segment_word_timestamps(words: list[TimedWord], chunk_index: int, *, max_duration: float = 6.0,
+                            max_cpl: int = 42, max_lines: int = 2, max_cps: float | None = None,
                             max_gap: float = 0.8) -> list[Cue]:
     if not words:
         return []
@@ -188,12 +187,12 @@ def segment_word_timestamps(words: list[TimedWord], chunk_index: int, *,
             text = _word_text(current, max_cpl)
             if text:
                 probs=tuple(w.probability for w in current)
-                cues.append(Cue(current[0].start,current[-1].end,text,chunk_index,
+                cues.append(Cue(current[0].start,max(w.end for w in current),text,chunk_index,
                                 probs if all(p is not None for p in probs) else ()))
 
     for word in ordered:
         if current:
-            gap = word.start - current[-1].end
+            gap = word.start - max(w.end for w in current)
             boundary = gap > max_gap or _sentence_end(current[-1].text)
             if boundary or not _fits_word_group(current + [word], max_duration, max_cpl, max_lines, max_cps):
                 emit()

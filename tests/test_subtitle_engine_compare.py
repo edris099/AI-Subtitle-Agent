@@ -137,3 +137,11 @@ def test_detailed_report_is_bounded(tmp_path):
     report=ec.compare_files(a,b)
     assert len(report["differences"])<=ec.MAX_DETAILS
     assert report["summary"]["details_omitted"]>0
+
+
+
+def test_webvtt_comparison_rejects_invalid_signature(tmp_path):
+    malformed = write(tmp_path / "bad.vtt",
+                      "WEBVTTgarbage\n\n00:00:01.000 --> 00:00:02.000\nSpeech\n")
+    with pytest.raises(ValueError, match="WEBVTT"):
+        ec.parse_subtitles(malformed, malformed.read_bytes())
