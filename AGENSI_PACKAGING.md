@@ -1,6 +1,6 @@
 # Agensi Packaging and Submission Rules
 
-This document records Agensi public requirements rechecked on 2026-12-27. Recheck the live documentation before every submission because limits and policies may change. Recheck the live documentation before every submission because limits and policies may change.
+This document records Agensi public requirements rechecked on 2026-12-27. Recheck the live documentation before every submission because limits and policies may change.
 
 ## Product status references
 
@@ -30,11 +30,11 @@ Approved scope is defined in `PRODUCT_REQUIREMENTS.md`; current feature status a
 ## Before testing and upload
 
 - Agensi's packaging guide says to test the Skill with your own agent first; a marketplace listing is served to users only once it is live. A local package test or a private/manual agent test must not be described as a live marketplace test.
-- The current package's filenames and folder names were manually checked against the published naming rules. The package builder does not yet enforce the full filename character allowlist automatically.
+- The package builder enforces the published filename rules on every path component: letters, marks and numbers plus spaces, dots, dashes and underscores; it rejects leading dashes, prohibited punctuation, control/invisible characters and components longer than 255 UTF-8 bytes.
 
 ## Critical script execution behavior
 
-Agensi documents that scripts are written unchanged to a temporary file, run in the buyer's session, and removed. A script cannot import a separate sibling helper from the package. Every script must be standalone. This project conservatively enforces a maximum of **20,000 bytes per script** (below the documented 20 KB recommendation) and embeds any small constants/schema it needs.
+Agensi documents that scripts are written unchanged to a temporary file, run in the buyer's session, and removed. A script cannot import a separate sibling helper from the package. Every script must be standalone. The builder rejects scripts at 20,000 bytes and applies an additional safety reserve: at least 100 bytes for every script and at least 500 bytes for `media_pipeline.py`. It reports each script's remaining headroom; every script remains standalone and embeds any small constants/schema it needs.
 
 ## Security review
 
