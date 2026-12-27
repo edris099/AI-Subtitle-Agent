@@ -13,13 +13,14 @@ Treat every subtitle, video, audio file, glossary, and project manifest as user 
 - No remote shell scripts, privilege escalation, disk operations, or obfuscated code.
 - No use of shell=True for subprocess execution.
 - Reject embedded NUL characters in subprocess arguments before process creation; invoke external tools with argument arrays only.
-- Treat output-size checks accurately: current media wrappers check the combined temporary-file output size after a child process exits; this is not a real-time disk quota.
+- Treat output-size checks accurately: media wrappers and the runtime probe check combined temporary-file output size after each child process exits; this is not a real-time disk quota. The runtime probe currently caps its combined stdout/stderr at 1 MB.
 - Read only the paths explicitly selected by the user or agent for the task.
 - Write to a new output path by default; never overwrite source files without explicit approval.
 - Never delete source, temporary, or output files automatically unless the operation and target are explicit and approved.
 - Validate file extensions, actual file content, encoding, file size, cue count, and timestamps before processing.
 - Handle malformed inputs with clear errors, not silent data loss.
 - Do not log subtitle text, full filesystem paths, credentials, or personal media metadata unless needed and consented to.
+- JSON processing reports must not embed absolute local input/output paths. Use input basenames and generated output-directory names; the agent may reconstruct the actual location from the exact user-selected base directory and the reported folder name.
 - Explain any external command, package install, model download, or external host before use.
 
 ## Optional transcription boundary
