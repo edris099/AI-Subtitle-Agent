@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Union
 
 MAX_INPUT_BYTES = 20 * 1024 * 1024
+MAX_CUES = 100_000
 STAMP = r"(?:\d{2,}:)?\d{2}:\d{2}[,.]\d{1,3}"
 TIMING = re.compile(r"^\s*(" + STAMP + r")\s+-->\s+(" + STAMP + r")(?:\s+(.*))?$")
 PROTECTED_TOKEN = re.compile(
@@ -69,6 +70,8 @@ def chunks(text: str) -> list[str]:
 
 
 def read_text(path: Path) -> tuple[str, bytes]:
+    if path.is_symlink():
+        raise ValueError("Input must not be a symbolic link")
     if not path.is_file():
         raise ValueError(f"Not a regular file: {path}")
     if path.stat().st_size > MAX_INPUT_BYTES:
@@ -108,6 +111,8 @@ def parse(path: Path) -> tuple[Document, str]:
             start, end, settings = timing(lines[pos])
             identifier = next((line.strip() for line in reversed(lines[:pos]) if line.strip()), "")
             cues.append(Cue(start, end, "\n".join(lines[pos + 1:]).strip(), identifier, settings))
+            if len(cues) > MAX_CUES:
+                raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
         if not cues:
             raise ValueError("No SRT cues found")
         return Document("srt", cues, [], list(cues)), hashlib.sha256(raw).hexdigest()
@@ -125,10 +130,12 @@ def parse(path: Path) -> tuple[Document, str]:
     cues, blocks = [], []
     for number, block in enumerate(chunks(body), 1):
         rows = block.splitlines()
-        if rows[0].startswith(("NOTE", "STYLE", "REGION")):
+        positions = [i for i, line in enumerate(rows) if TIMING.match(line)]
+        first = rows[0].strip()
+        metadata = (first == "STYLE" or first == "REGION" or first.startswith(("NOTE", "REGION ", "REGION\\t")))
+        if not positions and metadata:
             blocks.append(block)
             continue
-        positions = [i for i, line in enumerate(rows) if TIMING.match(line)]
         if len(positions) != 1 or positions[0] not in (0, 1):
             raise ValueError(f"WebVTT block {number} is malformed")
         pos = positions[0]
@@ -137,6 +144,8 @@ def parse(path: Path) -> tuple[Document, str]:
         cue = Cue(start, end, "\n".join(rows[pos + 1:]).strip(), identifier, settings)
         cues.append(cue)
         blocks.append(cue)
+        if len(cues) > MAX_CUES:
+            raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     if not cues:
         raise ValueError("No WebVTT cues found")
     return Document("vtt", cues, header, blocks), hashlib.sha256(raw).hexdigest()
@@ -163,6 +172,8 @@ def serialize(doc: Document) -> str:
 
 
 def safe_write(source: Path, destination: Path, content: str, force: bool) -> Path:
+    if destination.is_symlink():
+        raise ValueError("Output must not be a symbolic link")
     src, dst = source.resolve(), destination.expanduser().resolve()
     if src == dst:
         raise ValueError("Output must be a different file from the source")
