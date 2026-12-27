@@ -45,6 +45,14 @@ class CollisionRepairTests(unittest.TestCase):
         self.assertEqual(repaired.cues[2].end_ms, 2160)
         self.assertEqual(report["status"], "resolved")
 
+    def test_allow_shift_prefers_safe_trimming_before_moving_later_cues(self):
+        doc = collision.parse_srt(make_srt((0, 3000, "First"), (2500, 4000, "Second")))
+        repaired, report = collision.resolve_collisions(doc, allow_shift=True)
+        self.assertEqual(repaired.cues[0].end_ms, 2420)
+        self.assertEqual(repaired.cues[1].start_ms, 2500)
+        self.assertFalse(any(item["action"] == "shift_later" for item in report["changes"]))
+        self.assertEqual(report["status"], "resolved")
+
     def test_multiple_prior_cues_are_trimmed_safely(self):
         doc = collision.parse_srt(make_srt((0, 5000, "Long first"), (1000, 4000, "Long second"),
                                            (2000, 3000, "Third")))

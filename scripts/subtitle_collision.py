@@ -239,13 +239,25 @@ def resolve_collisions(doc: Document, min_gap: float = 0.08, min_duration: float
             threshold = cue.start_ms - gap_ms
             active = [(prior_index, prior) for prior_index, prior in active if prior.end_ms > threshold]
             if active:
-                required_start = max(prior.end_ms for _, prior in active) + gap_ms
-                delta = required_start - cue.start_ms
-                cue.start_ms += delta
-                cue.end_ms += delta
-                changes.append({"cue": index + 1, "action": "shift_later",
-                                "seconds": round(delta / 1000, 3),
-                                "reason": "preserve the earlier cue duration"})
+                target_end = cue.start_ms - gap_ms
+                can_trim_all = all(target_end - prior.start_ms >= min_duration_ms
+                                   for _, prior in active)
+                if can_trim_all:
+                    for prior_index, prior in active:
+                        old_end = prior.end_ms
+                        prior.end_ms = target_end
+                        changes.append({"cue": prior_index + 1, "action": "trim_previous_end",
+                                        "seconds": round((old_end - target_end) / 1000, 3),
+                                        "old_end": format_time(old_end, "," if doc.fmt == "srt" else "."),
+                                        "new_end": format_time(target_end, "," if doc.fmt == "srt" else ".")})
+                else:
+                    required_start = max(prior.end_ms for _, prior in active) + gap_ms
+                    delta = required_start - cue.start_ms
+                    cue.start_ms += delta
+                    cue.end_ms += delta
+                    changes.append({"cue": index + 1, "action": "shift_later",
+                                    "seconds": round(delta / 1000, 3),
+                                    "reason": "preserve the earlier cue duration"})
         elif active:
             target_end = cue.start_ms - gap_ms
             can_trim_all = all(target_end - prior.start_ms >= min_duration_ms for _, prior in active)
