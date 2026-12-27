@@ -30,7 +30,7 @@ Approved scope is defined in `PRODUCT_REQUIREMENTS.md`; current feature status a
 ## Before testing and upload
 
 - Agensi's packaging guide says to test the Skill with your own agent first; a marketplace listing is served to users only once it is live. A local package test or a private/manual agent test must not be described as a live marketplace test.
-- The package builder enforces the published filename rules on every path component: letters, marks and numbers plus spaces, dots, dashes and underscores; it rejects leading dashes, prohibited punctuation, control/invisible characters and components longer than 255 UTF-8 bytes.
+- The package builder enforces the published filename rules on every path component: letters and numbers plus spaces, dots, dashes and underscores; it rejects leading dashes, prohibited punctuation, control/invisible characters and components longer than 255 UTF-8 bytes.
 
 ## Critical script execution behavior
 
