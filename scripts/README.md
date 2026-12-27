@@ -141,3 +141,17 @@ Reset all preferences or one project's overrides to a new file:
 
 Fields: `target_language`, `target_locale`, `tone` (`natural`/`literal`/`formal`/`casual`), `style_profile` (`standard`/`high-contrast`/`compact`), `max_cpl` (10–100), `max_lines` (1–3), `max_cps` (1–60 or null), and `non_speech_policy` (`preserve`/`translate`/`review`). Defaults are inherited by project overrides. Schema version is fixed at 1; each mutation increments the profile `revision`. Every mutation writes a new file and refuses input/output aliasing, existing destinations, and symlinks. Profiles are limited to 1 MB and 500 projects. No profile is searched for or applied automatically; the JSON is user-managed data, not Agensi memory.
 
+
+## subtitle_engine_compare.py (A31)
+
+Compare two already-produced subtitle outputs; this script never runs or installs ASR engines:
+
+    python scripts/subtitle_engine_compare.py engine-a.srt engine-b.vtt --start 125 --end 145 --label-a local-A --label-b local-B --out comparison.json
+
+Optional user-supplied run metadata:
+
+    python scripts/subtitle_engine_compare.py engine-a.srt engine-b.srt --out comparison.json --metadata-a run-a.json --metadata-b run-b.json
+
+Each metadata JSON object may contain only: `engine`, `model`, `language`, `device`, `elapsed_seconds`, `peak_memory_mb`, `cpu_seconds`, `cpu_percent`. Values are provenance supplied by the user; the comparison tool does not verify or measure them.
+
+The report includes SHA-256 fingerprints of transcript inputs, temporal-overlap alignment groups, literal text agreements/disagreements, unmatched cues, split/merged segmentation, timing-span deltas, optional supplied metric deltas, and bounded details. A time window is optional at CLI level; prefer an explicitly user-selected difficult segment for A31 review. Inputs are never changed. The alignment is heuristic and may mis-group transcript cues; unmatched cues are not proof of omitted speech, text agreement is not semantic accuracy, and the tool does not rank or select an engine. It does not execute or benchmark ASR.
