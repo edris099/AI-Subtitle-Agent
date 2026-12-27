@@ -91,7 +91,7 @@ class LocalizationTests(unittest.TestCase):
         translation_file = self.root / "translated.json"
         translation_file.write_text(json.dumps({
             "schema": "subtitlecraft.translations.v1", "source_sha256": data["source_sha256"],
-            "target_language": "Spanish", "translations": [{"id": "cue-000001", "text": "Hola"}],
+            "target_language": "Spanish", "translations": [{"id": "cue-000001", "text": "<i>Hola</i>"}],
         }), encoding="utf-8")
         output = self.root / "clip.es.vtt"
         loc.apply(self.source, translation_file, output, False)
