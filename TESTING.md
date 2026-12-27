@@ -29,17 +29,17 @@ A local integration smoke test generated a short synthetic MP4 with FFmpeg and r
 
 ## Latest verified CI
 
-GitHub Actions run **52004777952** passed on product commit `a4dccb7770438345eae689cb5dd690a2662210ea` across Python 3.11, 3.12 and 3.13. Each matrix job compiled the project, ran **70 tests**, and built/verified the package successfully.
+GitHub Actions PR run **52088296655** passed on product commit `1cedc7524b138029de955803fafc7260de35f41f` across Python 3.11, 3.12 and 3.13. Each matrix job compiled the project, ran **89 tests** (plus four parameterized subtests), and built/verified the package successfully.
 
 The Python 3.13 package build reported:
 - 6 Skills: one primary Anime-Subtitle orchestrator and five supporting Skills;
-- 6 standalone scripts;
-- 14 ZIP entries, including README and `MANIFEST.sha256`;
-- 45,705 bytes for the built Skill ZIP;
-- script sizes: 14,743; 17,333; 10,394; 8,466; 19,902; and 17,886 bytes (all below the project's enforced 20,000-byte per-script limit);
+- 7 standalone scripts;
+- 15 ZIP entries, including README and `MANIFEST.sha256`;
+- 52,814 bytes for the built Skill ZIP;
+- script sizes: 14,743; 19,149; 10,394; 8,466; 19,902; 17,886; and 19,191 bytes (all below the project's enforced 20,000-byte per-script limit);
 - ZIP integrity and SHA-256 manifest inclusion passed.
 
-The uploaded GitHub Actions artifact is `subtitlecraft-agensi-pack` (artifact ID `17934008271`, 44,916 bytes; expires 2027-01-02). CI validates code, package structure, ZIP integrity and packaging limits. It does not prove real Faster-Whisper accuracy, target-agent runtime compatibility, or subtitle delivery in Agensi.
+The uploaded GitHub Actions artifact is `subtitlecraft-agensi-pack` (artifact ID `17966898215`, 52,042 bytes; expires 2027-01-03). CI validates code, package structure, ZIP integrity and packaging limits. It does not prove real Faster-Whisper accuracy, target-agent runtime compatibility, subtitle delivery in Agensi, actual visual RTL rendering, or audio synchronization of collision-repaired subtitles.
 
 ## Not covered yet
 
