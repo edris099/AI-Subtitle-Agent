@@ -73,6 +73,10 @@ def run_command(args: list[str], timeout: int, include_output: bool = False) -> 
                 "detail": type(exc).__name__}
 
     output = (stdout or stderr).strip()
+    for argument in args:
+        candidate = Path(argument)
+        if candidate.is_absolute():
+            output = output.replace(argument, candidate.name or "<local-path>")
     first_line = output.splitlines()[0][:240] if output else ""
     report = {
         "status": "success" if result.returncode == 0 else "nonzero_exit",
