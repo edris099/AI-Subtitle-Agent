@@ -263,3 +263,9 @@ def test_reconcile_finds_duplicate_after_more_than_eight_dense_cues():
     assert removed==1
     assert sum(mp.normalize(cue.text)=="anchor dialogue" for cue in result)==1
     assert any(cue.chunk==1 and cue.text=="Anchor dialogue" for cue in result)
+
+def test_nan_max_duration_is_rejected_before_processing(tmp_path):
+    source, out, model = setup_files(tmp_path)
+    with pytest.raises(mp.PipelineError, match="maximum duration"):
+        mp.run(args_for(source, out, model, max_duration=float("nan")))
+

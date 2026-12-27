@@ -262,7 +262,7 @@ def write_new(path: Path, content: str) -> None:
 
 def run(args: argparse.Namespace) -> dict[str,Any]:
     source=local_path(args.input,"Input media"); out=local_path(args.output_dir,"Output directory",True)
-    if args.max_duration<=0 or args.max_duration>86400: raise PipelineError("Invalid maximum duration.")
+    if not 0<args.max_duration<=86400: raise PipelineError("Invalid maximum duration.")
     ffprobe,ffmpeg=executable(args.ffprobe,"ffprobe"),executable(args.ffmpeg,"ffmpeg")
     media=probe(source,ffprobe)
     if media.duration>args.max_duration: raise PipelineError("Media too long.")

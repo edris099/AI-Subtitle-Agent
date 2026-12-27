@@ -178,5 +178,23 @@ class GlossaryAuditTests(unittest.TestCase):
             glossary.MAX_CUES = old
 
 
+    def test_empty_translated_cue_is_an_error_without_glossary_matches(self):
+        self.source.write_text(
+            "1\\n00:00:01,000 --> 00:00:02,000\\nHello.\\n\\n"
+            "2\\n00:00:03,000 --> 00:00:04,000\\nGoodbye.\\n",
+            encoding="utf-8",
+        )
+        self.translated.write_text(
+            "1\\n00:00:01,000 --> 00:00:02,000\\n\\n"
+            "2\\n00:00:03,000 --> 00:00:04,000\\nخداحافظ.\\n",
+            encoding="utf-8",
+        )
+        report = glossary.audit(self.source, self.translated, self.glossary, "Persian")
+        self.assertFalse(report["summary"]["passed"])
+        self.assertEqual(report["summary"]["errors"], 1)
+        self.assertEqual(report["issues"][0]["code"], "EMPTY_TRANSLATED_CUE")
+
+
+
 if __name__ == "__main__":
     unittest.main()

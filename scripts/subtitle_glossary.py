@@ -226,6 +226,11 @@ def audit(source_path: Path, translated_path: Path, glossary_path: Path,
     translated = parse_subtitles(translated_path)
     glossary = load_glossary(glossary_path, target_language)
     issues: list[dict] = []
+    for index, result in enumerate(translated, 1):
+        if not result.text.strip():
+            issues.append({"severity": "error", "code": "EMPTY_TRANSLATED_CUE",
+                           "cue_id": f"cue-{index:06d}",
+                           "message": "Translated cue contains no text"})
     if len(source) != len(translated):
         issues.append({"severity": "error", "code": "CUE_COUNT_MISMATCH",
                        "source_count": len(source), "translated_count": len(translated),
