@@ -32,17 +32,17 @@ A local integration smoke test generated a short synthetic MP4 with FFmpeg and r
 
 ## Latest verified CI
 
-GitHub Actions PR run **52092493620** passed on product commit `3a2b77edc9fc75f8b56b96220ced724a3d36067f` across Python 3.11, 3.12 and 3.13. Each matrix job compiled the project, ran **123 tests** (plus four parameterized subtests), and built/verified the package successfully.
+GitHub Actions PR run **52092710833** passed on product commit `566b968f1fb3d4d71f292b8ff790a68d01dfbc34` across Python 3.11, 3.12 and 3.13. Each matrix job compiled the project, ran **124 tests** (plus four parameterized subtests), and built/verified the package successfully.
 
 The Python 3.13 package build reported:
 - 6 Skills: one primary Anime-Subtitle orchestrator and five supporting Skills;
 - 10 standalone scripts;
 - 18 ZIP entries, including README and `MANIFEST.sha256`;
-- 69,678 bytes for the built Skill ZIP;
-- script sizes: 14,743; 19,149; 14,777; 8,466; 19,902; 17,886; 19,191; 17,831; 11,339; and 16,651 bytes (all below the project's enforced 20,000-byte per-script limit);
+- 69,829 bytes for the built Skill ZIP;
+- script sizes: 14,743; 19,149; 14,777; 8,466; 19,902; 17,886; 19,191; 17,831; 11,339; and 16,740 bytes (all below the project's enforced 20,000-byte per-script limit);
 - ZIP integrity and SHA-256 manifest inclusion passed.
 
-The uploaded GitHub Actions artifact is `subtitlecraft-agensi-pack` (artifact ID `17968693137`, 68,701 bytes; expires 2027-01-03). CI validates code, package structure, ZIP integrity and packaging limits. It does not prove real Faster-Whisper accuracy, target-agent runtime compatibility, subtitle delivery in Agensi, actual visual RTL rendering, audio synchronization of collision-repaired subtitles, target-player rendering/font availability for WebVTT style profiles, automatic persistent project memory, visual character identification, or voice-to-character association. A23 and A24 continuity is file-based and requires explicitly retaining and reusing each project JSON file.
+The uploaded GitHub Actions artifact is `subtitlecraft-agensi-pack` (artifact ID `17969895337`, 68,858 bytes; expires 2027-01-03). CI validates code, package structure, ZIP integrity and packaging limits. It does not prove real Faster-Whisper accuracy, target-agent runtime compatibility, subtitle delivery in Agensi, actual visual RTL rendering, audio synchronization of collision-repaired subtitles, target-player rendering/font availability for WebVTT style profiles, automatic persistent project memory, visual character identification, or voice-to-character association. A23 and A24 continuity is file-based and requires explicitly retaining and reusing each project JSON file.
 
 ## Not covered yet
 
