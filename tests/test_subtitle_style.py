@@ -44,7 +44,7 @@ class StyleProfileTests(unittest.TestCase):
         self.assertIn("NOTE preserve this note", rendered)
         self.assertIn("speaker-one\n00:00:01.000 --> 00:00:03.000 align:start line:85% position:50% size:90%\n<v Alice><i>Hello</i></v>",
                       rendered)
-        self.assertIn("speaker-two\n00:00:03.000 --> 00:00:04.000 line:10% position:50% size:90% align:middle\n<b>World</b>",
+        self.assertIn("speaker-two\n00:00:03.000 --> 00:00:04.000 line:10% position:50% size:90% align:center\n<b>World</b>",
                       rendered)
         self.assertIn("<v Alice><i>Hello</i></v>", rendered)
         self.assertIn("<b>World</b>", rendered)
