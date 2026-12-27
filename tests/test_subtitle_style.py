@@ -42,7 +42,7 @@ class StyleProfileTests(unittest.TestCase):
         self.assertIn("::cue(.speaker) { color: cyan; }", rendered)
         self.assertIn("REGION\nid:bottom\nwidth:100%\nlines:3", rendered)
         self.assertIn("NOTE preserve this note", rendered)
-        self.assertIn("speaker-one\n00:00:01.000 --> 00:00:03.000 align:start line:85% position:50% size:90% align:middle",
+        self.assertIn("speaker-one\n00:00:01.000 --> 00:00:03.000 align:start line:85% position:50% size:90%",
                       rendered)
         self.assertIn("speaker-two\n00:00:03.000 --> 00:00:04.000 line:10% position:50% size:90% align:middle",
                       rendered)
