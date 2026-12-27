@@ -31,17 +31,17 @@ A local integration smoke test generated a short synthetic MP4 with FFmpeg and r
 
 ## Latest verified CI
 
-GitHub Actions PR run **52089693968** passed on product commit `0bee5c4bb9098974645bdceefbb73b2d5148df64` across Python 3.11, 3.12 and 3.13. Each matrix job compiled the project, ran **98 tests** (plus four parameterized subtests), and built/verified the package successfully.
+GitHub Actions PR run **52091217725** passed on product commit `b93cf7bc2f03744048260f7beb376e6c488f7e75` across Python 3.11, 3.12 and 3.13. Each matrix job compiled the project, ran **110 tests** (plus four parameterized subtests), and built/verified the package successfully.
 
 The Python 3.13 package build reported:
 - 6 Skills: one primary Anime-Subtitle orchestrator and five supporting Skills;
-- 8 standalone scripts;
-- 16 ZIP entries, including README and `MANIFEST.sha256`;
-- 58,940 bytes for the built Skill ZIP;
-- script sizes: 14,743; 19,149; 10,394; 8,466; 19,902; 17,886; 19,191; and 17,831 bytes (all below the project's enforced 20,000-byte per-script limit);
+- 9 standalone scripts;
+- 17 ZIP entries, including README and `MANIFEST.sha256`;
+- 64,031 bytes for the built Skill ZIP;
+- script sizes: 14,743; 19,149; 14,777; 8,466; 19,902; 17,886; 19,191; 17,831; and 11,339 bytes (all below the project's enforced 20,000-byte per-script limit);
 - ZIP integrity and SHA-256 manifest inclusion passed.
 
-The uploaded GitHub Actions artifact is `subtitlecraft-agensi-pack` (artifact ID `17968480763`, 58,100 bytes; expires 2027-01-03). CI validates code, package structure, ZIP integrity and packaging limits. It does not prove real Faster-Whisper accuracy, target-agent runtime compatibility, subtitle delivery in Agensi, actual visual RTL rendering, audio synchronization of collision-repaired subtitles, or target-player rendering/font availability for WebVTT style profiles.
+The uploaded GitHub Actions artifact is `subtitlecraft-agensi-pack` (artifact ID `17968563500`, 63,094 bytes; expires 2027-01-03). CI validates code, package structure, ZIP integrity and packaging limits. It does not prove real Faster-Whisper accuracy, target-agent runtime compatibility, subtitle delivery in Agensi, actual visual RTL rendering, audio synchronization of collision-repaired subtitles, target-player rendering/font availability for WebVTT style profiles, or automatic persistent project memory. The series glossary is explicitly file-based and must be retained and reused by the user/agent.
 
 ## Not covered yet
 
