@@ -1,3 +1,12 @@
+## 2026-12-27 — Deep audit and evidence refresh
+
+- Rechecked the current main-branch code-bearing commit and CI: run `52129141455`, commit `fd54291ba686a6c9535223241c5e2df4301f4c5c`, with 192 tests plus 25 subtests passing on Python 3.11, 3.12 and 3.13.
+- Independently downloaded and verified the exact CI package: 6 Skills, 12 standalone scripts, 20 ZIP entries, 19 manifest entries, valid CRCs and matching SHA-256 hashes. The Skill ZIP is 83,888 bytes; `media_pipeline.py` is 19,986 bytes.
+- Re-ran local synthetic media-analysis with FFmpeg, FFprobe and Tesseract; OCR recovered `HELLO WORLD` in all 3 sampled frames, and the source media hash was unchanged. Basic SRT QA, SRT-to-WebVTT conversion, WebVTT QA and collision audit also passed.
+- Re-ran the runtime probe only in the audit container; Faster-Whisper and CTranslate2 were unavailable. This is not an Agensi-agent test and does not validate ASR inference.
+- Reproduced a duration-cap reporting defect in `media_analysis.py` and a symbolic-link handling inconsistency in `agensi_runtime_probe.py`; also recorded report-path privacy, timeout wording, packaging filename-validation and script-size-headroom risks in `DEEP_AUDIT_2026-12-27.md`.
+- Synchronized the CI baseline and Agensi documentation references. **No application code or packaged script was changed during this audit.**
+
 ## 2026-12-27 — Subprocess and WebVTT parser hardening
 
 - Corrected embedded-NUL validation in both media subprocess wrappers so invalid arguments are rejected before invoking the operating-system process API.
