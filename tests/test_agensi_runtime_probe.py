@@ -31,13 +31,13 @@ class RuntimeProbeTests(unittest.TestCase):
 
     def test_run_command_uses_argument_array_without_shell_and_file_backed_output(self):
         def fake(args, **kwargs):
-            kwargs["stdout"].write(b"probe-ok\\n")
+            kwargs["stdout"].write(b"probe-ok\n")
             return subprocess.CompletedProcess(args=args, returncode=0, stdout=None, stderr=None)
         with patch.object(probe.subprocess, "run", side_effect=fake) as run:
             result = probe.run_command(["python", "-c", "print('probe-ok')"], 5, include_output=True)
         self.assertEqual(result["status"], "success")
         self.assertEqual(result["first_line"], "probe-ok")
-        self.assertEqual(result["output"], "probe-ok\\n")
+        self.assertEqual(result["output"], "probe-ok\n")
         self.assertIs(run.call_args.kwargs["shell"], False)
         self.assertNotIn("capture_output", run.call_args.kwargs)
         self.assertTrue(hasattr(run.call_args.kwargs["stdout"], "write"))
