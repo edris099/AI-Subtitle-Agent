@@ -58,9 +58,10 @@ def validate_settings(settings: dict, partial: bool = False) -> None:
 
 
 def validate_profile(data: dict) -> None:
-    if not isinstance(data, dict) or set(data) != {"schema", "version", "defaults", "projects"}:
+    if not isinstance(data, dict) or set(data) != {"schema", "version", "revision", "defaults", "projects"}:
         raise ValueError("Invalid preference profile structure")
-    if data["schema"] != SCHEMA or type(data["version"]) is not int or data["version"] != 1:
+    if (data["schema"] != SCHEMA or type(data["version"]) is not int or data["version"] != 1
+            or type(data["revision"]) is not int or data["revision"] < 1):
         raise ValueError("Unsupported preference profile schema/version")
     validate_settings(data["defaults"])
     projects = data["projects"]
@@ -72,7 +73,7 @@ def validate_profile(data: dict) -> None:
 
 
 def initial_profile() -> dict:
-    return {"schema": SCHEMA, "version": 1, "defaults": dict(DEFAULTS), "projects": {}}
+    return {"schema": SCHEMA, "version": 1, "revision": 1, "defaults": dict(DEFAULTS), "projects": {}}
 
 
 def load_profile(path: Path) -> dict:
@@ -151,18 +152,22 @@ def set_preference(source: Path, output: Path, key: str, value, project_id: str 
         validate_project_id(project_id)
         data["projects"].setdefault(project_id, {})[key] = value
         scope = "project"
+    data["revision"] += 1
     path = write_new(output, data, source)
     return {"status": "written", "output": str(path), "scope": scope, "project_id": project_id, "key": key}
 
 
 def reset_profile(source: Path, output: Path, project_id: str | None = None) -> dict:
     data = load_profile(source)
+    revision = data["revision"] + 1
     if project_id is None:
         data = initial_profile()
+        data["revision"] = revision
         scope = "all"
     else:
         validate_project_id(project_id)
         data["projects"].pop(project_id, None)
+        data["revision"] = revision
         scope = "project"
     path = write_new(output, data, source)
     return {"status": "reset", "output": str(path), "scope": scope, "project_id": project_id}
