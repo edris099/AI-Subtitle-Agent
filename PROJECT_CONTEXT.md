@@ -50,7 +50,8 @@ The development branch now includes:
 - A standalone WebVTT style inspector/profile tool that preserves custom STYLE/REGION blocks, cue identifiers/settings and inline markup; built-in profiles are `standard`, `high-contrast`, and `compact`. SRT global styling is not embedded; inline markup is preserved.
 - A portable, user-managed series glossary with candidate/approved/rejected review state, aliases and alternative accepted target terms; the glossary audit applies approved terms only and edits create new file versions.
 - A portable, human-reviewed character database with stable IDs, multilingual canonical names/aliases, descriptions, notes, kind, and candidate/approved/rejected states; only approved records are returned by exact name resolution, with candidate matches flagged for review.
-- A six-Skill/ten-script packager with a conservative 20,000-byte per-script limit, SHA-256 manifest, and CI validation.
+- A portable A30 preference JSON file with typed subtitle/localization defaults, per-project overrides, monotonic revisions, validation and reset; it is user-managed, opt-in and not automatic Agensi memory.
+- A six-Skill/eleven-script packager with a conservative 20,000-byte per-script limit, SHA-256 manifest, and CI validation.
 
 This is **implemented locally, not end-to-end verified**. Faster-Whisper inference against real speech is not yet validated; CI mocks the model and media tools. The connected Agensi runtime, model availability, accuracy, permissions, resource limits, and output delivery remain unverified. Most approved expanded capabilities are still pending. Do not present this prototype as a finished Agensi product.
 
