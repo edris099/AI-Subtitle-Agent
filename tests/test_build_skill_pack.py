@@ -24,7 +24,8 @@ class PackageBuilderTests(unittest.TestCase):
         self.assertIn("scripts/subtitle_style.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_glossary_store.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_character_store.py", report["script_sizes"])
-        self.assertEqual(len(report["script_sizes"]), 10)
+        self.assertIn("scripts/subtitle_preferences.py", report["script_sizes"])
+        self.assertEqual(len(report["script_sizes"]), 11)
         self.assertTrue(all(size < pack.MAX_SCRIPT_BYTES for size in report["script_sizes"].values()))
 
     def test_frontmatter_rejects_missing_description(self):
@@ -53,6 +54,7 @@ class PackageBuilderTests(unittest.TestCase):
                 self.assertIn("scripts/subtitle_style.py", names)
                 self.assertIn("scripts/subtitle_glossary_store.py", names)
                 self.assertIn("scripts/subtitle_character_store.py", names)
+                self.assertIn("scripts/subtitle_preferences.py", names)
                 manifest = archive.read("MANIFEST.sha256").decode("utf-8")
                 self.assertIn("scripts/media_pipeline.py", manifest)
                 self.assertEqual(pack.verify_manifest(archive), len(names) - 1)
