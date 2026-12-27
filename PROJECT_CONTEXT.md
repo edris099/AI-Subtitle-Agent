@@ -40,7 +40,7 @@ The Agensi product must preserve the **core video-to-subtitle outcome**, not cop
 8. **Source/license discipline:** the original repository currently has no detected license file. Do not copy its source code until ownership and reuse rights are confirmed. Architecture and documented behavior may inform an independent implementation; record provenance and decisions.
 
 ## Current implementation status
-The development branch now includes:
+The current `main` branch now includes:
 - SRT/WebVTT parsing, conversion, timing operations, structural QA, translation-batch integrity, glossary checks, and safe output handling.
 - A local video-to-subtitle path: FFprobe inspection, FFmpeg mono/16 kHz audio chunking with overlap, Faster-Whisper CPU/int8 through an existing local CTranslate2 model with offline-only loading, timestamp reconciliation, and SRT/VTT plus JSON reporting.
 - Audio/visual preflight: signal-level volume/silence analysis, scene-change candidates, and optional bounded Tesseract OCR with installed-language checks.
