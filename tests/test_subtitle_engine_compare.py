@@ -60,10 +60,10 @@ def test_webvtt_header_metadata_and_reserved_identifier_are_parsed(tmp_path):
 def test_metadata_provenance_and_performance_deltas_are_reported(tmp_path):
     a=write(tmp_path/"a.srt","1\n00:00:01,000 --> 00:00:02,000\nHi\n")
     b=write(tmp_path/"b.srt","1\n00:00:01,000 --> 00:00:02,000\nHi\n")
-    ma=write(tmp_path/"ma.json",json.dumps({"engine":"one","model":"small","elapsed_seconds":12,"peak_memory_mb":500}))
-    mb=write(tmp_path/"mb.json",json.dumps({"engine":"two","model":"medium","elapsed_seconds":20,"peak_memory_mb":700}))
+    ma=write(tmp_path/"ma.json",json.dumps({"engine":"one","model":"small","elapsed_seconds":12,"peak_memory_mb":500,"cpu_seconds":4,"cpu_percent":80}))
+    mb=write(tmp_path/"mb.json",json.dumps({"engine":"two","model":"medium","elapsed_seconds":20,"peak_memory_mb":700,"cpu_seconds":6,"cpu_percent":120}))
     report=ec.compare_files(a,b,metadata_a=ma,metadata_b=mb)
-    assert report["reported_metric_deltas"]=={"elapsed_seconds_b_minus_a":8.0,"peak_memory_mb_b_minus_a":200}
+    assert report["reported_metric_deltas"]=={"elapsed_seconds_b_minus_a":8.0,"peak_memory_mb_b_minus_a":200,"cpu_seconds_b_minus_a":2.0,"cpu_percent_b_minus_a":40.0}
 
 
 def test_interval_filter_limits_the_comparison_to_selected_segment(tmp_path):
@@ -109,6 +109,14 @@ def test_input_symlink_and_malformed_cues_are_rejected(tmp_path):
     with pytest.raises(ValueError,match="end after its start"):
         ec.compare_files(malformed,b)
 
+
+def test_candidate_pair_limit_blocks_dense_alignment(tmp_path):
+    a_text="".join(f"{i+1}\\n00:00:01,000 --> 00:00:04,000\\nA{i}\\n\\n" for i in range(502))
+    b_text="".join(f"{i+1}\\n00:00:01,000 --> 00:00:04,000\\nB{i}\\n\\n" for i in range(502))
+    a=write(tmp_path/"dense-a.srt",a_text)
+    b=write(tmp_path/"dense-b.srt",b_text)
+    with pytest.raises(ValueError,match="too dense"):
+        ec.compare_files(a,b)
 
 def test_detailed_report_is_bounded(tmp_path):
     a_text="".join(f"{i+1}\n00:{i//60:02d}:{i%60:02d},000 --> 00:{(i+1)//60:02d}:{(i+1)%60:02d},000\nA{i}\n\n" for i in range(1100))
