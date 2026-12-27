@@ -47,9 +47,10 @@ def test_subprocess_is_shell_free_bounded_and_timeout_limited(monkeypatch):
 
 
 
-def test_subprocess_output_limit_is_enforced_without_pipe_capture(monkeypatch):
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
+def test_subprocess_output_limit_is_enforced_without_pipe_capture(monkeypatch, stream):
     def fake(args, **kwargs):
-        kwargs["stdout"].write(b"too much")
+        kwargs[stream].write(b"too much")
         return subprocess.CompletedProcess(args, 0, None, None)
     monkeypatch.setattr(mp.subprocess, "run", fake)
     with pytest.raises(mp.PipelineError, match="Output too large"):
