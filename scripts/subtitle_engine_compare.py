@@ -286,8 +286,9 @@ def compare_files(path_a: Path, path_b: Path, label_a: str = "Engine A", label_b
         raise ValueError("time_tolerance must be finite and between 0 and 5 seconds")
     if (start is None) != (end is None):
         raise ValueError("Both --start and --end are required for interval filtering")
-    if start is not None and (isinstance(start, bool) or isinstance(end, bool) or
-                              not math.isfinite(start) or not math.isfinite(end) or start < 0 or end <= start):
+    if start is not None and (isinstance(start, bool) or isinstance(end, bool)
+                              or not isinstance(start, (int, float)) or not isinstance(end, (int, float))
+                              or not math.isfinite(start) or not math.isfinite(end) or start < 0 or end <= start):
         raise ValueError("Interval must contain finite values with 0 <= start < end")
     pa, raw_a = input_file(path_a)
     pb, raw_b = input_file(path_b)
