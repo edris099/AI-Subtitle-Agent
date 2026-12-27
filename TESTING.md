@@ -38,19 +38,20 @@ A local integration smoke test generated a short synthetic MP4 with FFmpeg and r
 
 ## Latest verified CI
 
-GitHub Actions run **52104803265** passed on code/test commit `275ee8ca5a9f71f0073c54e8f9074e33ff00792a` across Python 3.11, 3.12 and 3.13. Every matrix job compiled the project, ran **171 tests plus 14 subtests**, and built/verified the package successfully.
+GitHub Actions PR run **52121980613** passed on code/test commit `4eb993bb5f3cf9483f86d081f1b5a494c607efd1` across Python 3.11, 3.12 and 3.13. Every matrix job compiled the project, ran **174 tests plus 14 subtests**, and built/verified the package successfully.
 
 The Python 3.13 package build reported:
 - 6 Skills, 12 standalone scripts and 20 ZIP entries;
-- 82,834 bytes for the built Skill ZIP;
-- script sizes: `subtitle_localize.py` 19,619; `subtitle_qc.py` 19,710; `subtitle_glossary.py` 15,411; `agensi_runtime_probe.py` 8,466; `media_pipeline.py` 19,997; `media_analysis.py` 18,046; `subtitle_collision.py` 19,292; `subtitle_style.py` 17,923; `subtitle_glossary_store.py` 11,452; `subtitle_character_store.py` 16,908; `subtitle_preferences.py` 9,824; `subtitle_engine_compare.py` 17,834. All are below the 20,000-byte per-script limit;
-- ZIP paths and CRCs passed; every archive entry's SHA-256 matched the manifest.
+- 82,920 bytes for the built Skill ZIP;
+- script sizes: `subtitle_localize.py` 19,619; `subtitle_qc.py` 19,710; `subtitle_glossary.py` 15,411; `agensi_runtime_probe.py` 8,466; `media_pipeline.py` 19,989; `media_analysis.py` 18,046; `subtitle_collision.py` 19,292; `subtitle_style.py` 17,923; `subtitle_glossary_store.py` 11,452; `subtitle_character_store.py` 16,908; `subtitle_preferences.py` 9,824; `subtitle_engine_compare.py` 17,834. Every script remains below the 20,000-byte limit;
+- ZIP paths and CRCs passed; all archive entries matched the SHA-256 manifest.
 
-The uploaded artifact is `subtitlecraft-agensi-pack` (ID **17973857934**, 81,722 bytes; uploaded SHA-256 `16c5c2e2012122700dec2c264781e1bba48bda6d95bf14df256f3bd5be860e30`). This verifies local code/package behavior only. A31 still requires two permitted engines to be separately run on a user-approved difficult segment in the real target environment; the comparator does not run engines, establish measured accuracy, prove omissions, or select a winner. Real Faster-Whisper inference, Agensi runtime compatibility and end-to-end file delivery remain unverified.
+The uploaded artifact is `subtitlecraft-agensi-pack` (ID **17981316750**, 81,810 bytes; uploaded SHA-256 `0411fe41b9ce6d0e0a9f18564408c82dddcb6c4dcc0447dd84cfec2b87fb6db7`). A32 unit tests exercise word-probability handling, but CI mocks Faster-Whisper; real inference, calibration against human-labelled speech, Agensi runtime compatibility and end-to-end file delivery remain unverified.
 
 ## Not covered yet
 
 - Comparative semantic translation accuracy.
+- Per-cue word-probability calibration against human-labelled audio; raw Faster-Whisper word probabilities are explicitly uncalibrated indicators.
 - Full Unicode grapheme segmentation and rendered pixel widths.
 - Every WebVTT edge case and all nonstandard SRT dialects.
 - High-volume stress tests, fuzzing, and exhaustive malicious-input behavior.
@@ -75,6 +76,7 @@ Report the exact interpreter/platform and commands executed. A local pass does n
 - Offline model asset checks and CPU/int8 `local_files_only` constructor arguments.
 - Chunk range/overlap validation, timestamp rebasing/clamping, exact-text overlap reconciliation, SRT/VTT rendering, and no-overwrite output.
 - Genuine word-time capture, sentence/pause-aware cue segmentation, line wrapping, fallback to segment times when alignment is missing, truthful fallback counters, and an explicit limitation that fallback cues may exceed word-level layout limits.
+- A32 per-cue confidence metadata: accept native Faster-Whisper numeric word probabilities (including float-like numeric scalars), compute mean/min only when every word in a cue is valid, keep invalid/missing/segment-fallback values unavailable, and mark scores uncalibrated.
 - Success, partial and failed chunk outcomes; failed transcription never creates a fabricated subtitle.
 
 The pipeline's FFmpeg and Faster-Whisper integration is mocked in unit tests. A local synthetic FFmpeg/Tesseract smoke test validates only the media-analysis stage. Real Faster-Whisper inference, subtitle accuracy, and Agensi execution remain unverified.
