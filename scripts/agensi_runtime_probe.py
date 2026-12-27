@@ -37,6 +37,7 @@ MODULES = (
 COMMANDS = ("ffmpeg", "ffprobe", "whisper-cli", "yt-dlp", "tesseract")
 VERSION_TIMEOUT_SECONDS = 8
 MEDIA_TIMEOUT_SECONDS = 20
+COMMAND_OUTPUT_LIMIT_BYTES = 1_000_000
 
 
 def module_available(name: str) -> bool:
@@ -48,16 +49,19 @@ def module_available(name: str) -> bool:
 
 
 def run_command(args: list[str], timeout: int, include_output: bool = False) -> dict[str, Any]:
-    """Run a fixed, argument-array command; never invoke a shell."""
+    """Run a fixed command with disk-backed, byte-bounded output; never invoke a shell."""
     try:
-        result = subprocess.run(
-            args,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            check=False,
-            shell=False,
-        )
+        with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
+            result = subprocess.run(
+                args, stdin=subprocess.DEVNULL, stdout=stdout_file, stderr=stderr_file,
+                timeout=timeout, check=False, shell=False,
+            )
+            if stdout_file.tell() + stderr_file.tell() > COMMAND_OUTPUT_LIMIT_BYTES:
+                return {"status": "output_limit_exceeded", "returncode": result.returncode}
+            stdout_file.seek(0)
+            stdout = stdout_file.read(COMMAND_OUTPUT_LIMIT_BYTES + 1).decode("utf-8", "replace")
+            stderr_file.seek(0)
+            stderr = stderr_file.read(COMMAND_OUTPUT_LIMIT_BYTES + 1).decode("utf-8", "replace")
     except subprocess.TimeoutExpired:
         return {"status": "timeout", "returncode": None}
     except PermissionError:
@@ -68,7 +72,7 @@ def run_command(args: list[str], timeout: int, include_output: bool = False) -> 
         return {"status": "execution_error", "returncode": None,
                 "detail": type(exc).__name__}
 
-    output = (result.stdout or result.stderr or "").strip()
+    output = (stdout or stderr).strip()
     first_line = output.splitlines()[0][:240] if output else ""
     report = {
         "status": "success" if result.returncode == 0 else "nonzero_exit",
@@ -76,7 +80,7 @@ def run_command(args: list[str], timeout: int, include_output: bool = False) -> 
         "first_line": first_line,
     }
     if include_output:
-        report["output"] = result.stdout
+        report["output"] = stdout
     return report
 
 
@@ -97,6 +101,8 @@ def check_temp_writing() -> dict[str, Any]:
 def inspect_media(path_text: str, ffprobe_path: str | None,
                   subprocess_status: str) -> dict[str, Any]:
     path = Path(path_text).expanduser()
+    if path.is_symlink():
+        return {"status": "symbolic_link_rejected", "name": path.name}
     try:
         resolved = path.resolve(strict=True)
         if not resolved.is_file():
