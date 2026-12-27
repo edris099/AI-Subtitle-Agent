@@ -57,6 +57,10 @@ Existing standalone scripts provide SRT/WebVTT parsing and conversion, time oper
 
 `scripts/subtitle_preferences.py` stores a schema-versioned JSON file with a monotonic revision, subtitle/localization defaults and per-project overrides. It is read only when the user explicitly selects the file for a task; the agent must not search for or create a profile automatically. Direct instructions in the current request take precedence. `target_language`/`target_locale` are only relevant when localization is requested; tone and non-speech policy are translation guidance; CPL/line/CPS values go only to compatible QA tools; WebVTT style profiles are applied only by the supported style utility. The profile does not provide automatic project memory, semantic enforcement, or Agensi persistence. Mutations require an explicit request and write a new file without overwriting the selected one.
 
+## ASR output comparison (A31, local only)
+
+`scripts/subtitle_engine_compare.py` compares two existing SRT/WebVTT files from engines that were independently run by a permitted environment. It uses temporal-overlap connected components to group potentially corresponding cues and reports literal text agreement/disagreement, unmatched cues, segmentation differences, timing-span deltas, transcript SHA-256 fingerprints and optional user-supplied engine/performance metadata. It does not download, install, run, or verify an ASR engine; it does not measure WER/CER, prove omissions, benchmark itself, rank engines, or select a winner. Alignment is a heuristic and requires review against audio or trusted ground truth. Real two-engine execution in the target Agensi agent remains an acceptance gate.
+
 ## Agensi packaging constraints
 Agensi executes packaged scripts as temporary standalone files. Each script must work without importing sibling files from the ZIP. Keep scripts below the documented recommended size, avoid bundled binaries/model weights/dependency folders, and validate the final ZIP. The agent must not assume a persistent extracted package directory.
 
