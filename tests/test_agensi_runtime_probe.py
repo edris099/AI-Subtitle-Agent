@@ -29,15 +29,28 @@ class RuntimeProbeTests(unittest.TestCase):
             self.assertFalse(probe.module_available("pyannote.audio"))
         find_spec.assert_called_once_with("pyannote.audio")
 
-    def test_run_command_uses_argument_array_without_shell(self):
-        fake = subprocess.CompletedProcess(args=["python"], returncode=0,
-                                            stdout="probe-ok\n", stderr="")
-        with patch.object(probe.subprocess, "run", return_value=fake) as run:
-            result = probe.run_command(["python", "-c", "print('probe-ok')"], 5)
+    def test_run_command_uses_argument_array_without_shell_and_file_backed_output(self):
+        def fake(args, **kwargs):
+            kwargs["stdout"].write(b"probe-ok\\n")
+            return subprocess.CompletedProcess(args=args, returncode=0, stdout=None, stderr=None)
+        with patch.object(probe.subprocess, "run", side_effect=fake) as run:
+            result = probe.run_command(["python", "-c", "print('probe-ok')"], 5, include_output=True)
         self.assertEqual(result["status"], "success")
         self.assertEqual(result["first_line"], "probe-ok")
+        self.assertEqual(result["output"], "probe-ok\\n")
         self.assertIs(run.call_args.kwargs["shell"], False)
-        self.assertTrue(run.call_args.kwargs["capture_output"])
+        self.assertNotIn("capture_output", run.call_args.kwargs)
+        self.assertTrue(hasattr(run.call_args.kwargs["stdout"], "write"))
+
+    def test_run_command_rejects_output_above_byte_limit(self):
+        def fake(args, **kwargs):
+            kwargs["stdout"].write(b"0123456789")
+            return subprocess.CompletedProcess(args=args, returncode=0, stdout=None, stderr=None)
+        with patch.object(probe, "COMMAND_OUTPUT_LIMIT_BYTES", 4), \\
+             patch.object(probe.subprocess, "run", side_effect=fake):
+            result = probe.run_command(["ffprobe"], 5, include_output=True)
+        self.assertEqual(result["status"], "output_limit_exceeded")
+        self.assertNotIn("output", result)
 
     def test_run_command_reports_timeout_without_raising(self):
         with patch.object(probe.subprocess, "run",
@@ -84,6 +97,18 @@ class RuntimeProbeTests(unittest.TestCase):
         self.assertIn("-protocol_whitelist", args)
         self.assertEqual(args[args.index("-protocol_whitelist") + 1], "file")
         self.assertNotIn(temp, json.dumps(result))
+
+    def test_media_probe_rejects_symlink_before_resolving_target(self):
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "clip.mp4"
+            target.write_bytes(b"sample")
+            link = Path(temp) / "alias.mp4"
+            link.symlink_to(target)
+            with patch.object(probe, "run_command") as run:
+                result = probe.inspect_media(str(link), "ffprobe", "success")
+        self.assertEqual(result["status"], "symbolic_link_rejected")
+        self.assertEqual(result["name"], "alias.mp4")
+        run.assert_not_called()
 
     def test_media_metadata_is_not_attempted_without_ffprobe_or_subprocess(self):
         with tempfile.TemporaryDirectory() as temp:
