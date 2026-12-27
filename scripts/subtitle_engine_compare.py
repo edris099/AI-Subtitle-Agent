@@ -182,6 +182,8 @@ def compare_cues(a: list[Cue], b: list[Cue], tolerance: float,
             _, bi = heapq.heappop(expiry)
             active.pop(bi, None)
         for bi, cue_b in active.items():
+            if cue_b.start > cue_a.end + tolerance:
+                continue
             checked += 1
             if checked > MAX_PAIR_CHECKS:
                 raise ValueError("Temporal alignment is too dense; compare a narrower interval")
