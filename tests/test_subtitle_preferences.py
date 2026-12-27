@@ -26,6 +26,7 @@ class PreferenceProfileTests(unittest.TestCase):
         self.assertEqual(prefs.resolve_profile(data, "episode-01")["tone"], "casual")
         self.assertEqual(prefs.resolve_profile(data)["tone"], "formal")
         self.assertEqual(prefs.resolve_profile(data)["max_cpl"], 42)
+        self.assertEqual(data["revision"], 3)
 
     def test_language_style_and_numeric_preferences_validate(self):
         one = prefs.set_preference(self.profile, self.root / "one.json", "target_language", "Persian")
@@ -84,7 +85,16 @@ class PreferenceProfileTests(unittest.TestCase):
         self.assertEqual(prefs.main(["resolve", str(second)]), 0)
         third = self.root / "cli-reset.json"
         self.assertEqual(prefs.main(["reset", str(second), "--out", str(third)]), 0)
-        self.assertEqual(prefs.load_profile(third), prefs.initial_profile())
+        reset = prefs.load_profile(third)
+        self.assertEqual(reset["defaults"], prefs.initial_profile()["defaults"])
+        self.assertEqual(reset["projects"], {})
+        self.assertEqual(reset["revision"], 3)
+
+    def test_profile_loader_rejects_duplicate_json_keys(self):
+        duplicate = self.root / "duplicate.json"
+        duplicate.write_text('{"schema":"subtitlecraft.preferences.v1","schema":"other"}', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON key"):
+            prefs.load_profile(duplicate)
 
     def test_profile_validation_rejects_malformed_schema_and_project_overflow(self):
         broken = self.root / "broken.json"
