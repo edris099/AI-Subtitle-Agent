@@ -298,6 +298,19 @@ def test_subprocess_rejects_embedded_nul_before_execution(monkeypatch):
         mp.command(["tool\x00argument"], 1)
 
 
+def test_subprocess_error_redacts_absolute_paths(monkeypatch, tmp_path):
+    source = tmp_path / "private-video.mp4"
+    source.write_bytes(b"video")
+    def failing(args, **kwargs):
+        kwargs["stderr"].write(f"could not process {source}".encode())
+        return subprocess.CompletedProcess(args, 2, None, None)
+    monkeypatch.setattr(mp.subprocess, "run", failing)
+    with pytest.raises(mp.PipelineError) as error:
+        mp.command(["ffmpeg", "-i", str(source)], 1)
+    assert str(source) not in str(error.value)
+    assert source.name in str(error.value)
+
+
 def test_subprocess_error_detail_collapses_whitespace(monkeypatch):
     def failing(args, **kwargs):
         kwargs["stderr"].write(b"first line\n\t second   line")
