@@ -4,7 +4,7 @@
 
 Audited the public `edris099/AI-Subtitle-Agent` repository at code-bearing commit `fd54291ba686a6c9535223241c5e2df4301f4c5c`, the exact GitHub Actions package artifact, all 6 Skill instruction files, all 12 packaged Python scripts, package construction rules, CI configuration, product requirements, capability ledger, security/testing/roadmap documentation, and the current public Agensi packaging/security/Terms documentation.
 
-**Disposition: local prototype and packaging checks pass; not ready to claim a complete or Agensi-verified subtitle-generation product.** No application code was changed during this audit. Documentation references were synchronized separately.
+**Disposition after remediation: the reproduced local code/package issues F-01 through F-07 have been fixed with regression tests and updated documentation.** Final acceptance still depends on the new CI run, a trusted real-media/ground-truth test, and a controlled connected-Agent/Agensi test. The product is not yet a complete or Agensi-verified subtitle generator.
 
 ## Verified evidence
 
@@ -20,49 +20,49 @@ Audited the public `edris099/AI-Subtitle-Agent` repository at code-bearing commi
 
 ## Reproduced findings
 
-### F-01 — Analysis duration cap can be reported as success (high priority)
+### F-01 — RESOLVED: analysis duration cap could be reported as success (high priority)
 
 `media_analysis.py` limits inspection to `min(media.duration, --max-duration)`, whose default is 1,800 seconds. A reproduced 35-second source analyzed with `--max-duration 30` returned overall `status: success`, despite processing only 30 seconds; the report did not expose a top-level truncation flag or mark the preflight partial. The audio subreport contained `assessment_limit_seconds: 30`, which is not sufficient to make the incomplete run unmistakable.
 
-**Required code fix + regression test:** report the requested/actual assessment duration, add an explicit truncation indicator, and return a clearly partial status whenever the cap excludes source media. Propagate this to OCR and scene analysis too.
+**Resolution:** `media_analysis.py` now reports `analysis_window` (requested limit, processed duration, `truncated`, and status), exposes the assessed duration in audio, scene and OCR subreports, and returns top-level `partial` whenever the cap excludes the source tail. It explicitly states that the unprocessed tail was not inspected. Regression coverage reproduces the 35-second/30-second case and verifies partial status and report content.
 
-### F-02 — Runtime probe follows symbolic links while processing scripts reject them (medium priority)
+### F-02 — RESOLVED: runtime probe followed symbolic links (medium priority)
 
 A reproduced `--media` probe against a symlink returned `file_accessible` and reported the resolved target filename. `media_analysis.py` and `media_pipeline.py` reject a symlink supplied as the selected input path. This can make the preflight claim a file is usable when the actual processing path blocks it.
 
-**Required code fix + regression test:** reject a selected symlink before path resolution, consistently with the downstream processors.
+**Resolution:** `agensi_runtime_probe.py` rejects a selected symbolic link before calling `resolve()`, reports `symbolic_link_rejected`, and never invokes FFprobe for that path. Regression test added.
 
-### F-03 — Absolute local paths are embedded in JSON reports (privacy review)
+### F-03 — RESOLVED: absolute local paths in reports and diagnostics (privacy review)
 
 `media_analysis.py` writes an absolute `output_directory`; `media_pipeline.py` writes an absolute output directory in its JSON report. These paths can disclose local usernames, mount points or folder structure when a report is shared. The paths are operationally useful to a local agent, so this is not automatically an exploitable leak, but it should be an explicit disclosure decision.
 
-**Recommended code/documentation fix:** prefer relative paths or report basenames in shareable JSON, and keep the actual delivery path in the agent's immediate response; otherwise document that reports may contain local paths and require review before sharing.
+**Resolution:** media-analysis reports now contain `output_directory_name`; pipeline reports contain `output.directory_name`. Neither stores the absolute output directory. Runtime-probe, media-analysis and media-pipeline diagnostics redact absolute path arguments from returned error text. Three regression tests verify path redaction; Skill and security documentation explain reconstructing a local path from the exact selected base directory plus the generated folder name. Output caps and stderr details are still checked after the child process exits.
 
-### F-04 — Pipeline report says “No timeout” without explaining the scope (clarity)
+### F-04 — RESOLVED: ambiguous pipeline timeout wording (clarity)
 
 The media pipeline applies timeouts to FFmpeg/FFprobe subprocesses, but Faster-Whisper model inference has no internal hard timeout. The report's generic `"No timeout."` limitation is ambiguous and can be read as if every stage lacks a timeout.
 
-**Required wording fix + test:** say explicitly that the model inference call has no internal hard timeout; retain the documented subprocess timeout behavior and agent-level job limit distinction.
+**Resolution:** the report now states that Faster-Whisper model inference has no internal hard timeout, while FFmpeg/FFprobe subprocesses are timeout-bounded subject to the outer Agent/job limit. Regression test checks all three distinctions.
 
-### F-05 — Main media pipeline has only 14 bytes of script-size headroom (release engineering)
+### F-05 — RESOLVED: insufficient media pipeline size headroom (release engineering)
 
 `media_pipeline.py` is 19,986 bytes. The local packager rejects scripts at 20,000 bytes or more, leaving only 14 bytes of headroom. It passes today, but even a tiny edit can break package generation and CI.
 
-**Required before expanding this file:** refactor/split only after explicit code-change approval, or place future logic in another standalone script while preserving Agensi's no-sibling-import constraint.
+**Resolution:** `media_pipeline.py` was reduced to 19,402 bytes at this commit (598 bytes below the 20,000-byte hard ceiling). The builder now requires at least 500 bytes of headroom specifically for this script and at least 100 bytes for every other script. CI enforces these budgets.
 
-### F-06 — Packager does not enforce the full current filename allowlist (low priority)
+### F-06 — RESOLVED: packager filename allowlist enforcement (low priority)
 
 The current 20 ZIP entries manually conform to Agensi's published filename/folder naming rules. The local builder validates path traversal and ZIP safety, but does not yet enforce every platform filename character/length restriction. A future filename could therefore pass local packaging and be rejected at upload.
 
-**Recommended code fix + tests:** mirror the current official allowlist in the builder. This is not a current-package failure.
+**Resolution:** the builder validates each ZIP path component for permitted letters/marks/numbers, spaces, dots, dashes and underscores; it rejects leading dashes, forbidden punctuation, control/invisible characters, traversal and components over 255 UTF-8 bytes. Tests cover allowed names, forbidden punctuation and Unicode/control edge cases.
 
-### F-07 — Runtime probe output capture has no explicit byte ceiling (low priority)
+### F-07 — RESOLVED: runtime probe output capture had no explicit byte ceiling (low priority)
 
 `agensi_runtime_probe.py` uses `subprocess.run(capture_output=True)` with fixed commands and finite timeouts. Its FFprobe query is restricted to selected metadata fields, so the exposure is limited, but output size is not independently capped as it is in the media-analysis/pipeline wrappers.
 
-**Recommended hardening:** add bounded capture or document why the fixed command/output is sufficiently constrained.
+**Resolution:** runtime-probe stdout/stderr are written to temporary files, total output is capped at 1 MB, and oversized output returns `output_limit_exceeded`. The cap is checked after process exit, not enforced as a real-time disk quota; this limitation is explicit in the Skill and security docs. Timeout and shell-free execution remain enforced.
 
-### F-08 — Documentation baseline was stale (resolved in this documentation refresh)
+### F-08 — RESOLVED: stale documentation baseline
 
 `CAPABILITY_STATUS.md`, `TESTING.md`, `ROADMAP.md` and `CHANGELOG.md` referenced an earlier CI run/commit/artifact. `PROJECT_CONTEXT.md` referred to a development branch although the current repository default and active branch is `main`. These references were synchronized to the latest code-bearing CI evidence.
 
@@ -96,13 +96,20 @@ Public docs rechecked 2026-12-27:
 
 The current packaging guide says scripts are run unchanged from temporary files and removed; each script must be standalone; the ZIP upload limit is 50 MB; package size/count and filename rules apply; and creators should test with their own agent first. Agensi serves marketplace listings only once live. A private/manual test must not be represented as a live listing test. The Terms set an 18+ eligibility threshold; this audit performs no account, payout, paid-listing or submission action.
 
+## Remaining governance and external acceptance gates
+
+- **Branch protection:** `main` remains unprotected. The connected GitHub tools available in this session expose reads but no branch-protection write operation; this must be enabled manually in repository Settings if desired. Until then, the documented maintenance policy is not technically enforced.
+- **License:** no LICENSE file was found in the original repository or this development repository. Do not copy or redistribute original-project source until rights are confirmed; choose a license for this new repository before third-party reuse.
+- **Real ASR and ground truth:** no real Faster-Whisper inference, WER/CER measurement, timing-accuracy measurement, or per-cue confidence calibration has been completed. Do not download models or upload media as part of this remediation.
+- **Agensi-connected agent:** no private Agent execution has yet verified temporary-file execution, permissions, local files, installed tools/models, resource limits or output-file delivery. A local package/CI pass is not an Agensi live test.
+- **Other capability gates:** diarization, music/effect classification, visual-character recognition, voice-character association, RTL rendering and other planned/partial items remain as recorded in `CAPABILITY_STATUS.md`.
+
 ## Next acceptance sequence
 
-1. Obtain code-change approval and fix F-01/F-02 first; address F-03/F-04/F-06/F-07 in the same carefully scoped hardening pass if approved. Re-run complete CI and package checks.
-2. Reduce the size pressure in F-05 before adding any more logic to `media_pipeline.py`.
-3. Test locally with a short, user-provided media sample plus trusted reference subtitles, without uploads, paid tools, package installation or model downloads.
-4. Test the same packaged skills in a permitted isolated agent environment; record exact agent/model/runtime permissions and whether actual files are delivered.
-5. Only after these gates pass, prepare truthful listing/demo materials and re-evaluate current Agensi requirements. No publishing or paid-marketplace action is part of this audit.
+1. Run the full CI matrix on the final code and documentation state, inspect all test logs, and rebuild/verify the exact package artifact.
+2. Run a no-network local test using a user-approved short media sample and trusted subtitle reference; do not install packages or download weights without separate explicit consent.
+3. Test the packaged Skills in a permitted isolated connected-Agent environment and record actual file input, subprocess, runtime and output-delivery evidence. Do not treat this as marketplace publication.
+4. Only after those gates pass, consider product demo/listing preparation subject to Agensi eligibility and current policies. No publish, payout or paid-marketplace action is part of this remediation.
 
 ## Final package-input verification after README clarification
 
