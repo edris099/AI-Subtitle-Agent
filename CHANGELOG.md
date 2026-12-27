@@ -8,7 +8,7 @@
 - Hardened the Skill pack builder against symlinked sources/outputs and verified every ZIP entry's SHA-256 against `MANIFEST.sha256`.
 - Changed media-tool subprocess capture to disk-backed temporary files with combined stdout+stderr output limits; documented that Faster-Whisper inference itself has no internal hard timeout.
 - Added regression coverage for legacy status defaults, oversize database writes, reserved-prefix WebVTT cues, CJK matching, symlinks, archive tampering and bounded subprocess output.
-- CI verification: PR run `52098431767` passed 143 tests plus four parameterized subtests on Python 3.11, 3.12 and 3.13. The package contains 6 Skills, 10 scripts and 18 ZIP entries (70,744 bytes); artifact `17972180211` uploaded successfully. Exact and prefix reserved WebVTT cue IDs and combined stdout/stderr output limits are covered by regression tests. Per-entry manifest checks passed. This does not verify real ASR accuracy or Agensi runtime compatibility.
+- CI verification: PR run `52098572657` passed 143 tests plus four parameterized subtests on Python 3.11, 3.12 and 3.13. The package contains 6 Skills, 10 scripts and 18 ZIP entries (70,744 bytes); artifact `17971394441` uploaded successfully. Exact and prefix reserved WebVTT cue IDs and combined stdout/stderr output limits are covered by regression tests. Per-entry manifest checks passed. This does not verify real ASR accuracy or Agensi runtime compatibility.
 
 ## 2026-12-27 — Human-reviewed series character database (A24)
 - Added portable `subtitle_character_store.py` for character-database initialization, validation, candidate insertion, record updates, review-state changes, and exact name resolution.
