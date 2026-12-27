@@ -83,6 +83,7 @@ class SeriesGlossaryStoreTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate entry id"):
             store.validate_payload(payload)
         payload["entries"][1]["id"] = "character-sasuke"
+        payload["entries"][1]["aliases"] = []
         payload["entries"][1]["status"] = "maybe"
         with self.assertRaisesRegex(ValueError, "unsupported status"):
             store.validate_payload(payload)
