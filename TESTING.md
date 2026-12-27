@@ -39,15 +39,17 @@ A repeatable local integration smoke test generated a 5-second synthetic MP4 wit
 
 ## Latest verified CI
 
-GitHub Actions run **52126403594** passed on `main` commit `a0be9d793fc2e773fe728ca9d02446fc5753241d` across Python 3.11, 3.12 and 3.13. All three matrix jobs completed compilation, unit tests, and Agensi package validation successfully.
+GitHub Actions run **[52129141455](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52129141455)** passed on code-bearing `main` commit `fd54291ba686a6c9535223241c5e2df4301f4c5c` across Python 3.11, 3.12 and 3.13. All three matrix jobs completed compilation, **192 tests plus 25 subtests**, and Agensi package validation successfully.
 
-The package contains 6 Skills, 12 standalone scripts and 20 ZIP entries. The built Skill ZIP is **83,447 bytes**. Every script remains below the enforced 20,000-byte limit; `media_pipeline.py` is **19,978 bytes** (22 bytes below the limit). ZIP CRC/path checks passed and all 19 packaged files matched `MANIFEST.sha256`.
+The package contains 6 Skills, 12 standalone scripts and 20 ZIP entries. The built Skill ZIP is **83,888 bytes** (SHA-256 `d100da424b0a61bdb7e6035ebb993365dc585d66798025a5972f444255a12d1b`). Every script is below the builder's strict 20,000-byte rejection threshold; `media_pipeline.py` is **19,986 bytes** (only 14 bytes of headroom). ZIP CRC/path checks passed and all 19 packaged files matched `MANIFEST.sha256`.
 
-The uploaded artifact is `subtitlecraft-agensi-pack` (ID **17982733115**, 82,340 bytes; SHA-256 `c121971bc1b195e4ac9e098505e4cbecfb1e773c7b7b5fc4e6ee288aee4eeceb`; expires 2027-01-03). Regression coverage includes non-finite media-duration rejection, empty translated-cue detection, strict WebVTT headers, embedded-NUL subprocess argument rejection, normalized subprocess error details, and WebVTT NOTE blocks with tab separators.
+The GitHub Actions artifact is `subtitlecraft-agensi-pack` (ID **17984017384**, 82,769 bytes; artifact SHA-256 `70779e76ae6d28f35261fd1b48f4fdab1164b5418a9bd3702eddde545303548d`; expires 2027-01-03 15:19:48 UTC). The artifact download is a wrapper ZIP containing the actual 83,888-byte Skill ZIP.
 
-The exact uploaded artifact was independently unpacked and checked: 20 ZIP entries, 19 manifest entries, valid CRCs, no SHA-256 mismatches, 6 Skills and 12 scripts. All packaged Python files compiled successfully. The synthetic FFmpeg/FFprobe/Tesseract integration smoke test is described above.
+The exact artifact was independently downloaded, unpacked and checked: 20 ZIP entries, 19 manifest entries, valid CRCs, no SHA-256 mismatches, 6 Skills and 12 scripts. All packaged Python files compiled, and all 12 CLI entry points returned successfully for `--help`. A fresh synthetic local FFmpeg/FFprobe/Tesseract test detected H.264/AAC metadata and `HELLO WORLD` in all 3 sampled frames; the media source hash remained unchanged. A basic SRT audit, SRT-to-WebVTT conversion, WebVTT audit and collision audit also passed.
 
-CI still mocks Faster-Whisper and media tools. Real inference, confidence calibration against human-labelled speech, Agensi runtime compatibility, actual RTL player rendering and end-to-end file delivery remain unverified.
+The runtime probe was exercised in this container only (Linux, CPython 3.13.5, FFmpeg/FFprobe 7.1.5, Tesseract present); Faster-Whisper and CTranslate2 were unavailable. This is not an Agensi-connected agent result.
+
+CI mocks Faster-Whisper and relevant media integrations. Real inference, confidence calibration against human-labelled speech, Agensi runtime compatibility, actual RTL player rendering and end-to-end file delivery remain unverified. See `DEEP_AUDIT_2026-12-27.md` for reproduced issues and the remaining acceptance gates.
 
 ## Not covered yet
 
