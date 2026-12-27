@@ -36,6 +36,8 @@ Fetch the exact `scripts/agensi_runtime_probe.py` file from the Skill pack. Use 
 
 If the agent's script runner requires a different invocation, use only its documented Python invocation. Do not create a replacement script if Python execution is blocked.
 
+FFprobe stdout/stderr are captured in temporary files with a 1 MB combined output cap. The cap is checked after the process exits, not enforced as a real-time disk quota; oversized output is reported as `output_limit_exceeded`.
+
 Return the JSON report and summarize:
 - OS, architecture, Python version and CPU count;
 - whether a child Python process can run;
@@ -54,7 +56,7 @@ Only after the user explicitly selects a small local sample and confirms that th
 python "<EXACT_TEMPORARY_SCRIPT_PATH>" --media "EXACT_USER_SELECTED_PATH"
 ```
 
-This checks that the exact file is readable and, if FFprobe and subprocess execution are available, asks FFprobe for container, duration and stream metadata. It does not extract audio, decode the whole video, transcribe, upload, or copy the media.
+This checks that the exact file is readable and, if FFprobe and subprocess execution are available, asks FFprobe for container, duration and stream metadata. Symbolic links are intentionally rejected, consistently with the media processors; select the real file path instead. It does not extract audio, decode the whole video, transcribe, upload, or copy the media.
 
 Do not ask the user to upload media to a third party. If the agent cannot access the supplied file path, report that limitation rather than searching other folders.
 
