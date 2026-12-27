@@ -38,7 +38,7 @@ class PreferenceProfileTests(unittest.TestCase):
 
     def test_invalid_values_and_unknown_keys_are_rejected(self):
         for key, value in (("tone", "angry"), ("tone", []), ("max_cpl", True),
-                           ("max_lines", 4), ("max_cps", float("nan")), ("unknown", "x")):
+                           ("max_lines", 4), ("max_cps", float("nan")), ("max_cps", "17"), ("unknown", "x")):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 prefs.set_preference(self.profile, self.root / "bad.json", key, value)
 
