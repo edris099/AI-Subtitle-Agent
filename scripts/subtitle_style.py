@@ -52,7 +52,7 @@ PROFILES = {
             "font-weight: 400",
             "text-shadow: 0 1px 2px #000000",
         ],
-        "cue_defaults": {"line": "85%", "position": "50%", "size": "90%", "align": "middle"},
+        "cue_defaults": {"line": "85%", "position": "50%", "size": "90%", "align": "center"},
     },
     "high-contrast": {
         "css": [
@@ -64,7 +64,7 @@ PROFILES = {
             "font-weight: 700",
             "text-shadow: 0 1px 2px #000000",
         ],
-        "cue_defaults": {"line": "85%", "position": "50%", "size": "92%", "align": "middle"},
+        "cue_defaults": {"line": "85%", "position": "50%", "size": "92%", "align": "center"},
     },
     "compact": {
         "css": [
@@ -76,7 +76,7 @@ PROFILES = {
             "font-weight: 400",
             "text-shadow: 0 1px 2px #000000",
         ],
-        "cue_defaults": {"line": "90%", "position": "50%", "size": "82%", "align": "middle"},
+        "cue_defaults": {"line": "90%", "position": "50%", "size": "82%", "align": "center"},
     },
 }
 
