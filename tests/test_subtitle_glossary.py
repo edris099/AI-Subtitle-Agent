@@ -145,5 +145,35 @@ class GlossaryAuditTests(unittest.TestCase):
         self.assertFalse(glossary._contains("彼はサスケが好き", "ナルト", False, True))
 
 
+
+    def test_vtt_cue_ids_starting_with_reserved_prefixes_are_parsed(self):
+        path = self.root / "reserved.vtt"
+        path.write_text(
+            "WEBVTT\\n\\nNOTEBOOK\\n00:00:00.000 --> 00:00:01.000\\nOne\\n\\n"
+            "STYLEGUIDE\\n00:00:01.000 --> 00:00:02.000\\nTwo\\n\\n"
+            "REGION_NAME\\n00:00:02.000 --> 00:00:03.000\\nThree",
+            encoding="utf-8",
+        )
+        cues = glossary.parse_subtitles(path)
+        self.assertEqual(len(cues), 3)
+        self.assertEqual([cue.text for cue in cues], ["One", "Two", "Three"])
+
+    def test_parser_rejects_symlink_and_excessive_cue_count(self):
+        link = self.root / "linked.srt"
+        try:
+            link.symlink_to(self.source)
+        except (OSError, NotImplementedError):
+            self.skipTest("Symbolic links unavailable")
+        with self.assertRaisesRegex(ValueError, "symbolic link"):
+            glossary.parse_subtitles(link)
+        old = glossary.MAX_CUES
+        glossary.MAX_CUES = 1
+        try:
+            with self.assertRaisesRegex(ValueError, "cue safety limit"):
+                glossary.parse_subtitles(self.source)
+        finally:
+            glossary.MAX_CUES = old
+
+
 if __name__ == "__main__":
     unittest.main()
