@@ -14,7 +14,7 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 ## Current test coverage
 
 - Timestamp parsing and formatting, including short WebVTT timestamps.
-- SRT/WebVTT parsing, malformed timing, BOM, multiline cues, cue identifiers/settings, WebVTT notes, and reserved-prefix cue IDs (`NOTEBOOK`, `STYLEGUIDE`, `REGION_NAME`).
+- SRT/WebVTT parsing, malformed timing, BOM, multiline cues, cue identifiers/settings, WebVTT notes, and reserved/prefix cue IDs (`NOTE`, `STYLE`, `REGION`, `NOTEBOOK`, `STYLEGUIDE`, `REGION_NAME`).
 - Structural audits for sequence anomalies, ordering, overlaps, empty cues, duplicate text, and optional CPL/CPS/line-count limits.
 - Warnings when converting WebVTT features that SRT cannot represent.
 - Shift CLI behavior and file safety (no in-place output and no silent overwrite).
