@@ -1,3 +1,16 @@
+## 2026-12-27 — Remediation of deep-audit findings
+
+- Fixed media-analysis duration-cap reporting: the analysis now records requested and processed duration, propagates its actual window to audio/scene/OCR stages, and returns `partial` whenever the duration cap truncates the source.
+- Made the runtime capability probe reject symbolic links before resolving paths; added disk-backed temporary stdout/stderr capture with a 1 MB combined output ceiling and explicit `output_limit_exceeded` status.
+- Removed absolute output-directory paths from media-analysis and transcription JSON reports. Local paths are redacted from subprocess diagnostics in both media scripts and the runtime probe.
+- Clarified in the pipeline report that only Faster-Whisper inference lacks an internal hard timeout; FFmpeg/FFprobe subprocesses retain explicit timeouts and are still bounded by the outer job runtime.
+- Reduced `media_pipeline.py` to 19,402 bytes and made the builder enforce 500 bytes of headroom for it plus 100 bytes for each other script.
+- Added exact Agensi ZIP filename validation for every path component, including prohibited punctuation, leading dashes, control/invisible characters and the 255-byte UTF-8 limit. Hardened manifest verification so malformed or split paths are rejected before archive lookup.
+- Added regression tests for duration truncation, symbolic links, output-size caps, error-path redaction, timeout semantics, filename edge cases and script-size reserves.
+- Final CI run [52163186665](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52163186665) passed **199 tests + 62 subtests** on Python 3.11/3.12/3.13. Exact package: 84,708 bytes, SHA-256 `a617c8eea7f8d7f70ae9451caff293067ec12b5891812c9e3dc8b64e35f46db4`; artifact `17997268266` is 83,600 bytes (SHA-256 `e1b67d66a68697d9be101511fa1c5a02d103f81e5300fa829dd9b8eb5705f`).
+- Independently unpacked the exact artifact and verified 6 Skills, 12 scripts, 20 ZIP entries, 19 matching manifest hashes, all CRCs, every script's compilation and `--help`, and all package path names. Real synthetic 35-second FFmpeg analysis with a 30-second cap correctly returned `partial`; symlink probe returned `symbolic_link_rejected`.
+- No model weights were downloaded, no packages were installed, no user media was uploaded, and no Agensi marketplace submission or publication was performed.
+
 ## 2026-12-27 — Deep audit and evidence refresh
 
 - Rechecked the current main-branch code-bearing commit and CI: run `52160896714`, package-input commit `b2c30e5544ceaa3c9d2b945b282869c77e577096`, with 192 tests plus 25 subtests passing on Python 3.11, 3.12 and 3.13.
