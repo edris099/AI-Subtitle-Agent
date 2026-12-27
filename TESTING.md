@@ -39,11 +39,11 @@ A repeatable local integration smoke test generated a 5-second synthetic MP4 wit
 
 ## Latest verified CI
 
-GitHub Actions run **[52129141455](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52129141455)** passed on code-bearing `main` commit `fd54291ba686a6c9535223241c5e2df4301f4c5c` across Python 3.11, 3.12 and 3.13. All three matrix jobs completed compilation, **192 tests plus 25 subtests**, and Agensi package validation successfully.
+GitHub Actions run **[52160896714](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52160896714)** passed on package-input commit `b2c30e5544ceaa3c9d2b945b282869c77e577096` across Python 3.11, 3.12 and 3.13. All three matrix jobs completed compilation, **192 tests plus 25 subtests**, and Agensi package validation successfully.
 
-The package contains 6 Skills, 12 standalone scripts and 20 ZIP entries. The built Skill ZIP is **83,888 bytes** (SHA-256 `d100da424b0a61bdb7e6035ebb993365dc585d66798025a5972f444255a12d1b`). Every script is below the builder's strict 20,000-byte rejection threshold; `media_pipeline.py` is **19,986 bytes** (only 14 bytes of headroom). ZIP CRC/path checks passed and all 19 packaged files matched `MANIFEST.sha256`.
+The package contains 6 Skills, 12 standalone scripts and 20 ZIP entries. The built Skill ZIP is **83,935 bytes** (SHA-256 `c38d8ae416aa548f635343edb5e2a3027d6b965ffced41b62ffac71875492b2f`). Every script is below the builder's strict 20,000-byte rejection threshold; `media_pipeline.py` is **19,986 bytes** (only 14 bytes of headroom). ZIP CRC/path checks passed and all 19 packaged files matched `MANIFEST.sha256`.
 
-The GitHub Actions artifact is `subtitlecraft-agensi-pack` (ID **17984017384**, 82,769 bytes; artifact SHA-256 `70779e76ae6d28f35261fd1b48f4fdab1164b5418a9bd3702eddde545303548d`; expires 2027-01-03 15:19:48 UTC). The artifact download is a wrapper ZIP containing the actual 83,888-byte Skill ZIP.
+The GitHub Actions artifact is `subtitlecraft-agensi-pack` (ID **17996482688**, 82,815 bytes; artifact SHA-256 `997533c850c60f8c35a2f63c4a2f2d6fa3aa83cef1abe567ec31211f0e11aac0`; expires 2027-01-03 19:37:44 UTC). The artifact download is a wrapper ZIP containing the actual 83,935-byte Skill ZIP.
 
 The exact artifact was independently downloaded, unpacked and checked: 20 ZIP entries, 19 manifest entries, valid CRCs, no SHA-256 mismatches, 6 Skills and 12 scripts. All packaged Python files compiled, and all 12 CLI entry points returned successfully for `--help`. A fresh synthetic local FFmpeg/FFprobe/Tesseract test detected H.264/AAC metadata and `HELLO WORLD` in all 3 sampled frames; the media source hash remained unchanged. A basic SRT audit, SRT-to-WebVTT conversion, WebVTT audit and collision audit also passed.
 
