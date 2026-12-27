@@ -148,8 +148,8 @@ def parse_srt(text: str) -> Document:
 
 
 def parse_vtt(text: str) -> Document:
-    rows = text.lstrip("\ufeff").strip().splitlines()
-    if not rows or not rows[0].strip().startswith("WEBVTT"):
+    rows = text.lstrip("\ufeff").rstrip().splitlines()
+    if not rows or not re.fullmatch(r"WEBVTT(?:[ \\t].*)?", rows[0]) or "-->" in rows[0]:
         raise ValueError("WebVTT file must begin with WEBVTT")
     separator = next((index for index, row in enumerate(rows[1:], 1) if not row.strip()), None)
     if separator is None:

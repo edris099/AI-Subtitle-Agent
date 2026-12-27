@@ -70,8 +70,8 @@ def parse_subtitles(path: Path) -> list[Cue]:
         raise ValueError(f"Unsupported subtitle format: {path.suffix}; use .srt or .vtt")
     text = _read(path).lstrip("\ufeff")
     if fmt == ".vtt":
-        lines = text.strip().splitlines()
-        if not lines or not lines[0].strip().startswith("WEBVTT"):
+        lines = text.rstrip().splitlines()
+        if not lines or not re.fullmatch(r"WEBVTT(?:[ \\t].*)?", lines[0]) or "-->" in lines[0]:
             raise ValueError("WebVTT file must begin with WEBVTT")
         separator = next((i for i, line in enumerate(lines[1:], 1) if not line.strip()), None)
         body = "" if separator is None else "\n".join(lines[separator + 1:])

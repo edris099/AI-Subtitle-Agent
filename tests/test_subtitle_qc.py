@@ -6,6 +6,10 @@ from pathlib import Path
 SCRIPT = Path(__file__).parents[1] / "scripts" / "subtitle_qc.py"
 sys.path.insert(0, str(SCRIPT.parent))
 import subtitle_qc as qc  # noqa: E402
+import subtitle_localize as loc  # noqa: E402
+import subtitle_glossary as glossary  # noqa: E402
+import subtitle_style as style  # noqa: E402
+import subtitle_collision as collision  # noqa: E402
 
 
 class TimestampTests(unittest.TestCase):
@@ -55,6 +59,24 @@ class ParserTests(unittest.TestCase):
         report = qc.audit(doc)
         self.assertEqual(report["summary"]["errors"], 1)
         self.assertEqual(report["issues"][0]["code"], "EMPTY_TEXT")
+
+
+    def test_invalid_webvtt_signature_is_rejected_by_all_parsers(self):
+        invalid = "WEBVTTgarbage\n\n00:00:00.000 --> 00:00:01.000\nText"
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "invalid-header.vtt"
+            path.write_text(invalid, encoding="utf-8")
+            parsers = (
+                ("quality", lambda: qc.parse_vtt(invalid)),
+                ("style", lambda: style.parse_vtt(invalid)),
+                ("collision", lambda: collision.parse_vtt(invalid)),
+                ("localization", lambda: loc.parse(path)),
+                ("glossary", lambda: glossary.parse_subtitles(path)),
+            )
+            for name, parse in parsers:
+                with self.subTest(parser=name):
+                    with self.assertRaisesRegex(ValueError, "WebVTT file must begin"):
+                        parse()
 
 
 class AuditTests(unittest.TestCase):
