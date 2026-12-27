@@ -114,5 +114,19 @@ class PackageBuilderTests(unittest.TestCase):
                 self.assertEqual(pack.verify_manifest(archive), 1)
 
 
+
+    def test_build_rejects_symlink_output(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            target, link = root / "target.zip", root / "link.zip"
+            try:
+                link.symlink_to(target)
+            except (OSError, NotImplementedError):
+                self.skipTest("Symbolic links unavailable")
+            with self.assertRaisesRegex(ValueError, "symbolic link"):
+                pack.build_archive(link)
+            self.assertFalse(target.exists())
+
+
 if __name__ == "__main__":
     unittest.main()
