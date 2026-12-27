@@ -58,6 +58,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Reconcile exact-text, high-overlap duplicates from adjacent chunks conservatively; preserve non-matching cues.
 - [x] Generate SRT and WebVTT files from actual timestamped model segments.
 - [x] Add a localization Skill plus stable cue-ID/fingerprint, protected-markup and timing-preservation workflow. Semantic translation quality remains unverified.
+- [x] Add a deterministic A26 command to compare two subtitle versions against the source by cue position, including literal text and timing differences; semantic quality review remains pending.
 - [x] Add approved-only glossary and character-reference integration plus configurable structural readability checks. Linguistic style profiles and semantic localization QA remain pending.
 - [ ] Add human-review flags for uncertain speech, names, songs, overlapping speakers, and low-confidence segments.
 - [ ] Provide repeatable project reports and safe batch processing.
