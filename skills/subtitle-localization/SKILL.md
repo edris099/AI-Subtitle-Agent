@@ -60,12 +60,12 @@ The scripts do not call a translation API. The selected agent model performs tra
 
    apply "SOURCE.srt" "translations.json" --out "SOURCE.translated.srt"
 
-   Then audit the approved series glossary and timing:
-   
-   `python scripts/subtitle_glossary.py "SOURCE.srt" "SOURCE.translated.srt" --glossary "series-glossary.approved.json" --target-language "TARGET" --report "glossary-audit.json"`
-
    For local tests, prefix with python scripts/subtitle_localize.py. Keep the output extension consistent with the source. The tool rejects missing, duplicate, extra, empty, or stale translations and checks protected tokens.
-8. Run Subtitle QA Inspector on the result using target-language limits agreed with the user. Then invoke the fetched `subtitle_glossary.py` temporary file for the glossary audit with the same series glossary file and target language; report every required-term mismatch:
+8. Run Subtitle QA Inspector on the result using target-language limits agreed with the user. If a glossary was supplied, invoke the fetched `subtitle_glossary.py` temporary file with these arguments (for local repository tests, prefix them with `python scripts/subtitle_glossary.py`):
+   
+   `"SOURCE.srt" "SOURCE.translated.srt" --glossary "series-glossary.approved.json" --target-language "TARGET" --report "glossary-audit.json"`
+   
+   For a legacy glossary, use that selected glossary file instead of the series-glossary file. Report every required-term mismatch.
 9. Report output paths, translated cue count, warnings, glossary mismatches, and model used if known. Structural checks do not prove semantic accuracy.
 
 ## Safety
