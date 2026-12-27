@@ -13,6 +13,7 @@ from pathlib import Path
 MAX_INPUT_BYTES = 20 * 1024 * 1024
 STAMP = r"(?:\d{2,}:)?\d{2}:\d{2}[,.]\d{1,3}"
 TIMING = re.compile(r"^\s*(" + STAMP + r")\s+-->\s+(" + STAMP + r")(?:\s+.*)?$")
+CJK = re.compile(r"[\u2e80-\u2eff\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 
 
 @dataclass(frozen=True)
@@ -196,9 +197,11 @@ def load_glossary(path: Path, target_language: str = "") -> list[dict]:
     return normalized
 
 def _contains(text: str, term: str, case_sensitive: bool, whole_word: bool) -> bool:
+    if whole_word and CJK.search(term):
+        return term in text if case_sensitive else term.casefold() in text.casefold()
     if whole_word:
         flags = 0 if case_sensitive else re.IGNORECASE
-        return re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", text, flags) is not None
+        return re.search(r"(?<!\\w)" + re.escape(term) + r"(?!\\w)", text, flags) is not None
     if case_sensitive:
         return term in text
     return term.casefold() in text.casefold()
