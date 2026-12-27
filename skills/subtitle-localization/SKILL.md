@@ -69,6 +69,14 @@ The scripts do not call a translation API. The selected agent model performs tra
    For a legacy glossary, use that selected glossary file instead of the series-glossary file. Report every required-term mismatch.
 10. Report output paths, translated cue count, warnings, glossary mismatches, character-name review flags, and model used if known. Structural checks do not prove semantic accuracy.
 
+## Compare translation versions (A26)
+
+When two candidate translations exist, fetch this Skill's `scripts/subtitle_localize.py` temporary script and compare both against the unchanged source:
+
+`compare "SOURCE.srt" "VERSION_A.srt" "VERSION_B.srt" --out "comparison.json" --label-a "natural" --label-b "literal" --time-tolerance 0.05`
+
+Use `.vtt` inputs when appropriate. The report lists cue-position text differences, missing/extra cue counts, timing deltas from source, labels and input hashes. Alignment is positional, so insertions/deletions can shift later comparisons. The script compares literal text only; it does not rank translation quality or infer semantic correctness. Review each difference against the source and nearby dialogue before explaining meaning, tone or register. Mark ambiguity instead of inventing certainty.
+
 ## Safety
 
 - Never overwrite the source, source glossary, or translated subtitle; create new versioned files.
