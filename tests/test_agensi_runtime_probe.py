@@ -52,6 +52,17 @@ class RuntimeProbeTests(unittest.TestCase):
         self.assertEqual(result["status"], "output_limit_exceeded")
         self.assertNotIn("output", result)
 
+    def test_run_command_redacts_absolute_paths_from_diagnostics(self):
+        with tempfile.TemporaryDirectory() as temp:
+            media = Path(temp) / "private-video.mp4"
+            def fake(args, **kwargs):
+                kwargs["stderr"].write(f"ffprobe failed on {media}".encode())
+                return subprocess.CompletedProcess(args=args, returncode=2, stdout=None, stderr=None)
+            with patch.object(probe.subprocess, "run", side_effect=fake):
+                result = probe.run_command(["ffprobe", str(media)], 5)
+        self.assertNotIn(str(media), result["first_line"])
+        self.assertIn(media.name, result["first_line"])
+
     def test_run_command_reports_timeout_without_raising(self):
         with patch.object(probe.subprocess, "run",
                           side_effect=subprocess.TimeoutExpired(["ffprobe"], 20)):
