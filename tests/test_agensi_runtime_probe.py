@@ -46,9 +46,9 @@ class RuntimeProbeTests(unittest.TestCase):
         def fake(args, **kwargs):
             kwargs["stdout"].write(b"0123456789")
             return subprocess.CompletedProcess(args=args, returncode=0, stdout=None, stderr=None)
-        with patch.object(probe, "COMMAND_OUTPUT_LIMIT_BYTES", 4), \\
-             patch.object(probe.subprocess, "run", side_effect=fake):
-            result = probe.run_command(["ffprobe"], 5, include_output=True)
+        with patch.object(probe, "COMMAND_OUTPUT_LIMIT_BYTES", 4):
+            with patch.object(probe.subprocess, "run", side_effect=fake):
+                result = probe.run_command(["ffprobe"], 5, include_output=True)
         self.assertEqual(result["status"], "output_limit_exceeded")
         self.assertNotIn("output", result)
 
