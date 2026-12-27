@@ -133,7 +133,8 @@ class PackageBuilderTests(unittest.TestCase):
         for name in ("-bad.txt", "folder/-bad.txt", "bad;name.txt",
                      'bad"name.txt', "bad'name.txt", "bad|name.txt",
                      "bad<name>.txt", "bad?name.txt", "bad*name.txt",
-                     "hidden\u200b.txt", "bad\nname.txt",
+                     "bad$name.txt", "bad$(name).txt", "bad${name}.txt",
+                     "hidden\u200b.txt", "decomposed-e\u0301.txt", "bad\nname.txt",
                      "x" * 256 + ".txt", "é" * 128 + ".txt"):
             with self.subTest(name=name):
                 self.assertFalse(pack._safe_archive_name(name))
@@ -158,7 +159,8 @@ class PackageBuilderTests(unittest.TestCase):
             r"..\evil.txt", r"C:\evil.txt", "/absolute.txt", "a//b.txt",
             "a/../b.txt", "a:stream.txt", "-leading-dash.txt", "bad;name.txt",
             'bad"name.txt', "bad'name.txt", "bad|name.txt", "bad<name>.txt",
-            "bad?name.txt", "bad*name.txt", "invisible\u200b.txt",
+            "bad?name.txt", "bad*name.txt", "bad$name.txt", "bad$(name).txt",
+            "bad${name}.txt", "invisible\u200b.txt", "decomposed-e\u0301.txt",
             "control\nname.txt", "a" + "x" * 255, "é" * 128 + ".txt",
         )
         for index, name in enumerate(unsafe):
