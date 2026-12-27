@@ -25,6 +25,7 @@ SCRIPT_PATHS = (
     "scripts/subtitle_style.py",
     "scripts/subtitle_glossary_store.py",
     "scripts/subtitle_character_store.py",
+    "scripts/subtitle_preferences.py",
 )
 REQUIRED_ROOT_FILES = ("README.md",)
 SKILL_ROOT = "skills"
