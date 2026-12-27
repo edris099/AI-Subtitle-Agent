@@ -21,7 +21,7 @@ MAX_CUES = 20000
 MAX_PAIR_CHECKS = 250000
 MAX_DETAILS = 1000
 MAX_REPORT_BYTES = 10 * 1024 * 1024
-METADATA_KEYS = {"engine", "model", "language", "device", "elapsed_seconds", "peak_memory_mb"}
+METADATA_KEYS = {"engine", "model", "language", "device", "elapsed_seconds", "peak_memory_mb", "cpu_seconds", "cpu_percent"}
 
 
 @dataclass(frozen=True)
@@ -117,6 +117,10 @@ def load_metadata(path: Path | None) -> dict | None:
         raise ValueError("elapsed_seconds exceeds one day")
     if "peak_memory_mb" in data and data["peak_memory_mb"] > 1_000_000:
         raise ValueError("peak_memory_mb exceeds the supported range")
+    if "cpu_seconds" in data and data["cpu_seconds"] > 86400:
+        raise ValueError("cpu_seconds exceeds one day")
+    if "cpu_percent" in data and data["cpu_percent"] > 1000:
+        raise ValueError("cpu_percent exceeds the supported range")
     return data
 
 
@@ -254,7 +258,7 @@ def compare_cues(a: list[Cue], b: list[Cue], tolerance: float,
         })
     performance = {}
     if meta_a and meta_b:
-        for key in ("elapsed_seconds", "peak_memory_mb"):
+        for key in ("elapsed_seconds", "peak_memory_mb", "cpu_seconds", "cpu_percent"):
             if key in meta_a and key in meta_b:
                 performance[key + "_b_minus_a"] = round(meta_b[key] - meta_a[key], 3)
     return {
@@ -267,7 +271,7 @@ def compare_cues(a: list[Cue], b: list[Cue], tolerance: float,
         "limitations": [
             "This tool compares existing subtitle outputs; it does not run, install, or verify ASR engines.",
             "Temporal overlap is a heuristic for alignment and can merge or split cues differently across engines.",
-            "Text agreement is literal after Unicode normalization and whitespace collapse, not semantic correctness.",
+            "Text agreement is literal after Unicode normalization and whitespace collapse, not semantic correctness or measured accuracy; no ground truth is used.",
             "A cue present in only one output is unmatched, not proof that the other engine omitted audible speech.",
             "Performance metadata is user-supplied and is not measured or independently verified by this tool.",
             "No engine is ranked and no automatic winner is selected.",
