@@ -125,8 +125,9 @@ def test_long_previous_cue_does_not_count_future_nonoverlapping_pairs(tmp_path):
     a = write(tmp_path/'a.srt', a_text)
     b = write(tmp_path/'b.srt', b_text)
     report = ec.compare_files(a, b)
-    assert report['summary']['candidate_pairs_checked'] <= 501
-    assert report['summary']['aligned_groups'] == 0
+    assert report['summary']['candidate_pairs_checked'] == 501
+    assert report['summary']['aligned_groups'] == 1
+    assert report['summary']['only_in_a'] == 501
 
 def test_detailed_report_is_bounded(tmp_path):
     a_text="".join(f"{i+1}\n00:{i//60:02d}:{i%60:02d},000 --> 00:{(i+1)//60:02d}:{(i+1)%60:02d},000\nA{i}\n\n" for i in range(1100))
