@@ -28,6 +28,12 @@ class PackageBuilderTests(unittest.TestCase):
         self.assertIn("scripts/subtitle_engine_compare.py", report["script_sizes"])
         self.assertEqual(len(report["script_sizes"]), 12)
         self.assertTrue(all(size < pack.MAX_SCRIPT_BYTES for size in report["script_sizes"].values()))
+        self.assertTrue(all(value >= pack.MIN_SCRIPT_HEADROOM_BYTES
+                            for value in report["script_headroom_bytes"].values()))
+        self.assertGreaterEqual(
+            report["script_headroom_bytes"]["scripts/media_pipeline.py"],
+            pack.MEDIA_PIPELINE_HEADROOM_BYTES,
+        )
 
     def test_frontmatter_rejects_missing_description(self):
         with self.assertRaisesRegex(ValueError, "description"):
@@ -119,6 +125,19 @@ class PackageBuilderTests(unittest.TestCase):
 
 
 
+    def test_safe_archive_name_accepts_portable_names_and_rejects_forbidden_names(self):
+        for name in ("README.md", "skills/anime-subtitle/SKILL.md",
+                     "references/Français 01.md", "folder_name/file-name.py"):
+            with self.subTest(name=name):
+                self.assertTrue(pack._safe_archive_name(name))
+        for name in ("-bad.txt", "folder/-bad.txt", "bad;name.txt",
+                     'bad"name.txt', "bad'name.txt", "bad|name.txt",
+                     "bad<name>.txt", "bad?name.txt", "bad*name.txt",
+                     "hidden\u200b.txt", "bad\nname.txt",
+                     "x" * 256 + ".txt", "é" * 128 + ".txt"):
+            with self.subTest(name=name):
+                self.assertFalse(pack._safe_archive_name(name))
+
     def test_build_rejects_symlink_output(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -135,8 +154,13 @@ class PackageBuilderTests(unittest.TestCase):
 
     def test_manifest_verifier_rejects_nonportable_paths_and_symlinks(self):
         import hashlib
-        unsafe = (r"..\evil.txt", r"C:\evil.txt", "/absolute.txt", "a//b.txt",
-                  "a/../b.txt", "a:stream.txt")
+        unsafe = (
+            r"..\evil.txt", r"C:\evil.txt", "/absolute.txt", "a//b.txt",
+            "a/../b.txt", "a:stream.txt", "-leading-dash.txt", "bad;name.txt",
+            'bad"name.txt', "bad'name.txt", "bad|name.txt", "bad<name>.txt",
+            "bad?name.txt", "bad*name.txt", "invisible\u200b.txt",
+            "control\nname.txt", "a" + "x" * 255, "é" * 128 + ".txt",
+        )
         for index, name in enumerate(unsafe):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
                 output = Path(temp) / "unsafe.zip"
