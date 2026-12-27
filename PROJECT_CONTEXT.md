@@ -44,7 +44,7 @@ The development branch now includes:
 - SRT/WebVTT parsing, conversion, timing operations, structural QA, translation-batch integrity, glossary checks, and safe output handling.
 - A local video-to-subtitle path: FFprobe inspection, FFmpeg mono/16 kHz audio chunking with overlap, Faster-Whisper CPU/int8 through an existing local CTranslate2 model with offline-only loading, timestamp reconciliation, and SRT/VTT plus JSON reporting.
 - Audio/visual preflight: signal-level volume/silence analysis, scene-change candidates, and optional bounded Tesseract OCR with installed-language checks.
-- A19 intelligent cue segmentation using genuine word timestamps when supplied by the engine, sentence/pause boundaries, line/CPL/duration controls, optional CPS, and explicit segment-timestamp fallback reporting.
+- A19 intelligent cue segmentation using genuine word timestamps when supplied by the engine, sentence/pause boundaries, line/CPL/duration controls, optional CPS, and explicit segment-timestamp fallback reporting; fallback cues may exceed word-level layout limits.
 - RTL/Unicode QA foundation: per-cue bidi base/content direction for RTL, LTR, mixed and neutral text, with RTL/LTR/numeric character counts and unchanged source text; actual rendering/shaping in subtitle players remains unverified.
 - A standalone SRT/WebVTT collision resolver that trims earlier cue ends only when minimum retained duration is preserved, reports unresolved overlaps, and requires explicit approval for forward shifts.
 - A standalone WebVTT style inspector/profile tool that preserves custom STYLE/REGION blocks, cue identifiers/settings and inline markup; built-in profiles are `standard`, `high-contrast`, and `compact`. SRT global styling is not embedded; inline markup is preserved.
