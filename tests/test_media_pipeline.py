@@ -224,6 +224,17 @@ def test_missing_or_invalid_word_probability_does_not_fake_a_score():
     assert stats=={"word_timed_segments":1,"segment_level_fallbacks":0}
 
 
+
+@pytest.mark.parametrize("probability", [True, False])
+def test_boolean_word_probability_is_not_accepted_as_numeric_confidence(probability):
+    chunk=mp.Chunk(1,0,10)
+    segment=SimpleNamespace(words=[
+        SimpleNamespace(start=0,end=.2,word="Hello",probability=probability)])
+    cues,stats=mp.cues_from_word_timestamps([segment],chunk,10)
+    assert len(cues)==1 and cues[0].text=="Hello"
+    assert cues[0].probabilities==()
+    assert stats=={"word_timed_segments":1,"segment_level_fallbacks":0}
+
 def test_pipeline_report_contains_per_cue_uncalibrated_word_probabilities(tmp_path,monkeypatch):
     source,out,model=setup_files(tmp_path)
     monkeypatch.setattr(mp,"executable",lambda value,name:name)
