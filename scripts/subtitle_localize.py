@@ -301,6 +301,47 @@ def apply(source: Path, translations_path: Path, output: Path, force: bool) -> d
             "timings_preserved_from_source": True}
 
 
+
+def compare_versions(source_path: Path, version_a_path: Path, version_b_path: Path,
+                     label_a: str = "A", label_b: str = "B", time_tolerance: float = 0.0) -> dict:
+    if not all(isinstance(x, str) and x.strip() for x in (label_a, label_b)):
+        raise ValueError("Labels must be non-empty text")
+    if isinstance(time_tolerance, bool) or not isinstance(time_tolerance, (int, float)) or not math.isfinite(time_tolerance) or time_tolerance < 0:
+        raise ValueError("Time tolerance must be finite and non-negative")
+    paths = [p.expanduser().resolve() for p in (source_path, version_a_path, version_b_path)]
+    if len(set(paths)) != 3:
+        raise ValueError("Source and translation versions must be different files")
+    source, hs = parse(source_path)
+    a, ha = parse(version_a_path)
+    b, hb = parse(version_b_path)
+    total = max(len(source.cues), len(a.cues), len(b.cues))
+    counts = {"source": len(source.cues), "a": len(a.cues), "b": len(b.cues),
+              "changed": 0, "identical": 0, "missing_a": max(0,len(source.cues)-len(a.cues)),
+              "extra_a": max(0,len(a.cues)-len(source.cues)), "missing_b": max(0,len(source.cues)-len(b.cues)),
+              "extra_b": max(0,len(b.cues)-len(source.cues)), "retimed_a": 0, "retimed_b": 0, "details_omitted": 0}
+    details = []
+    preview = lambda c: c.text[:200] + ("…" if len(c.text)>200 else "") if c else None
+    for i in range(total):
+        s = source.cues[i] if i<len(source.cues) else None
+        x = a.cues[i] if i<len(a.cues) else None
+        y = b.cues[i] if i<len(b.cues) else None
+        changed = x is not None and y is not None and x.text != y.text
+        if x is not None and y is not None: counts["changed" if changed else "identical"] += 1
+        dx = [round(x.start-s.start,3),round(x.end-s.end,3)] if s and x else None
+        dy = [round(y.start-s.start,3),round(y.end-s.end,3)] if s and y else None
+        rx = dx is not None and any(abs(v)>time_tolerance for v in dx)
+        ry = dy is not None and any(abs(v)>time_tolerance for v in dy)
+        counts["retimed_a"] += int(rx); counts["retimed_b"] += int(ry)
+        if not (changed or rx or ry or s is None or x is None or y is None): continue
+        if len(details)>=1000: counts["details_omitted"] += 1
+        else: details.append({"cue":i+1,"source":preview(s),"a":preview(x),"b":preview(y),"changed":changed,"delta_a":dx,"delta_b":dy})
+    return {"schema":"subtitlecraft.translation-comparison.v1","alignment":"cue_position",
+            "labels":{"a":label_a.strip(),"b":label_b.strip()},"time_tolerance_seconds":float(time_tolerance),
+            "source":{"file":source_path.name,"sha256":hs},"version_a":{"file":version_a_path.name,"format":a.fmt,"sha256":ha},
+            "version_b":{"file":version_b_path.name,"format":b.fmt,"sha256":hb},"summary":counts,"differences":details,
+            "limitations":["Position alignment can drift after insertions/deletions; text comparison is literal, not semantic.",
+                           "Timing is compared with source; details cap at 1,000 and previews at 200 characters."]}
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Create subtitle translation batches and safely apply translations.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -315,9 +356,24 @@ def main(argv: list[str] | None = None) -> int:
     imp.add_argument("translations", type=Path)
     imp.add_argument("--out", type=Path, required=True)
     imp.add_argument("--force", action="store_true")
+    cmp = sub.add_parser("compare", help="Compare translations")
+    for name in ("source", "version_a", "version_b"): cmp.add_argument(name, type=Path)
+    cmp.add_argument("--out", type=Path, required=True)
+    cmp.add_argument("--label-a", default="A")
+    cmp.add_argument("--label-b", default="B")
+    cmp.add_argument("--time-tolerance", type=float, default=0.0)
     args = parser.parse_args(argv)
     try:
-        if args.command == "prepare":
+        if args.command == "compare":
+            report = compare_versions(args.source, args.version_a, args.version_b,
+                                      args.label_a, args.label_b, args.time_tolerance)
+            if args.out.expanduser().resolve() in {p.expanduser().resolve() for p in (args.source,args.version_a,args.version_b)}:
+                raise ValueError("Report output must differ from inputs")
+            rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+            if len(rendered.encode("utf-8")) > MAX_INPUT_BYTES: raise ValueError("Report exceeds the 20 MB limit")
+            path = safe_write(args.source, args.out, rendered, False)
+            print(json.dumps({"status":"written","output":str(path),"summary":report["summary"]},ensure_ascii=False,indent=2))
+        elif args.command == "prepare":
             data = prepare(args.source, args.out, args.batch_size, args.context, args.target_language.strip())
             rendered = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
             path = safe_write(args.source, args.out, rendered, False)
