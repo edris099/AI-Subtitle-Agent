@@ -1,3 +1,9 @@
+## 2026-12-27 — Multi-engine ASR output comparison (A31, partial local)
+
+- Added `subtitle_engine_compare.py` to compare two existing SRT/WebVTT outputs without executing, installing, downloading, or transferring media to an engine.
+- Uses bounded temporal-overlap components to report literal text agreement/disagreement, unmatched cues, split/merged segmentation, timing deltas, transcript SHA-256 and optional user-supplied engine/run metadata including elapsed time, memory and CPU fields.
+- Added 13 tests covering SRT/VTT, overlap matching, split/merge, unmatched semantics, interval selection, metadata, tolerance, output safety, malformed input, pair-check bounds and report-detail bounds.
+- The comparison is heuristic. It does not measure WER/CER or semantic correctness, prove omitted dialogue, independently verify user-supplied metrics, or select a winner. Two permitted engines must still be run separately on a user-approved difficult segment in the actual target environment.
 ## 2026-12-27 — User preference profiles (A30, local foundation)
 
 - Added an explicit user-managed JSON preference profile with typed subtitle/localization preferences, schema version and monotonically increasing revision.
