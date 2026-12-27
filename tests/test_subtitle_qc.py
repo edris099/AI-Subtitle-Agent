@@ -137,10 +137,10 @@ class FileSafetyTests(unittest.TestCase):
     def test_vtt_cue_ids_with_reserved_prefixes_are_not_metadata(self):
         source = ("WEBVTT\n\nNOTEBOOK\n00:00:00.000 --> 00:00:01.000\nOne\n\n"
                   "STYLEGUIDE\n00:00:01.000 --> 00:00:02.000\nTwo\n\n"
-                  "REGION_NAME\n00:00:02.000 --> 00:00:03.000\nThree")
+                  "REGION_NAME\n00:00:02.000 --> 00:00:03.000\nThree\n\nNOTE\n00:00:03.000 --> 00:00:04.000\nFour\n\nSTYLE\n00:00:04.000 --> 00:00:05.000\nFive\n\nREGION\n00:00:05.000 --> 00:00:06.000\nSix")
         doc = qc.parse_vtt(source)
         self.assertEqual([cue.identifier for cue in doc.cues],
-                         ["NOTEBOOK", "STYLEGUIDE", "REGION_NAME"])
+                         ["NOTEBOOK", "STYLEGUIDE", "REGION_NAME", "NOTE", "STYLE", "REGION"])
         rendered, _ = qc.serialize(doc, "vtt")
         self.assertIn("NOTEBOOK\n00:00:00.000", rendered)
 
