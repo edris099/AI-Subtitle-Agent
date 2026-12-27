@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Union
 
 MAX_INPUT_BYTES = 20 * 1024 * 1024
+MAX_CUES = 100_000
 STAMP = r"(?:\d{2,}:)?\d{2}:\d{2}[,.]\d{1,3}"
 TIMING = re.compile(r"^\s*(" + STAMP + r")\s+-->\s+(" + STAMP + r")(?:\s+(.*))?$")
 TAG = re.compile(r"<[^>]*>")
@@ -68,6 +69,8 @@ def _blocks(text: str) -> list[str]:
 
 
 def _read_text(path: Path) -> str:
+    if path.is_symlink():
+        raise ValueError("Input must not be a symbolic link")
     if not path.is_file():
         raise ValueError(f"Input is not a regular file: {path}")
     size = path.stat().st_size
@@ -109,6 +112,8 @@ def parse_srt(text: str) -> Document:
             warnings.append(f"Block {block_no}: extra text before timing line")
         cue_text = "\n".join(lines[pos + 1:]).strip()
         cues.append(Cue(start, end, cue_text, identifier, settings))
+        if len(cues) > MAX_CUES:
+            raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     if not cues:
         raise ValueError("No subtitle cues found")
     return Document("srt", cues, [], list(cues), warnings)
@@ -131,12 +136,14 @@ def parse_vtt(text: str) -> Document:
     for block_no, block in enumerate(_blocks(body), 1):
         block_lines = block.splitlines()
         first = block_lines[0].strip()
-        if first.startswith(("NOTE", "STYLE", "REGION")):
+        matches = [i for i, line in enumerate(block_lines) if TIMING.match(line)]
+        metadata = (first == "STYLE" or first == "REGION" or first == "NOTE"
+                    or first.startswith(("NOTE ", "NOTE\t", "REGION ", "REGION\t")))
+        if not matches and metadata:
             blocks.append(block)
-            if first.startswith("STYLE") or first.startswith("REGION"):
+            if first == "STYLE" or first == "REGION" or first.startswith(("REGION ", "REGION\t")):
                 warnings.append(f"WebVTT {first.split()[0]} block preserved; conversion to SRT cannot retain it")
             continue
-        matches = [i for i, line in enumerate(block_lines) if TIMING.match(line)]
         if len(matches) != 1 or matches[0] not in (0, 1):
             raise ValueError(f"WebVTT block {block_no}: malformed cue")
         pos = matches[0]
@@ -146,6 +153,8 @@ def parse_vtt(text: str) -> Document:
         cue = Cue(start, end, cue_text, identifier, settings)
         cues.append(cue)
         blocks.append(cue)
+        if len(cues) > MAX_CUES:
+            raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     if not cues:
         raise ValueError("No WebVTT cues found")
     return Document("vtt", cues, header, blocks, warnings)
@@ -298,6 +307,8 @@ def audit(doc: Document, max_cpl: int | None = None, max_lines: int | None = Non
 
 
 def write_output(source: Path, destination: Path, content: str, force: bool = False) -> Path:
+    if destination.is_symlink():
+        raise ValueError("Output must not be a symbolic link")
     source_resolved = source.resolve()
     destination_resolved = destination.expanduser().resolve()
     if source_resolved == destination_resolved:
