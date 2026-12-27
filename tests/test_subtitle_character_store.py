@@ -193,5 +193,28 @@ class CharacterStoreTests(unittest.TestCase):
         self.assertEqual(store.resolve_name(approved, "ja", "Ｎａｒｕｔｏ")["status"], "resolved")
 
 
+
+    def test_missing_legacy_status_is_consistently_treated_as_candidate(self):
+        record = self.record()
+        record.pop("status")
+        legacy = self.root / "legacy.json"
+        store.write_new(legacy, {**self.base, "characters": [record]})
+        resolved = store.resolve_name(legacy, "ja", "Naruto")
+        self.assertEqual(resolved["status"], "review_required")
+        updated = self.root / "legacy-updated.json"
+        store.update_character(legacy, updated, "character-naruto",
+                               json.dumps({**record, "description": "Updated without status."}, ensure_ascii=False))
+        self.assertEqual(store.read_database(updated)["characters"][0]["status"], "candidate")
+
+    def test_writer_refuses_serialized_database_over_reader_limit(self):
+        previous = store.MAX_BYTES
+        store.MAX_BYTES = 1
+        try:
+            with self.assertRaisesRegex(ValueError, "2 MB safety limit"):
+                store.write_new(self.root / "oversized.json", self.base)
+        finally:
+            store.MAX_BYTES = previous
+
+
 if __name__ == "__main__":
     unittest.main()
