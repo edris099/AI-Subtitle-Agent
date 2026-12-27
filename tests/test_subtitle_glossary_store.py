@@ -115,5 +115,16 @@ class SeriesGlossaryStoreTests(unittest.TestCase):
             store.write_new(output_link, self.base)
 
 
+
+    def test_writer_refuses_serialized_glossary_over_reader_limit(self):
+        previous = store.MAX_BYTES
+        store.MAX_BYTES = 1
+        try:
+            with self.assertRaisesRegex(ValueError, "2 MB safety limit"):
+                store.write_new(self.root / "oversized.json", self.base)
+        finally:
+            store.MAX_BYTES = previous
+
+
 if __name__ == "__main__":
     unittest.main()
