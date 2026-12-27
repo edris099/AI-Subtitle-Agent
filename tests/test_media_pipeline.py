@@ -1,4 +1,5 @@
 import json
+from decimal import Decimal
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
@@ -31,8 +32,8 @@ def test_probe_rejects_missing_audio(monkeypatch,tmp_path):
 def test_local_paths_reject_symlinks(tmp_path):
     file=tmp_path/"f"; file.write_text("x")
     link=tmp_path/"link"; link.symlink_to(file)
-    with pytest.raises(mp.PipelineError,match="symbolic link"): mp.local_file(str(link),"input")
-    with pytest.raises(mp.PipelineError,match="symbolic link"): mp.local_dir(str(link),"output")
+    with pytest.raises(mp.PipelineError,match="symbolic link"): mp.local_path(str(link),"input")
+    with pytest.raises(mp.PipelineError,match="symbolic link"): mp.local_path(str(link),"output",True)
 
 
 def test_subprocess_is_shell_free_bounded_and_timeout_limited(monkeypatch):
@@ -203,7 +204,7 @@ def test_pipeline_all_chunks_failed_never_fabricates_subtitle(tmp_path,monkeypat
 def test_word_probabilities_are_preserved_and_aggregated_per_cue():
     chunk=mp.Chunk(1,0,10)
     segment=SimpleNamespace(words=[
-        SimpleNamespace(start=0,end=.2,word="Hello ",probability=.9),
+        SimpleNamespace(start=0,end=.2,word="Hello ",probability=Decimal("0.9")),
         SimpleNamespace(start=.2,end=.5,word="there.",probability=.7)])
     cues,stats=mp.cues_from_word_timestamps([segment],chunk,10)
     assert cues[0].probabilities==(.9,.7)
