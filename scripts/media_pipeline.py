@@ -58,6 +58,10 @@ def command(args:Sequence[str],timeout:float,limit:int=2_000_000):
             if result.returncode:
                 err.seek(0)
                 detail=re.sub(r"\s+"," ",err.read(12000).decode("utf-8","replace")).strip()[:3000]
+                for argument in args:
+                    candidate=Path(argument)
+                    if candidate.is_absolute():
+                        detail=detail.replace(argument,candidate.name or "<local-path>")
                 raise PipelineError(f"{Path(args[0]).name} failed ({result.returncode}): {detail}")
     except subprocess.TimeoutExpired as exc:raise PipelineError(f"{Path(args[0]).name} timed out.")from exc
     except OSError as exc:raise PipelineError(f"Could not start {Path(args[0]).name}.")from exc
