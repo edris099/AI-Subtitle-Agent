@@ -5,6 +5,8 @@
 - Connected both primary/localization Skills to optional user-selected profiles only; direct request instructions win and no automatic profile search, saving, or application occurs.
 - Added the preferences script to the Agensi package and regression tests for lifecycle, validation, revision history, project isolation, symlinks, and package inclusion.
 - Profile settings are only applied where the selected localization/QA/style tool supports them. Real Agensi execution and end-user workflow compatibility remain unverified.
+- CI PR run `52103519419` passed 158 tests plus 14 subtests on Python 3.11/3.12/3.13; package validation passed with 6 Skills, 11 scripts and 19 ZIP entries (76,492-byte built archive; artifact `17973638325`, uploaded SHA-256 `2fc8f072258c32553de35fc5038b78a3a941baee4cee8199cefadd81b038aee1`).
+
 
 ## 2026-12-27 — Translation version comparison (A26)
 
