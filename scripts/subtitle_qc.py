@@ -138,7 +138,7 @@ def parse_vtt(text: str) -> Document:
         first = block_lines[0].strip()
         matches = [i for i, line in enumerate(block_lines) if TIMING.match(line)]
         metadata = (first in ("STYLE", "REGION", "NOTE") or first.startswith(("NOTE ", "NOTE\t", "REGION ", "REGION\t")))
-        if metadata:
+        if not matches and metadata:
             blocks.append(block)
             if first == "STYLE" or first == "REGION" or first.startswith(("REGION ", "REGION\t")):
                 warnings.append(f"WebVTT {first.split()[0]} block preserved; conversion to SRT cannot retain it")
