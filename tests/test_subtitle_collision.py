@@ -171,9 +171,9 @@ class CollisionRepairTests(unittest.TestCase):
 
 
     def test_reserved_prefix_identifiers_are_preserved_as_cues(self):
-        source = ("WEBVTT\\n\\nNOTEBOOK\\n00:00:00.000 --> 00:00:01.000\\nOne\\n\\n"
-                  "STYLEGUIDE\\n00:00:01.000 --> 00:00:02.000\\nTwo\\n\\n"
-                  "REGION_NAME\\n00:00:02.000 --> 00:00:03.000\\nThree")
+        source = ("WEBVTT\n\nNOTEBOOK\n00:00:00.000 --> 00:00:01.000\nOne\n\n"
+                  "STYLEGUIDE\n00:00:01.000 --> 00:00:02.000\nTwo\n\n"
+                  "REGION_NAME\n00:00:02.000 --> 00:00:03.000\nThree")
         doc = collision.parse_vtt(source)
         self.assertEqual([cue.identifier for cue in doc.cues],
                          ["NOTEBOOK", "STYLEGUIDE", "REGION_NAME"])
