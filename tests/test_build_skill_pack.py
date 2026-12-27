@@ -53,6 +53,9 @@ class PackageBuilderTests(unittest.TestCase):
                 self.assertIn("scripts/subtitle_style.py", names)
                 self.assertIn("scripts/subtitle_glossary_store.py", names)
                 self.assertIn("scripts/subtitle_character_store.py", names)
+                manifest = archive.read("MANIFEST.sha256").decode("utf-8")
+                self.assertIn("scripts/media_pipeline.py", manifest)
+                self.assertEqual(pack.verify_manifest(archive), len(names) - 1)
                 self.assertIn("skills/agensi-runtime-probe/SKILL.md", names)
                 self.assertIn("skills/anime-subtitle/SKILL.md", names)
                 self.assertIn("skills/subtitle-localization/SKILL.md", names)
@@ -67,6 +70,48 @@ class PackageBuilderTests(unittest.TestCase):
             self.assertGreater(report["archive_bytes"], 0)
             with zipfile.ZipFile(output) as archive:
                 self.assertIsNone(archive.testzip())
+
+
+
+    def test_selected_files_reject_symlinked_source_components(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "README.md").write_text("readme", encoding="utf-8")
+            (root / "skills" / "demo").mkdir(parents=True)
+            (root / "skills" / "demo" / "SKILL.md").write_text("---\\nname: demo\\ndescription: test\\n---\\n", encoding="utf-8")
+            (root / "scripts").mkdir()
+            for relative in pack.SCRIPT_PATHS:
+                target = root / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if relative == "scripts/subtitle_localize.py":
+                    continue
+                target.write_text("# test\\n", encoding="utf-8")
+            linked = root / "scripts" / "subtitle_localize.py"
+            linked.symlink_to(root / "scripts" / "subtitle_qc.py")
+            with self.assertRaisesRegex(ValueError, "symbolic links"):
+                pack.selected_files(root)
+
+    def test_manifest_verifier_detects_tampered_zip_entry(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "tampered.zip"
+            with zipfile.ZipFile(output, "w") as archive:
+                archive.writestr("payload.txt", "tampered")
+                archive.writestr("MANIFEST.sha256", "0" * 64 + "  payload.txt\\n")
+            with zipfile.ZipFile(output) as archive:
+                with self.assertRaisesRegex(ValueError, "SHA-256 verification failed"):
+                    pack.verify_manifest(archive)
+
+    def test_manifest_verifier_accepts_matching_hashes(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "valid.zip"
+            payload = b"valid content"
+            digest = hashlib.sha256(payload).hexdigest()
+            with zipfile.ZipFile(output, "w") as archive:
+                archive.writestr("payload.txt", payload)
+                archive.writestr("MANIFEST.sha256", f"{digest}  payload.txt\\n")
+            with zipfile.ZipFile(output) as archive:
+                self.assertEqual(pack.verify_manifest(archive), 1)
 
 
 if __name__ == "__main__":
