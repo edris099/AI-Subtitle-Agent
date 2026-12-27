@@ -78,14 +78,14 @@ class PackageBuilderTests(unittest.TestCase):
             root = Path(temp)
             (root / "README.md").write_text("readme", encoding="utf-8")
             (root / "skills" / "demo").mkdir(parents=True)
-            (root / "skills" / "demo" / "SKILL.md").write_text("---\\nname: demo\\ndescription: test\\n---\\n", encoding="utf-8")
+            (root / "skills" / "demo" / "SKILL.md").write_text("---\nname: demo\ndescription: test\n---\n", encoding="utf-8")
             (root / "scripts").mkdir()
             for relative in pack.SCRIPT_PATHS:
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 if relative == "scripts/subtitle_localize.py":
                     continue
-                target.write_text("# test\\n", encoding="utf-8")
+                target.write_text("# test\n", encoding="utf-8")
             linked = root / "scripts" / "subtitle_localize.py"
             linked.symlink_to(root / "scripts" / "subtitle_qc.py")
             with self.assertRaisesRegex(ValueError, "symbolic links"):
@@ -96,7 +96,7 @@ class PackageBuilderTests(unittest.TestCase):
             output = Path(temp) / "tampered.zip"
             with zipfile.ZipFile(output, "w") as archive:
                 archive.writestr("payload.txt", "tampered")
-                archive.writestr("MANIFEST.sha256", "0" * 64 + "  payload.txt\\n")
+                archive.writestr("MANIFEST.sha256", "0" * 64 + "  payload.txt\n")
             with zipfile.ZipFile(output) as archive:
                 with self.assertRaisesRegex(ValueError, "SHA-256 verification failed"):
                     pack.verify_manifest(archive)
@@ -109,7 +109,7 @@ class PackageBuilderTests(unittest.TestCase):
             digest = hashlib.sha256(payload).hexdigest()
             with zipfile.ZipFile(output, "w") as archive:
                 archive.writestr("payload.txt", payload)
-                archive.writestr("MANIFEST.sha256", f"{digest}  payload.txt\\n")
+                archive.writestr("MANIFEST.sha256", f"{digest}  payload.txt\n")
             with zipfile.ZipFile(output) as archive:
                 self.assertEqual(pack.verify_manifest(archive), 1)
 
