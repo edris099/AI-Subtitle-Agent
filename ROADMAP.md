@@ -84,7 +84,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 
 ## Phase 7 — Quality, security, and release readiness
 - [x] Deterministic ZIP builder validates required files/frontmatter, rejects symlinked sources/outputs, enforces script sizes, verifies each ZIP entry against the SHA-256 manifest, checks ZIP integrity and the platform file-size limit.
-- [x] The current 143-test suite and package builder passed on Python 3.11, 3.12, and 3.13 in CI run 52098431767; re-run after subsequent changes.
+- [x] The current 143-test suite and package builder passed on Python 3.11, 3.12, and 3.13 in CI run 52098572657; re-run after subsequent changes.
 - [ ] Run integration, round-trip, cross-platform, adversarial, malformed-media, and large-file tests.
 - [ ] Review subprocess argument construction, path handling, external URLs, environment-variable use, credential handling, and file-write behavior.
 - [ ] Verify every product claim against implemented and tested behavior.
