@@ -1,0 +1,136 @@
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+TOOLS = Path(__file__).parents[1] / "tools"
+sys.path.insert(0, str(TOOLS))
+import build_skill_pack as pack  # noqa: E402
+
+
+class PackageBuilderTests(unittest.TestCase):
+    def test_all_skill_frontmatter_has_required_fields(self):
+        report = pack.validate_sources()
+        self.assertEqual(report["skill_count"], 6)
+        self.assertIn("skills/anime-subtitle/SKILL.md", report["files"])
+        primary = (pack.ROOT / "skills/anime-subtitle/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("Current implementation boundary", primary)
+        self.assertIn("implemented locally, not Agensi-verified", primary)
+        self.assertIn("Do not upload media", primary)
+        self.assertIn("scripts/media_pipeline.py", report["script_sizes"])
+        self.assertIn("scripts/media_analysis.py", report["script_sizes"])
+        self.assertIn("scripts/subtitle_collision.py", report["script_sizes"])
+        self.assertIn("scripts/subtitle_style.py", report["script_sizes"])
+        self.assertIn("scripts/subtitle_glossary_store.py", report["script_sizes"])
+        self.assertIn("scripts/subtitle_character_store.py", report["script_sizes"])
+        self.assertIn("scripts/subtitle_preferences.py", report["script_sizes"])
+        self.assertIn("scripts/subtitle_engine_compare.py", report["script_sizes"])
+        self.assertEqual(len(report["script_sizes"]), 12)
+        self.assertTrue(all(size < pack.MAX_SCRIPT_BYTES for size in report["script_sizes"].values()))
+
+    def test_frontmatter_rejects_missing_description(self):
+        with self.assertRaisesRegex(ValueError, "description"):
+            pack.parse_frontmatter("---\nname: Example\n---\nBody", "SKILL.md")
+
+    def test_frontmatter_rejects_missing_delimiter(self):
+        with self.assertRaisesRegex(ValueError, "closing"):
+            pack.parse_frontmatter("---\nname: Example\ndescription: Desc\nBody", "SKILL.md")
+
+    def test_archive_has_only_selected_files_and_manifest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "skill.zip"
+            report = pack.build_archive(output)
+            self.assertEqual(report["skill_count"], 6)
+            self.assertEqual(report["zip_integrity"], "passed")
+            with zipfile.ZipFile(output) as archive:
+                self.assertIsNone(archive.testzip())
+                names = set(archive.namelist())
+                self.assertIn("MANIFEST.sha256", names)
+                self.assertIn("scripts/subtitle_qc.py", names)
+                self.assertIn("scripts/agensi_runtime_probe.py", names)
+                self.assertIn("scripts/media_pipeline.py", names)
+                self.assertIn("scripts/media_analysis.py", names)
+                self.assertIn("scripts/subtitle_collision.py", names)
+                self.assertIn("scripts/subtitle_style.py", names)
+                self.assertIn("scripts/subtitle_glossary_store.py", names)
+                self.assertIn("scripts/subtitle_character_store.py", names)
+                self.assertIn("scripts/subtitle_preferences.py", names)
+                self.assertIn("scripts/subtitle_engine_compare.py", names)
+                manifest = archive.read("MANIFEST.sha256").decode("utf-8")
+                self.assertIn("scripts/media_pipeline.py", manifest)
+                self.assertEqual(pack.verify_manifest(archive), len(names) - 1)
+                self.assertIn("skills/agensi-runtime-probe/SKILL.md", names)
+                self.assertIn("skills/anime-subtitle/SKILL.md", names)
+                self.assertIn("skills/subtitle-localization/SKILL.md", names)
+                self.assertNotIn("tests/test_subtitle_qc.py", names)
+                self.assertNotIn("SECURITY.md", names)
+
+    def test_build_replaces_existing_archive_atomically(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "skill.zip"
+            output.write_bytes(b"old data")
+            report = pack.build_archive(output)
+            self.assertGreater(report["archive_bytes"], 0)
+            with zipfile.ZipFile(output) as archive:
+                self.assertIsNone(archive.testzip())
+
+
+
+    def test_selected_files_reject_symlinked_source_components(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "README.md").write_text("readme", encoding="utf-8")
+            (root / "skills" / "demo").mkdir(parents=True)
+            (root / "skills" / "demo" / "SKILL.md").write_text("---\nname: demo\ndescription: test\n---\n", encoding="utf-8")
+            (root / "scripts").mkdir()
+            for relative in pack.SCRIPT_PATHS:
+                target = root / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if relative == "scripts/subtitle_localize.py":
+                    continue
+                target.write_text("# test\n", encoding="utf-8")
+            linked = root / "scripts" / "subtitle_localize.py"
+            linked.symlink_to(root / "scripts" / "subtitle_qc.py")
+            with self.assertRaisesRegex(ValueError, "symbolic links"):
+                pack.selected_files(root)
+
+    def test_manifest_verifier_detects_tampered_zip_entry(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "tampered.zip"
+            with zipfile.ZipFile(output, "w") as archive:
+                archive.writestr("payload.txt", "tampered")
+                archive.writestr("MANIFEST.sha256", "0" * 64 + "  payload.txt\n")
+            with zipfile.ZipFile(output) as archive:
+                with self.assertRaisesRegex(ValueError, "SHA-256 verification failed"):
+                    pack.verify_manifest(archive)
+
+    def test_manifest_verifier_accepts_matching_hashes(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "valid.zip"
+            payload = b"valid content"
+            digest = hashlib.sha256(payload).hexdigest()
+            with zipfile.ZipFile(output, "w") as archive:
+                archive.writestr("payload.txt", payload)
+                archive.writestr("MANIFEST.sha256", f"{digest}  payload.txt\n")
+            with zipfile.ZipFile(output) as archive:
+                self.assertEqual(pack.verify_manifest(archive), 1)
+
+
+
+    def test_build_rejects_symlink_output(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            target, link = root / "target.zip", root / "link.zip"
+            try:
+                link.symlink_to(target)
+            except (OSError, NotImplementedError):
+                self.skipTest("Symbolic links unavailable")
+            with self.assertRaisesRegex(ValueError, "symbolic link"):
+                pack.build_archive(link)
+            self.assertFalse(target.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

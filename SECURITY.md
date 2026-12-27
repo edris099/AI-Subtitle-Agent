@@ -1,0 +1,42 @@
+# Security and Privacy Requirements
+
+## Security objectives
+
+Treat every subtitle, video, audio file, glossary, and project manifest as user data. The skill must not access more data than the task requires.
+
+## Required behavior
+
+- No telemetry, analytics, hidden uploads, or background network calls.
+- No paid APIs or embedded service credentials.
+- No hard-coded secrets, access tokens, or private endpoints.
+- No broad environment-variable harvesting.
+- No remote shell scripts, privilege escalation, disk operations, or obfuscated code.
+- No use of shell=True for subprocess execution.
+- Read only the paths explicitly selected by the user or agent for the task.
+- Write to a new output path by default; never overwrite source files without explicit approval.
+- Never delete source, temporary, or output files automatically unless the operation and target are explicit and approved.
+- Validate file extensions, actual file content, encoding, file size, cue count, and timestamps before processing.
+- Handle malformed inputs with clear errors, not silent data loss.
+- Do not log subtitle text, full filesystem paths, credentials, or personal media metadata unless needed and consented to.
+- Explain any external command, package install, model download, or external host before use.
+
+## Optional transcription boundary
+
+The optional transcription script may call a locally installed FFmpeg executable and a locally installed Faster-Whisper package. Calls must use argument arrays, validated paths, finite timeouts where practical, and no shell interpreter. It must never upload the recording.
+
+Downloading model weights is an external network operation even if the model is free. Do not initiate it automatically. Explain the source, approximate download size when known, destination/cache behavior, and ask before downloading.
+
+## Agent-model privacy
+
+The localization skill asks the buyer's AI agent to translate subtitle text. The deterministic scripts do not send the text to a translation endpoint, but the selected agent/model provider may process that text under its own data-retention and billing policies. The skill must disclose this clearly and should let the user opt to use an appropriate local model where available.
+
+## Release checks
+
+Before submission:
+- search all files for secrets and suspicious environment-variable access;
+- review subprocess and file-write operations manually;
+- enumerate any external hostnames and explain them;
+- test malicious/malformed subtitle fixtures;
+- verify source files remain unchanged;
+- inspect the ZIP contents and total size;
+- run Agensi's current security checklist.

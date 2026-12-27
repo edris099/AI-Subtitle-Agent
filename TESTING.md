@@ -1,0 +1,82 @@
+# Testing and Verification
+
+The canonical requirement-by-requirement implementation state is in `CAPABILITY_STATUS.md`; this document records test coverage and verification evidence, not feature-completion claims.
+
+## Local baseline
+
+The project targets Python 3.11+ and has no third-party runtime dependencies. Tests use pytest.
+
+    python -m compileall -q scripts tests tools
+    python -m pip install pytest
+    python -m pytest -q
+    python tools/build_skill_pack.py --output dist/subtitlecraft-suite.zip
+
+## Current test coverage
+
+- Timestamp parsing and formatting, including short WebVTT timestamps.
+- SRT/WebVTT parsing, malformed timing, BOM, multiline cues, cue identifiers/settings, WebVTT notes, and reserved/prefix cue IDs (`NOTE`, `STYLE`, `REGION`, `NOTEBOOK`, `STYLEGUIDE`, `REGION_NAME`).
+- Structural audits for sequence anomalies, ordering, overlaps, empty cues, duplicate text, and optional CPL/CPS/line-count limits.
+- Warnings when converting WebVTT features that SRT cannot represent.
+- Shift CLI behavior and file safety (no in-place output and no silent overwrite).
+- Collision audit and repair: read-only conflict detection, safe prior-cue trimming, minimum-duration protection, explicit forward-shift behavior, chronology preservation, WebVTT metadata retention, unresolved-conflict reporting, output safety, and CLI exit states.
+- Style metadata: WebVTT STYLE/REGION/NOTE and cue ID/settings inspection, allowlisted profile application, idempotent managed block replacement, preservation of existing custom CSS and inline markup, SRT global-style limitation, and symlink/no-overwrite output safety.
+- Stable translation IDs, contextual batches, source fingerprints, exact cue coverage, duplicate/missing/extra translations, CLI prepare/apply round trips, and reserved-prefix WebVTT cue identifiers.
+- A26 translation comparison: positional SRT/WebVTT alignment, literal text differences, missing/extra cues, configurable source-timing tolerance, input-path separation, report output safety, and preview/detail limits.
+- A31 ASR output comparison: SRT/WebVTT parsing, temporal-overlap matching, split/merged cues, unmatched-output semantics, tolerance, selected intervals, metadata provenance and validation, CPU/time/memory deltas, pair-check limits, long-report limits, symlink rejection and no-overwrite report output.
+- A30 preference profiles: schema/field validation, unique JSON keys, revision increments, default/project precedence, reset scopes, project count/ID limits, CLI lifecycle, path alias/no-overwrite rules, and symlink protection.
+- Preservation of timing and WebVTT metadata during translation.
+- Rejection of changed protected tags and placeholders.
+- Legacy and series-glossary schema validation, target-language mismatch, required-term checks, source/target alias handling, approved-only enforcement, Latin whole-word boundaries and CJK exact-substring matching (without morphological word-boundary detection), cue-count limits, symlink rejection, and exact timecode preservation.
+- Series glossary lifecycle: create/validate, add candidate terms, explicit approval/rejection states, stable IDs, ambiguity/alias checks, field limits, serialized-size caps, safe versioned output, no-overwrite behavior, and symlink protection.
+- Character database lifecycle: create/validate, multilingual names and aliases, candidate-only insertion, explicit approval/rejection, missing legacy status defaults, record updates that preserve review state, exact Unicode-normalized resolution, candidate review flags, approved-name ambiguity rejection, serialized-size caps, safe versioned output, no-overwrite behavior, and symlink protection.
+- Offline Agensi runtime probe: module discovery without package imports, subprocess invocation with shell disabled, timeout handling, temp-directory checks, media path access and one-call ffprobe metadata parsing, privacy/cost flags, and JSON CLI output.
+- Media subprocess execution uses disk-backed temporary files for stdout/stderr capture so tool output is not accumulated without bound in process memory; configured output limits and timeouts are covered by tests. Faster-Whisper model inference itself still has no internal hard timeout.
+- Media analysis: stream metadata, invalid media, safe path and subprocess rules, volume/silence parsing, scene timestamp de-duplication, bounded frame extraction, OCR grouping, installed-language checks, explicit frame retention, and report privacy flags.
+- Package builder validation of all Skill frontmatter, unique names, required package files, source/output symlink rejection, per-script size limits, ZIP paths/CRC, per-entry SHA-256 verification against the manifest, and atomic output replacement behavior.
+
+A local integration smoke test generated a short synthetic MP4 with FFmpeg and ran the media-analysis CLI using the installed FFmpeg/Tesseract executables. It verified audio statistics, scene-candidate extraction, OCR of a visible `HELLO WORLD` label, JSON report creation, and temporary-frame cleanup. This is not an Agensi runtime test or a speech-recognition accuracy test.
+
+## Latest verified CI
+
+GitHub Actions PR run **52121980613** passed on code/test commit `4eb993bb5f3cf9483f86d081f1b5a494c607efd1` across Python 3.11, 3.12 and 3.13. Every matrix job compiled the project, ran **174 tests plus 14 subtests**, and built/verified the package successfully.
+
+The Python 3.13 package build reported:
+- 6 Skills, 12 standalone scripts and 20 ZIP entries;
+- 82,920 bytes for the built Skill ZIP;
+- script sizes: `subtitle_localize.py` 19,619; `subtitle_qc.py` 19,710; `subtitle_glossary.py` 15,411; `agensi_runtime_probe.py` 8,466; `media_pipeline.py` 19,989; `media_analysis.py` 18,046; `subtitle_collision.py` 19,292; `subtitle_style.py` 17,923; `subtitle_glossary_store.py` 11,452; `subtitle_character_store.py` 16,908; `subtitle_preferences.py` 9,824; `subtitle_engine_compare.py` 17,834. Every script remains below the 20,000-byte limit;
+- ZIP paths and CRCs passed; all archive entries matched the SHA-256 manifest.
+
+The uploaded artifact is `subtitlecraft-agensi-pack` (ID **17981316750**, 81,810 bytes; uploaded SHA-256 `0411fe41b9ce6d0e0a9f18564408c82dddcb6c4dcc0447dd84cfec2b87fb6db7`). A32 unit tests exercise word-probability handling, but CI mocks Faster-Whisper; real inference, calibration against human-labelled speech, Agensi runtime compatibility and end-to-end file delivery remain unverified.
+
+## Not covered yet
+
+- Comparative semantic translation accuracy.
+- Per-cue word-probability calibration against human-labelled audio; raw Faster-Whisper word probabilities are explicitly uncalibrated indicators.
+- Full Unicode grapheme segmentation and rendered pixel widths.
+- Every WebVTT edge case and all nonstandard SRT dialects.
+- High-volume stress tests, fuzzing, and exhaustive malicious-input behavior.
+- A hard termination deadline for the Faster-Whisper inference call; subprocess tools are timeout-bounded, but model inference depends on the outer agent/job runtime.
+- Whether simultaneous subtitle cues represent intentional overlapping dialogue; collision repair is a timecode-only operation and requires human review for this distinction.
+- Synchronization impact of repaired timecodes against representative source audio.
+- Windows/macOS execution; CI currently targets Ubuntu 24.04 with Python 3.11, 3.12, and 3.13.
+- Agensi production execution and marketplace security review.
+- Video/audio ingestion, speech recognition accuracy, speaker diarization, OCR, sound-event classification, or synchronization against the actual audio/video.
+- Output-file delivery, command permissions, file size, memory, or time limits in a real Agensi-connected agent.
+
+See `AGENSI_CAPABILITY_MATRIX.md` for the documented/unknown capability split. The local pipeline and A19 segmentation are implemented and CI-verified; real-model inference and Agensi runtime verification are still pending.
+
+Report the exact interpreter/platform and commands executed. A local pass does not imply Agensi approval or full release readiness.
+
+
+
+## Local media pipeline test coverage
+
+- FFprobe audio stream selection and no-audio failure.
+- Symbolic-link rejection for input/output/model paths; subprocess calls are shell-free and timeout-bounded, with file-backed output capture and tested output-size limits.
+- Offline model asset checks and CPU/int8 `local_files_only` constructor arguments.
+- Chunk range/overlap validation, timestamp rebasing/clamping, exact-text overlap reconciliation, SRT/VTT rendering, and no-overwrite output.
+- Genuine word-time capture, sentence/pause-aware cue segmentation, line wrapping, fallback to segment times when alignment is missing, truthful fallback counters, and an explicit limitation that fallback cues may exceed word-level layout limits.
+- A32 per-cue confidence metadata: accept native Faster-Whisper numeric word probabilities (including float-like numeric scalars), compute mean/min only when every word in a cue is valid, keep invalid/missing/segment-fallback values unavailable, and mark scores uncalibrated.
+- Success, partial and failed chunk outcomes; failed transcription never creates a fabricated subtitle.
+
+The pipeline's FFmpeg and Faster-Whisper integration is mocked in unit tests. A local synthetic FFmpeg/Tesseract smoke test validates only the media-analysis stage. Real Faster-Whisper inference, subtitle accuracy, and Agensi execution remain unverified.

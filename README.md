@@ -1,2 +1,62 @@
-# AI-Subtitle-Agent
-A professional AI subtitle generation, translation and processing skill for AI agents.
+# Anime-Subtitle — Agensi Skill
+
+An Agensi-native adaptation of the original Anime-Subtitle project. Its primary purpose is to help an AI agent turn anime/video media into timestamped subtitles, then support localization, quality review, and export.
+
+**Original desktop project:** https://github.com/edris099/Anime-Subtitle  
+**Agensi implementation:** edris099/AI-Subtitle-Agent  
+**Status:** Local video-to-SRT/VTT pipeline, audio/visual preflight, OCR, A19 word-timed cue segmentation, A32 uncalibrated per-cue word-probability indicators, and Unicode RTL direction profiling in subtitle QA implemented; real ASR inference, actual RTL player rendering, and Agensi execution remain unverified.  
+**Principle:** maximum practical quality with zero paid development costs.
+
+## Product goal
+
+The defining workflow is: accept an anime/video file; inspect media and extract audio using capabilities actually available in Agensi; transcribe speech into timestamped segments, preferring a local/offline zero-paid-cost engine when supported; handle long media through bounded chunks and reconcile overlaps; generate SRT or WebVTT; optionally translate/localize while preserving timestamps, cue identity, glossary terms, and protected markup; run QA; return subtitle files and an honest processing report.
+
+A user should be able to request this as one coherent job. The primary Skill must orchestrate the workflow; the user should not need to manually combine several unrelated utility Skills.
+
+## Approved product scope
+
+The owner approved the initial 16 capabilities plus 38 additional capabilities documented in [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md). Bilingual subtitle output and SDH subtitles are explicitly excluded. Some capabilities are implemented locally and others remain planned or partial. See `CAPABILITY_STATUS.md` for the canonical implementation status and next acceptance gate for every approved capability; `ROADMAP.md` tracks delivery order. Approval is not proof of implementation or Agensi availability; every capability must pass privacy, cost, feasibility, and quality gates.
+
+## What exists today
+
+The current prototype contains supporting components:
+- SRT/WebVTT parsing, serialization, conversion, timing operations, structural QA, and opt-in collision repair;
+- translation batch preparation/application with stable cue IDs and source fingerprints, plus deterministic A26 translation comparison, A30 opt-in preference profiles and an A31 comparator for two existing ASR outputs;
+- glossary and timing-integrity audits plus a portable series glossary with aliases and human-approved terminology states;
+- one primary Anime-Subtitle Skill plus five supporting Skills, including an offline Agensi runtime capability probe;
+- twelve standalone scripts, including the local video-to-SRT/VTT engine, audio/visual preflight and OCR, collision repair, WebVTT style profiles, a user-managed series glossary store, and a human-reviewed character database, opt-in versioned user preference profiles with per-project overrides, and a local comparator for two existing ASR transcript outputs; the packager validates script limits, a SHA-256 manifest, ZIP integrity, and automated tests.
+
+**Current boundary:** the development branch contains an independently written local video-to-SRT/VTT pipeline plus audio/visual preflight, scene-change candidates, and optional bounded Tesseract OCR. A19 cue segmentation uses genuine word timestamps where available, with sentence/pause boundaries, a 6-second default maximum cue duration, 42-character generic CPL, two-line default, optional locale-specific CPS, and a 0.8-second default word gap; it falls back to actual segment timestamps when word alignment is unavailable and records the fallback count; those fallback cues may exceed word-level duration/layout limits and require review. A32 adds per-cue mean/min from native Faster-Whisper word probabilities only when every word has a valid value; fallback scores are unavailable and all scores are explicitly uncalibrated, not correctness percentages. A20 collision repair is a separate opt-in local utility: it trims earlier cue ends only when minimum duration is retained, reports conflicts that cannot be safely repaired, and requires explicit approval before shifting later cues. A22 adds read-only style inspection and three built-in WebVTT presentation profiles (standard, high-contrast, compact); it retains custom STYLE/REGION blocks, cue IDs/settings, and inline markup. SRT inline markup is preserved, but SRT has no standard embedded global stylesheet. Player-specific rendering is not verified. A23 adds a portable series-glossary JSON file with canonical terms, aliases, acceptable target aliases, notes, categories, and candidate/approved/rejected states. New terms start as candidates; only human-approved entries are used by glossary QA. Every edit writes a new file, so the previous glossary version remains intact. This is explicit file-based project continuity, not automatic Agensi memory. A24 adds a separate portable character database with per-language canonical names/aliases, human-review states, descriptions and notes; only approved records resolve to character IDs, exact matches only. It does not identify visible characters or associate voices. The media-analysis module passed a local FFmpeg/Tesseract synthetic smoke test. CI mocks Faster-Whisper and FFmpeg integrations; real speech inference, model accuracy, diarization, music/effect classification, automatic visual character identification, voice-to-character association, and Agensi execution remain unverified. The media scripts make no model/package downloads, hidden network transfer, or source overwrite. This is not yet the complete Agensi product.
+
+## Relationship to the original project
+
+The original Windows application documents and implements FFmpeg/FFprobe audio extraction, overlapping audio chunks, offline Faster-Whisper, optional Cloudflare Workers AI Whisper, overlap reconciliation, diagnostics, and SRT/WebVTT export. The Agensi version must preserve the core video-to-subtitle outcome while adapting to the actual agent runtime; it should not attempt to copy the Windows GUI.
+
+The original repository is kept separate and unchanged. Its current repository has no detected license file, so source-code copying is blocked until reuse rights are confirmed. Its documented behavior and architecture are being used as requirements; any independent implementation must record provenance.
+
+## Agensi feasibility and privacy
+
+Agensi's actual support for video/audio attachments, filesystem access, subprocesses, FFmpeg, Faster-Whisper/PyAV, runtime limits, and generated-file delivery must be tested before choosing the transcription implementation. Do not assume these are available just because they work on Windows.
+
+- No packages or model weights are installed/downloaded without explicit user consent.
+- No media is uploaded to an external service without clear disclosure and consent.
+- No paid Agensi tools or paid hosted services are part of the zero-cost baseline.
+- Never claim offline transcription or end-to-end support until a real compatible Agensi agent test proves it.
+
+## Development and validation
+
+Project documents: PROJECT_CONTEXT.md, PRODUCT_REQUIREMENTS.md, **CAPABILITY_STATUS.md** (canonical status ledger for all 54 approved capabilities), ROADMAP.md, ARCHITECTURE.md, AGENSI_CAPABILITY_MATRIX.md, AGENSI_PACKAGING.md, SECURITY.md, TESTING.md, DECISIONS.md, COMPETITIVE_ANALYSIS.md, and CHANGELOG.md.
+
+The package builder validates Skill frontmatter, standalone script size, archive paths, SHA-256 manifest, ZIP integrity, and platform file-size limit. CI validates the current scripts and package structure; it does not prove that transcription works inside Agensi.
+
+## Honest release status
+
+No Agensi end-to-end video-to-subtitle execution or marketplace approval has been verified. No sales, ranking, or income are guaranteed. Unit tests do not prove speech-recognition accuracy, media compatibility, audio synchronization, or real-agent behavior.
+
+## Additional approved scope
+
+The owner approved 38 additional capabilities beyond the initial 16. The two excluded suggestions remain excluded. The Skill orchestrates existing Agensi models and tools; this project does not build or train an AI model.
+
+## Agensi runtime findings
+
+See [AGENSI_CAPABILITY_MATRIX.md](AGENSI_CAPABILITY_MATRIX.md) for the public-documentation review and live-agent verification checklist. The new [Runtime Capability Probe](skills/agensi-runtime-probe/SKILL.md) reports local Python, subprocess, FFmpeg/FFprobe, selected package availability, and optional explicitly selected media metadata without installing, downloading, uploading, or altering source media. It has not yet been executed inside a real Agensi-connected agent.
