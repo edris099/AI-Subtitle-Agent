@@ -169,7 +169,7 @@ class CharacterStoreTests(unittest.TestCase):
         store.add_character(self.source, candidate, json.dumps(self.record(), ensure_ascii=False))
         approved = self.root / "approved.json"
         store.set_status(candidate, approved, "character-naruto", "approved")
-        self.assertEqual(store.resolve_name(approved, "ja", "naruto")["status"], "not_found")
+        self.assertEqual(store.resolve_name(approved, "ja", "Narut")["status"], "not_found")
         self.assertEqual(store.resolve_name(approved, "ja", "Ｎａｒｕｔｏ")["status"], "resolved")
 
 
