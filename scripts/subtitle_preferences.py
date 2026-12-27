@@ -77,8 +77,10 @@ def initial_profile() -> dict:
 
 def load_profile(path: Path) -> dict:
     path = path.expanduser()
-    if path.is_symlink() or not path.is_file():
-        raise ValueError("Input must be a regular, non-symlink profile file")
+    if path.is_symlink():
+        raise ValueError("Input must not be a symbolic link")
+    if not path.is_file():
+        raise ValueError("Input must be a regular profile file")
     if path.stat().st_size > MAX_BYTES:
         raise ValueError("Preference profile exceeds the 1 MB safety limit")
     raw = path.read_bytes()
