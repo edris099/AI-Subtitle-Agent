@@ -2,7 +2,7 @@
 name: Subtitle Localization Workflow
 description: Translate SRT and WebVTT subtitle projects with stable cue IDs, preserved timing, glossary guidance, and completeness checks.
 summary: Prepare contextual translation batches, validate returned cues, and retain source timing.
-version: 0.1.0
+version: 0.1.1
 tags:
   - translation-localization
   - subtitles
