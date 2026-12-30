@@ -42,11 +42,11 @@ A bounded real-model smoke benchmark used 20 public LibriSpeech test-clean clips
 
 ## Latest verified code and documentation CI
 
-Code-bearing commit `b84cc5362a26b2fdd0aa7c42f751ec8fec9746da` passed GitHub Actions run [**52795091083**](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52795091083) on Python 3.11, 3.12 and 3.13. All three jobs completed compilation, **202 tests plus 62 subtests per job**, and Agensi package validation successfully.
+The current test commit `ce405e3b7774602547061803f8beac321759420a` passed GitHub Actions run [**52796822472**](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52796822472) on Python 3.11, 3.12 and 3.13. Every job completed compilation, **205 tests plus 62 subtests per job**, and Agensi package validation successfully.
 
-The CI artifact is **18258829742** (83,808 bytes; wrapper SHA-256 `f0ce044e9a4195fb25b2c0963694d4ebb6ff3034706e990d9343145ff82a1674`; expires 2027-01-06 16:46:53 UTC). Its inner `subtitlecraft-suite.zip` is **84,896 bytes**, SHA-256 `d5c52801c66d1abfbc10dce34034ca202d347ead0291a4364de7b915707d3595`. Independent verification passed: 20 ZIP entries, 19 manifest entries, valid CRCs and no SHA-256 mismatches; 6 Skills are version 0.1.1 and all 12 scripts are below 20,000 bytes. `media_pipeline.py` is **19,809 bytes**, leaving **191 bytes**; the builder now enforces at least 150 bytes for this script and 100 bytes for the others.
+The CI artifact is **18261050297** (83,808 bytes; wrapper SHA-256 `cc145076ad2ee75457032e6532d847d0e75761c67302d164afd04fe9adcf37b0`; expires 2027-01-06 16:56:35 UTC). Its inner `subtitlecraft-suite.zip` is **84,896 bytes**, SHA-256 `d5c52801c66d1abfbc10dce34034ca202d347ead0291a4364de7b915707d3595`. Independent verification passed: 20 ZIP entries, 19 manifest entries, valid CRCs and no SHA-256 mismatches; 6 Skills are version 0.1.1 and all 12 scripts are below 20,000 bytes. `media_pipeline.py` is **19,809 bytes**, leaving **191 bytes**; the builder enforces at least 150 bytes for this script and 100 bytes for the others.
 
-The previous CI/package checks remain historical evidence. This artifact verifies source and packaging only; it is not an Agensi runtime or anime-quality acceptance test.
+The ZIP verifies source and packaging only; it is not an Agensi runtime or anime-quality acceptance test.
 
 ## Not covered yet
 
@@ -68,6 +68,15 @@ See `AGENSI_CAPABILITY_MATRIX.md` for the documented/unknown capability split. T
 Report the exact interpreter/platform and commands executed. A local pass does not imply Agensi approval or full release readiness.
 
 
+
+## Bounded randomized and stress tests
+
+- Deterministic SRT/WebVTT round-trip experiment: 1,200 generated documents; 21,621 cues successfully round-tripped in each format, including multilingual text, markup, placeholders, and line breaks.
+- Malformed-input experiment: 8,000 randomized parser inputs across SRT and WebVTT. All rejected inputs raised the expected validation error; no unexpected exception type was observed.
+- Large-file parser smoke test: a 1,097,783-byte SRT with 20,000 cues parsed in 0.137 seconds in the temporary sandbox.
+- Cross-parser experiment: 800 generated multilingual files produced equivalent cue counts, times, and text in the QC and localization parsers.
+- Chunk ownership property experiment: 10,000 random valid duration/chunk/overlap combinations produced core windows that partitioned the full timeline without gaps or overlaps. A seeded version of this invariant is now in the unit suite.
+- These are bounded deterministic experiments, not exhaustive fuzzing, coverage-guided fuzzing, or proof against all malformed/adversarial inputs.
 
 ## Local media pipeline test coverage
 
