@@ -2,7 +2,7 @@
 name: Anime-Subtitle Runtime Capability Probe
 description: Safely inspect the connected agent's local Python, media tools, packages and file access before any video-processing workflow.
 summary: An offline diagnostic gate for the Anime-Subtitle Agensi workflow.
-version: 0.1.0
+version: 0.1.1
 tags:
   - video
   - subtitles
