@@ -2,7 +2,7 @@
 name: Subtitle Timing and Format Toolkit
 description: Safely convert SRT and WebVTT subtitles and adjust timing with explicit offsets or rate scaling.
 summary: Deterministic local subtitle timecode tools that preserve sources and report unsupported metadata loss.
-version: 0.1.0
+version: 0.1.1
 tags:
   - subtitles
   - video
