@@ -42,17 +42,11 @@ A bounded real-model smoke benchmark used 20 public LibriSpeech test-clean clips
 
 ## Latest verified code and documentation CI
 
-GitHub Actions run **[52163374512](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52163374512)** passed on the final code-bearing commit `a5a10140788753223d61e88be602b9a10be39c15`. The follow-up documentation-only synchronization commit `9a32965de944a8c706ce228f80dadf6c02fc96c7` also passed CI run **[52163861675](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52163861675)** on Python 3.11, 3.12 and 3.13; all three jobs passed compilation, 199 tests plus 62 subtests, and package validation. All Python 3.11, 3.12 and 3.13 matrix jobs completed compilation, **199 tests plus 62 subtests per job**, and Agensi package validation successfully.
+Code-bearing commit `b84cc5362a26b2fdd0aa7c42f751ec8fec9746da` passed GitHub Actions run [**52795091083**](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52795091083) on Python 3.11, 3.12 and 3.13. All three jobs completed compilation, **202 tests plus 62 subtests per job**, and Agensi package validation successfully.
 
-The built Skill ZIP contains 6 Skills, 12 standalone scripts and 20 ZIP entries (19 payload files plus `MANIFEST.sha256`). It is **84,708 bytes**, SHA-256 `a617c8eea7f8d7f70ae9451caff293067ec12b5891812c9e3dc8b64e35f46db4`. ZIP CRC and all 19 manifest hashes passed. The package builder enforces at least 100 bytes of headroom for every script and 150 bytes for `media_pipeline.py`; its chunk-overlap ownership fix is **19,809 bytes**, leaving **191 bytes** below Agensi's 20,000-byte guideline. The other largest scripts are `subtitle_localize.py` (19,896 bytes) and `subtitle_qc.py` (19,740 bytes), both still above the builder's 100-byte reserve.
+The CI artifact is **18258829742** (83,808 bytes; wrapper SHA-256 `f0ce044e9a4195fb25b2c0963694d4ebb6ff3034706e990d9343145ff82a1674`; expires 2027-01-06 16:46:53 UTC). Its inner `subtitlecraft-suite.zip` is **84,896 bytes**, SHA-256 `d5c52801c66d1abfbc10dce34034ca202d347ead0291a4364de7b915707d3595`. Independent verification passed: 20 ZIP entries, 19 manifest entries, valid CRCs and no SHA-256 mismatches; 6 Skills are version 0.1.1 and all 12 scripts are below 20,000 bytes. `media_pipeline.py` is **19,809 bytes**, leaving **191 bytes**; the builder now enforces at least 150 bytes for this script and 100 bytes for the others.
 
-The latest independently downloaded wrapper artifact is `subtitlecraft-agensi-pack` (ID **17996553998**, 83,600 bytes; wrapper artifact SHA-256 `5fd3d32bc3004ae6c82cb5d9a9a0823bd7841aefd911c8b6538f08a4d10f6f01`; expires 2027-01-03 20:02:54 UTC). Its inner 84,708-byte Skill ZIP has SHA-256 `a617c8eea7f8d7f70ae9451caff293067ec12b5891812c9e3dc8b64e35f46db4` and was verified again: 20 ZIP entries, 19 matching manifest hashes, all CRCs passed. The artifact download is a wrapper ZIP containing the actual 84,708-byte Skill ZIP.
-
-The exact Skill ZIP was independently unpacked and verified: 20 ZIP entries, 19 manifest entries, valid CRCs, no SHA-256 mismatches, 6 Skills and 12 scripts. All 12 packaged Python files compiled and all 12 CLI entry points returned successfully for `--help`. Every current ZIP path passed the Agensi filename allowlist and 255-byte component check.
-
-A synthetic 35-second MP4 with audio and video was processed using `--max-duration 30`. The real FFmpeg/FFprobe media-analysis run returned exit code 3 and `status: partial`; `analysis_window.truncated` was true, and the audio and scene-analysis windows both reported 30 seconds. The generated JSON contained no absolute local path. A separate real runtime-probe call on a symbolic-link path returned `symbolic_link_rejected`. These synthetic tests validate bounded analysis and path-safety behavior, not transcription accuracy.
-
-CI mocks Faster-Whisper and relevant media integrations. Real inference, confidence calibration against human-labelled speech, Agensi runtime compatibility, actual RTL player rendering and end-to-end file delivery remain unverified. See `DEEP_AUDIT_2026-12-27.md` for resolved findings and remaining acceptance gates.
+The previous CI/package checks remain historical evidence. This artifact verifies source and packaging only; it is not an Agensi runtime or anime-quality acceptance test.
 
 ## Not covered yet
 
@@ -66,7 +60,7 @@ CI mocks Faster-Whisper and relevant media integrations. Real inference, confide
 - Synchronization impact of repaired timecodes against representative source audio.
 - Windows/macOS execution; CI currently targets Ubuntu 24.04 with Python 3.11, 3.12, and 3.13.
 - Agensi production execution and marketplace security review.
-- Video/audio ingestion, speech recognition accuracy, speaker diarization, OCR, sound-event classification, or synchronization against the actual audio/video.
+- Anime-domain speech accuracy, Japanese/Persian recognition, code-switching, speaker diarization, semantic sound-event classification, and synchronization against representative anime audio/video.
 - Output-file delivery, command permissions, file size, memory, or time limits in a real Agensi-connected agent.
 
 See `AGENSI_CAPABILITY_MATRIX.md` for the documented/unknown capability split. The local pipeline and A19 segmentation are implemented and CI-verified; real-model inference and Agensi runtime verification are still pending.
@@ -80,9 +74,9 @@ Report the exact interpreter/platform and commands executed. A local pass does n
 - FFprobe audio stream selection and no-audio failure.
 - Symbolic-link rejection for input/output/model paths; subprocess calls are shell-free and timeout-bounded, with file-backed output capture and tested output-size limits.
 - Offline model asset checks and CPU/int8 `local_files_only` constructor arguments.
-- Chunk range/overlap validation, timestamp rebasing/clamping, exact-text overlap reconciliation, SRT/VTT rendering, and no-overwrite output.
+- Chunk range/overlap validation, per-word core-window ownership across overlapping chunks, segment-fallback ownership, timestamp rebasing/clamping, exact-text overlap reconciliation, SRT/VTT rendering, and no-overwrite output.
 - Genuine word-time capture, sentence/pause-aware cue segmentation, line wrapping, fallback to segment times when alignment is missing, truthful fallback counters, and an explicit limitation that fallback cues may exceed word-level layout limits.
 - A32 per-cue confidence metadata: accept native Faster-Whisper numeric word probabilities (including float-like numeric scalars), compute mean/min only when every word in a cue is valid, keep invalid/missing/segment-fallback values unavailable, and mark scores uncalibrated.
 - Success, partial and failed chunk outcomes; failed transcription never creates a fabricated subtitle.
 
-The pipeline's FFmpeg and Faster-Whisper integration is mocked in unit tests. A local synthetic FFmpeg/Tesseract smoke test validates only the media-analysis stage. Real Faster-Whisper inference, subtitle accuracy, and Agensi execution remain unverified.
+The pipeline's FFmpeg and Faster-Whisper integration is mocked in unit tests. A bounded external smoke benchmark ran real tiny-model inference on 20 public English audiobook clips and exercised the exact pipeline on concatenated reference audio. This is not anime-domain quality evidence. Real anime subtitle accuracy and Agensi execution remain unverified.
