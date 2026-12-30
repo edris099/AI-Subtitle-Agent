@@ -109,6 +109,31 @@ def test_word_timestamp_segmentation_preserves_model_times_and_sentence_boundari
     assert stats=={"word_timed_segments":1,"segment_level_fallbacks":0}
 
 
+def test_overlap_core_assigns_each_word_to_one_chunk():
+    left=mp.Chunk(1,0,10); right=mp.Chunk(2,8,18)
+    left_segment=SimpleNamespace(start=8.2,end=9.4,text="first. second.",words=[
+        SimpleNamespace(start=8.2,end=8.6,word="first."),
+        SimpleNamespace(start=9.1,end=9.4,word="second."),
+    ])
+    right_segment=SimpleNamespace(start=0.2,end=1.4,text="first. second.",words=[
+        SimpleNamespace(start=0.2,end=0.6,word="first."),
+        SimpleNamespace(start=1.1,end=1.4,word="second."),
+    ])
+    left_cues,_=mp.cues_from_word_timestamps([left_segment],left,18,core=(0,9))
+    right_cues,_=mp.cues_from_word_timestamps([right_segment],right,18,core=(9,18))
+    assert [cue.text for cue in left_cues+right_cues]==["first.","second."]
+    assert [(cue.start,cue.end) for cue in left_cues+right_cues]==[(8.2,8.6),(9.1,9.4)]
+
+
+def test_overlap_core_assigns_fallback_segment_to_one_chunk():
+    left=mp.Chunk(1,0,10); right=mp.Chunk(2,8,18)
+    left_segment=SimpleNamespace(start=8.2,end=9.4,text="fallback phrase")
+    right_segment=SimpleNamespace(start=0.2,end=1.4,text="fallback phrase")
+    left_cues,_=mp.cues_from_word_timestamps([left_segment],left,18,core=(0,9))
+    right_cues,_=mp.cues_from_word_timestamps([right_segment],right,18,core=(9,18))
+    assert [cue.text for cue in left_cues+right_cues]==["fallback phrase"]
+
+
 def test_word_timestamp_segmentation_wraps_at_word_boundaries():
     words=[
         mp.TimedWord(0.0,0.2,"A long first phrase "),
@@ -189,6 +214,27 @@ def test_pipeline_success_and_partial_failure(tmp_path,monkeypatch):
     assert saved["output"]["cue_count"] == 2
     assert saved["processing"]["cue_segmentation"]["segment_level_fallbacks"] == 2
     assert all(score["mean"] is None for score in saved["cue_confidence"]["scores"])
+
+
+def test_pipeline_segment_only_mode_deduplicates_overlap_by_core_window(tmp_path,monkeypatch):
+    source,out,model=setup_files(tmp_path)
+    monkeypatch.setattr(mp,"executable",lambda value,name:name)
+    monkeypatch.setattr(mp,"probe",lambda *a:mp.Media(35,"wav",0,"pcm_s16le"))
+    monkeypatch.setattr(mp,"extract",lambda *a:a[4].write_bytes(b"0"*100))
+    calls={"count":0}
+    def transcribe(*args,**kwargs):
+        calls["count"]+=1
+        start=28 if calls["count"]==1 else 1
+        return ([SimpleNamespace(start=start,end=start+1,text="same overlap phrase")],SimpleNamespace(language="en"))
+    monkeypatch.setattr(mp,"load_model",lambda *a:SimpleNamespace(transcribe=transcribe))
+    report=mp.run(args_for(source,out,model,word_timestamps=False))
+    folder=out/report["output"]["directory_name"]
+    subtitle=(folder/"subtitles.srt").read_text(encoding="utf-8")
+    assert report["status"]=="success"
+    assert report["processing"]["chunk_count"]==2
+    assert report["output"]["cue_count"]==1
+    assert subtitle.count("same overlap phrase")==1
+    assert report["processing"]["cue_segmentation"]["segment_level_fallbacks"]==2
 
 
 def test_pipeline_report_scopes_missing_timeout_to_model_inference(tmp_path,monkeypatch):

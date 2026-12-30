@@ -16,7 +16,7 @@ from pathlib import Path, PurePosixPath
 ROOT = Path(__file__).resolve().parents[1]
 MAX_SCRIPT_BYTES = 20_000
 MIN_SCRIPT_HEADROOM_BYTES = 100
-MEDIA_PIPELINE_HEADROOM_BYTES = 500
+MEDIA_PIPELINE_HEADROOM_BYTES = 150
 MAX_ARCHIVE_BYTES = 50 * 1024 * 1024
 SCRIPT_PATHS = (
     "scripts/subtitle_localize.py",

@@ -177,14 +177,14 @@ def segment_word_timestamps(words:list[TimedWord],chunk_index:int,*,max_duration
         current.append(word)
     emit()
     return cues
-def cues_from_word_timestamps(segments:Any,chunk:Chunk,duration:float,*,max_duration:float=6.0,max_cpl:int=42,max_lines:int=2,max_cps:float|None=None,max_gap:float=0.8)->tuple[list[Cue],dict[str,int]]:
-    cues=[];timed=fallback=0
+def cues_from_word_timestamps(segments:Any,chunk:Chunk,duration:float,*,core:tuple[float,float]|None=None,max_duration:float=6.0,max_cpl:int=42,max_lines:int=2,max_cps:float|None=None,max_gap:float=0.8)->tuple[list[Cue],dict[str,int]]:
+    cues=[];timed=fallback=0;lo,hi=core or(chunk.start,chunk.end)
     for segment in segments:
         words=word_tokens(segment,chunk,duration)
         if words is None:
-            fallback+=1;cues.extend(cues_from([segment],chunk,duration))
+            fallback+=1;cues.extend(c for c in cues_from([segment],chunk,duration)if lo<=(c.start+c.end)/2<hi)
         else:
-            timed+=1
+            timed+=1;words=[w for w in words if lo<=(w.start+w.end)/2<hi]
             cues.extend(segment_word_timestamps(words,chunk.index,max_duration=max_duration,max_cpl=max_cpl,max_lines=max_lines,max_cps=max_cps,max_gap=max_gap))
     return cues,{"word_timed_segments":timed,"segment_level_fallbacks":fallback}
 def normalize(text:str)->str:
@@ -258,13 +258,15 @@ def run(args:argparse.Namespace)->dict[str,Any]:
         try:
             extract(ffmpeg,source,media.audio_index,chunk,audio,args.ffmpeg_timeout)
             segments,info=model.transcribe(str(audio),language=args.language,beam_size=args.beam_size,condition_on_previous_text=False,vad_filter=True,word_timestamps=word_timestamps)
+            lo=(chunks[chunk.index-2].end+chunk.start)/2 if chunk.index>1 else chunk.start
+            hi=(chunk.end+chunks[chunk.index].start)/2 if chunk.index<len(chunks) else media.duration
             if word_timestamps:
-                chunk_cues,stats=cues_from_word_timestamps(segments,chunk,media.duration,max_duration=max_cue_duration,max_cpl=max_cpl,max_lines=max_lines,max_cps=max_cps,max_gap=max_word_gap)
+                chunk_cues,stats=cues_from_word_timestamps(segments,chunk,media.duration,core=(lo,hi),max_duration=max_cue_duration,max_cpl=max_cpl,max_lines=max_lines,max_cps=max_cps,max_gap=max_word_gap)
                 all_cues.extend(chunk_cues)
                 for key,value in stats.items():segmentation_stats[key]+=value
             else:
                 fallback_cues=cues_from(segments,chunk,media.duration)
-                all_cues.extend(fallback_cues)
+                all_cues.extend(c for c in fallback_cues if lo<=(c.start+c.end)/2<hi)
                 segmentation_stats["segment_level_fallbacks"]+=len(fallback_cues)
             record={"chunk":chunk.index};language=getattr(info,"language",None)
             if isinstance(language,str)and language:record["language"]=language
