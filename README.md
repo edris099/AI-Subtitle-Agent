@@ -51,7 +51,7 @@ The package builder validates Skill frontmatter, standalone script size, archive
 
 ## Honest release status
 
-No Agensi end-to-end video-to-subtitle execution or marketplace approval has been verified. No sales, ranking, or income are guaranteed. Unit tests do not prove speech-recognition accuracy, media compatibility, audio synchronization, or real-agent behavior.
+Agensi marketplace status: Published and Live on 2026-12-30; the listing passed Agensi security review and human approval. This confirms marketplace publication only; end-to-end execution in a real Agensi-connected agent remains unverified. No sales, ranking, or income are guaranteed. Unit tests do not prove speech-recognition accuracy, media compatibility, audio synchronization, or real-agent behavior.
 
 ## Additional approved scope
 
