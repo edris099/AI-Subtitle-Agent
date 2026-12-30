@@ -2,7 +2,7 @@
 name: Subtitle QA Inspector
 description: Audit SRT and WebVTT subtitles for structural errors, timing overlaps, reading speed, line length, duplicate cues, and sequence problems.
 summary: A local subtitle quality audit with measurable findings and a machine-readable report.
-version: 0.1.0
+version: 0.1.1
 tags:
   - subtitles
   - quality-assurance
