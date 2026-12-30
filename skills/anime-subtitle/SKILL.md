@@ -2,7 +2,7 @@
 name: Anime-Subtitle
 description: Turn an anime or video file into timestamped subtitles, with optional localization, quality checks and a transparent processing report.
 summary: Main entry point for the complete Anime-Subtitle video-to-subtitle workflow.
-version: 0.1.0
+version: 0.1.1
 tags:
   - anime
   - video
