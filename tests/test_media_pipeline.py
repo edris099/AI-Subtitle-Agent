@@ -216,6 +216,26 @@ def test_pipeline_success_and_partial_failure(tmp_path,monkeypatch):
     assert all(score["mean"] is None for score in saved["cue_confidence"]["scores"])
 
 
+def test_chunk_core_windows_partition_full_timeline():
+    import random
+    rng=random.Random(30122026)
+    for _ in range(3000):
+        duration=rng.uniform(0.01,21600)
+        seconds=rng.uniform(30,1800)
+        overlap=rng.uniform(0,min(9,seconds*0.49))
+        chunks=mp.chunks_for(duration,seconds,overlap)
+        assert chunks[0].start==0
+        assert abs(chunks[-1].end-duration)<1e-7
+        cores=[]
+        for i,chunk in enumerate(chunks):
+            lo=(chunks[i-1].end+chunk.start)/2 if i else chunk.start
+            hi=(chunk.end+chunks[i+1].start)/2 if i<len(chunks)-1 else duration
+            assert lo<=hi
+            cores.append((lo,hi))
+        assert abs(cores[0][0])<1e-9 and abs(cores[-1][1]-duration)<1e-7
+        assert all(abs(cores[i][0]-cores[i-1][1])<1e-7 for i in range(1,len(cores)))
+
+
 def test_pipeline_segment_only_mode_deduplicates_overlap_by_core_window(tmp_path,monkeypatch):
     source,out,model=setup_files(tmp_path)
     monkeypatch.setattr(mp,"executable",lambda value,name:name)
