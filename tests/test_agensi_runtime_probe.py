@@ -96,6 +96,16 @@ class RuntimeProbeTests(unittest.TestCase):
         self.assertEqual(result["status"], "incomplete")
         self.assertEqual(set(result["missing"]), {"model.bin", "tokenizer.json"})
 
+    def test_selected_model_directory_rejects_empty_required_assets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            model = Path(temp) / "empty"
+            model.mkdir()
+            for name in ("config.json", "model.bin", "tokenizer.json"):
+                (model / name).write_bytes(b"")
+            result = probe.inspect_model(str(model))
+        self.assertEqual(result["status"], "incomplete")
+        self.assertEqual(set(result["missing"]), {"config.json", "model.bin", "tokenizer.json"})
+
     def test_selected_model_directory_rejects_symlink(self):
         with tempfile.TemporaryDirectory() as temp:
             target = Path(temp) / "target"
