@@ -66,6 +66,18 @@ def test_chunking_has_overlap_and_rejects_invalid_values():
         with pytest.raises(mp.PipelineError): mp.chunks_for(*args)
 
 
+def test_chunk_count_cap_is_configurable_and_can_be_disabled():
+    with pytest.raises(mp.PipelineError,match="Chunk cap reached"):
+        mp.chunks_for(120,30,0,2)
+    assert len(mp.chunks_for(120,30,0,0))==4
+
+
+def test_pipeline_parser_exposes_unlimited_duration_and_chunk_options():
+    args=mp.parser().parse_args(["--input","in","--output-dir","out","--model-dir","model",
+                                 "--max-duration","0","--max-chunks","0"])
+    assert args.max_duration==0 and args.max_chunks==0
+
+
 def test_model_requires_local_assets_before_import(tmp_path,monkeypatch):
     model=tmp_path/"model"; model.mkdir()
     for name in ("config.json","model.bin"): (model/name).write_bytes(b"x")
