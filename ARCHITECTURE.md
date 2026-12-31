@@ -87,3 +87,15 @@ A public Agensi marketplace Skill, Video Transcriber, documents a local FFmpeg +
 
 ## Runtime diagnostic gate
 Before selecting an audio-transcription implementation, use the supporting Anime-Subtitle Runtime Capability Probe Skill. Its standalone script checks the local OS/Python, child-process availability, temporary-file write access, FFmpeg/FFprobe discovery and selected package metadata. An explicitly selected media path can be inspected with FFprobe for container and stream metadata using only the local file protocol. It does not install or download dependencies, inspect model caches, upload media, or prove transcription/output-delivery support. The probe must be run in the actual connected agent; CI tests of the script are not a substitute.
+
+
+## Additional local workflow components (0.2.0 candidate)
+
+- \`media_enhance.py\`: optional FFmpeg \`afftdn\` filter for a separate cleaned WAV; not AI speech/music separation.
+- \`subtitle_edit.py\`: review JSON and source-SHA-256-locked edits; cue IDs and order are immutable.
+- \`subtitle_context.py\`: explicit series facts/relationships with candidate/approved/rejected states and evidence metadata; only approved entries resolve.
+- \`subtitle_reprocess.py\`: extracts a selected media time range, invokes the local pipeline, and restores original timeline offsets to a new range subtitle.
+- \`subtitle_project.py\`: sequential multi-input coordinator with private path/hash manifest, per-file checkpoint and explicit re-selection on resume.
+- \`subtitle_delivery.py\`: basic ASS export, dubbing preparation JSON, FFmpeg MKV mux and H.264/AAC hard-burn output.
+
+These remain independent scripts because Agensi runs package scripts from temporary paths. Operations preserve source files and use new output names. Batch is sequential; interrupted media must restart. Range reprocessing is delivered separately, not silently merged. Dubbing JSON is a worksheet, not generated speech.

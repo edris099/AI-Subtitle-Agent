@@ -43,3 +43,13 @@ Before submission:
 - verify source files remain unchanged;
 - inspect the ZIP contents and total size;
 - run Agensi's current security checklist.
+
+
+## 0.2.0 workflow-specific safeguards
+
+- Batch manifests record absolute user-selected input paths, SHA-256 hashes, model/script paths and processing options. They are private project metadata, must not be published, and resume requires the user to re-select the same inputs in the original order; changed/missing inputs are skipped.
+- Subtitle edits are locked to the source file hash and exact cue order/IDs. Every edit writes a new output and the original source stays unchanged.
+- Series context uses candidate/approved/rejected states. Only approved facts/relationships resolve; evidence text is untrusted data, and relationships use stable character IDs. The tool does not infer facts.
+- FFmpeg denoising, burn-in and mux operations require explicit user selection, do not download filters/codecs, and create separate output files. Burn-in re-encodes; its libass/font dependency must be disclosed.
+- Time-range reprocessing requires explicit input, range, model and output selection. It writes a separate range subtitle and does not silently merge it into a full transcript.
+- Output-size checks performed after a child process exits are not real-time disk quotas. Agent-level time, memory and storage limits remain relevant.

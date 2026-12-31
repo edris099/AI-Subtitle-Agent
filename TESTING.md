@@ -90,3 +90,11 @@ Report the exact interpreter/platform and commands executed. A local pass does n
 - Success, partial and failed chunk outcomes; failed transcription never creates a fabricated subtitle.
 
 The pipeline's FFmpeg and Faster-Whisper integration is mocked in unit tests. A bounded external smoke benchmark ran real tiny-model inference on 20 public English audiobook clips and exercised the exact pipeline on concatenated reference audio. This is not anime-domain quality evidence. Real anime subtitle accuracy and Agensi execution remain unverified.
+
+
+## 0.2.0 additional workflow validation
+
+- Focused extended workflow suites: **43 tests passed** across ASS/dubbing preparation, mux/burn, batch manifest and resume guards, time-range timestamp restoration, noise-filter argument safety, hash-locked subtitle edits, and evidence-gated story context.
+- Real FFmpeg smoke tests created a hard-subtitled MP4 and a separate-track MKV; generated streams were inspected with FFprobe. This proves only the tested host's FFmpeg build and synthetic fixtures.
+- Six new standalone scripts were individually compiled and tested. Their CI integration is added through \`tests/test_extended_workflows.py\`; the package builder is updated to validate 18 scripts.
+- Not tested by this suite: real Faster-Whisper anime-domain inference, multilingual WER/timing against ground truth, real Agensi connected-Agent execution and downloadable output delivery, GPU/MPS runtime behavior, or Persian/RTL font rendering. Those remain release gates.

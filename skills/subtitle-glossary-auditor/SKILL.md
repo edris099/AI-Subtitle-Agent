@@ -2,7 +2,7 @@
 name: Subtitle Glossary and Timing Integrity Auditor
 description: Check translated SRT and WebVTT subtitles against a project glossary and verify cue counts and timestamps against the source.
 summary: A deterministic local audit for terminology consistency and subtitle timing preservation.
-version: 0.1.1
+version: 0.2.0
 tags:
   - subtitles
   - localization
@@ -76,3 +76,8 @@ Exit status 0 means no findings, 1 means findings were reported, and 2 means inv
 ## Limits
 
 The checker uses text matching. For Latin-like scripts, `whole_word` uses Unicode regex word boundaries; for Japanese/Chinese and other detected CJK terms, it uses exact substring matching, not linguistic word segmentation. It cannot determine semantic equivalence, grammatical inflection, contextual appropriateness, or whether the target term makes the translation sound natural. A missing target string is a review finding, not proof that the translation is wrong. The checker performs no network access, installs no packages, and never modifies subtitle inputs.
+
+
+## Optional series context (A01/A07/A25)
+
+When the user explicitly selects a series-context JSON file, use \`scripts/subtitle_context.py resolve CONTEXT.json [--episode EPISODE]\` to retrieve approved facts and relationships for translation review. Candidates are review-only; rejected records are excluded. Context is user-managed and does not replace the approved terminology lifecycle or establish speaker/visual identity.

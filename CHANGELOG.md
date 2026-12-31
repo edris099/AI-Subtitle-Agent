@@ -227,3 +227,11 @@ All entries describe changes that have been committed and inspected. Test status
 - Added durable project context, product scope, roadmap, architecture, competitor snapshot, Agensi packaging rules, security requirements, and decision register.
 - Confirmed the repository is separate from Anime-Subtitle.
 - No application code existed at this point; no runtime test suite was run.
+
+
+## 0.2.0 — local workflow expansion (candidate)
+
+- Added six standalone tools: ASS export/dubbing worksheet/video mux and burn-in; optional FFmpeg FFT denoising; hash-locked cue editing; explicit approved story context; selected time-range reprocessing; sequential batch processing with file-level checkpoint/resume.
+- Added extended workflow tests; 43 focused local tests passed, including synthetic FFmpeg/FFprobe mux and burn-in smoke runs.
+- Updated capability status and package builder for 18 standalone scripts.
+- No voice synthesis, diarization, speech/music separation, semantic sound classification, visual character recognition, or verified Agensi runtime is claimed.

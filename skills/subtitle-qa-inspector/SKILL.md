@@ -2,7 +2,7 @@
 name: Subtitle QA Inspector
 description: Audit SRT and WebVTT subtitles for structural errors, timing overlaps, reading speed, line length, duplicate cues, and sequence problems.
 summary: A local subtitle quality audit with measurable findings and a machine-readable report.
-version: 0.1.1
+version: 0.2.0
 tags:
   - subtitles
   - quality-assurance
@@ -87,3 +87,8 @@ The report lists existing STYLE/REGION blocks, cue identifiers/settings, and inl
 Show cue number/ID, severity, measured value, and suggested action. Do not modify the input automatically. Apply only user-approved repairs through the separate timing toolkit, write to a new path, and re-audit.
 
 A structural pass does not prove linguistic correctness, synchronization to actual audio, accessibility, or full broadcaster compliance. Semantic review requires the source dialogue and a competent reviewer.
+
+
+## Optional human cue editing (A36)
+
+For user-requested manual review, fetch \`scripts/subtitle_edit.py\` and run \`prepare INPUT.srt --out review.json\`. Let the user edit the review JSON. Apply only with \`apply INPUT.srt review.json --out reviewed.srt\`; the tool verifies the source SHA-256 and exact cue IDs/order, writes a new file, and never overwrites the source. Run the QA audit again. This is a file-based review workflow, not an interactive GUI editor.

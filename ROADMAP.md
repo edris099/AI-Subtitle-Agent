@@ -137,3 +137,8 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Verify file access, Python, subprocess permissions, FFmpeg/FFprobe, ASR prerequisites, output delivery, and runtime limits using a small user-approved sample.
 - [x] Implement a local-first pipeline with explicit runtime/model gates and no install/download behavior.
 - [ ] Do not claim Agensi compatibility or run the pipeline there until the live probe determines which capabilities actually work.
+
+
+## 0.2.0 local delivery update (candidate)
+
+Implemented locally and covered by focused tests: basic ASS export, dubbing worksheet JSON, new MKV subtitle-track mux and H.264/AAC hard-burn export; opt-in FFmpeg FFT noise cleanup; hash-locked review/apply cue editing; user-managed approved episode facts and character relationships; selected time-range re-transcription; and sequential batch processing with file-level checkpoints and explicit resume. The six scripts are included in the candidate package plan. Remaining: real Agent runtime test, per-device model inference and delivery, anime-domain multilingual accuracy, ASS/player/RTL rendering, batch stress/recovery, and advanced ML capabilities. These are not release-complete merely because local tests pass.

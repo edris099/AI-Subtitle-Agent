@@ -26,7 +26,13 @@ class PackageBuilderTests(unittest.TestCase):
         self.assertIn("scripts/subtitle_character_store.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_preferences.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_engine_compare.py", report["script_sizes"])
-        self.assertEqual(len(report["script_sizes"]), 12)
+        for path in (
+            "scripts/subtitle_delivery.py", "scripts/subtitle_project.py",
+            "scripts/subtitle_reprocess.py", "scripts/media_enhance.py",
+            "scripts/subtitle_edit.py", "scripts/subtitle_context.py",
+        ):
+            self.assertIn(path, report["script_sizes"])
+        self.assertEqual(len(report["script_sizes"]), 18)
         self.assertTrue(all(size < pack.MAX_SCRIPT_BYTES for size in report["script_sizes"].values()))
         self.assertTrue(all(value >= pack.MIN_SCRIPT_HEADROOM_BYTES
                             for value in report["script_headroom_bytes"].values()))
@@ -63,6 +69,12 @@ class PackageBuilderTests(unittest.TestCase):
                 self.assertIn("scripts/subtitle_character_store.py", names)
                 self.assertIn("scripts/subtitle_preferences.py", names)
                 self.assertIn("scripts/subtitle_engine_compare.py", names)
+                for path in (
+                    "scripts/subtitle_delivery.py", "scripts/subtitle_project.py",
+                    "scripts/subtitle_reprocess.py", "scripts/media_enhance.py",
+                    "scripts/subtitle_edit.py", "scripts/subtitle_context.py",
+                ):
+                    self.assertIn(path, names)
                 manifest = archive.read("MANIFEST.sha256").decode("utf-8")
                 self.assertIn("scripts/media_pipeline.py", manifest)
                 self.assertEqual(pack.verify_manifest(archive), len(names) - 1)
