@@ -2,7 +2,7 @@
 
 **Review date:** 2026-12-31  
 **Review type:** Public Agensi documentation and marketplace evidence review  
-**Status:** Preliminary public-documentation review, rechecked 2026-12-27. This is not a real-agent execution test.
+**Status:** Selected current Agensi skill-loading and security documentation rechecked 2026-12-31. The broader runtime capability matrix remains preliminary; this is not a real-agent execution test.
 
 ## Executive conclusion
 
