@@ -82,8 +82,8 @@ A15. **Voice/visible-character matching** — cautiously associate an already di
 A16. **Animated/on-screen text detection** — detect relevant moving or stylized text when frame access and OCR support it.
 
 ### Subtitle engineering
-A17. **Advanced ASS export** — support ASS subtitle output where implementation and validation are feasible.
-A18. **Dubbing/voice-over script output** — prepare dialogue text for dubbing workflows without claiming to generate audio.
+A17. **Advanced ASS export** — support ASS subtitle output where implementation and validation are feasible. **Partial local implementation:** subtitle_delivery.py exports timed ASS dialogue and basic bold/italic/underline, but does not preserve every WebVTT style/region/animation.
+A18. **Dubbing/voice-over script output** — prepare dialogue text for dubbing workflows without claiming to generate audio. **Partial local implementation:** subtitle_delivery.py emits a timed CSV worksheet with unfilled speaker/delivery/translation columns.
 A19. **Intelligent cue segmentation** — use genuine model word timestamps when available; segment cues at sentence endings and meaningful pauses, enforce configurable cue duration/line/CPL/read-speed limits, and fall back to valid segment timestamps when word alignment is unavailable. The current local implementation uses a 6-second maximum cue duration, 42 characters per line, two lines, an optional locale-specific CPS limit, and a 0.8-second inter-word gap. It does not infer visual boundaries.
 A20. **Subtitle collision prevention** — detect and resolve cue overlaps and conflicts. **Partial local implementation:** a standalone SRT/WebVTT tool detects timing conflicts and trims earlier cue ends only where a minimum retained duration is respected; optional forward shifting requires explicit approval. It cannot determine whether simultaneous dialogue is intentional, and audio synchronization still needs human review.
 A21. **Persian and RTL support** — handle right-to-left text, shaping, punctuation, and mixed-direction text correctly. **Partial local foundation:** subtitle QA now reports per-cue Unicode bidirectional base/content direction and RTL/LTR/numeric character counts without changing source text. Actual shaping, punctuation behavior, and rendered output must still be verified in representative subtitle players; direction metadata alone does not satisfy the full requirement.
@@ -104,10 +104,10 @@ A31. **Multi-engine comparison** — compare independent available transcription
 A32. **Per-cue confidence reporting** — expose genuine engine confidence where available; never fabricate numeric confidence.
 A33. **Omission detection** — identify possible missing dialogue by comparing available audio evidence with transcript coverage.
 A34. **Visual synchronization review** — review cue placement against frames only when video inspection is available.
-A35. **Video preview with subtitles** — provide a preview when Agensi can safely render or display it.
-A36. **Subtitle editing workflow** — let users correct cues and validate the resulting file.
-A37. **Hard-subtitle rendering** — optionally burn subtitles into a new video file when supported; never overwrite the source.
-A38. **Embedded subtitle track output** — optionally mux subtitles as a separate track when supported, preserving the original input.
+A35. **Video preview with subtitles** — provide a preview when Agensi can safely render or display it. **Partial local implementation:** subtitle_delivery.py creates a short burned-in preview through the installed FFmpeg subtitles filter, when available.
+A36. **Subtitle editing workflow** — let users correct cues and validate the resulting file. **Partial local implementation:** subtitle_delivery.py applies explicit JSON cue-edit operations to a new SRT/WebVTT file; it is not a graphical editor.
+A37. **Hard-subtitle rendering** — optionally burn subtitles into a new video file when supported; never overwrite the source. **Partial local implementation:** subtitle_delivery.py burns subtitles via FFmpeg when the subtitles/libass filter is available.
+A38. **Embedded subtitle track output** — optionally mux subtitles as a separate track when supported, preserving the original input. **Partial local implementation:** subtitle_delivery.py muxes a user-selected subtitle stream and codec to a new container file.
 
 ### Explicit exclusions
 - Bilingual subtitle output (proposal item 17): **not approved**.

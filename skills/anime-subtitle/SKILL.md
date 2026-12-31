@@ -133,6 +133,11 @@ Fetch the exact standalone scripts/subtitle_delivery.py file from the package an
 
 The utility has explicit path checks, refuses symlink inputs and existing outputs, does not invoke a shell, and bounds runtime and diagnostic output. Its output is a new file, not an interactive editing interface. The agent must verify the output exists and is non-empty before delivery.
 
+
+### Contextual and linguistic interpretation
+
+When the user asks for context-aware localization, figurative-language interpretation, humor, sarcasm, tone or emotional nuance, use the connected Agent's language model over the actual transcript and only the adjacent cue context needed. Cite cue IDs/time ranges in review notes when available. Mark emotional/tone labels as linguistic interpretation, not measured vocal emotion. Use explicitly approved project facts and glossary/character entries only; candidates remain hypotheses. Do not infer unseen events, off-screen speaker identity, visual character identity or a voice-to-character match from text alone.
+
 ### 7. Multi-file and project continuity orchestration
 
 Batch requests are handled sequentially over the exact user-selected file list; never search a folder or infer additional episodes. Create one isolated output/report per file. Continue after an item failure only when the remaining items are independent and the agent runtime can safely continue. Report per-file status, failures and completed outputs. Preserve approved glossary/character/project files only when the user explicitly supplies or reuses them; do not claim persistent memory across sessions.
