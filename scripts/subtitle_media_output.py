@@ -193,9 +193,10 @@ def run_ffmpeg_output(args: list[str], timeout: float, output: Path) -> None:
             descriptor = None
             try:
                 descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
-                with os.fdopen(descriptor, "wb") as destination, open(temporary, "rb") as source:
-                    descriptor = None
-                    shutil.copyfileobj(source, destination)
+                with open(temporary, "rb") as source:
+                    with os.fdopen(descriptor, "wb") as destination:
+                        descriptor = None
+                        shutil.copyfileobj(source, destination)
             except OSError as exc:
                 if descriptor is not None:
                     os.close(descriptor)
