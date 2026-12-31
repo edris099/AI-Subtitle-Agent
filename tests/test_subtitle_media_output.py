@@ -82,18 +82,18 @@ class SubtitleMediaOutputTests(unittest.TestCase):
     def test_mux_uses_stream_copy_and_container_appropriate_subtitle_codec(self):
         video = Path("/tmp/input.mp4")
         subtitle = Path("/tmp/input.srt")
-        with patch.object(media, "run_ffmpeg") as run:
+        with patch.object(media, "run_ffmpeg_output") as run:
             result = media.mux(video, subtitle, Path("/tmp/out.mp4"), "ffmpeg", 60)
         args = run.call_args.args[0]
         self.assertIn("mov_text", args)
         self.assertIn("copy", args)
         self.assertEqual(result["status"] if "status" in result else result["operation"], "mux")
-        with patch.object(media, "run_ffmpeg") as run:
+        with patch.object(media, "run_ffmpeg_output") as run:
             media.mux(video, subtitle, Path("/tmp/out.mkv"), "ffmpeg", 60)
         self.assertEqual(run.call_args.args[0][run.call_args.args[0].index("-c:s") + 1], "copy")
 
     def test_burn_maps_audio_and_uses_new_output_with_selected_encoder(self):
-        with patch.object(media, "run_ffmpeg") as run:
+        with patch.object(media, "run_ffmpeg_output") as run:
             result = media.burn(Path("/tmp/in.mp4"), Path("/tmp/sub.srt"),
                                 Path("/tmp/out.mp4"), "ffmpeg", 30, "libx264", 20)
         args = run.call_args.args[0]
@@ -102,6 +102,29 @@ class SubtitleMediaOutputTests(unittest.TestCase):
         self.assertIn("libx264", args)
         self.assertIn("20", args)
         self.assertEqual(result["operation"], "burn")
+
+    def test_ffmpeg_output_is_published_atomically_and_temp_is_removed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "final.mkv"
+            def fake(args, timeout):
+                Path(args[-1]).write_bytes(b"complete media")
+                return {"returncode": 0}
+            with patch.object(media, "run_ffmpeg", side_effect=fake):
+                media.run_ffmpeg_output(["ffmpeg", "-n", str(output)], 30, output)
+            self.assertEqual(output.read_bytes(), b"complete media")
+            self.assertEqual(list(Path(temp).glob(".subtitlecraft-*")), [])
+
+    def test_ffmpeg_failure_does_not_leave_partial_final_output(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "failed.mp4"
+            def fail(args, timeout):
+                Path(args[-1]).write_bytes(b"partial")
+                raise media.ExportError("FFmpeg failed")
+            with patch.object(media, "run_ffmpeg", side_effect=fail):
+                with self.assertRaisesRegex(media.ExportError, "FFmpeg failed"):
+                    media.run_ffmpeg_output(["ffmpeg", "-n", str(output)], 30, output)
+            self.assertFalse(output.exists())
+            self.assertEqual(list(Path(temp).glob(".subtitlecraft-*")), [])
 
     def test_cli_requires_exact_output_for_export_commands(self):
         with self.assertRaises(SystemExit):
