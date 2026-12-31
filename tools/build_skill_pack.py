@@ -34,6 +34,10 @@ SCRIPT_PATHS = (
     "scripts/subtitle_delivery.py",
     "scripts/subtitle_project.py",
     "scripts/subtitle_job_report.py",
+    "scripts/subtitle_batch.py",
+    "scripts/subtitle_reprocess.py",
+    "scripts/media_enhance.py",
+    "scripts/subtitle_edit.py",
 )
 REQUIRED_ROOT_FILES = ("README.md", "MODEL_COMPATIBILITY.md", "LIMITS.md")
 SKILL_ROOT = "skills"

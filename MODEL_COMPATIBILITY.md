@@ -32,3 +32,8 @@ SubtitleCraft's core path remains local-first and does not download packages, mo
 ## Release boundary
 
 The listed optional candidates are compatibility research, not implemented features in this repository. Diarization, sound-event classification, source separation, character identification and voice-to-character matching must remain marked partial/planned until adapters, model handling, licence review, representative evaluation data and live-Agent tests are complete.
+
+
+## Implemented lightweight denoising option
+
+The local media_enhance.py utility exposes FFmpeg's built-in afftdn FFT noise-reduction filter and writes a new 16 kHz mono WAV file. It requires the user-selected FFmpeg binary and does not require model weights. This is a classical signal-processing filter, not DeepFilterNet, neural speech enhancement, source separation or music removal. Strong settings can suppress consonants or damage dialogue. Keep it optional, compare its result against the original and do not claim improved transcript accuracy without representative evaluation.

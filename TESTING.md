@@ -104,3 +104,15 @@ The pipeline's FFmpeg and Faster-Whisper integration is mocked in unit tests. A 
 ## Latest draft branch regression CI
 
 Run 648 on commit e73e20e8c434c3773e62d7601ce7b40b76e73fd3 passed 243 tests plus 65 subtests on each of Python 3.11, 3.12 and 3.13. Each matrix job rebuilt and validated the package (6 Skills, 15 scripts, 101,722-byte ZIP, manifest included, ZIP integrity passed). Artifact ID 18354826672 is the CI output, not a product release. This remains code/package evidence only; no connected Agent execution or anime ASR accuracy is claimed.
+
+
+## 0.2.0 integration regression coverage
+
+The integrated candidate adds regression coverage for:
+- Sequential batch checkpoints, exact re-selection/order/options on resume, changed-input hash rejection and explicitly disabled duration/chunk caps.
+- Target-range time parsing/validation and source-timeline timestamp restoration helpers.
+- Denoising parameter validation before invoking FFmpeg.
+- Human cue-review JSON preparation/application, source SHA-256 lock, stale-source rejection, immutable cue identity/order, preserved WebVTT header/NOTE/cue IDs/settings, and configurable input/cue caps.
+- Package builder validation of all 19 standalone scripts and their inclusion in the ZIP.
+
+The exact test counts and current Actions URL must be added after the integrated branch's CI run finishes. Local Test.mp3 metadata inspection was run in the current assistant container: duration 300.096 seconds, MP3, mono, 16 kHz. This container has FFmpeg/FFprobe but no Faster-Whisper or CTranslate2, so no transcription was performed and no model/package was installed or downloaded. This is not an Agensi Agent test.

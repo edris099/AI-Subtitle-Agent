@@ -122,3 +122,14 @@ The public documentation supports designing a Skill that delegates local process
 ## Draft branch implementation evidence — 2026-12-31 (PR #6)
 
 The completion branch adds standalone subtitle_delivery.py and subtitle_project.py and extends the runtime probe with CTranslate2 backend/device reporting. Local sandbox checks passed SRT/VTT/ASS/project API tests and synthetic FFmpeg burn/mux/preview operations. CI run 648 passed 243 tests plus 65 subtests on Python 3.11–3.13 and built a 101,722-byte ZIP with 6 Skills, 15 scripts, passing CRC and SHA-256 manifest. Its uploaded wrapper artifact is ID 18354826672 (100,418 bytes; SHA-256 fe97324ec499fcb630e8a65d87f2136761ae1aafb8b83f3cdcfbda4d0eeb1b4c). None of these checks is a connected-Agent execution test. Live Agensi Skill version remains 0.1.1 until a controlled real-agent test passes and a reviewed update is submitted.
+
+
+## Integrated 0.2.0 local workflows — 2026-12-31
+
+The preserved 15-script foundation plus four additional standalone scripts now provides local foundations for:
+- Sequential batch ASR with private path/hash manifest, per-file checkpoint and explicit same-input/order/options resume.
+- Explicit time-range re-transcription with source-timeline timestamp restoration, creating a separate output.
+- Optional FFmpeg afftdn noise filtering to a new WAV (not AI separation).
+- Hash-locked cue text/time review and application with stable cue IDs/order.
+
+These utilities still execute on the buyer Agent host. They do not create an Agensi cloud compute server. The current connector cannot establish the real buyer-Agent's temporary script runner, local FFmpeg/Python, model inference, file output/delivery, host quotas or runtime cancellation. The live skill is not updated until the real-agent acceptance gate passes.

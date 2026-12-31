@@ -2,7 +2,7 @@
 name: Anime-Subtitle
 description: Turn an anime or video file into timestamped subtitles, with optional localization, quality checks and a transparent processing report.
 summary: Main entry point for the complete Anime-Subtitle video-to-subtitle workflow.
-version: 0.1.1
+version: 0.2.0
 tags:
   - anime
   - video
@@ -149,6 +149,15 @@ For optional capabilities such as diarization, speech/music/effect classificatio
 
 Use scripts/subtitle_project.py only when the user explicitly supplies or asks to create a project-context JSON file. It stores episode facts, summaries, character facts, terms and relationship notes. Every new entry must contain evidence references and starts as candidate; a person must explicitly approve it before it can influence continuity-aware interpretation or translation. Use resolve to retrieve approved entries only. Link relationship records to stable, human-approved character IDs; never infer character identity or relationship from a voice, OCR text or unverified frame. The project file is user-managed and must be explicitly reused across sessions; it is not Agensi memory. Every change creates a new version and leaves the original untouched. The update-item operation replaces a fact in a new revision and resets it to candidate for reapproval; remove-item omits a selected record in a new revision while preserving the old file.
 
+
+### 7A. Optional batch, repair-range, audio cleanup and human edit workflows
+
+Use these only when the user explicitly requests them. Fetch each exact standalone file from the Skill index, execute it unchanged from its temporary path, and provide only exact user-selected paths. Never assume a persistent unpacked scripts directory or import sibling scripts.
+
+- **Batch episodes:** fetch \`scripts/subtitle_batch.py\` and \`scripts/media_pipeline.py\`. Run the batch command with one repeated \`--input\` for each selected media file, an explicit new \`--manifest\`, and the selected local model/output directories. The orchestrator processes sequentially, produces per-file reports, and checkpoints after each file. For resume, the user must re-select the exact same input paths in the same order and use identical model, output, script and processing options. The manifest contains absolute local paths and SHA-256 values; keep it private. Changed or missing files are skipped, not transcribed. An interrupted file restarts from its beginning; there is no mid-file checkpoint. Do not glob folders or obtain media paths from the manifest without user re-selection. Duration defaults to 6 hours and chunk count to 1,000; \`--max-duration 0\` and \`--max-chunks 0\` explicitly remove those defaults, but only use unlimited mode after checking the Agent's external time, memory and storage budget.
+- **Selected-range reprocessing:** fetch \`scripts/subtitle_reprocess.py\` and \`scripts/media_pipeline.py\`. Run it only after the user identifies a precise start/end range, audio stream, model and output directory. It extracts the selected range, transcribes it, and shifts timestamps back to the original media timeline. It creates a separate range subtitle and report; it does not merge or replace the full subtitle automatically. Show the range result and obtain approval before any merge or replacement.
+- **Optional noise cleanup:** fetch \`scripts/media_enhance.py\` only after the user opts in. It creates a separate 16 kHz mono WAV using FFmpeg's \`afftdn\` FFT filter. This is conventional noise reduction, not AI speech/music separation. Aggressive settings can damage dialogue; compare against the original and let the user choose which audio to transcribe. Never replace the source.
+- **Human cue editing:** fetch \`scripts/subtitle_edit.py\`; use \`prepare INPUT.srt --out review.json\`, allow the user to edit the JSON, then \`apply INPUT.srt review.json --out reviewed.srt\`. Application requires the exact source SHA-256 and every cue ID in original order. It writes a new file, refuses stale review data, and does not provide a graphical editor. Re-run structural/timing QA on the edited output.
 
 ### 8. Deliver files and processing report
 

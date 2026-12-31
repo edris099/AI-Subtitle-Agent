@@ -214,3 +214,43 @@ The report does not execute processing or upload media. Stage reports default to
 
 
 Full list of workload defaults and fixed safety bounds: ../LIMITS.md.
+
+
+## subtitle_batch.py (C14/A28/A29)
+
+Run sequentially over only the exact paths the user selects:
+
+    python scripts/subtitle_batch.py batch --input episode-01.mp4 --input episode-02.mp4 --manifest project.batch.json --pipeline-script scripts/media_pipeline.py --model-dir /exact/model --output-dir /selected/output
+
+After interruption, ask the user to select the same files again in the same order. Resume with the same model, output, processing options and pipeline script:
+
+    python scripts/subtitle_batch.py resume --input episode-01.mp4 --input episode-02.mp4 --manifest project.batch.json --pipeline-script scripts/media_pipeline.py --model-dir /exact/model --output-dir /selected/output
+
+The manifest records absolute paths and SHA-256 hashes; keep it private. Resume refuses changed paths/order/options and skips changed or missing source files. Processing is sequential, checkpoints at file boundaries, and an interrupted file restarts from the beginning. It does not scan folders or parallelize work. Per-file --job-timeout 0 disables the wrapper timeout; outer Agent limits still apply. The underlying pipeline duration and chunk-count defaults are 6 hours and 1,000; --max-duration 0 and --max-chunks 0 explicitly disable them.
+
+## subtitle_reprocess.py (A27)
+
+Reprocess one explicitly selected audio interval, keeping its output on the original timeline:
+
+    python scripts/subtitle_reprocess.py episode.mp4 --start 120 --end 145 --pipeline-script scripts/media_pipeline.py --model-dir /exact/model --output-dir /selected/output --format srt
+
+The script extracts only the requested range, runs the existing local pipeline, shifts resulting subtitle timestamps by the range start, and writes a separate subtitle/report. It does not merge or replace the full-episode subtitle automatically. The source media remains unchanged.
+
+## media_enhance.py (A10 — partial foundation)
+
+Create an optional denoised copy:
+
+    python scripts/media_enhance.py noisy.wav --out cleaned.wav --noise-reduction 12 --noise-floor -50
+
+This uses FFmpeg's afftdn FFT filter and outputs mono 16 kHz PCM WAV. It is not AI enhancement, music removal, source separation or speech extraction. Aggressive settings may damage dialogue. Preserve the original and let the user compare/choose which file to transcribe. No packages or models are installed.
+
+## subtitle_edit.py (A36 — source-locked human review)
+
+Prepare a review file, let the user edit cue text or times, then apply it to a new subtitle:
+
+    python scripts/subtitle_edit.py prepare input.srt --out review.json
+    python scripts/subtitle_edit.py apply input.srt review.json --out reviewed.srt --report edit-report.json
+
+Application verifies the source SHA-256, exact cue IDs/order, cue count and time validity; it rejects stale/altered review data and does not overwrite the source. It supports SRT/WebVTT and preserves WebVTT cue identifiers/settings and metadata blocks in tested cases. It is a file-based workflow, not an interactive GUI. The default 20 MiB input and 100,000 cue caps can be independently disabled with --max-input-bytes 0 and --max-cues 0; actual Agent resource limits still apply.
+
+All four utilities are standalone and must be fetched/executed exactly as shipped. Do not import sibling scripts or assume the package is unpacked in a persistent folder.

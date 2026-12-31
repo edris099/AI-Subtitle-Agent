@@ -246,3 +246,13 @@ All entries describe changes that have been committed and inspected. Test status
 - Added durable project context, product scope, roadmap, architecture, competitor snapshot, Agensi packaging rules, security requirements, and decision register.
 - Confirmed the repository is separate from Anime-Subtitle.
 - No application code existed at this point; no runtime test suite was run.
+
+
+## 2026-12-31 — SubtitleCraft 0.2.0 integrated candidate
+
+- Preserved PR #6's richer project-context store, ASS/dubbing/video delivery operations, unified job report, hardware/backend runtime probe, adaptive CTranslate2 ASR, and their tests.
+- Integrated four additional standalone tools from the separate feature branch: sequential batch/checkpoint/resume, targeted time-range reprocessing, opt-in FFmpeg afftdn noise cleanup, and source-hash-locked cue editing.
+- Renamed the batch runner to subtitle_batch.py to avoid overwriting the richer subtitle_project.py project-memory/context store. Kept the richer versioned context implementation and discarded the redundant simpler context prototype.
+- Added input/cue safeguards to the cue-edit helper with independent zero-means-unlimited overrides.
+- Updated the six Skills and product docs for version 0.2.0; package builder and tests target 19 scripts.
+- These local changes are a candidate only. Real Agensi-connected Agent execution, model inference on the buyer's runtime, file delivery, broad anime-language accuracy, and player-specific rendering remain release gates.

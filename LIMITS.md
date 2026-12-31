@@ -54,3 +54,18 @@ When a fixed bound blocks a legitimate workload, the agent must name the exact b
 - An installed package does not prove that its model files are locally available.
 - A local model being loadable does not prove it is accurate for anime, Japanese dialogue, overlapping voices, music, Persian translation or RTL rendering.
 - Paid hosted processing, network media transfer, package installation and model downloads are not automatic fallbacks.
+
+
+## 0.2.0 additional workflow controls
+
+| Component | Default | Override / behavior |
+|---|---:|---|
+| subtitle_batch.py manifest | 50 MiB; 10,000 file records | Manifest size/count bounds protect resume metadata; batch is sequential and one interrupted file restarts from the beginning |
+| subtitle_batch.py per-file timeout | No wrapper timeout (0) | --job-timeout in seconds; zero disables this wrapper timeout, but the Agent host may still stop execution |
+| subtitle_reprocess.py time range | No fixed range ceiling | --start and --end must be finite, positive-order values inside the selected media duration |
+| media_enhance.py timeout | No wrapper timeout (0) | --timeout; zero disables the subprocess timeout, subject to outer Agent execution limits |
+| media_enhance.py denoise strength | 12 dB reduction; -50 dB floor | --noise-reduction and --noise-floor tune FFmpeg afftdn; high reduction can damage speech |
+| subtitle_edit.py input bytes | 20 MiB | --max-input-bytes 0 disables the local byte cap |
+| subtitle_edit.py cue count | 100,000 | --max-cues 0 disables the local cue cap |
+
+The batch manifest contains absolute file paths, script/model/output locations and SHA-256 fingerprints. Treat it as private. Resume requires the user to re-select the exact same inputs in the original order; changed or missing files are skipped. Batch processing checkpoints after each file, not each chunk. Target-range transcription writes a separate output and does not alter/merge the original full subtitle. afftdn is conventional FFmpeg filtering, not model-based speech/music separation.
