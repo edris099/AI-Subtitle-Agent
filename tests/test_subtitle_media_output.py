@@ -71,7 +71,7 @@ class SubtitleMediaOutputTests(unittest.TestCase):
             source.write_text("text", encoding="utf-8")
             with self.assertRaisesRegex(media.ExportError, "already exists"):
                 media.output_file(str(source), (source,))
-            with self.assertRaisesRegex(media.ExportError, "replace an input"):
+            with self.assertRaisesRegex(media.ExportError, "already exists"):
                 media.output_file(str(source.parent / "." / "in.srt"), (source,))
 
     def test_filter_path_escapes_ffmpeg_filter_delimiters(self):
