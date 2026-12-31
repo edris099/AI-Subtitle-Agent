@@ -71,3 +71,28 @@ def test_job_report_normalizes_existing_stage_report_formats():
     assert jr.normalize_stage_status({"summary":{"passed":False}})=="partial"
     assert jr.normalize_stage_status({"status":"not_requested"})=="partial"
     assert jr.normalize_stage_status({})=="not_reported"
+
+
+def test_job_report_records_unavailable_or_skipped_stages(tmp_path):
+    stage=write(tmp_path/"pipeline.json",{"status":"success"})
+    args=jr.parser().parse_args([
+        "--stage",f"pipeline={stage}",
+        "--not-run","diarization",
+        "--not-run","ocr",
+        "--out",str(tmp_path/"report.json")
+    ])
+    result=jr.run(args)
+    assert result["status"]=="partial"
+    assert result["stages"]["diarization"]["status"]=="not_run"
+    assert result["stages"]["ocr"]["status"]=="not_run"
+    assert any(x["stage"]=="diarization" for x in result["limitations"])
+
+def test_job_report_rejects_stage_marked_reported_and_not_run(tmp_path):
+    stage=write(tmp_path/"pipeline.json",{"status":"success"})
+    args=jr.parser().parse_args([
+        "--stage",f"pipeline={stage}",
+        "--not-run","pipeline",
+        "--out",str(tmp_path/"report.json")
+    ])
+    with pytest.raises(jr.ReportError):
+        jr.run(args)

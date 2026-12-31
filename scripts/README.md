@@ -208,6 +208,6 @@ New items always start as candidates and require non-empty evidence references. 
 
 Aggregate only exact stage-report and output files selected by the user. Supply each stage as name=path and each output as role=path. The utility records file names, sizes and SHA-256 hashes, preserves each selected JSON report, normalizes known statuses, and marks unknown status evidence as partial rather than claiming success.
 
-    python scripts/subtitle_job_report.py --stage pipeline=report.json --stage analysis=media-analysis.json --stage qa=qa-report.json --input-media episode.mp4 --output-file subtitle=subtitles.srt --out final-job-report.json
+    python scripts/subtitle_job_report.py --stage pipeline=report.json --stage analysis=media-analysis.json --stage qa=qa-report.json --not-run diarization --not-run sound_events --input-media episode.mp4 --output-file subtitle=subtitles.srt --out final-job-report.json
 
 The report does not execute processing or upload media. Stage reports default to a 20 MiB per-file limit; --max-stage-bytes 0 disables it. Only explicitly supplied paths are read. Unknown or missing status makes the overall job partial; failed/blocked stages make it failed.

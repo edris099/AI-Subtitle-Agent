@@ -99,6 +99,16 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         if name in stages:
             raise ReportError(f"Duplicate stage name: {name}.")
         stages[name] = data
+    for value in args.not_run:
+        if not NAME.fullmatch(value):
+            raise ReportError("--not-run requires a lowercase stage identifier.")
+        if value in stages:
+            raise ReportError(f"Stage {value} cannot be both reported and not-run.")
+        stages[value] = {
+            "status": "not_run",
+            "reported_status": None,
+            "reason": "stage_not_executed_or_unavailable",
+        }
     media = None
     if args.input_media:
         media = digest_file(selected_file(args.input_media, "Input media"))
@@ -113,18 +123,20 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     if not stages:
         raise ReportError("At least one --stage name=report.json is required.")
     statuses = [str(item["status"]).lower() for item in stages.values()]
-    known = {"success", "partial", "blocked", "failed"}
+    known = {"success", "partial", "blocked", "failed", "not_run"}
     unexpected = [status for status in statuses if status not in known and status != "not_reported"]
     if unexpected:
         raise ReportError("Stage status must be success, partial, blocked, failed or omitted.")
     overall = "failed" if any(x in ("blocked", "failed") for x in statuses) else (
-        "partial" if any(x in ("partial", "not_reported") for x in statuses) else "success"
+        "partial" if any(x in ("partial", "not_reported", "not_run") for x in statuses) else "success"
     )
     limitations = []
     for name, item in stages.items():
-        values = item["report"].get("limitations", [])
+        values = item.get("report", {}).get("limitations", [])
         if isinstance(values, list):
             limitations.extend({"stage": name, "limitation": str(value)} for value in values)
+        if item["status"] == "not_run":
+            limitations.append({"stage": name, "limitation": "Stage was not run or was unavailable in this Agent runtime."})
     return {
         "schema": "subtitlecraft.unified-job-report.v1",
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -143,6 +155,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Build one transparent report from selected SubtitleCraft stage reports.")
     p.add_argument("--stage", action="append", default=[], metavar="NAME=JSON")
+    p.add_argument("--not-run", action="append", default=[], metavar="STAGE",
+                   help="Record a known stage that did not run or was unavailable; makes the job partial.")
     p.add_argument("--input-media")
     p.add_argument("--output-file", action="append", default=[], metavar="ROLE=PATH")
     p.add_argument("--max-stage-bytes", type=int, default=DEFAULT_STAGE_LIMIT,
