@@ -55,6 +55,25 @@ def named_path(value: str, label: str) -> tuple[str, str]:
         raise ReportError(f"{label} must use name=exact-path with a lowercase identifier.")
     return name, path
 
+def normalize_stage_status(content: dict[str, Any]) -> str:
+    status = content.get("status")
+    if isinstance(status, str):
+        value = status.strip().lower()
+        aliases = {
+            "written": "success", "prepared": "success", "resolved": "success",
+            "clean": "success", "passed": "success", "conflicts_found": "partial",
+            "complete": "success", "unavailable": "partial", "not_requested": "partial",
+            "not_tested": "partial",
+        }
+        if value in ("success", "partial", "blocked", "failed"):
+            return value
+        if value in aliases:
+            return aliases[value]
+    summary = content.get("summary")
+    if isinstance(summary, dict) and isinstance(summary.get("passed"), bool):
+        return "success" if summary["passed"] else "partial"
+    return "not_reported"
+
 def read_stage(value: str, max_bytes: int) -> tuple[str, dict[str, Any]]:
     name, path_text = named_path(value, "Stage")
     path = selected_file(path_text, f"{name} report")
@@ -69,7 +88,7 @@ def read_stage(value: str, max_bytes: int) -> tuple[str, dict[str, Any]]:
     if not isinstance(content, dict):
         raise ReportError(f"{name} report root must be a JSON object.")
     return name, {"report_file": path.name, "report_sha256": digest_file(path)["sha256"],
-                  "status": content.get("status", "not_reported"), "report": content}
+                  "status": normalize_stage_status(content), "reported_status": content.get("status"), "report": content}
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
     if args.max_stage_bytes < 0:

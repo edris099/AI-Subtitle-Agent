@@ -60,3 +60,12 @@ def test_job_report_does_not_overwrite(tmp_path):
     out=tmp_path/"report.json"; out.write_text("existing")
     with pytest.raises(jr.ReportError):
         jr.new_output(str(out))
+
+
+def test_job_report_normalizes_existing_stage_report_formats():
+    assert jr.normalize_stage_status({"status":"written"})=="success"
+    assert jr.normalize_stage_status({"status":"conflicts_found"})=="partial"
+    assert jr.normalize_stage_status({"summary":{"passed":True}})=="success"
+    assert jr.normalize_stage_status({"summary":{"passed":False}})=="partial"
+    assert jr.normalize_stage_status({"status":"not_requested"})=="partial"
+    assert jr.normalize_stage_status({})=="not_reported"
