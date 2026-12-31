@@ -62,7 +62,9 @@ def test_chunking_has_overlap_and_rejects_invalid_values():
     result=mp.chunks_for(610,300,3)
     assert [(x.start,x.end) for x in result]==[(0,300),(297,597),(594,610)]
     assert mp.chunks_for(20,300,3)[0].end==20
-    for args in [(float("nan"),300,3),(0,300,3),(60,30,30),(60,20,1)]:
+    assert len(mp.chunks_for(45,20,0))==3
+    assert len(mp.chunks_for(5000,2000,40))==3
+    for args in [(float("nan"),300,3),(0,300,3),(60,30,30),(60,20,20)]:
         with pytest.raises(mp.PipelineError): mp.chunks_for(*args)
 
 
@@ -195,6 +197,30 @@ def setup_files(tmp_path):
     model=tmp_path/"model"; model.mkdir()
     for name in ("config.json","model.bin","tokenizer.json"): (model/name).write_bytes(b"x")
     return source,out,model
+
+
+def test_pipeline_accepts_expanded_explicit_quality_and_chunk_settings(tmp_path,monkeypatch):
+    source,out,model=setup_files(tmp_path)
+    monkeypatch.setattr(mp,"executable",lambda value,name:name)
+    monkeypatch.setattr(mp,"probe",lambda *a:mp.Media(15,"mp4",1,"aac"))
+    captured={}
+    segment=SimpleNamespace(start=1,end=2,text=" a longer test cue")
+    def transcribe(*args,**kwargs):
+        captured.update(kwargs)
+        return ([segment],SimpleNamespace(language="en"))
+    monkeypatch.setattr(mp,"load_model",lambda *a:SimpleNamespace(transcribe=transcribe))
+    monkeypatch.setattr(mp,"extract",lambda *a:a[4].write_bytes(b"0"*100))
+    args=args_for(source,out,model,chunk_seconds=20,overlap_seconds=10,max_duration=0,
+                  beam_size=32,max_cue_duration=60,max_cpl=140,max_lines=5,
+                  max_cps=100,max_word_gap=10)
+    report=mp.run(args)
+    limits=report["processing"]["segmentation_limits"]
+    assert captured["beam_size"]==32
+    assert limits["max_cue_duration_seconds"]==60
+    assert limits["max_characters_per_line"]==140
+    assert limits["max_lines"]==5
+    assert limits["max_characters_per_second"]==100
+    assert limits["max_inter_word_gap_seconds"]==10
 
 
 def test_pipeline_success_and_partial_failure(tmp_path,monkeypatch):
