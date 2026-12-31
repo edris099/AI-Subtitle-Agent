@@ -17,6 +17,8 @@ from typing import Any
 TIME = re.compile(r"^(?:(\d+):)?(\d{2}):(\d{2})[,.](\d{1,3})$")
 ARROW = re.compile(r"^\s*(\S+)\s+-->\s+(\S+)(?:\s+(.*))?$")
 MAX_PATCH_BYTES = 5 * 1024 * 1024
+DEFAULT_MAX_INPUT_BYTES = 100 * 1024 * 1024
+DEFAULT_MAX_CUES = 250_000
 
 class DeliveryError(ValueError):
     pass
@@ -63,7 +65,12 @@ def stamp(value: float, separator: str = ",") -> str:
     s, ms = divmod(total, 1000)
     return f"{h:02}:{m:02}:{s:02}{separator}{ms:03}"
 
-def parse_subtitles(path: Path) -> tuple[str, list[dict[str, Any]]]:
+def parse_subtitles(path: Path, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES,
+                    max_cues: int = DEFAULT_MAX_CUES) -> tuple[str, list[dict[str, Any]]]:
+    if max_input_bytes < 0 or max_cues < 0:
+        raise DeliveryError("Input and cue limits must be non-negative; 0 disables the selected limit.")
+    if max_input_bytes and path.stat().st_size > max_input_bytes:
+        raise DeliveryError(f"Subtitle input exceeds the configured {max_input_bytes}-byte limit.")
     raw = path.read_text(encoding="utf-8-sig")
     fmt = "vtt" if path.suffix.lower() == ".vtt" or raw.lstrip().startswith("WEBVTT") else "srt"
     blocks = re.split(r"\r?\n\s*\r?\n", raw.strip())
@@ -72,11 +79,12 @@ def parse_subtitles(path: Path) -> tuple[str, list[dict[str, Any]]]:
         lines = block.replace("\r\n", "\n").split("\n")
         if not lines or not any(line.strip() for line in lines):
             continue
-        if fmt == "vtt" and (lines[0].startswith(("WEBVTT", "NOTE", "STYLE", "REGION"))):
-            continue
         match_at = next((i for i, line in enumerate(lines) if "-->" in line), None)
         if match_at is None:
-            continue
+            reserved = re.match(r"^(?:WEBVTT|NOTE|STYLE|REGION)(?:[ \t]|$)", lines[0])
+            if fmt == "vtt" and reserved:
+                continue
+            raise DeliveryError("Non-empty subtitle block has no valid cue timing line.")
         match = ARROW.fullmatch(lines[match_at])
         if not match:
             raise DeliveryError("Malformed cue timing line.")
@@ -91,6 +99,8 @@ def parse_subtitles(path: Path) -> tuple[str, list[dict[str, Any]]]:
             raise DeliveryError("Empty subtitle cue.")
         cues.append({"id": identifier, "start": start, "end": end,
                      "text": text, "settings": match.group(3) or ""})
+        if max_cues and len(cues) > max_cues:
+            raise DeliveryError(f"Subtitle exceeds the configured {max_cues}-cue limit.")
     if not cues:
         raise DeliveryError("No valid subtitle cues were found.")
     previous = -1.0
@@ -213,7 +223,7 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
         raise DeliveryError("Patch must leave cues in chronological order.")
     return result
 
-def run_ffmpeg(args: list[str], timeout: float) -> None:
+def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] = ()) -> None:
     if not math.isfinite(timeout) or timeout <= 0:
         raise DeliveryError("FFmpeg timeout must be finite and positive.")
     try:
@@ -254,7 +264,10 @@ def run_ffmpeg(args: list[str], timeout: float) -> None:
     if overflow[0]:
         raise DeliveryError("FFmpeg error output exceeded the 2 MiB safety limit.")
     if process.returncode:
-        detail = re.sub(r"\s+", " ", captured.decode("utf-8", "replace"))[:1800]
+        detail = re.sub(r"\s+", " ", captured.decode("utf-8", "replace"))
+        for path in redact_paths:
+            detail = detail.replace(str(path), path.name)
+        detail = detail[:1800]
         raise DeliveryError(f"FFmpeg failed ({process.returncode}): {detail}")
 
 def ffmpeg_input(path: Path) -> str:
@@ -290,7 +303,7 @@ def media_command(args: argparse.Namespace) -> None:
             cmd += ["-t", str(args.duration)]
         cmd += ["-vf", subtitle_filter_path(sub), "-c:v", args.video_codec,
                 "-crf", str(args.crf), "-preset", args.preset, "-c:a", args.audio_codec, str(out)]
-    run_ffmpeg(cmd, args.timeout)
+    run_ffmpeg(cmd, args.timeout, (media, sub, out))
     if not out.is_file() or out.stat().st_size == 0:
         raise DeliveryError("FFmpeg did not create a non-empty output file.")
     print(json.dumps({"status": "success", "output": out.name, "bytes": out.stat().st_size,
@@ -303,6 +316,8 @@ def parser() -> argparse.ArgumentParser:
         p = sub.add_parser(name)
         p.add_argument("input")
         p.add_argument("--out", required=True)
+        p.add_argument("--max-input-bytes", type=int, default=DEFAULT_MAX_INPUT_BYTES, help="Maximum subtitle input bytes; 0 disables this safety limit.")
+        p.add_argument("--max-cues", type=int, default=DEFAULT_MAX_CUES, help="Maximum parsed cues; 0 disables this safety limit.")
         if name == "to-ass":
             p.add_argument("--font", default="Arial")
             p.add_argument("--font-size", type=float, default=48)
@@ -333,7 +348,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.action in ("to-ass", "dubbing-csv", "edit"):
             source = selected_file(args.input, "Subtitle input")
-            fmt, cues = parse_subtitles(source)
+            fmt, cues = parse_subtitles(source, args.max_input_bytes, args.max_cues)
             out = output_path(args.out)
             if args.action == "to-ass":
                 write_new(out, to_ass(cues, args.font, args.font_size))
