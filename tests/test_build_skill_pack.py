@@ -13,6 +13,8 @@ class PackageBuilderTests(unittest.TestCase):
     def test_all_skill_frontmatter_has_required_fields(self):
         report = pack.validate_sources()
         self.assertEqual(report["skill_count"], 6)
+        self.assertIn("MODEL_COMPATIBILITY.md", report["files"])
+        self.assertIn("LIMITS.md", report["files"])
         self.assertIn("skills/anime-subtitle/SKILL.md", report["files"])
         primary = (pack.ROOT / "skills/anime-subtitle/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("Current implementation boundary", primary)
@@ -56,6 +58,8 @@ class PackageBuilderTests(unittest.TestCase):
                 self.assertIsNone(archive.testzip())
                 names = set(archive.namelist())
                 self.assertIn("MANIFEST.sha256", names)
+                self.assertIn("MODEL_COMPATIBILITY.md", names)
+                self.assertIn("LIMITS.md", names)
                 self.assertIn("scripts/subtitle_qc.py", names)
                 self.assertIn("scripts/agensi_runtime_probe.py", names)
                 self.assertIn("scripts/media_pipeline.py", names)
@@ -195,6 +199,19 @@ class PackageBuilderTests(unittest.TestCase):
             with zipfile.ZipFile(output) as archive:
                 with self.assertRaisesRegex(ValueError, "ZIP symlinks are forbidden"):
                     pack.verify_manifest(archive)
+
+
+    def test_root_readme_local_links_resolve_inside_package(self):
+        import re
+        report = pack.validate_sources()
+        names = set(report["files"])
+        readme = (pack.ROOT / "README.md").read_text(encoding="utf-8")
+        for target in re.findall(r"\]\(([^)]+)\)", readme):
+            if "://" in target or target.startswith("#"):
+                continue
+            path = target.split("#", 1)[0]
+            if path:
+                self.assertIn(path, names, f"README link target missing from package: {path}")
 
 if __name__ == "__main__":
     unittest.main()
