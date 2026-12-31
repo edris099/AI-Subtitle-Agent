@@ -1,3 +1,22 @@
+## 2026-12-31 — Configurable project-context size and resource transparency
+
+- Made the project-context JSON file-size guard configurable on every subcommand; the default is 10 MiB and --max-file-bytes 0 disables it explicitly.
+- Added tests for both the configured limit and explicit no-limit operation.
+- Added LIMITS.md inventory of per-stage workload defaults, configurable overrides, fixed text/store/algorithm caps, and host Agent boundaries.
+- Added optional local model compatibility notes; no model weights are bundled or automatically downloaded.
+
+## 2026-12-31 — Subtitle delivery, project continuity and runtime probing (draft PR #6)
+
+- Added standalone subtitle_delivery.py for SRT/WebVTT-to-ASS export, timed dubbing worksheets, explicit cue-edit patches, separate-track mux, hard-subtitle burn-in and short previews.
+- Delivery parser uses configurable default safeguards of 100 MiB and 250,000 cues; zero disables either bound explicitly. Malformed untimed blocks are rejected, and valid WebVTT cue IDs such as NOTEBOOK, STYLEGUIDE and REGION_NAME are not mistaken for metadata.
+- FFmpeg diagnostics redact selected input/output file paths; a regression test covers that behavior.
+- Added standalone subtitle_project.py for revisioned, evidence-linked episode/project facts, summaries, character facts, terms and relationships. Items start as candidates, require human approval before use, and become candidates again after content edits. Updates/removals write new versions.
+- Runtime probe now queries CTranslate2 CPU/CUDA/MPS compute types and visible devices without loading model weights or searching model caches.
+- Package builder, manifest, tests and primary Skill include the two new scripts; total package inventory is 6 Skills and 14 standalone scripts.
+- CI run 648 passed 243 tests plus 65 subtests on Python 3.11, 3.12 and 3.13; the package builder validated 6 Skills, 15 scripts, a 101,722-byte ZIP, manifest and CRC. The uploaded wrapper artifact is 100,418 bytes (artifact ID 18354826672; SHA-256 fe97324ec499fcb630e8a65d87f2136761ae1aafb8b83f3cdcfbda4d0eeb1b4c). This validates the branch code and package, not live Agent execution or ASR quality.
+- The synthetic FFmpeg smoke test passed burn, mux and preview on the isolated development sandbox. This is not target-player or Agensi evidence.
+- All new capabilities remain partial local implementations until the live Agent runtime and feature-specific accuracy/rendering acceptance tests pass. No model/package was installed or downloaded and no user media was uploaded.
+
 ## 2026-12-31 — Hardware-adaptive transcription and full-window OCR
 
 - Removed the pipeline's unconditional CPU/INT8 choice. Faster-Whisper now receives CTranslate2 `device=auto` and `compute_type=auto` by default; explicit CPU/CUDA/MPS device overrides are available, with MPS documented as experimental and explicit-only. CPU threads default to 0 for CTranslate2's runtime-selected behavior.

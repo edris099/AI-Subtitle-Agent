@@ -23,7 +23,7 @@ class RuntimeProbeTests(unittest.TestCase):
 
     def test_optional_diarization_and_ocr_engines_are_discovered_without_importing(self):
         expected = {"pyannote.audio", "speechbrain", "whisperx", "torchaudio",
-                    "transformers", "easyocr", "paddleocr"}
+                    "transformers", "easyocr", "paddleocr", "df", "demucs", "tensorflow", "tensorflow_hub", "tflite_runtime", "ultralytics", "scenedetect"}
         self.assertTrue(expected.issubset(set(probe.MODULES)))
         with patch.object(probe.importlib.util, "find_spec", return_value=None) as find_spec:
             self.assertFalse(probe.module_available("pyannote.audio"))
@@ -198,3 +198,28 @@ class RuntimeProbeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+def test_compute_backend_probe_is_read_only_and_reports_supported_types(monkeypatch):
+    from types import SimpleNamespace
+    fake = SimpleNamespace(
+        __version__="test-version",
+        get_supported_compute_types=lambda device: {"float32", "int8"} if device == "cpu" else {"float16"},
+        get_cuda_device_count=lambda: 1,
+        get_mps_device_count=lambda: 0,
+    )
+    monkeypatch.setitem(sys.modules, "ctranslate2", fake)
+    monkeypatch.setattr(probe, "module_available", lambda name: True)
+    result = probe.inspect_compute_backends()
+    assert result["status"] == "queried"
+    assert result["model_loaded"] is False
+    assert result["model_cache_scanned"] is False
+    assert result["backends"]["cpu"]["compute_types"] == ["float32", "int8"]
+    assert result["backends"]["cuda"]["device_count"] == 1
+    assert result["backends"]["mps"]["status"] == "no_visible_device"
+
+def test_compute_backend_probe_reports_missing_package(monkeypatch):
+    monkeypatch.setattr(probe, "module_available", lambda name: False)
+    result = probe.inspect_compute_backends()
+    assert result == {"status": "package_unavailable", "backends": {}}

@@ -119,7 +119,41 @@ When a valid route is available:
 - Explain agreements, disagreements, unmatched cues, timing differences, and split/merged segmentation. Temporal-overlap alignment is heuristic; literal text agreement is not semantic correctness or measured WER/CER. A cue without a match is not proof of omitted audible speech. Do not rank engines or select a winner from this report.
 - Preserve original inputs and review disagreements against the selected audio segment or a trusted reference. State clearly if only one engine/output was actually available; do not claim a multi-engine test was performed.
 
-### 6. Deliver files and processing report
+
+### 6. Export, edit and deliver subtitle outputs (when requested)
+
+Fetch the exact standalone scripts/subtitle_delivery.py file from the package and run it unchanged. Use only the user's explicitly selected input, patch and output paths.
+
+- Convert an existing SRT/WebVTT to ASS with the to-ass command; this preserves cue timing and basic inline italic/bold/underline markup. Do not claim it reproduces every WebVTT style, animation or player layout.
+- Prepare a timed dubbing worksheet with dubbing-csv. Speaker, delivery and translation columns remain blank unless the agent has evidence and the user requests them; never infer speaker identity.
+- Apply only explicit user-approved cue changes with edit and a user-supplied JSON patch. Patch operations are positional against the current cue order. Review the resulting file with the subtitle QA tool; do not move cue times unless the user supplies/approves the new times.
+- Use mux only when the user requests an embedded subtitle track; preserve all source streams and write a new output. Select a subtitle codec compatible with the destination container; do not silently re-encode or discard existing tracks.
+- Use burn only when the user requests hard subtitles; use preview for a short user-selected review segment. These operations require an FFmpeg build with the subtitles filter and compatible libass/font dependencies. Report missing filter/font support as unavailable. Never overwrite the source.
+- If FFmpeg is missing or a command fails, do not install it or return a partial media file as valid. Explain the blocker and leave the source untouched.
+
+The utility has explicit path checks, refuses symlink inputs and existing outputs, does not invoke a shell, and bounds runtime and diagnostic output. Its output is a new file, not an interactive editing interface. The agent must verify the output exists and is non-empty before delivery.
+
+
+### Contextual and linguistic interpretation
+
+When the user asks for context-aware localization, figurative-language interpretation, humor, sarcasm, tone or emotional nuance, use the connected Agent's language model over the actual transcript and only the adjacent cue context needed. Cite cue IDs/time ranges in review notes when available. Mark emotional/tone labels as linguistic interpretation, not measured vocal emotion. Use explicitly approved project facts and glossary/character entries only; candidates remain hypotheses. Do not infer unseen events, off-screen speaker identity, visual character identity or a voice-to-character match from text alone.
+
+### 7. Multi-file and project continuity orchestration
+
+Batch requests are handled sequentially over the exact user-selected file list; never search a folder or infer additional episodes. Create one isolated output/report per file. Continue after an item failure only when the remaining items are independent and the agent runtime can safely continue. Report per-file status, failures and completed outputs. Preserve approved glossary/character/project files only when the user explicitly supplies or reuses them; do not claim persistent memory across sessions.
+
+For optional capabilities such as diarization, speech/music/effect classification, noise reduction, emotion/vocal-event labels, visible-character recognition, visual cue review and omission checks, inspect the connected agent's actually available local packages, model assets and native tools first. Use a free local model only if its exact model assets are already present or the user separately authorizes installation/download; use a native Agent capability only when it can provide evidence for the requested output. No paid or third-party route is selected automatically. Otherwise mark the stage unavailable/not tested, with the exact missing capability.
+
+
+### Project continuity and evidence review
+
+Use scripts/subtitle_project.py only when the user explicitly supplies or asks to create a project-context JSON file. It stores episode facts, summaries, character facts, terms and relationship notes. Every new entry must contain evidence references and starts as candidate; a person must explicitly approve it before it can influence continuity-aware interpretation or translation. Use resolve to retrieve approved entries only. Link relationship records to stable, human-approved character IDs; never infer character identity or relationship from a voice, OCR text or unverified frame. The project file is user-managed and must be explicitly reused across sessions; it is not Agensi memory. Every change creates a new version and leaves the original untouched. The update-item operation replaces a fact in a new revision and resets it to candidate for reapproval; remove-item omits a selected record in a new revision while preserving the old file.
+
+
+### 8. Deliver files and processing report
+
+When multiple stage reports exist, use scripts/subtitle_job_report.py to combine only the exact user-selected report and output paths. It computes media/output SHA-256 hashes, retains each JSON stage report, normalizes known success/partial/failed/blocked states and reports unknown statuses as not_reported. A failed/blocked stage makes the unified report failed; partial or unreported stages make it partial. It does not run media processing.
+
 
 Return the generated subtitle file(s) only if the connected agent can actually create and deliver them. Do not claim a file was attached if only a path or text preview was produced.
 

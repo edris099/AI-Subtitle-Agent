@@ -28,7 +28,7 @@ Both scripts use only Python's standard library. They never call a paid API or s
     python scripts/agensi_runtime_probe.py
     python scripts/agensi_runtime_probe.py --media "/exact/user/selected/sample.mp4"
 
-This offline diagnostic reports OS/Python, child-process availability, temporary-directory write access, local FFmpeg/FFprobe and selected module availability. With an explicitly selected media path, it asks FFprobe for container, duration and stream metadata. It does not install, download, upload, read environment-variable values, or alter user media. It does not verify model weights, output delivery, transcription accuracy, OCR, diarization or actual resource limits.
+This offline diagnostic reports OS/Python, child-process availability, temporary-directory write access, local FFmpeg/FFprobe and selected module availability. When CTranslate2 can be imported, it also queries supported CPU/CUDA/MPS compute types and visible device counts without loading weights or scanning model caches. With an explicitly selected media path, it asks FFprobe for container, duration and stream metadata. It does not install, download, upload, read environment-variable values, or alter user media. It does not verify model weights, output delivery, transcription accuracy, OCR, diarization or actual resource limits.
 
 
 ## media_pipeline.py
@@ -37,7 +37,7 @@ Run only after the actual agent preflight has verified local file access, subpro
 
     python scripts/media_pipeline.py --input "/exact/selected/episode.mp4" --output-dir "/selected/output" --model-dir "/exact/local/faster-whisper-ct2" --format srt
 
-The output directory must already exist. The model directory must already exist and contain `config.json`, `model.bin`, and `tokenizer.json`; Faster-Whisper must already be installed. The script forces CPU/int8 and `local_files_only=True`, extracts bounded 5-minute mono/16 kHz chunks with 3-second overlap, detects language per chunk unless overridden, and writes to a new `anime-subtitle-*` directory. By default it requests genuine word timestamps, segments cues at sentence endings or gaps over 0.8 seconds, and applies a 6-second maximum cue duration, 42-character generic CPL, and two-line limit. Use `--max-cpl` and optional `--max-cps` to tune locale-specific readability; `--max-word-gap` and `--max-cue-duration` are configurable. If word alignment is unavailable, it falls back to genuine segment timestamps and reports the count. Exit code 0 means success, 3 partial output, and 2 blocked/failed. The JSON report stores only `output.directory_name`, not the absolute output path; combine that name with the exact user-selected `--output-dir` to locate the generated files. No package/model downloads, network transfer, paid service, or source overwrite is permitted. Diarization, OCR, sound-event analysis, translation and visual synchronization are outside this stage.
+The output directory must already exist. The model directory must already exist and contain `config.json`, `model.bin`, and `tokenizer.json`; Faster-Whisper must already be installed. The script defaults to CTranslate2 `device=auto` and `compute_type=auto`, with explicit `--device cpu|cuda|mps` and `--compute-type` overrides. MPS is experimental and explicit-only; CPU threads default to 0 for library-managed sizing. Model loading remains `local_files_only=True`., extracts bounded 5-minute mono/16 kHz chunks with 3-second overlap, detects language per chunk unless overridden, and writes to a new `anime-subtitle-*` directory. By default it requests genuine word timestamps, segments cues at sentence endings or gaps over 0.8 seconds, and applies a 6-second maximum cue duration, 42-character generic CPL, and two-line limit. Use `--max-cpl` and optional `--max-cps` to tune locale-specific readability; `--max-word-gap` and `--max-cue-duration` are configurable. If word alignment is unavailable, it falls back to genuine segment timestamps and reports the count. Duration and chunk safeguards default to 6 hours and 1,000 chunks; `--max-duration 0` and `--max-chunks 0` explicitly disable them. Actual Agent time, memory and storage limits still apply. Exit code 0 means success, 3 partial output, and 2 blocked/failed. The JSON report stores only `output.directory_name`, not the absolute output path; combine that name with the exact user-selected `--output-dir` to locate the generated files. No package/model downloads, network transfer, paid service, or source overwrite is permitted. Diarization, OCR, sound-event analysis, translation and visual synchronization are outside this stage.
 
 
 ## media_analysis.py
@@ -155,3 +155,62 @@ Optional user-supplied run metadata:
 Each metadata JSON object may contain only: `engine`, `model`, `language`, `device`, `elapsed_seconds`, `peak_memory_mb`, `cpu_seconds`, `cpu_percent`. Values are provenance supplied by the user; the comparison tool does not verify or measure them.
 
 The report includes SHA-256 fingerprints of transcript inputs, temporal-overlap alignment groups, literal text agreements/disagreements, unmatched cues, split/merged segmentation, timing-span deltas, optional supplied metric deltas, and bounded details. A time window is optional at CLI level; prefer an explicitly user-selected difficult segment for A31 review. Inputs are never changed. The alignment is heuristic and may mis-group transcript cues; unmatched cues are not proof of omitted speech, text agreement is not semantic accuracy, and the tool does not rank or select an engine. It does not execute or benchmark ASR.
+
+
+## subtitle_delivery.py (A17, A18, A35–A38)
+
+SRT/VTT parsing defaults to 100 MiB and 250,000 cues; pass `--max-input-bytes 0` and/or `--max-cues 0` to disable those explicit safety guards.
+
+Convert SRT/WebVTT to ASS, prepare a dubbing/voice-over worksheet, apply explicit cue edits from a JSON patch, mux subtitles as a separate media track, burn subtitles into a new video, or create a short burned-in preview.
+
+    python scripts/subtitle_delivery.py to-ass input.srt --out output.ass --font Arial --font-size 48
+    python scripts/subtitle_delivery.py dubbing-csv input.vtt --out dubbing.csv
+    python scripts/subtitle_delivery.py edit input.srt --patch approved-edits.json --out edited.srt
+    python scripts/subtitle_delivery.py mux episode.mp4 subtitles.srt --out episode-subtitled.mp4 --subtitle-codec mov_text --language fa
+    python scripts/subtitle_delivery.py burn episode.mp4 subtitles.srt --out preview-burned.mp4
+    python scripts/subtitle_delivery.py preview episode.mp4 subtitles.srt --seek 120 --duration 30 --out preview-120s.mp4
+
+The input media/subtitle files are read-only. All destinations must be new paths inside existing directories. FFmpeg commands use argument arrays (no shell), a timeout and a bounded diagnostic stream; partial media files after interruption or failure are not deliverable and may need manual removal. Subtitle burn-in requires FFmpeg's subtitles filter and its rendering dependencies (commonly libass); verify with the exact installed FFmpeg build. mux uses stream copy and a selectable subtitle codec; codec/container compatibility is the user's responsibility and failures are reported. ASS export preserves cue timing and basic italic/bold/underline markup, but does not reproduce every WebVTT region, CSS, animation or player-specific style. Dubbing CSV contains blank speaker/delivery/translation columns for human or agent completion; it does not invent speakers or generate voice audio. Cue edits are explicit, ordered JSON operations and are written to a new file.
+
+
+## subtitle_project.py (A01, A07, A25)
+
+Create an explicit series/project continuity file:
+
+    python scripts/subtitle_project.py init --out series.project.json --project-id demo-series --series-name "Demo Series" --source-language Japanese --target-language Persian
+
+Add an evidence-backed project fact or episode summary as a candidate:
+
+    python scripts/subtitle_project.py add-fact series.project.json --item-json '{"id":"artifact-origin","text":"The artifact was recovered in the northern temple.","evidence":["episode-01 cue 122","user-approved episode notes"]}' --out series.project.v2.json
+
+Add a relationship candidate (both character IDs must already be human-reviewed in the character database):
+
+    python scripts/subtitle_project.py add-relationship series.project.v2.json --item-json '{"id":"a-trusts-b","from_character_id":"character-a","to_character_id":"character-b","relation":"trusts","text":"A trusts B.","evidence":["episode-02 00:10:14–00:10:22"]}' --out series.project.v3.json
+
+After human review, approve or reject an item in a new version:
+
+    python scripts/subtitle_project.py set-status series.project.v3.json --item-id a-trusts-b --status approved --out series.project.v4.json
+
+Update or remove a project item into a new version. Content edits require reapproval:
+
+    python scripts/subtitle_project.py update-item series.project.v4.json --item-id a-trusts-b --item-json '{"id":"a-trusts-b","kind":"relationship","from_character_id":"character-a","to_character_id":"character-b","relation":"trusts","text":"A trusts B after the rescue.","evidence":["episode-03 cue 220"]}' --out series.project.v5.json
+    python scripts/subtitle_project.py remove-item series.project.v5.json --item-id a-trusts-b --out series.project.v6.json
+
+Resolve only approved context:
+
+    python scripts/subtitle_project.py resolve series.project.v4.json --query "artifact"
+    python scripts/subtitle_project.py list series.project.v4.json --status candidate
+
+New items always start as candidates and require non-empty evidence references. Project JSON defaults to 10 MiB; use --max-file-bytes 0 to disable this safety bound when the Agent can handle the larger file. The store does not infer plot facts or relationships. It is a user-managed JSON file, not an Agensi memory service; explicitly retain/reuse it across episodes and sessions. Every mutation writes a new file, increments the revision, refuses overwrite, and keeps the original unchanged.
+
+
+## subtitle_job_report.py (C16)
+
+Aggregate only exact stage-report and output files selected by the user. Supply each stage as name=path and each output as role=path. The utility records file names, sizes and SHA-256 hashes, preserves each selected JSON report, normalizes known statuses, and marks unknown status evidence as partial rather than claiming success.
+
+    python scripts/subtitle_job_report.py --stage pipeline=report.json --stage analysis=media-analysis.json --stage qa=qa-report.json --not-run diarization --not-run sound_events --input-media episode.mp4 --output-file subtitle=subtitles.srt --out final-job-report.json
+
+The report does not execute processing or upload media. Stage reports default to a 20 MiB per-file limit; --max-stage-bytes 0 disables it. Only explicitly supplied paths are read. Unknown or missing status makes the overall job partial; failed/blocked stages make it failed.
+
+
+Full list of workload defaults and fixed safety bounds: ../LIMITS.md.

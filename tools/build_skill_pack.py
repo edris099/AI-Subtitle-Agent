@@ -31,8 +31,11 @@ SCRIPT_PATHS = (
     "scripts/subtitle_character_store.py",
     "scripts/subtitle_preferences.py",
     "scripts/subtitle_engine_compare.py",
+    "scripts/subtitle_delivery.py",
+    "scripts/subtitle_project.py",
+    "scripts/subtitle_job_report.py",
 )
-REQUIRED_ROOT_FILES = ("README.md",)
+REQUIRED_ROOT_FILES = ("README.md", "MODEL_COMPATIBILITY.md", "LIMITS.md")
 SKILL_ROOT = "skills"
 FORBIDDEN_SUFFIXES = {".exe", ".dll", ".so", ".dylib", ".pyd", ".whl", ".pyc", ".bin"}
 

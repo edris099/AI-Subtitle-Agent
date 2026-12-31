@@ -118,3 +118,7 @@ Until that probe passes, all local execution items remain **unknown for our targ
 ## Decision
 
 The public documentation supports designing a Skill that delegates local processing to a command-capable connected agent, but it does **not** establish that the target agent can perform the complete workflow. The local video pipeline, media preflight/OCR, and A19 word-time segmentation are implemented and CI-verified; real Faster-Whisper inference and most expanded product capabilities remain pending. Per the agreed sequence, finish and review the local product first, then run one controlled real-agent probe. Do not interpret GitHub CI as Agensi compatibility evidence.
+
+## Draft branch implementation evidence — 2026-12-31 (PR #6)
+
+The completion branch adds standalone subtitle_delivery.py and subtitle_project.py and extends the runtime probe with CTranslate2 backend/device reporting. Local sandbox checks passed SRT/VTT/ASS/project API tests and synthetic FFmpeg burn/mux/preview operations. CI run 648 passed 243 tests plus 65 subtests on Python 3.11–3.13 and built a 101,722-byte ZIP with 6 Skills, 15 scripts, passing CRC and SHA-256 manifest. Its uploaded wrapper artifact is ID 18354826672 (100,418 bytes; SHA-256 fe97324ec499fcb630e8a65d87f2136761ae1aafb8b83f3cdcfbda4d0eeb1b4c). None of these checks is a connected-Agent execution test. Live Agensi Skill version remains 0.1.1 until a controlled real-agent test passes and a reviewed update is submitted.
