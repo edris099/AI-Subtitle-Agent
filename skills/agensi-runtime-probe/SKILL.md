@@ -26,9 +26,9 @@ Run this diagnostic before attempting video-to-subtitle processing when runtime 
 
 - Use only the exact script supplied with this Skill. Agensi executes scripts as temporary standalone files; do not retype it, edit it, import sibling modules, or save it into a persistent Skill/project folder.
 - Do not install packages, download model weights, use the network, upload media, invoke paid Agensi tools, inspect credentials, or read environment-variable values.
-- Do not search the user's folders. Only inspect the exact optional media path explicitly selected by the user.
+- Do not search the user's folders or model caches. Inspect only the exact media path and/or model directory explicitly selected by the user.
 - Do not modify the source media or existing user files.
-- Explain that the script checks package availability but does not load packages or inspect model caches.
+- Explain that the script checks package availability and the exact selected model directory's required filenames/sizes; it does not import packages, load model weights, or search model caches.
 
 ## Step 1 — Run the base diagnostic
 
@@ -46,17 +46,17 @@ Return the JSON report and summarize:
 - whether Faster-Whisper, Whisper, PyAV and supporting libraries appear installed;
 - all reported privacy/cost flags.
 
-A missing executable or package is a finding, not permission to install it.
+A missing executable, package or model asset is a finding, not permission to install or download it. `ready_for_load` means only that the expected files exist; it is not proof that the model will load or run.
 
-## Step 2 — Optional media-path check
+## Step 2 — Optional selected media/model checks
 
 Only after the user explicitly selects a small local sample and confirms that the agent may inspect its path, run:
 
 ```text
-python "<EXACT_TEMPORARY_SCRIPT_PATH>" --media "EXACT_USER_SELECTED_PATH"
+python "<EXACT_TEMPORARY_SCRIPT_PATH>" --media "EXACT_USER_SELECTED_PATH" --model-dir "EXACT_USER_SELECTED_MODEL_DIRECTORY"
 ```
 
-This checks that the exact file is readable and, if FFprobe and subprocess execution are available, asks FFprobe for container, duration and stream metadata. Symbolic links are intentionally rejected, consistently with the media processors; select the real file path instead. It does not extract audio, decode the whole video, transcribe, upload, or copy the media.
+The `--media` check confirms that the exact selected file is readable and, if FFprobe/subprocess are available, asks FFprobe for container, duration and stream metadata. The `--model-dir` check inspects only that exact directory for `config.json`, `model.bin` and `tokenizer.json`, reports missing files and model-weight byte size, and does not read the weights or initialize the model. Both checks reject a symlink at the selected path. Neither check searches caches, extracts audio, transcribes, uploads or copies media. Omit either argument when that exact path has not been selected.
 
 Do not ask the user to upload media to a third party. If the agent cannot access the supplied file path, report that limitation rather than searching other folders.
 
@@ -68,7 +68,7 @@ Use three statuses for every capability:
 - **Unavailable:** the probe found it missing or execution was denied.
 - **Not tested:** the probe cannot establish it.
 
-Never state that Faster-Whisper is usable merely because its package is discoverable. Model weights, compatible libraries, CPU/GPU support, runtime limits and actual transcription still need separate tests.
+Never state that Faster-Whisper is usable merely because its package is discoverable or the selected model directory reports `ready_for_load`. The model must still be loaded with the actual CTranslate2 build, and CPU/GPU support, resource fit, inference and timestamp quality need separate tests.
 
 This probe cannot establish output-file delivery, persistent project memory, OCR quality, speaker diarization quality, sound-event classification, synchronization accuracy, or semantic translation quality.
 
