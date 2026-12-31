@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-import argparse,importlib,inspect,json,math,os,re,shutil,subprocess,sys,tempfile,unicodedata
+import argparse,importlib,inspect,json,math,re,shutil,subprocess,sys,tempfile,unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any,Sequence
@@ -90,7 +90,7 @@ def chunks_for(duration:float,seconds:float,overlap:float)->list[Chunk]:
         start=end-overlap
         if len(result)>1000:raise PipelineError("More than 1,000 chunks required.")
     return result
-def load_model(value:str,threads:int)->Any:
+def load_model(value:str,threads:int,device:str="auto")->Any:
     path=local_path(value,"Model directory",True)
     for name in("config.json","model.bin","tokenizer.json"):
         file=path/name
@@ -100,7 +100,7 @@ def load_model(value:str,threads:int)->Any:
         cls=importlib.import_module("faster_whisper").WhisperModel
         if"local_files_only"not in inspect.signature(cls).parameters:
             raise PipelineError("Offline loader unsupported.")
-        return cls(str(path),device="cpu",compute_type="int8",cpu_threads=threads,num_workers=1,local_files_only=True)
+        return cls(str(path),device=device,compute_type="auto",cpu_threads=threads,num_workers=1,local_files_only=True)
     except PipelineError:raise
     except(ImportError,AttributeError)as exc:
         raise PipelineError("faster-whisper unavailable.")from exc
@@ -248,7 +248,8 @@ def run(args:argparse.Namespace)->dict[str,Any]:
         raise PipelineError("CPS must be 1–60.")
     if not math.isfinite(max_word_gap)or not 0<=max_word_gap<=3:
         raise PipelineError("Word gap must be 0–3s.")
-    model=load_model(args.model_dir,args.cpu_threads)
+    device=getattr(args,"device","auto")
+    model=load_model(args.model_dir,args.cpu_threads,device)
     try:work=Path(tempfile.mkdtemp(prefix="anime-subtitle-",dir=str(out)))
     except OSError as exc:raise PipelineError("Cannot create workspace.")from exc
     all_cues=[];languages=[];failures=[]
@@ -280,7 +281,7 @@ def run(args:argparse.Namespace)->dict[str,Any]:
     final,removed=reconcile(all_cues,chunks)
     scores=[{"cue":i,"mean":round(sum(c.probabilities)/len(c.probabilities),6)if c.probabilities else None,"min":round(min(c.probabilities),6)if c.probabilities else None,"words":len(c.probabilities)}for i,c in enumerate(final,1)]
     status="success"if final and not failures else"partial"if final else"failed"
-    report={"schema":"anime-subtitle.pipeline-report.v1","version":"0.1.0","status":status,"input":{"filename":source.name,"duration_seconds":round(media.duration,3),"format":media.format,"audio_codec":media.audio_codec,"audio_stream_index":media.audio_index},"processing":{"engine":"faster-whisper","model":Path(args.model_dir).name,"device":"cpu","compute_type":"int8","language_override":args.language,"chunk_count":len(chunks),"completed_chunks":len(chunks)-len(failures),"failed_chunks":failures,"boundary_duplicates_removed":removed,"languages_by_chunk":languages,"word_timestamps_requested":word_timestamps,"cue_segmentation":segmentation_stats,"segmentation_limits":{"max_cue_duration_seconds":max_cue_duration,"max_characters_per_line":max_cpl,"max_lines":max_lines,"max_characters_per_second":max_cps,"max_inter_word_gap_seconds":max_word_gap},"network_transfer":False,"package_installation":False,"model_download":False},"output":{"format":args.format,"cue_count":len(final)},"cue_confidence":{"source":"Faster-Whisper word.probability","calibrated":False,"scores":scores},"limitations":["Model inference has no internal timeout; FFmpeg/FFprobe calls are timeout-bounded.","Word probabilities are uncalibrated.","Review fallback cues."]}
+    report={"schema":"anime-subtitle.pipeline-report.v1","version":"0.1.0","status":status,"input":{"filename":source.name,"duration_seconds":round(media.duration,3),"format":media.format,"audio_codec":media.audio_codec,"audio_stream_index":media.audio_index},"processing":{"engine":"faster-whisper","model":Path(args.model_dir).name,"device":str(getattr(getattr(model,"model",None),"device",device)),"compute_type":str(getattr(getattr(model,"model",None),"compute_type","auto")),"language_override":args.language,"chunk_count":len(chunks),"completed_chunks":len(chunks)-len(failures),"failed_chunks":failures,"boundary_duplicates_removed":removed,"languages_by_chunk":languages,"word_timestamps_requested":word_timestamps,"cue_segmentation":segmentation_stats,"segmentation_limits":{"max_cue_duration_seconds":max_cue_duration,"max_characters_per_line":max_cpl,"max_lines":max_lines,"max_characters_per_second":max_cps,"max_inter_word_gap_seconds":max_word_gap},"network_transfer":False,"package_installation":False,"model_download":False},"output":{"format":args.format,"cue_count":len(final)},"cue_confidence":{"source":"Faster-Whisper word.probability","calibrated":False,"scores":scores},"limitations":["Model inference has no internal timeout; FFmpeg/FFprobe calls are timeout-bounded.","Word probabilities are uncalibrated.","Review fallback cues."]}
     if final:
         name="subtitles.srt"if args.format=="srt"else"subtitles.vtt"
         write_new(work/name,render(final,args.format));report["output"]["subtitle_file"]=name
@@ -299,8 +300,9 @@ def parser()->argparse.ArgumentParser:
     p.add_argument("--overlap-seconds",type=float,default=3)
     p.add_argument("--max-duration",type=float,default=21600)
     p.add_argument("--ffmpeg-timeout",type=float,default=900)
-    p.add_argument("--cpu-threads",type=int,default=max(1,min(4,os.cpu_count()or 1)))
+    p.add_argument("--cpu-threads",type=int,default=0)
     p.add_argument("--beam-size",type=int,default=5)
+    p.add_argument("--device",choices=("auto","cpu","cuda","mps"),default="auto")
     p.add_argument("--word-timestamps",action=argparse.BooleanOptionalAction,default=True)
     p.add_argument("--max-cue-duration",type=float,default=6.0)
     p.add_argument("--max-cpl",type=int,default=42)
@@ -310,7 +312,7 @@ def parser()->argparse.ArgumentParser:
     return p
 def main(argv:Sequence[str]|None=None)->int:
     args=parser().parse_args(argv)
-    if not 1<=args.cpu_threads<=64 or not 1<=args.beam_size<=10:raise SystemExit("CPU threads must be 1–64; beam size 1–10.")
+    if args.cpu_threads<0 or not 1<=args.beam_size<=10:raise SystemExit("Invalid CPU threads or beam size.")
     if not 0<args.ffmpeg_timeout<=3600:raise SystemExit("FFmpeg timeout must be 1–3,600 seconds.")
     try:
         result=run(args);print(json.dumps(result,ensure_ascii=False,indent=2))
