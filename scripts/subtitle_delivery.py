@@ -321,35 +321,6 @@ def media_command(args: argparse.Namespace) -> None:
     print(json.dumps({"status": "success", "output": out.name, "bytes": out.stat().st_size,
                       "operation": args.action, "source_preserved": True}, ensure_ascii=False))
 
-def media_command(args: argparse.Namespace) -> None:
-    media = selected_file(args.media, "Media input")
-    sub = selected_file(args.subtitle, "Subtitle input")
-    out = output_path(args.out)
-    ffmpeg = shutil.which(args.ffmpeg or "ffmpeg")
-    if not ffmpeg:
-        raise DeliveryError("FFmpeg is unavailable; no installation will be attempted.")
-    if args.action == "mux":
-        cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n",
-               "-protocol_whitelist", "file", "-i", ffmpeg_input(media),
-               "-protocol_whitelist", "file", "-i", ffmpeg_input(sub),
-               "-map", "0", "-map", "1:0", "-c", "copy", "-c:s", args.subtitle_codec,
-               "-metadata:s:s:0", "language=" + args.language, str(out)]
-    else:
-        cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n"]
-        if args.action == "preview":
-            if not math.isfinite(args.seek) or not math.isfinite(args.duration) or args.seek < 0 or args.duration <= 0:
-                raise DeliveryError("Preview seek must be non-negative and duration must be positive.")
-            cmd += ["-ss", str(args.seek)]
-        cmd += ["-protocol_whitelist", "file", "-i", ffmpeg_input(media)]
-        if args.action == "preview":
-            cmd += ["-t", str(args.duration)]
-        cmd += ["-vf", subtitle_filter_path(sub), "-c:v", args.video_codec,
-                "-crf", str(args.crf), "-preset", args.preset, "-c:a", args.audio_codec, str(out)]
-    run_ffmpeg(cmd, args.timeout, (media, sub, out))
-    if not out.is_file() or out.stat().st_size == 0:
-        raise DeliveryError("FFmpeg did not create a non-empty output file.")
-    print(json.dumps({"status": "success", "output": out.name, "bytes": out.stat().st_size,
-                      "operation": args.action, "source_preserved": True}, ensure_ascii=False))
 
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Safe subtitle conversion, editing and media delivery.")
