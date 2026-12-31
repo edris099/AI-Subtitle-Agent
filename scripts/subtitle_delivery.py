@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -223,12 +224,12 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
         raise DeliveryError("Patch must leave cues in chronological order.")
     return result
 
-def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] = ()) -> None:
+def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] = (), cwd: Path | None = None) -> None:
     if not math.isfinite(timeout) or timeout <= 0:
         raise DeliveryError("FFmpeg timeout must be finite and positive.")
     try:
         process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                   stderr=subprocess.PIPE, shell=False)
+                                   stderr=subprocess.PIPE, shell=False, cwd=str(cwd) if cwd else None)
     except OSError as exc:
         raise DeliveryError("FFmpeg could not be started.") from exc
     captured = bytearray()
@@ -274,10 +275,51 @@ def ffmpeg_input(path: Path) -> str:
     return str(path)
 
 def subtitle_filter_path(path: Path) -> str:
-    value = str(path)
-    if any(ord(c) < 32 for c in value):
-        raise DeliveryError("Subtitle path contains control characters.")
-    return "subtitles=filename='" + value.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'").replace(",", "\\,").replace("[", "\\[").replace("]", "\\]") + "'"
+    # Use only a safe, generated basename; the caller runs FFmpeg inside its temp directory.
+    if path.name != path.as_posix() or not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", path.name):
+        raise DeliveryError("Subtitle filter path must be a safe generated relative filename.")
+    return "subtitles=filename='" + path.name + "'"
+
+def media_command(args: argparse.Namespace) -> None:
+    media = selected_file(args.media, "Media input")
+    sub = selected_file(args.subtitle, "Subtitle input")
+    out = output_path(args.out)
+    ffmpeg = shutil.which(args.ffmpeg or "ffmpeg")
+    if not ffmpeg:
+        raise DeliveryError("FFmpeg is unavailable; no installation will be attempted.")
+    if args.action == "mux":
+        cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n",
+               "-protocol_whitelist", "file", "-i", ffmpeg_input(media),
+               "-protocol_whitelist", "file", "-i", ffmpeg_input(sub),
+               "-map", "0", "-map", "1:0", "-c", "copy", "-c:s", args.subtitle_codec,
+               "-metadata:s:s:0", "language=" + args.language, str(out)]
+        run_ffmpeg(cmd, args.timeout, (media, sub, out))
+    else:
+        if args.action == "preview":
+            if not math.isfinite(args.seek) or not math.isfinite(args.duration) or args.seek < 0 or args.duration <= 0:
+                raise DeliveryError("Preview seek must be non-negative and duration must be positive.")
+        # FFmpeg's filter grammar has nested escaping rules. Never interpolate a user path
+        # into the subtitles filter; stage an exact local copy under a generated basename.
+        with tempfile.TemporaryDirectory(prefix="subtitlecraft-") as temp_name:
+            temp_dir = Path(temp_name)
+            safe_subtitle = temp_dir / ("subtitle" + (sub.suffix.lower() or ".srt"))
+            try:
+                shutil.copyfile(sub, safe_subtitle)
+            except OSError as exc:
+                raise DeliveryError("Could not stage the selected subtitle in a temporary directory.") from exc
+            cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n"]
+            if args.action == "preview":
+                cmd += ["-ss", str(args.seek)]
+            cmd += ["-protocol_whitelist", "file", "-i", ffmpeg_input(media)]
+            if args.action == "preview":
+                cmd += ["-t", str(args.duration)]
+            cmd += ["-vf", subtitle_filter_path(Path(safe_subtitle.name)), "-c:v", args.video_codec,
+                    "-crf", str(args.crf), "-preset", args.preset, "-c:a", args.audio_codec, str(out)]
+            run_ffmpeg(cmd, args.timeout, (media, sub, out, temp_dir), cwd=temp_dir)
+    if not out.is_file() or out.stat().st_size == 0:
+        raise DeliveryError("FFmpeg did not create a non-empty output file.")
+    print(json.dumps({"status": "success", "output": out.name, "bytes": out.stat().st_size,
+                      "operation": args.action, "source_preserved": True}, ensure_ascii=False))
 
 def media_command(args: argparse.Namespace) -> None:
     media = selected_file(args.media, "Media input")

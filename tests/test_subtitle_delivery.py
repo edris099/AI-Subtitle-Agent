@@ -114,3 +114,29 @@ def test_ffmpeg_error_redacts_selected_absolute_paths(tmp_path):
         sd.run_ffmpeg([str(executable), str(media)], 5, (media,))
     assert str(media) not in str(exc.value)
     assert media.name in str(exc.value)
+
+
+def test_burn_handles_subtitle_path_with_filter_special_characters(tmp_path):
+    import shutil
+    import subprocess
+    import sys
+    if not shutil.which("ffmpeg"):
+        pytest.skip("FFmpeg is unavailable")
+    awkward = tmp_path / "space,comma'quote folder"
+    awkward.mkdir()
+    media = awkward / "source.mp4"
+    subtitle = awkward / "captions file.srt"
+    output = awkward / "burned.mp4"
+    subprocess.run([
+        shutil.which("ffmpeg"), "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
+        "-f", "lavfi", "-i", "color=c=black:s=320x180:d=2",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", str(media)
+    ], check=True)
+    subtitle.write_text("1\n00:00:00,500 --> 00:00:01,500\nHello\n", encoding="utf-8")
+    result = subprocess.run([
+        sys.executable, str(PATH), "burn", str(media), str(subtitle),
+        "--out", str(output), "--timeout", "120"
+    ], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert output.exists() and output.stat().st_size > 0
+    assert media.exists() and subtitle.exists()
