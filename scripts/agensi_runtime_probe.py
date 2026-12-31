@@ -192,7 +192,11 @@ def inspect_model(path_text: str) -> dict[str, Any]:
                 missing.append(name)
             else:
                 try:
-                    files[name] = item.stat().st_size
+                    size = item.stat().st_size
+                    if size > 0:
+                        files[name] = size
+                    else:
+                        missing.append(name)
                 except OSError:
                     missing.append(name)
         return {"status": "ready_for_load" if not missing else "incomplete",
