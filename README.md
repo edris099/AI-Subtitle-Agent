@@ -34,6 +34,10 @@ The original Windows application documents and implements FFmpeg/FFprobe audio e
 
 The original repository is kept separate and unchanged. Its current repository has no detected license file, so source-code copying is blocked until reuse rights are confirmed. Its documented behavior and architecture are being used as requirements; any independent implementation must record provenance.
 
+## Where computation runs
+
+Agensi delivers this Skill to the connected AI agent; it does not provide a dedicated SubtitleCraft compute server. Python, FFmpeg, Faster-Whisper and any local model run on the host/runtime of the buyer's connected agent, subject to that agent's tools and permissions. The Skill therefore adapts the CTranslate2 backend to the host, but cannot guarantee GPU access, memory, runtime, file access or output delivery. The updated runtime probe checks an exact user-selected media path and/or model directory without searching folders, loading weights, installing software or transferring media. A selected model directory marked `ready_for_load` still needs a real model-load and transcription test.
+
 ## Agensi feasibility and privacy
 
 Agensi's actual support for video/audio attachments, filesystem access, subprocesses, FFmpeg, Faster-Whisper/PyAV, runtime limits, and generated-file delivery must be tested before choosing the transcription implementation. Do not assume these are available just because they work on Windows.
