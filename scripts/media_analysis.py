@@ -238,14 +238,14 @@ def write_report(work: Path, report: dict[str, Any]) -> Path:
 def analyze(args: argparse.Namespace) -> dict[str, Any]:
     source = selected_file(args.input)
     output = selected_directory(args.output_dir)
-    if not math.isfinite(args.max_duration) or args.max_duration < 0 or (args.max_duration and args.max_duration < 30):
-        raise AnalysisError("Maximum duration must be 0 (unlimited) or at least 30 seconds.")
-    if not math.isfinite(args.sample_interval) or not 1 <= args.sample_interval <= 120 or not 1 <= args.max_frames <= 1000:
-        raise AnalysisError("Frame interval must be 1–120 seconds and max frames 1–1,000.")
-    if not 0.05 <= args.scene_threshold <= 0.95:
-        raise AnalysisError("Scene threshold must be between 0.05 and 0.95.")
-    if not 1 <= args.max_scenes <= 2000:
-        raise AnalysisError("Maximum scene candidates must be 1–2,000.")
+    if not math.isfinite(args.max_duration) or args.max_duration < 0:
+        raise AnalysisError("Maximum duration must be finite and non-negative.")
+    if not math.isfinite(args.sample_interval) or args.sample_interval <= 0 or args.max_frames < 1:
+        raise AnalysisError("Sample interval and frame count must be positive.")
+    if not math.isfinite(args.scene_threshold) or not 0 <= args.scene_threshold <= 1:
+        raise AnalysisError("Scene threshold must be between zero and one.")
+    if args.max_scenes < 1:
+        raise AnalysisError("Maximum scene candidates must be positive.")
     ocr_languages = getattr(args, "ocr_languages", "eng")
     if not re.fullmatch(r"[A-Za-z0-9_+-]{2,80}", ocr_languages):
         raise AnalysisError("OCR language list contains unsupported characters.")
