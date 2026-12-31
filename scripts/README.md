@@ -155,3 +155,17 @@ Optional user-supplied run metadata:
 Each metadata JSON object may contain only: `engine`, `model`, `language`, `device`, `elapsed_seconds`, `peak_memory_mb`, `cpu_seconds`, `cpu_percent`. Values are provenance supplied by the user; the comparison tool does not verify or measure them.
 
 The report includes SHA-256 fingerprints of transcript inputs, temporal-overlap alignment groups, literal text agreements/disagreements, unmatched cues, split/merged segmentation, timing-span deltas, optional supplied metric deltas, and bounded details. A time window is optional at CLI level; prefer an explicitly user-selected difficult segment for A31 review. Inputs are never changed. The alignment is heuristic and may mis-group transcript cues; unmatched cues are not proof of omitted speech, text agreement is not semantic accuracy, and the tool does not rank or select an engine. It does not execute or benchmark ASR.
+
+
+## subtitle_delivery.py (A17, A18, A35–A38)
+
+Convert SRT/WebVTT to ASS, prepare a dubbing/voice-over worksheet, apply explicit cue edits from a JSON patch, mux subtitles as a separate media track, burn subtitles into a new video, or create a short burned-in preview.
+
+    python scripts/subtitle_delivery.py to-ass input.srt --out output.ass --font Arial --font-size 48
+    python scripts/subtitle_delivery.py dubbing-csv input.vtt --out dubbing.csv
+    python scripts/subtitle_delivery.py edit input.srt --patch approved-edits.json --out edited.srt
+    python scripts/subtitle_delivery.py mux episode.mp4 subtitles.srt --out episode-subtitled.mp4 --subtitle-codec mov_text --language fa
+    python scripts/subtitle_delivery.py burn episode.mp4 subtitles.srt --out preview-burned.mp4
+    python scripts/subtitle_delivery.py preview episode.mp4 subtitles.srt --seek 120 --duration 30 --out preview-120s.mp4
+
+The input media/subtitle files are read-only. All destinations must be new paths inside existing directories. FFmpeg commands use argument arrays (no shell), a timeout and a bounded diagnostic stream; partial media files after interruption or failure are not deliverable and may need manual removal. Subtitle burn-in requires FFmpeg's subtitles filter and its rendering dependencies (commonly libass); verify with the exact installed FFmpeg build. mux uses stream copy and a selectable subtitle codec; codec/container compatibility is the user's responsibility and failures are reported. ASS export preserves cue timing and basic italic/bold/underline markup, but does not reproduce every WebVTT region, CSS, animation or player-specific style. Dubbing CSV contains blank speaker/delivery/translation columns for human or agent completion; it does not invent speakers or generate voice audio. Cue edits are explicit, ordered JSON operations and are written to a new file.
