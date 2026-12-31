@@ -33,6 +33,7 @@ SCRIPT_PATHS = (
     "scripts/subtitle_engine_compare.py",
     "scripts/subtitle_delivery.py",
     "scripts/subtitle_project.py",
+    "scripts/subtitle_job_report.py",
 )
 REQUIRED_ROOT_FILES = ("README.md",)
 SKILL_ROOT = "skills"
