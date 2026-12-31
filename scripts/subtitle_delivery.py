@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -46,6 +47,8 @@ def parse_time(value: str) -> float:
     if not match:
         raise DeliveryError(f"Invalid subtitle timestamp: {value!r}")
     h, m, s, ms = match.groups()
+    if int(m) > 59 or int(s) > 59:
+        raise DeliveryError("Minutes and seconds must be between 00 and 59.")
     result = int(h or 0) * 3600 + int(m) * 60 + int(s) + int(ms.ljust(3, "0")) / 1000
     if not math.isfinite(result):
         raise DeliveryError("Timestamp is not finite.")
@@ -131,16 +134,21 @@ def ass_time(value: float) -> str:
 
 def ass_text(value: str) -> str:
     text = html.unescape(value).replace("\r\n", "\n").replace("\r", "\n")
-    text = re.sub(r"<i>", r"{\\i1}", text, flags=re.I)
-    text = re.sub(r"</i>", r"{\\i0}", text, flags=re.I)
-    text = re.sub(r"<b>", r"{\\b1}", text, flags=re.I)
-    text = re.sub(r"</b>", r"{\\b0}", text, flags=re.I)
-    text = re.sub(r"<u>", r"{\\u1}", text, flags=re.I)
-    text = re.sub(r"</u>", r"{\\u0}", text, flags=re.I)
+    markers = {
+        "<i>": "__ASS_I_OPEN_57C1__", "</i>": "__ASS_I_CLOSE_57C1__",
+        "<b>": "__ASS_B_OPEN_57C1__", "</b>": "__ASS_B_CLOSE_57C1__",
+        "<u>": "__ASS_U_OPEN_57C1__", "</u>": "__ASS_U_CLOSE_57C1__",
+    }
+    for tag, marker in markers.items():
+        text = re.sub(re.escape(tag), marker, text, flags=re.I)
     text = re.sub(r"<[^>]+>", "", text)
     text = text.replace("{", r"\{").replace("}", r"\}")
-    for token in (r"\{\\i1}", r"\{\\i0}", r"\{\\b1}", r"\{\\b0}", r"\{\\u1}", r"\{\\u0}"):
-        text = text.replace(token, token[1:-1])
+    for marker, override in {
+        markers["<i>"]: r"{\i1}", markers["</i>"]: r"{\i0}",
+        markers["<b>"]: r"{\b1}", markers["</b>"]: r"{\b0}",
+        markers["<u>"]: r"{\u1}", markers["</u>"]: r"{\u0}",
+    }.items():
+        text = text.replace(marker, override)
     return text.replace("\n", r"\N")
 
 def to_ass(cues: list[dict[str, Any]], font: str, size: float) -> str:
@@ -209,15 +217,45 @@ def run_ffmpeg(args: list[str], timeout: float) -> None:
     if not math.isfinite(timeout) or timeout <= 0:
         raise DeliveryError("FFmpeg timeout must be finite and positive.")
     try:
-        result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                stderr=subprocess.PIPE, timeout=timeout, check=False, shell=False)
-    except subprocess.TimeoutExpired as exc:
-        raise DeliveryError("FFmpeg timed out; partial output may need manual removal.") from exc
+        process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                   stderr=subprocess.PIPE, shell=False)
     except OSError as exc:
         raise DeliveryError("FFmpeg could not be started.") from exc
-    if result.returncode:
-        detail = re.sub(r"\s+", " ", result.stderr.decode("utf-8", "replace"))[:1800]
-        raise DeliveryError(f"FFmpeg failed ({result.returncode}): {detail}")
+    captured = bytearray()
+    overflow = [False]
+    limit = 2 * 1024 * 1024
+    def drain() -> None:
+        assert process.stderr is not None
+        while True:
+            block = process.stderr.read(65536)
+            if not block:
+                break
+            room = limit - len(captured)
+            if len(block) > room:
+                if room > 0:
+                    captured.extend(block[:room])
+                overflow[0] = True
+                try:
+                    process.kill()
+                except OSError:
+                    pass
+                break
+            captured.extend(block)
+    reader = threading.Thread(target=drain, daemon=True)
+    reader.start()
+    try:
+        process.wait(timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        process.kill()
+        process.wait()
+        reader.join()
+        raise DeliveryError("FFmpeg timed out; any partial output is not a valid result.") from exc
+    reader.join()
+    if overflow[0]:
+        raise DeliveryError("FFmpeg error output exceeded the 2 MiB safety limit.")
+    if process.returncode:
+        detail = re.sub(r"\s+", " ", captured.decode("utf-8", "replace"))[:1800]
+        raise DeliveryError(f"FFmpeg failed ({process.returncode}): {detail}")
 
 def ffmpeg_input(path: Path) -> str:
     return str(path)
