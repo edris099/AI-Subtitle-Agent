@@ -12,6 +12,10 @@ Agensi documents that a Skill's instructions and text files are delivered to the
 
 Agensi also offers file-processing tools that can accept media, but each tool use is billed to the buyer's Agensi balance. Those tools are excluded from the zero-paid-cost baseline. The Skill must not silently call them or trigger paid processing.
 
+## Current Agensi execution model — rechecked 2026-12-31
+
+Agensi's current documentation states that a Skill uses the connected agent's model and tools and does **not** run on Agensi's servers. Each Skill file is fetched on demand; scripts are written unchanged to a temporary file, run by the agent and removed afterwards. The Trust & Safety card declares per-skill permissions including terminal/shell, file reading/writing, browser, network and file scopes. Therefore SubtitleCraft's compute is provided by the buyer's connected Agent host, not by the marketplace. A buyer needs an Agent that actually exposes Python, shell/subprocess execution and access to selected media/model/output files. An Agensi MCP connection or capable language model alone does not prove those capabilities.
+
 ## Evidence and capability status
 
 Status meanings:
@@ -48,7 +52,8 @@ Status meanings:
 ## Official documentation reviewed
 
 - How Agensi works: https://www.agensi.io/docs/how-it-works
-- How agents load Skills: https://www.agensi.io/docs/how-agents-load-skills
+- How agents load Skills (temporary script execution and Requirements): https://www.agensi.io/docs/how-agents-load-skills
+- Security and Trust & Safety permissions: https://www.agensi.io/docs/security
 - Package your Skill: https://www.agensi.io/docs/packaging
 - Add tools to your Skill: https://www.agensi.io/docs/tools-in-skills
 - Files and results: https://www.agensi.io/docs/tool-files
@@ -86,7 +91,7 @@ These are public marketplace descriptions, not independently tested tools or end
 
 ## Runtime probe utility
 
-The repository includes an offline diagnostic Skill, `skills/agensi-runtime-probe/SKILL.md`, and standalone script, `scripts/agensi_runtime_probe.py`. It can inspect OS/Python, subprocess support, temporary-directory writes, FFmpeg/FFprobe and selected Python module discovery. With an explicitly selected local file it can request container/stream metadata through FFprobe. It does not install, download, upload, invoke paid tools, read environment values, or alter media.
+The repository includes an offline diagnostic Skill, `skills/agensi-runtime-probe/SKILL.md`, and standalone script, `scripts/agensi_runtime_probe.py`. It can inspect OS/Python, subprocess support, temporary-directory writes, FFmpeg/FFprobe and selected Python module discovery. With an explicitly selected local file it can request container/stream metadata through FFprobe. With an explicitly selected model directory it checks only required CTranslate2 model filenames and sizes; it does not load weights or search caches. It does not install, download, upload, invoke paid tools, read environment values, or alter media.
 
 The character database script provides local, file-based human-reviewed character references; only approved multilingual names/aliases resolve, candidate matches require review, and exact matching does not imply visual or voice recognition.
 
