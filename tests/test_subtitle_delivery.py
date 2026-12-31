@@ -77,3 +77,24 @@ def test_symlink_input_is_rejected(tmp_path):
         pytest.skip("symlinks unavailable")
     with pytest.raises(sd.DeliveryError):
         sd.selected_file(str(link), "Input")
+
+
+def test_vtt_reserved_word_prefixes_are_valid_cue_ids(tmp_path):
+    source = write(tmp_path / "prefixes.vtt",
+        "WEBVTT\n\nNOTEBOOK\n00:00.000 --> 00:01.000\nNote as cue\n\nSTYLEGUIDE\n00:01.000 --> 00:02.000\nStyle as cue\n\nREGION_NAME\n00:02.000 --> 00:03.000\nRegion as cue\n")
+    fmt, cues = sd.parse_subtitles(source)
+    assert fmt == "vtt"
+    assert [cue["id"] for cue in cues] == ["NOTEBOOK", "STYLEGUIDE", "REGION_NAME"]
+
+def test_parser_rejects_malformed_un_timed_blocks(tmp_path):
+    source = write(tmp_path / "bad.srt", "1\n00:00:01,000 --> 00:00:02,000\nGood\n\nun-timed garbage\n")
+    with pytest.raises(sd.DeliveryError):
+        sd.parse_subtitles(source)
+
+def test_parser_has_user_configurable_resource_safeguards(tmp_path):
+    source = write(tmp_path / "in.srt", "1\n00:00:01,000 --> 00:00:02,000\nOne\n\n2\n00:00:02,000 --> 00:00:03,000\nTwo\n")
+    with pytest.raises(sd.DeliveryError):
+        sd.parse_subtitles(source, max_input_bytes=1)
+    with pytest.raises(sd.DeliveryError):
+        sd.parse_subtitles(source, max_cues=1)
+    assert len(sd.parse_subtitles(source, max_input_bytes=0, max_cues=0)[1]) == 2
