@@ -285,3 +285,21 @@ def test_ocr_sampling_spreads_frames_over_full_window_and_allows_more_than_60(tm
     assert sampling["analysis_window_seconds"] == 1800
     assert report["analysis_window"]["truncated"] is False
 
+def test_analysis_accepts_short_media_and_large_explicit_sampling_settings(tmp_path, monkeypatch):
+    source = tmp_path / "short.mp4"
+    source.write_bytes(b"video")
+    out = tmp_path / "out"
+    out.mkdir()
+    media = ma.MediaInfo(10, "mp4", 1, 0, "aac", "h264", 1280, 720)
+    monkeypatch.setattr(ma, "executable", lambda name: name)
+    monkeypatch.setattr(ma, "probe_media", lambda *a: media)
+    monkeypatch.setattr(ma, "audio_preflight", lambda *a: {"status": "success"})
+    monkeypatch.setattr(ma, "scene_changes", lambda *a: {"status": "success"})
+    args = Namespace(input=str(source), output_dir=str(out), max_duration=10,
+                     sample_interval=.25, max_frames=2001, scene_threshold=0,
+                     max_scenes=3001, ocr=False, ocr_languages="eng", keep_frames=False)
+    report = ma.analyze(args)
+    assert report["analysis_window"]["processed_duration_seconds"] == 10
+    assert report["analysis_window"]["truncated"] is False
+    assert report["analysis"]["ocr"]["status"] == "not_requested"
+
