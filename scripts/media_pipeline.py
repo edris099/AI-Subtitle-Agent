@@ -99,7 +99,7 @@ def load_model(value:str,threads:int)->Any:
     try:
         cls=importlib.import_module("faster_whisper").WhisperModel
         if"local_files_only"not in inspect.signature(cls).parameters:
-            raise PipelineError("Offline loading unverified.")
+            raise PipelineError("Offline loader unsupported.")
         return cls(str(path),device="cpu",compute_type="int8",cpu_threads=threads,num_workers=1,local_files_only=True)
     except PipelineError:raise
     except(ImportError,AttributeError)as exc:
@@ -108,7 +108,7 @@ def load_model(value:str,threads:int)->Any:
 def extract(ffmpeg:str,source:Path,stream:int,chunk:Chunk,output:Path,timeout:float)->None:
     args=[ffmpeg,"-nostdin","-hide_banner","-loglevel","error","-protocol_whitelist","file","-ss",f"{chunk.start:.3f}","-i",str(source),"-t",f"{chunk.end-chunk.start:.3f}","-map",f"0:{stream}","-vn","-sn","-dn","-ac","1","-ar","16000","-c:a","pcm_s16le","-n",str(output)]
     command(args,timeout,12_000)
-    if not output.is_file()or output.stat().st_size<=44:raise PipelineError(f"No usable audio for chunk {chunk.index}.")
+    if not output.is_file()or output.stat().st_size<=44:raise PipelineError(f"No audio in chunk {chunk.index}.")
 def cues_from(segments:Any,chunk:Chunk,duration:float)->list[Cue]:
     result=[]
     for segment in segments:
@@ -230,7 +230,7 @@ def run(args:argparse.Namespace)->dict[str,Any]:
     if not 0<args.max_duration<=86400:raise PipelineError("Invalid maximum duration.")
     ffprobe,ffmpeg=executable(args.ffprobe,"ffprobe"),executable(args.ffmpeg,"ffmpeg")
     media=probe(source,ffprobe)
-    if media.duration>args.max_duration:raise PipelineError("Media too long.")
+    if media.duration>args.max_duration:raise PipelineError("Media exceeds duration limit.")
     chunks=chunks_for(media.duration,args.chunk_seconds,args.overlap_seconds)
     max_cue_duration=getattr(args,"max_cue_duration",6.0)
     max_cpl=getattr(args,"max_cpl",42)
@@ -250,7 +250,7 @@ def run(args:argparse.Namespace)->dict[str,Any]:
         raise PipelineError("Word gap must be 0–3s.")
     model=load_model(args.model_dir,args.cpu_threads)
     try:work=Path(tempfile.mkdtemp(prefix="anime-subtitle-",dir=str(out)))
-    except OSError as exc:raise PipelineError("Could not create output workspace.")from exc
+    except OSError as exc:raise PipelineError("Cannot create workspace.")from exc
     all_cues=[];languages=[];failures=[]
     segmentation_stats={"word_timed_segments":0,"segment_level_fallbacks":0}
     for chunk in chunks:
