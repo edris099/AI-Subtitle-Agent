@@ -116,7 +116,9 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Verify A22 visual results across target players and available font families; SRT supports preserved inline markup only.
 - [x] Add standalone SRT/WebVTT collision detection and conservative repair: trim earlier cue ends only when minimum duration is preserved; report unresolved collisions.
 - [ ] Verify collision repair on representative anime subtitles, including intentional simultaneous dialogue and source-audio synchronization.
-- [ ] Evaluate ASS export, dubbing-script preparation, and styling preservation.
+- [x] Add basic local ASS export from SRT/WebVTT and timestamp-preserving UTF-8 CSV dubbing-sheet output; player/style fidelity remains pending.
+- [x] Add optional FFmpeg subtitle-track muxing to new MKV/MP4 files and libass hard-subtitle rendering to new videos; live Agent/filter/codec/render testing remains pending.
+- [ ] Evaluate player-specific ASS/WebVTT styling preservation and verify mux/burn output across target containers and hardware.
 - [x] A23 partial local foundation — maintain a portable series glossary with stable IDs, canonical terms, aliases, accepted target aliases, notes, category, and candidate/approved/rejected review state; only approved terms enter glossary QA, and all edits write new versions.
 - [ ] Verify multi-episode glossary continuity in a real agent workflow and add optional safe import/export/merge with conflict review.
 - [x] A24 partial local foundation — maintain portable, human-reviewed character records with stable IDs, per-language canonical names/aliases, kind, description, notes and candidate/approved/rejected states; exact resolution uses approved records only and candidate matches require review.
