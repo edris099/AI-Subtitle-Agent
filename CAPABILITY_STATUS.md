@@ -85,6 +85,7 @@ No requirement is marked fully complete or Agensi-verified. A partial status mus
 - The local Faster-Whisper adapter no longer hardcodes CPU/INT8. It defaults to CTranslate2 `device=auto` and `compute_type=auto`, exposes explicit CPU/CUDA/MPS device overrides, and defaults CPU thread count to `0` (CTranslate2-managed). MPS is experimental and is not selected by `auto`. This is **implemented locally and covered by unit tests**, not verified on a real GPU/MPS or Agensi-connected runtime.
 - OCR sampling now distributes the bounded frame set across the full selected analysis window, records requested/effective intervals and last sampled time, accepts up to 1,000 frames, and allows `--max-duration 0` for a full-window scan. The default remains bounded. This is **implemented locally and covered by unit tests**, not anime-OCR quality evidence.
 - Subtitle QA now rejects non-finite layout thresholds, including NaN and infinity.
+- Long-media safeguards are configurable: the transcription workflow defaults to a 6-hour duration cap and 1,000 chunks; `--max-duration 0` and `--max-chunks 0` disable either cap explicitly, and the JSON report records the chosen limits.
 - These changes do not close any of the 54 feature acceptance gates that require representative anime data, rendering review or a live connected-Agent test.
 
 ## Explicit exclusions
