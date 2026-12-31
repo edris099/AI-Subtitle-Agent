@@ -44,6 +44,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Implement a zero-paid-cost local Faster-Whisper adapter requiring existing CTranslate2 model files, automatic device/compute selection, explicit CPU/CUDA/MPS overrides (MPS experimental), library-managed CPU threads, and offline-only loading.
 - [x] Replace the hardcoded CPU/INT8 default with CTranslate2 `device=auto`/`compute_type=auto`; expose explicit device override and library-managed CPU threading. Real CUDA/MPS/Agensi execution remains unverified.
 - [x] Spread OCR frame samples across the selected analysis window and record actual sample coverage; allow a zero duration cap for explicit full-window analysis.
+- [x] Expose the 6-hour transcription duration and 1,000-chunk safeguards as independent CLI options; explicit zero disables either cap and the processing report records the selected limits.
 - [ ] Establish whether Faster-Whisper/PyAV can run in the actual Agensi script environment; do not infer this from ordinary Python CI.
 - [ ] Require explicit consent before installing packages or downloading model weights; do not bundle binaries or model weights.
 - [ ] Define a clearly disclosed optional online transcription path only if necessary and permitted; never silently upload media or imply it is free/private.
