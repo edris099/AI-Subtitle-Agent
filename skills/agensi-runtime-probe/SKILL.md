@@ -44,6 +44,7 @@ Return the JSON report and summarize:
 - whether the temporary directory is writable;
 - availability and version checks for FFmpeg/FFprobe;
 - whether Faster-Whisper, Whisper, PyAV and supporting libraries appear installed;
+- the CTranslate2-supported CPU/CUDA/MPS compute types and visible accelerator count, where the installed build exposes them. This query does not load models or prove sustained inference;
 - all reported privacy/cost flags.
 
 A missing executable, package or model asset is a finding, not permission to install or download it. `ready_for_load` means only that the expected files exist; it is not proof that the model will load or run.

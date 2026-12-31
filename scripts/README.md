@@ -28,7 +28,7 @@ Both scripts use only Python's standard library. They never call a paid API or s
     python scripts/agensi_runtime_probe.py
     python scripts/agensi_runtime_probe.py --media "/exact/user/selected/sample.mp4"
 
-This offline diagnostic reports OS/Python, child-process availability, temporary-directory write access, local FFmpeg/FFprobe and selected module availability. With an explicitly selected media path, it asks FFprobe for container, duration and stream metadata. It does not install, download, upload, read environment-variable values, or alter user media. It does not verify model weights, output delivery, transcription accuracy, OCR, diarization or actual resource limits.
+This offline diagnostic reports OS/Python, child-process availability, temporary-directory write access, local FFmpeg/FFprobe and selected module availability. When CTranslate2 can be imported, it also queries supported CPU/CUDA/MPS compute types and visible device counts without loading weights or scanning model caches. With an explicitly selected media path, it asks FFprobe for container, duration and stream metadata. It does not install, download, upload, read environment-variable values, or alter user media. It does not verify model weights, output delivery, transcription accuracy, OCR, diarization or actual resource limits.
 
 
 ## media_pipeline.py
