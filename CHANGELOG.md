@@ -256,3 +256,5 @@ All entries describe changes that have been committed and inspected. Test status
 - Added input/cue safeguards to the cue-edit helper with independent zero-means-unlimited overrides.
 - Updated the six Skills and product docs for version 0.2.0; package builder and tests target 19 scripts.
 - These local changes are a candidate only. Real Agensi-connected Agent execution, model inference on the buyer's runtime, file delivery, broad anime-language accuracy, and player-specific rendering remain release gates.
+
+- The 0.2.0 candidate allows `--ffmpeg-timeout 0` to disable the inner timeout; Agent-host execution limits remain authoritative.

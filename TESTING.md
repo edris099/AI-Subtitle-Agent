@@ -116,3 +116,6 @@ The integrated candidate adds regression coverage for:
 - Package builder validation of all 19 standalone scripts and their inclusion in the ZIP.
 
 The exact test counts and current Actions URL must be added after the integrated branch's CI run finishes. Local Test.mp3 metadata inspection was run in the current assistant container: duration 300.096 seconds, MP3, mono, 16 kHz. This container has FFmpeg/FFprobe but no Faster-Whisper or CTranslate2, so no transcription was performed and no model/package was installed or downloaded. This is not an Agensi Agent test.
+
+
+The 0.2.0 candidate makes the inner FFmpeg subprocess timeout configurable; `0` disables it while the outer Agent remains authoritative. Tests cover zero-timeout behavior and the shell-free subprocess contract.
