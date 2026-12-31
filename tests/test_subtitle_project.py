@@ -54,3 +54,31 @@ def test_write_refuses_overwrite(tmp_path):
     source=tmp_path/"p.json"; source.write_text(json.dumps(make_project()),encoding="utf-8")
     with pytest.raises(sp.ProjectError):
         sp.write_new(str(source),str(source),make_project())
+
+
+def test_update_requires_reapproval_and_preserves_source(tmp_path):
+    data=make_project()
+    data["items"]=[{"id":"plot-fact","kind":"fact","status":"approved",
+                    "text":"The key is in the tower","evidence":["episode 1 cue 40"]}]
+    source=tmp_path/"p.json"; source.write_text(json.dumps(data),encoding="utf-8")
+    output=tmp_path/"p.updated.json"
+    args=type("Args",(),{"input":str(source),"item_id":"plot-fact",
+        "item_json":json.dumps({"id":"plot-fact","kind":"fact","text":"The key is in the temple",
+                                "evidence":["episode 2 cue 18"]}),"out":str(output)})()
+    sp.update_item(args)
+    result=json.loads(output.read_text(encoding="utf-8"))
+    assert result["revision"]==2
+    assert result["items"][0]["text"]=="The key is in the temple"
+    assert result["items"][0]["status"]=="candidate"
+    assert json.loads(source.read_text(encoding="utf-8"))["items"][0]["status"]=="approved"
+
+def test_remove_item_writes_new_revision_and_keeps_source(tmp_path):
+    data=make_project()
+    data["items"]=[{"id":"old-fact","kind":"fact","status":"candidate",
+                    "text":"Old fact","evidence":["episode 1 cue 1"]}]
+    source=tmp_path/"p.json"; source.write_text(json.dumps(data),encoding="utf-8")
+    output=tmp_path/"p.removed.json"
+    args=type("Args",(),{"input":str(source),"item_id":"old-fact","out":str(output)})()
+    sp.remove_item(args)
+    assert json.loads(output.read_text(encoding="utf-8"))["items"]==[]
+    assert len(json.loads(source.read_text(encoding="utf-8"))["items"])==1
