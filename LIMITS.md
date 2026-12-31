@@ -14,8 +14,8 @@ A Skill cannot override limits imposed by the connected Agent host: execution ti
 |---|---:|---|
 | media_pipeline.py media duration | 21,600 seconds (6 h) | --max-duration 0 disables the pipeline duration cap |
 | media_pipeline.py chunk count | 1,000 | --max-chunks 0 disables the chunk-count cap |
-| media_pipeline.py chunk size | 300 seconds | --chunk-seconds from 30 to 1,800 seconds |
-| media_pipeline.py FFmpeg timeout | 900 seconds | --ffmpeg-timeout up to 3,600 seconds |
+| media_pipeline.py chunk size | 300 seconds | Any finite positive --chunk-seconds; --overlap-seconds must be finite, non-negative and smaller than chunk size |
+| media_pipeline.py FFmpeg timeout | 900 seconds | Any finite non-negative --ffmpeg-timeout; 0 disables the inner timeout. The outer Agent may still stop the job. |
 | media_pipeline.py CPU threads | auto/library-managed | --cpu-threads 0 or an explicit supported count |
 | media_analysis.py analysis duration | 1,800 seconds (30 min) | --max-duration 0 analyses the full selected input |
 | media_analysis.py OCR frame count | 30 frames | --max-frames |
@@ -29,7 +29,7 @@ Disabling a cap can increase memory, disk and execution-time use. The host Agent
 
 ## Fixed safety and complexity bounds
 
-These current caps are not hardware profiles and are not silently adjusted by the creator's machine. They are safeguards against oversized text inputs, unbounded matching loops, excessive project payloads and oversized subprocess diagnostics. Some are not yet user-configurable in this release.
+These bounds are not hardware profiles and are not silently adjusted by the creator's machine. Some protect algorithmic complexity or package/diagnostic parsing. Where a user-facing override exists, it is listed below; the remaining fixed limits are explicit release debt, not requirements imposed by the creator's hardware. The outer Agent may enforce separate execution, memory and storage quotas.
 
 | Component | Current fixed bound |
 |---|---|

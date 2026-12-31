@@ -37,3 +37,15 @@ The listed optional candidates are compatibility research, not implemented featu
 ## Implemented lightweight denoising option
 
 The local media_enhance.py utility exposes FFmpeg's built-in afftdn FFT noise-reduction filter and writes a new 16 kHz mono WAV file. It requires the user-selected FFmpeg binary and does not require model weights. This is a classical signal-processing filter, not DeepFilterNet, neural speech enhancement, source separation or music removal. Strong settings can suppress consonants or damage dialogue. Keep it optional, compare its result against the original and do not claim improved transcript accuracy without representative evaluation.
+
+
+## CTranslate2 hardware behavior checked 2026-12-31
+
+- `device="auto"` selects CUDA when a compatible GPU is available in a CUDA-enabled build, otherwise CPU. It does not choose MPS automatically.
+- Apple Silicon MPS is experimental and must be requested explicitly with `device="mps"`.
+- AMD RDNA2/RDNA3 ROCm builds expose their GPU through `device="cuda"`.
+- Prebuilt CPU binaries support x86-64 (SSE 4.1+) and AArch64/ARM64 and select available CPU ISA/backend at runtime.
+- `compute_type="auto"` selects a type supported by the active backend. An explicit unsupported device/build fails; auto-detection is not a guarantee of inference success, free memory, or OOM fallback.
+- Buyers still need a compatible installed CTranslate2 build, drivers/runtime and a model that fits the connected Agent host.
+
+Sources: [Whisper API](https://opennmt.net/CTranslate2/python/ctranslate2.models.Whisper.html), [hardware support](https://opennmt.net/CTranslate2/hardware_support.html), [installation](https://opennmt.net/CTranslate2/installation/), [performance](https://opennmt.net/CTranslate2/performance.html).

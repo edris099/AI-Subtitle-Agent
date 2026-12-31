@@ -55,7 +55,7 @@ The package builder validates Skill frontmatter, standalone script size, archive
 
 ## Honest release status
 
-Agensi marketplace status: Published and Live on 2026-12-30; the listing passed Agensi security review and human approval. This confirms marketplace publication only; end-to-end execution in a real Agensi-connected agent remains unverified. No sales, ranking, or income are guaranteed. Unit tests do not prove speech-recognition accuracy, media compatibility, audio synchronization, or real-agent behavior.
+Agensi marketplace status: the published/live listing is still version **0.1.1**. Version **0.2.0** is an integrated release candidate in draft PR #8, not yet merged or published. The old listing remains active until the integrated candidate passes live connected-Agent transcription, artifact-delivery and quality acceptance tests. Agensi security review of 0.1.1 does not certify 0.2.0 or prove end-to-end media processing. No sales, ranking, or income are guaranteed. Unit tests do not prove speech-recognition accuracy, media compatibility, audio synchronization, or real-agent behavior.
 
 ## Additional approved scope
 

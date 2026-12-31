@@ -93,7 +93,7 @@ A read-only Agensi Runtime Capability Probe is included in this repository to he
 
 - The last code-bearing baseline is commit `a5a10140788753223d61e88be602b9a10be39c15`; CI run `52163374512` passed on Python 3.11/3.12/3.13 with 199 tests plus 62 subtests per job, compilation and package validation. The verified Skill ZIP is 84,708 bytes with SHA-256 `a617c8eea7f8d7f70ae9451caff293067ec12b5891812c9e3dc8b64e35f46db4`.
 - Documentation-only synchronization commits `9a32965de944a8c706ce228f80dadf6c02fc96c7` and `2dc701e888f4dad07d0afb99b5758276be01319f` each passed their CI runs (`52163861675` and `52164054871`); each matrix job passed compilation, 199 tests plus 62 subtests, and package validation. No product code or package inputs were changed by those documentation commits.
-- `main` is currently unprotected; there are no open PRs or issues. No LICENSE has been selected. Real Faster-Whisper inference, trusted-subtitle accuracy, connected-Agent/Agensi execution and output delivery remain unverified. No listing publication or payout action has been taken.
+- `main` remains unprotected and no LICENSE has been selected. As of 2026-12-31, PRs #6 and #7 contain earlier 0.2.0 work; draft PR #8 consolidates the richer PR #6 base with selected PR #7 workflows. PR #8 has green CI, but it is not merged. The live Agensi listing remains 0.1.1. Real Faster-Whisper inference in a connected Agensi Agent, trusted-subtitle accuracy and downloadable output delivery remain unverified.
 
 
 ## Integrated 0.2.0 candidate status — 2026-12-31
