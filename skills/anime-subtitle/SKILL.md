@@ -119,6 +119,25 @@ When a valid route is available:
 - Explain agreements, disagreements, unmatched cues, timing differences, and split/merged segmentation. Temporal-overlap alignment is heuristic; literal text agreement is not semantic correctness or measured WER/CER. A cue without a match is not proof of omitted audible speech. Do not rank engines or select a winner from this report.
 - Preserve original inputs and review disagreements against the selected audio segment or a trusted reference. State clearly if only one engine/output was actually available; do not claim a multi-engine test was performed.
 
+### Optional subtitle formats and video outputs (A17, A18, A37, A38)
+
+Only run these stages when the user requests the corresponding output and FFmpeg capabilities are available. Fetch the exact standalone file `scripts/subtitle_media_output.py`, execute it unchanged from a temporary file, and use only the exact selected input paths and a new output path.
+
+- **ASS export (A17):** convert an existing SRT/WebVTT file to a new ASS file. The tool writes a basic editable ASS style and maps common italic/bold/underline/strike and line-break markup. It does not promise perfect preservation of every WebVTT region/style, positioning, animation, karaoke tag or player-specific font/rendering behavior. Validate the ASS file in the target player.
+- **Dubbing sheet (A18):** export cue numbers, source start/end/duration and exact dialogue text to UTF-8 CSV. It does not invent speaker labels, pronunciation notes, emotion, timing changes or generate voice audio.
+- **Soft subtitle track (A38):** use `mux VIDEO SUBTITLE --out NEW.mkv|NEW.mp4`. This copies the mapped source video/audio streams and adds the selected subtitle stream; MP4 converts subtitle to mov_text, while MKV copies the subtitle stream. Do not expect container-incompatible subtitle metadata or attachments to be preserved. The source file remains unchanged.
+- **Hard subtitles (A37):** use `burn VIDEO SUBTITLE --out NEW.mp4|NEW.mkv`. This renders the selected subtitle into new video frames using FFmpeg's libass `subtitles` filter and re-encodes video with the selected encoder (default libx264); audio is copied. The FFmpeg build must expose the filter and encoder. This can be CPU-intensive; use a timeout appropriate to the selected Agent runtime and report failures rather than claiming an output exists.
+
+Examples:
+```text
+python subtitle_media_output.py ass INPUT.srt --out OUTPUT.ass
+python subtitle_media_output.py dubbing INPUT.srt --out DUBBING.csv
+python subtitle_media_output.py mux INPUT.mp4 INPUT.srt --out WITH_SUBTITLES.mp4
+python subtitle_media_output.py burn INPUT.mp4 INPUT.srt --out HARD_SUBTITLED.mp4
+```
+
+These are local, opt-in exports. They do not upload media, install FFmpeg, download fonts/codecs, or call paid services. Output paths must be new; existing files are never overwritten. Report the actual generated file only when the connected Agent can deliver it.
+
 ### 6. Deliver files and processing report
 
 Return the generated subtitle file(s) only if the connected agent can actually create and deliver them. Do not claim a file was attached if only a path or text preview was produced.
