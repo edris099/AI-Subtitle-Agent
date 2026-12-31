@@ -64,3 +64,6 @@ The owner approved 38 additional capabilities beyond the initial 16. The two exc
 ## Agensi runtime findings
 
 See [AGENSI_CAPABILITY_MATRIX.md](https://github.com/edris099/AI-Subtitle-Agent/blob/main/AGENSI_CAPABILITY_MATRIX.md) for the public-documentation review and live-agent verification checklist. The new [Runtime Capability Probe](skills/agensi-runtime-probe/SKILL.md) reports local Python, subprocess, FFmpeg/FFprobe, selected package availability, and optional explicitly selected media metadata without installing, downloading, uploading, or altering source media. It has not yet been executed inside a real Agensi-connected agent.
+
+
+Optional local model compatibility, licensing and offline constraints are documented in [MODEL_COMPATIBILITY.md](MODEL_COMPATIBILITY.md). These models are not auto-installed or bundled; package detection is not proof of weights or quality.
