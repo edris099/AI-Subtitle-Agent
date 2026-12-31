@@ -99,3 +99,8 @@ The pipeline's FFmpeg and Faster-Whisper integration is mocked in unit tests. A 
 - Project-context validation, required evidence, candidate-only creation, approved-only lookup, edits that reset approval, versioned removals, and source preservation.
 - Runtime probe checks CT2 CPU/CUDA/MPS supported compute types and available device counts without loading models.
 - These checks validate local code and one synthetic FFmpeg build. They do not prove a buyer Agent can execute temporary scripts, access media/model files, load ASR models, deliver outputs, or render identical fonts/codecs on target players.
+
+
+## Latest draft branch regression CI
+
+Run 648 on commit e73e20e8c434c3773e62d7601ce7b40b76e73fd3 passed 243 tests plus 65 subtests on each of Python 3.11, 3.12 and 3.13. Each matrix job rebuilt and validated the package (6 Skills, 15 scripts, 101,722-byte ZIP, manifest included, ZIP integrity passed). Artifact ID 18354826672 is the CI output, not a product release. This remains code/package evidence only; no connected Agent execution or anime ASR accuracy is claimed.

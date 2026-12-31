@@ -6,7 +6,7 @@
 - Added standalone subtitle_project.py for revisioned, evidence-linked episode/project facts, summaries, character facts, terms and relationships. Items start as candidates, require human approval before use, and become candidates again after content edits. Updates/removals write new versions.
 - Runtime probe now queries CTranslate2 CPU/CUDA/MPS compute types and visible devices without loading model weights or searching model caches.
 - Package builder, manifest, tests and primary Skill include the two new scripts; total package inventory is 6 Skills and 14 standalone scripts.
-- CI run 642 (before the latest FFmpeg-path-redaction test) passed 236 tests plus 65 subtests on Python 3.11, 3.12 and 3.13; package validation passed at 98,711 bytes. The latest code revision requires a fresh CI run.
+- CI run 648 passed 243 tests plus 65 subtests on Python 3.11, 3.12 and 3.13; the package builder validated 6 Skills, 15 scripts, a 101,722-byte ZIP, manifest and CRC. The uploaded wrapper artifact is 100,418 bytes (artifact ID 18354826672; SHA-256 fe97324ec499fcb630e8a65d87f2136761ae1aafb8b83f3cdcfbda4d0eeb1b4c). This validates the branch code and package, not live Agent execution or ASR quality.
 - The synthetic FFmpeg smoke test passed burn, mux and preview on the isolated development sandbox. This is not target-player or Agensi evidence.
 - All new capabilities remain partial local implementations until the live Agent runtime and feature-specific accuracy/rendering acceptance tests pass. No model/package was installed or downloaded and no user media was uploaded.
 

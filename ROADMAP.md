@@ -144,8 +144,9 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [x] Add ASS export, dubbing worksheet, explicit cue patching, mux, burn-in and bounded preview in a standalone delivery script.
 - [x] Add evidence-linked, human-reviewed, versioned project context with update/remove operations.
 - [x] Query CTranslate2-supported CPU/CUDA/MPS backend capabilities without model loading.
+- [x] Add a unified report aggregator for selected stage reports, input/output hashes, limitations and honest overall status.
 - [x] Integrate new scripts in the builder, package manifest, tests and primary Skill.
-- [ ] Re-run full CI after the latest FFmpeg diagnostic redaction test.
+- [x] Full CI run 648 passed after the parser, path-redaction, project-lifecycle and unified-report changes (243 tests plus 65 subtests per Python version).
 - [ ] Run the real connected-Agent runtime probe, model load/inference, and output-file delivery test.
 - [ ] Benchmark Japanese/English/Persian/multilingual anime audio; verify OCR, RTL, player styling, speaker/sound events and visual synchronization using trusted references.
 - [ ] Resolve all remaining capability acceptance gates before calling the product complete or updating the live Agensi Skill.
