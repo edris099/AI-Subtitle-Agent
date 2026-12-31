@@ -269,9 +269,9 @@ def test_pipeline_report_scopes_missing_timeout_to_model_inference(tmp_path,monk
     folder=out/report["output"]["directory_name"]
     saved=json.loads((folder/"report.json").read_text())
     limitation=saved["limitations"][0]
-    assert "Faster-Whisper model inference" in limitation
-    assert "no internal hard timeout" in limitation
-    assert "FFmpeg/FFprobe subprocesses are timeout-bounded" in limitation
+    assert "Model inference" in limitation
+    assert "no internal timeout" in limitation
+    assert "FFmpeg/FFprobe calls are timeout-bounded" in limitation
     assert str(tmp_path) not in json.dumps(saved)
 
 def test_pipeline_all_chunks_failed_never_fabricates_subtitle(tmp_path,monkeypatch):
