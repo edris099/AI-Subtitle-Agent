@@ -82,7 +82,7 @@ Report the exact interpreter/platform and commands executed. A local pass does n
 
 - FFprobe audio stream selection and no-audio failure.
 - Symbolic-link rejection for input/output/model paths; subprocess calls are shell-free and timeout-bounded, with file-backed output capture and tested output-size limits.
-- Offline model asset checks, requested CTranslate2 backend forwarding (`auto`/CPU/CUDA/MPS), automatic compute type, zero-thread library defaults, and `local_files_only=True` constructor arguments.
+- Offline model asset checks, requested CTranslate2 backend forwarding (`auto`/CPU/CUDA/MPS), automatic compute type, zero-thread library defaults, configurable duration/chunk caps (including explicit zero/unlimited mode), and `local_files_only=True` constructor arguments.
 - Chunk range/overlap validation, per-word core-window ownership across overlapping chunks, segment-fallback ownership, timestamp rebasing/clamping, exact-text overlap reconciliation, SRT/VTT rendering, and no-overwrite output.
 - Genuine word-time capture, sentence/pause-aware cue segmentation, line wrapping, fallback to segment times when alignment is missing, truthful fallback counters, and an explicit limitation that fallback cues may exceed word-level layout limits.
 - Subtitle QA rejects non-finite (NaN/infinite) CPL, line-count and CPS thresholds, including direct API calls.
