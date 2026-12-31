@@ -93,7 +93,7 @@ class AuditTests(unittest.TestCase):
         self.assertIn("SEQUENCE_NUMBER", codes)
 
     def test_non_finite_layout_thresholds_are_rejected(self):
-        doc = qc.parse_srt("1\\n00:00:00,000 --> 00:00:02,000\\nA valid cue")
+        doc = qc.parse_srt("1\n00:00:00,000 --> 00:00:02,000\nA valid cue")
         for value in (float("nan"), float("inf"), float("-inf")):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "max_cps"):
                 qc.audit(doc, max_cps=value)
