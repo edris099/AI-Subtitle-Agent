@@ -34,7 +34,7 @@ def test_partial_and_failed_stages_propagate(tmp_path):
                                  "--out",str(tmp_path/"report2.json")])
     assert jr.run(args)["status"]=="failed"
 
-def test_job_report_rejects_duplicate_names_and_unknown_status(tmp_path):
+def test_job_report_rejects_duplicate_names_and_marks_unknown_status_partial(tmp_path):
     first=write(tmp_path/"one.json",{"status":"success"})
     second=write(tmp_path/"two.json",{"status":"success"})
     args=jr.parser().parse_args(["--stage",f"stage={first}","--stage",f"stage={second}",
@@ -43,8 +43,10 @@ def test_job_report_rejects_duplicate_names_and_unknown_status(tmp_path):
         jr.run(args)
     bad=write(tmp_path/"bad.json",{"status":"mystery"})
     args=jr.parser().parse_args(["--stage",f"bad={bad}","--out",str(tmp_path/"report2.json")])
-    with pytest.raises(jr.ReportError):
-        jr.run(args)
+    result=jr.run(args)
+    assert result["status"]=="partial"
+    assert result["stages"]["bad"]["status"]=="not_reported"
+    assert result["stages"]["bad"]["reported_status"]=="mystery"
 
 def test_stage_limits_are_configurable(tmp_path):
     stage=write(tmp_path/"large.json",{"status":"success","data":"x"*200})
