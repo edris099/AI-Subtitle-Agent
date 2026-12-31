@@ -118,3 +118,8 @@ Until that probe passes, all local execution items remain **unknown for our targ
 ## Decision
 
 The public documentation supports designing a Skill that delegates local processing to a command-capable connected agent, but it does **not** establish that the target agent can perform the complete workflow. The local video pipeline, media preflight/OCR, and A19 word-time segmentation are implemented and CI-verified; real Faster-Whisper inference and most expanded product capabilities remain pending. Per the agreed sequence, finish and review the local product first, then run one controlled real-agent probe. Do not interpret GitHub CI as Agensi compatibility evidence.
+
+
+## 0.2.0 additional workflow components
+
+The local package now contains 18 standalone scripts (up from 12). Six additions cover ASS/dubbing-prep/video output, local denoising, human cue edits, user-managed story context, selected range reprocessing, and sequential batch/checkpoint/resume. These scripts execute in the connected Agent host only if its runtime supports Python, subprocesses and the required FFmpeg capabilities. This does not create an Agensi-hosted compute service. The real buyer-Agent runtime probe and output delivery test are still outstanding; no offline claim should be generalized across agents.

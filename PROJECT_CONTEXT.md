@@ -94,3 +94,8 @@ A read-only Agensi Runtime Capability Probe is included in this repository to he
 - The last code-bearing baseline is commit `a5a10140788753223d61e88be602b9a10be39c15`; CI run `52163374512` passed on Python 3.11/3.12/3.13 with 199 tests plus 62 subtests per job, compilation and package validation. The verified Skill ZIP is 84,708 bytes with SHA-256 `a617c8eea7f8d7f70ae9451caff293067ec12b5891812c9e3dc8b64e35f46db4`.
 - Documentation-only synchronization commits `9a32965de944a8c706ce228f80dadf6c02fc96c7` and `2dc701e888f4dad07d0afb99b5758276be01319f` each passed their CI runs (`52163861675` and `52164054871`); each matrix job passed compilation, 199 tests plus 62 subtests, and package validation. No product code or package inputs were changed by those documentation commits.
 - `main` is currently unprotected; there are no open PRs or issues. No LICENSE has been selected. Real Faster-Whisper inference, trusted-subtitle accuracy, connected-Agent/Agensi execution and output delivery remain unverified. No listing publication or payout action has been taken.
+
+
+## Candidate 0.2.0 extension
+
+The local Agensi branch adds six standalone scripts for optional ASS/video delivery, dubbing preparation, FFT denoising, hash-locked human cue editing, evidence-linked user-managed story context, selected range reprocessing and sequential batch/checkpoint/resume. This increases the product package to 18 scripts. It does not change the agreed architecture: connected Agent host supplies the execution environment, no Agensi compute server is assumed, no paid API or hidden media upload is used, and the product must adapt to each public user's Agent runtime. Real Agensi execution and output delivery are still blockers for an unqualified finished-product claim.

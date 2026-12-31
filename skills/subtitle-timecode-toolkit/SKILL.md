@@ -2,7 +2,7 @@
 name: Subtitle Timing and Format Toolkit
 description: Safely convert SRT and WebVTT subtitles and adjust timing with explicit offsets or rate scaling.
 summary: Deterministic local subtitle timecode tools that preserve sources and report unsupported metadata loss.
-version: 0.1.1
+version: 0.2.0
 tags:
   - subtitles
   - video
@@ -68,3 +68,15 @@ Available profiles are `standard`, `high-contrast`, and `compact`. The tool pres
 ## After the operation
 
 Run Subtitle QA Inspector on the output. Report operation, input/output format, cue count, and conversion warnings. Never claim an offset is acoustically correct unless verified against actual audio/video.
+
+
+## Optional export and video delivery (A17/A37/A38)
+
+Fetch \`scripts/subtitle_delivery.py\` for separate, user-requested operations:
+
+- \`export-ass INPUT.srt --out OUTPUT.ass\`: basic ASS style export. Only basic bold/italic/underline markup maps; player/font appearance still needs review.
+- \`mux VIDEO SUBS --out OUTPUT.mkv\`: adds a separate subtitle track to a new MKV using stream copy.
+- \`burn VIDEO SUBS --out OUTPUT.mp4\`: burns subtitles into a new H.264/AAC MP4. Requires FFmpeg with libass and suitable installed fonts; this re-encodes the video.
+- \`dubbing-json INPUT.srt --out DUBBING.json\`: creates a timing-preserving dubbing worksheet; it does not generate voice audio or infer speakers.
+
+Every output must be new. Explain rendering, codec, font and runtime limits. Never modify the source video.

@@ -73,3 +73,8 @@ Official references:
 - https://www.agensi.io/security
 - https://www.agensi.io/docs/creator-quickstart
 - https://www.agensi.io/docs/submit-on-the-website
+
+
+## 0.2.0 candidate package contents
+
+The pack contains six SKILL.md files and 18 standalone scripts. The new scripts are \`subtitle_delivery.py\`, \`subtitle_project.py\`, \`subtitle_reprocess.py\`, \`media_enhance.py\`, \`subtitle_edit.py\` and \`subtitle_context.py\`. The current builder checks every script against Agensi's 20 KB guideline and keeps a headroom reserve. No Python dependencies, FFmpeg binaries, models or weights are bundled. Actual support depends on the buyer Agent host and must be tested before advertising end-to-end video transcription.
