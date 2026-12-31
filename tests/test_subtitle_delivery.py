@@ -98,3 +98,19 @@ def test_parser_has_user_configurable_resource_safeguards(tmp_path):
     with pytest.raises(sd.DeliveryError):
         sd.parse_subtitles(source, max_cues=1)
     assert len(sd.parse_subtitles(source, max_input_bytes=0, max_cues=0)[1]) == 2
+
+
+def test_ffmpeg_error_redacts_selected_absolute_paths(tmp_path):
+    import os
+    import pytest
+    if os.name == "nt":
+        pytest.skip("POSIX executable fixture")
+    executable = tmp_path / "fake-ffmpeg"
+    media = tmp_path / "private-user-video.mp4"
+    media.write_bytes(b"placeholder")
+    executable.write_text("#!/bin/sh\nprintf '%s\\n' \"$1\" >&2\nexit 7\n", encoding="utf-8")
+    executable.chmod(0o755)
+    with pytest.raises(sd.DeliveryError) as exc:
+        sd.run_ffmpeg([str(executable), str(media)], 5, (media,))
+    assert str(media) not in str(exc.value)
+    assert media.name in str(exc.value)
