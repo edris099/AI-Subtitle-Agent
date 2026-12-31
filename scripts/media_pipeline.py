@@ -80,8 +80,8 @@ def probe(path:Path,ffprobe:str)->Media:
     return Media(duration,str(data["format"].get("format_name","unknown")),index,str(audio.get("codec_name","unknown")))
 def chunks_for(duration:float,seconds:float,overlap:float,limit:int=1000)->list[Chunk]:
     if not math.isfinite(duration)or duration<=0:raise PipelineError("Invalid media duration.")
-    if not math.isfinite(seconds)or not 30<=seconds<=1800:raise PipelineError("Bad chunk size.")
-    if not math.isfinite(overlap)or not 0<=overlap<=30 or overlap>=seconds:raise PipelineError("Bad overlap.")
+    if not math.isfinite(seconds)or seconds<=0:raise PipelineError("Bad chunk size.")
+    if not math.isfinite(overlap)or not 0<=overlap<seconds:raise PipelineError("Bad overlap.")
     result=[];start=0.0
     while start<duration:
         end=min(start+seconds,duration);result.append(Chunk(len(result)+1,start,end))
@@ -237,15 +237,15 @@ def run(args):
     max_cps=getattr(args,"max_cps",None)
     max_word_gap=getattr(args,"max_word_gap",0.8)
     word_timestamps=getattr(args,"word_timestamps",True)
-    if not math.isfinite(max_cue_duration)or not 0.5<=max_cue_duration<=15:
+    if not math.isfinite(max_cue_duration)or max_cue_duration<=0:
         raise PipelineError("Cue duration out of range.")
-    if not isinstance(max_cpl,int)or isinstance(max_cpl,bool)or not 10<=max_cpl<=100:
+    if not isinstance(max_cpl,int)or isinstance(max_cpl,bool)or max_cpl<1:
         raise PipelineError("Invalid CPL.")
-    if not isinstance(max_lines,int)or isinstance(max_lines,bool)or not 1<=max_lines<=3:
+    if not isinstance(max_lines,int)or isinstance(max_lines,bool)or max_lines<1:
         raise PipelineError("Invalid line count.")
-    if max_cps is not None and(not math.isfinite(max_cps)or not 1<=max_cps<=60):
+    if max_cps is not None and(not math.isfinite(max_cps)or max_cps<=0):
         raise PipelineError("Invalid CPS.")
-    if not math.isfinite(max_word_gap)or not 0<=max_word_gap<=3:
+    if not math.isfinite(max_word_gap)or max_word_gap<0:
         raise PipelineError("Bad word gap.")
     device=getattr(args,"device","auto")
     model=load_model(args.model_dir,args.cpu_threads,device)
@@ -311,7 +311,7 @@ def parser():
     return p
 def main(argv=None):
     args=parser().parse_args(argv)
-    if min(args.cpu_threads,args.max_chunks)<0 or not 1<=args.beam_size<=10:raise SystemExit("Bad limits.")
+    if min(args.cpu_threads,args.max_chunks)<0 or args.beam_size<1:raise SystemExit("Bad limits.")
     if not 0<args.ffmpeg_timeout<=3600:raise SystemExit("Invalid FFmpeg timeout.")
     try:
         result=run(args);print(json.dumps(result,ensure_ascii=False,indent=2))
