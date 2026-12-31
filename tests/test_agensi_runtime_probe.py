@@ -75,6 +75,36 @@ class RuntimeProbeTests(unittest.TestCase):
                           side_effect=PermissionError):
             self.assertEqual(probe.check_temp_writing()["status"], "failed")
 
+    def test_selected_model_directory_checks_only_required_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            model = Path(temp) / "chosen-model"
+            model.mkdir()
+            for name in ("config.json", "model.bin", "tokenizer.json"):
+                (model / name).write_bytes(b"test")
+            result = probe.inspect_model(str(model))
+        self.assertEqual(result["status"], "ready_for_load")
+        self.assertEqual(result["name"], "chosen-model")
+        self.assertEqual(result["model_bytes"], 4)
+        self.assertEqual(result["missing"], [])
+
+    def test_selected_model_directory_reports_missing_assets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            model = Path(temp) / "partial"
+            model.mkdir()
+            (model / "config.json").write_text("{}", encoding="utf-8")
+            result = probe.inspect_model(str(model))
+        self.assertEqual(result["status"], "incomplete")
+        self.assertEqual(set(result["missing"]), {"model.bin", "tokenizer.json"})
+
+    def test_selected_model_directory_rejects_symlink(self):
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "target"
+            target.mkdir()
+            link = Path(temp) / "alias"
+            link.symlink_to(target, target_is_directory=True)
+            result = probe.inspect_model(str(link))
+        self.assertEqual(result["status"], "symbolic_link_rejected")
+
     def test_missing_media_path_is_reported_without_running_ffprobe(self):
         with tempfile.TemporaryDirectory() as temp:
             missing = Path(temp) / "missing.mp4"
@@ -148,11 +178,12 @@ class RuntimeProbeTests(unittest.TestCase):
     def test_cli_prints_machine_readable_report(self):
         from io import StringIO
         output = StringIO()
-        with patch.object(probe, "build_report", return_value={"schema": probe.SCHEMA}), \
+        with patch.object(probe, "build_report", return_value={"schema": probe.SCHEMA}) as build, \
              patch("sys.stdout", output):
             code = probe.main([])
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(output.getvalue())["schema"], probe.SCHEMA)
+        build.assert_called_once_with(None, None)
 
 
 if __name__ == "__main__":
