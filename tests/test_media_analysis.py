@@ -253,3 +253,35 @@ def test_runner_error_detail_collapses_whitespace(monkeypatch):
     with pytest.raises(ma.AnalysisError, match="first line second line"):
         ma.run_command(["tool"], 1)
 
+def test_ocr_sampling_spreads_frames_over_full_window_and_allows_more_than_60(tmp_path, monkeypatch):
+    source = tmp_path / "long.mp4"
+    source.write_bytes(b"video")
+    out = tmp_path / "out"
+    out.mkdir()
+    media = ma.MediaInfo(1800, "mp4", 1, 0, "aac", "h264", 1280, 720)
+    monkeypatch.setattr(ma, "executable", lambda name: name)
+    monkeypatch.setattr(ma, "probe_media", lambda *a: media)
+    monkeypatch.setattr(ma, "audio_preflight", lambda *a: {"status": "success"})
+    monkeypatch.setattr(ma, "scene_changes", lambda *a: {"status": "success"})
+    monkeypatch.setattr(ma, "tesseract_languages", lambda *a: {"eng"})
+    seen = {}
+    def fake_extract(ffmpeg, source, media, work, interval, duration, max_frames):
+        seen.update(interval=interval, duration=duration, max_frames=max_frames)
+        return [work / f"frame-{i:03}.jpg" for i in range(max_frames)]
+    def fake_ocr(tesseract, frames, interval, languages):
+        seen.update(ocr_interval=interval, frame_count=len(frames))
+        return {"status": "success", "sampled_frames": len(frames), "frames_with_ocr_errors": 0}
+    monkeypatch.setattr(ma, "extract_frames", fake_extract)
+    monkeypatch.setattr(ma, "run_ocr", fake_ocr)
+    args = Namespace(input=str(source), output_dir=str(out), max_duration=0,
+                     sample_interval=10, max_frames=90, scene_threshold=.35,
+                     max_scenes=500, ocr=True, ocr_languages="eng", keep_frames=False)
+    report = ma.analyze(args)
+    sampling = report["analysis"]["ocr"]["sampling"]
+    assert seen == {"interval": 20, "duration": 1800, "max_frames": 90,
+                    "ocr_interval": 20, "frame_count": 90}
+    assert sampling["strategy"] == "uniform_across_analysis_window"
+    assert sampling["sampled_through_seconds"] == 1780
+    assert sampling["analysis_window_seconds"] == 1800
+    assert report["analysis_window"]["truncated"] is False
+

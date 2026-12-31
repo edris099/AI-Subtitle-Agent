@@ -25,7 +25,7 @@ def test_probe_rejects_missing_audio(monkeypatch,tmp_path):
     media=tmp_path/"silent.mp4"; media.write_bytes(b"x")
     payload={"format":{"duration":"3"},"streams":[{"index":0,"codec_type":"video"}]}
     monkeypatch.setattr(mp,"command",lambda *a,**k:subprocess.CompletedProcess([],0,json.dumps(payload),""))
-    with pytest.raises(mp.PipelineError,match="no audio"):
+    with pytest.raises(mp.PipelineError,match="Invalid audio"):
         mp.probe(media,"ffprobe")
 
 
@@ -66,6 +66,18 @@ def test_chunking_has_overlap_and_rejects_invalid_values():
         with pytest.raises(mp.PipelineError): mp.chunks_for(*args)
 
 
+def test_chunk_count_cap_is_configurable_and_can_be_disabled():
+    with pytest.raises(mp.PipelineError,match="Chunk cap reached"):
+        mp.chunks_for(120,30,0,2)
+    assert len(mp.chunks_for(120,30,0,0))==4
+
+
+def test_pipeline_parser_exposes_unlimited_duration_and_chunk_options():
+    args=mp.parser().parse_args(["--input","in","--output-dir","out","--model-dir","model",
+                                 "--max-duration","0","--max-chunks","0"])
+    assert args.max_duration==0 and args.max_chunks==0
+
+
 def test_model_requires_local_assets_before_import(tmp_path,monkeypatch):
     model=tmp_path/"model"; model.mkdir()
     for name in ("config.json","model.bin"): (model/name).write_bytes(b"x")
@@ -73,7 +85,7 @@ def test_model_requires_local_assets_before_import(tmp_path,monkeypatch):
     with pytest.raises(mp.PipelineError,match="tokenizer.json"): mp.load_model(str(model),2)
 
 
-def test_model_forces_cpu_int8_and_offline(tmp_path,monkeypatch):
+def test_model_uses_requested_backend_auto_compute_and_offline(tmp_path,monkeypatch):
     model=tmp_path/"model"; model.mkdir()
     for name in ("config.json","model.bin","tokenizer.json"): (model/name).write_bytes(b"x")
     called={}
@@ -82,8 +94,8 @@ def test_model_forces_cpu_int8_and_offline(tmp_path,monkeypatch):
             called.update(device=device,compute_type=compute_type,cpu_threads=cpu_threads,
                           num_workers=num_workers,local_files_only=local_files_only)
     monkeypatch.setattr(mp.importlib,"import_module",lambda _:SimpleNamespace(WhisperModel=Fake))
-    mp.load_model(str(model),3)
-    assert called=={"device":"cpu","compute_type":"int8","cpu_threads":3,"num_workers":1,"local_files_only":True}
+    mp.load_model(str(model),3,"cuda")
+    assert called=={"device":"cuda","compute_type":"auto","cpu_threads":3,"num_workers":1,"local_files_only":True}
 
 
 def test_cues_rebase_clamp_and_ignore_invalid():
@@ -269,9 +281,8 @@ def test_pipeline_report_scopes_missing_timeout_to_model_inference(tmp_path,monk
     folder=out/report["output"]["directory_name"]
     saved=json.loads((folder/"report.json").read_text())
     limitation=saved["limitations"][0]
-    assert "Faster-Whisper model inference" in limitation
-    assert "no internal hard timeout" in limitation
-    assert "FFmpeg/FFprobe subprocesses are timeout-bounded" in limitation
+    assert "Inference has no timeout" in limitation
+    assert "FFmpeg commands are bounded" in limitation
     assert str(tmp_path) not in json.dumps(saved)
 
 def test_pipeline_all_chunks_failed_never_fabricates_subtitle(tmp_path,monkeypatch):
@@ -351,7 +362,7 @@ def test_reconcile_finds_duplicate_after_more_than_eight_dense_cues():
 
 def test_nan_max_duration_is_rejected_before_processing(tmp_path):
     source, out, model = setup_files(tmp_path)
-    with pytest.raises(mp.PipelineError, match="maximum duration"):
+    with pytest.raises(mp.PipelineError, match="Bad duration limit"):
         mp.run(args_for(source, out, model, max_duration=float("nan")))
 
 

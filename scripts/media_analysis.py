@@ -238,10 +238,10 @@ def write_report(work: Path, report: dict[str, Any]) -> Path:
 def analyze(args: argparse.Namespace) -> dict[str, Any]:
     source = selected_file(args.input)
     output = selected_directory(args.output_dir)
-    if not 30 <= args.max_duration <= 3600:
-        raise AnalysisError("Maximum analysis duration must be 30–3,600 seconds.")
-    if not 1 <= args.sample_interval <= 120 or not 1 <= args.max_frames <= 60:
-        raise AnalysisError("Frame interval must be 1–120 seconds and max frames 1–60.")
+    if not math.isfinite(args.max_duration) or args.max_duration < 0 or (args.max_duration and args.max_duration < 30):
+        raise AnalysisError("Maximum duration must be 0 (unlimited) or at least 30 seconds.")
+    if not math.isfinite(args.sample_interval) or not 1 <= args.sample_interval <= 120 or not 1 <= args.max_frames <= 1000:
+        raise AnalysisError("Frame interval must be 1–120 seconds and max frames 1–1,000.")
     if not 0.05 <= args.scene_threshold <= 0.95:
         raise AnalysisError("Scene threshold must be between 0.05 and 0.95.")
     if not 1 <= args.max_scenes <= 2000:
@@ -253,8 +253,8 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
     if not ffprobe:
         raise AnalysisError("ffprobe is unavailable; media cannot be safely inspected.")
     media = probe_media(source, ffprobe)
-    duration_limit = min(media.duration, args.max_duration)
-    duration_truncated = media.duration > args.max_duration + 0.001
+    duration_limit = min(media.duration, args.max_duration) if args.max_duration else media.duration
+    duration_truncated = bool(args.max_duration and media.duration > args.max_duration + 0.001)
     try:
         work = Path(tempfile.mkdtemp(prefix="anime-subtitle-analysis-", dir=str(output)))
     except OSError as exc:
@@ -310,14 +310,16 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
                 frame_workspace = work / "frames" if args.keep_frames else work
                 if args.keep_frames:
                     frame_workspace.mkdir()
-                frames = extract_frames(ffmpeg, source, media, frame_workspace, args.sample_interval,
+                effective_interval = max(args.sample_interval, duration_limit / args.max_frames)
+                frames = extract_frames(ffmpeg, source, media, frame_workspace, effective_interval,
                                         duration_limit, args.max_frames)
-                report["analysis"]["ocr"] = run_ocr(tesseract, frames, args.sample_interval, ocr_languages)
+                report["analysis"]["ocr"] = run_ocr(tesseract, frames, effective_interval, ocr_languages)
+                report["analysis"]["ocr"]["sampling"] = {"strategy": "uniform_across_analysis_window", "requested_interval_seconds": args.sample_interval, "effective_interval_seconds": round(effective_interval, 3), "sampled_through_seconds": round(max(0, len(frames) - 1) * effective_interval, 3), "analysis_window_seconds": round(duration_limit, 3)}
                 report["analysis"]["ocr"]["languages"] = sorted(requested_languages)
                 if args.keep_frames:
                     report["analysis"]["ocr"]["retained_frames"] = [
                         {"file": str(frame.relative_to(work)),
-                         "timestamp_seconds": round(i * args.sample_interval, 3)}
+                         "timestamp_seconds": round(i * effective_interval, 3)}
                         for i, frame in enumerate(frames)
                     ]
         except AnalysisError as exc:
@@ -354,8 +356,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--ocr-languages", default="eng", help="Installed Tesseract languages, e.g. eng+jpn+fas.")
     parser.add_argument("--keep-frames", action="store_true", help="Retain sampled frames for explicitly requested visual review.")
     parser.add_argument("--sample-interval", type=float, default=10)
-    parser.add_argument("--max-frames", type=int, default=30)
-    parser.add_argument("--max-duration", type=float, default=1800)
+    parser.add_argument("--max-frames", type=int, default=30, help="Maximum OCR frames; sampling is spread across the analysis window.")
+    parser.add_argument("--max-duration", type=float, default=1800, help="Max duration in seconds; 0 analyzes the full media.")
     parser.add_argument("--scene-threshold", type=float, default=0.35)
     parser.add_argument("--max-scenes", type=int, default=500)
     args = parser.parse_args(argv)

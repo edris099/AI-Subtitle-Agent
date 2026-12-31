@@ -92,6 +92,12 @@ class AuditTests(unittest.TestCase):
         self.assertIn("OVERLAP", codes)
         self.assertIn("SEQUENCE_NUMBER", codes)
 
+    def test_non_finite_layout_thresholds_are_rejected(self):
+        doc = qc.parse_srt("1\n00:00:00,000 --> 00:00:02,000\nA valid cue")
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "max_cps"):
+                qc.audit(doc, max_cps=value)
+
     def test_vtt_to_srt_reports_metadata_loss(self):
         doc = qc.parse_vtt("WEBVTT\n\ncue-a\n00:00:00.000 --> 00:00:01.000 line:10%\nText")
         _, warnings = qc.serialize(doc, "srt")

@@ -18,6 +18,8 @@
 | D-014 | Prefer genuine word-level model timestamps for cue segmentation; fall back to actual segment timestamps when unavailable. | Accepted | Avoid invented timing while producing readable cues through configurable duration, line, CPL, CPS and pause limits. |
 | D-015 | Keep `CAPABILITY_STATUS.md` as the canonical status ledger for every approved requirement. | Accepted | Prevent approval, documentation, partial local foundations, CI verification and real Agensi verification from being conflated. |
 | D-016 | Preserve all existing features, files and behavior; remove or replace them only when the owner explicitly authorizes it. | Accepted | Prevent accidental loss of existing project functionality during fixes and improvements. |
+| D-017 | Ship a public, hardware-adaptive workflow; do not hardcode the creator's CPU, GPU, OS, memory or model cache as a universal requirement. | Accepted | Every buyer's connected Agent may run on different hardware and toolchains; select supported local backends dynamically and keep explicit overrides. |
+| D-018 | Keep safety/resource caps visible and configurable where practical; preserve path, privacy, no-overwrite and no-automatic-download safeguards. | Accepted | Avoid arbitrary limits blocking capable users without removing protections against data loss, hidden transfers or unbounded resource use. |
 
 ## Open decisions
 
