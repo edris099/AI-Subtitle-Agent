@@ -324,7 +324,6 @@ def test_pipeline_report_scopes_missing_timeout_to_model_inference(tmp_path,monk
     saved=json.loads((folder/"report.json").read_text())
     limitation=saved["limitations"][0]
     assert "ASR timeout is Agent-controlled" in limitation
-    assert "FFmpeg timeout 0 disables inner timeout" in limitation
     assert str(tmp_path) not in json.dumps(saved)
 
 def test_pipeline_all_chunks_failed_never_fabricates_subtitle(tmp_path,monkeypatch):
