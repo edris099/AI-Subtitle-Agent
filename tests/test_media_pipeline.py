@@ -74,7 +74,9 @@ def test_chunk_count_cap_is_configurable_and_can_be_disabled():
     assert len(mp.chunks_for(120,30,0,0))==4
 
 
-def test_pipeline_parser_exposes_unlimited_duration_and_chunk_options():
+def test_pipeline_parser_exposes_adaptive_defaults_and_unlimited_options():
+    defaults=mp.parser().parse_args(["--input","in","--output-dir","out","--model-dir","model"])
+    assert defaults.device=="auto" and defaults.cpu_threads==0
     args=mp.parser().parse_args(["--input","in","--output-dir","out","--model-dir","model",
                                  "--max-duration","0","--max-chunks","0"])
     assert args.max_duration==0 and args.max_chunks==0
@@ -216,6 +218,9 @@ def test_pipeline_accepts_expanded_explicit_quality_and_chunk_settings(tmp_path,
     report=mp.run(args)
     limits=report["processing"]["segmentation_limits"]
     assert captured["beam_size"]==32
+    assert report["processing"]["beam_size"]==32
+    assert report["processing"]["chunk_seconds"]==20
+    assert report["processing"]["overlap_seconds"]==10
     assert limits["max_cue_duration_seconds"]==60
     assert limits["max_characters_per_line"]==140
     assert limits["max_lines"]==5
