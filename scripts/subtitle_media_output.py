@@ -7,10 +7,12 @@ import csv
 import html
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -173,6 +175,41 @@ def run_ffmpeg(args: list[str], timeout: float) -> dict:
     return {"returncode": result.returncode}
 
 
+
+def run_ffmpeg_output(args: list[str], timeout: float, output: Path) -> None:
+    fd, temporary = tempfile.mkstemp(prefix=".subtitlecraft-", suffix=output.suffix,
+                                     dir=str(output.parent))
+    os.close(fd)
+    try:
+        command = list(args)
+        command[command.index("-n")] = "-y"
+        command[-1] = temporary
+        run_ffmpeg(command, timeout)
+        try:
+            os.link(temporary, output)
+        except FileExistsError as exc:
+            raise ExportError("Output appeared during processing; refusing to overwrite.") from exc
+        except OSError:
+            descriptor = None
+            try:
+                descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+                with os.fdopen(descriptor, "wb") as destination, open(temporary, "rb") as source:
+                    descriptor = None
+                    shutil.copyfileobj(source, destination)
+            except OSError as exc:
+                if descriptor is not None:
+                    os.close(descriptor)
+                try:
+                    output.unlink(missing_ok=True)
+                except OSError:
+                    pass
+                raise ExportError("Could not safely publish FFmpeg output.") from exc
+    finally:
+        try:
+            Path(temporary).unlink(missing_ok=True)
+        except OSError:
+            pass
+
 def filter_path(path: Path) -> str:
     value = str(path)
     for char in ("\\", ":", "'", ",", "[", "]"):
@@ -190,7 +227,7 @@ def mux(video: Path, subtitle: Path, output: Path, ffmpeg: str, timeout: float) 
            "-map", "0:v?", "-map", "0:a?", "-map", "0:s?", "-map", "1:0",
            "-map_metadata", "0", "-map_chapters", "0",
            "-c:v", "copy", "-c:a", "copy", "-c:s", codec, "-n", str(output)]
-    run_ffmpeg(cmd, timeout)
+    run_ffmpeg_output(cmd, timeout, output)
     return {"operation": "mux", "video": video.name, "subtitle": subtitle.name,
             "output": output.name, "subtitle_codec": codec,
             "preserved_streams": "video, audio and mapped subtitle streams"}
@@ -206,7 +243,7 @@ def burn(video: Path, subtitle: Path, output: Path, ffmpeg: str,
            "-i", str(video), "-map", "0:v:0", "-map", "0:a?",
            "-vf", filter_path(subtitle), "-c:v", codec, "-crf", str(crf),
            "-preset", "medium", "-c:a", "copy", "-n", str(output)]
-    run_ffmpeg(cmd, timeout)
+    run_ffmpeg_output(cmd, timeout, output)
     return {"operation": "burn", "video": video.name, "subtitle": subtitle.name,
             "output": output.name, "video_codec": codec, "crf": crf}
 
@@ -248,10 +285,11 @@ def main(argv=None) -> int:
             if args.command == "ass":
                 if output.suffix.lower() != ".ass":
                     raise ExportError("ASS output path must end in .ass.")
-                output.write_text(render_ass(cues, font_name=args.font_name,
+                with output.open("x", encoding="utf-8", newline="\\n") as handle:
+                    handle.write(render_ass(cues, font_name=args.font_name,
                                              font_size=args.font_size,
                                              alignment=args.alignment,
-                                             margin_v=args.margin_v), encoding="utf-8")
+                                             margin_v=args.margin_v))
                 result = {"operation": "ass", "input": source.name,
                           "output": output.name, "cue_count": len(cues)}
             else:
