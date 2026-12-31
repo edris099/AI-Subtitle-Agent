@@ -78,7 +78,7 @@ def test_remove_item_writes_new_revision_and_keeps_source(tmp_path):
                     "text":"Old fact","evidence":["episode 1 cue 1"]}]
     source=tmp_path/"p.json"; source.write_text(json.dumps(data),encoding="utf-8")
     output=tmp_path/"p.removed.json"
-    args=type("Args",(),{"input":str(source),"item_id":"old-fact","out":str(output)})()
+    args=type("Args",(),{"input":str(source),"item_id":"old-fact","out":str(output),"max_file_bytes":sp.MAX_FILE_BYTES})()
     sp.remove_item(args)
     assert json.loads(output.read_text(encoding="utf-8"))["items"]==[]
     assert len(json.loads(source.read_text(encoding="utf-8"))["items"])==1
