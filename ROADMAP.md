@@ -116,14 +116,16 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Verify A22 visual results across target players and available font families; SRT supports preserved inline markup only.
 - [x] Add standalone SRT/WebVTT collision detection and conservative repair: trim earlier cue ends only when minimum duration is preserved; report unresolved collisions.
 - [ ] Verify collision repair on representative anime subtitles, including intentional simultaneous dialogue and source-audio synchronization.
-- [ ] Evaluate ASS export, dubbing-script preparation, and styling preservation.
+- [x] Add partial local ASS export, timed dubbing worksheet, subtitle-track mux, burn-in and preview; target-player and broad codec/font compatibility validation remain open.
 - [x] A23 partial local foundation — maintain a portable series glossary with stable IDs, canonical terms, aliases, accepted target aliases, notes, category, and candidate/approved/rejected review state; only approved terms enter glossary QA, and all edits write new versions.
 - [ ] Verify multi-episode glossary continuity in a real agent workflow and add optional safe import/export/merge with conflict review.
 - [x] A24 partial local foundation — maintain portable, human-reviewed character records with stable IDs, per-language canonical names/aliases, kind, description, notes and candidate/approved/rejected states; exact resolution uses approved records only and candidate matches require review.
 - [ ] Verify explicit character-database reuse across multiple episodes in a real agent workflow; do not infer visible-character identity or voice association from these records.
-- [ ] Evaluate A25 supported project memory, translation comparison, targeted reprocessing, interruption recovery, batch processing, and user preference profiles.
+- [x] Add explicit file-based A25 project-context records with evidence and human review; automatic Agent persistence remains unsupported.
+- [ ] Complete targeted reprocessing, interruption recovery, true multi-file batch execution, and cross-episode conflict handling.
 - [x] Implement local intelligent cue segmentation using genuine word timestamps; segment-time fallback is truthful but may exceed word-level duration/layout limits and is explicitly reported (A19).
-- [ ] Evaluate multi-engine comparison, genuine per-cue confidence, omission detection, visual sync review, preview/editing, hard-subtitle rendering, and embedded subtitle tracks.
+- [x] Add partial local A31 transcript-output comparison and A32 uncalibrated per-cue word-probability reporting; add partial A35–A38 delivery/edit/render/mux tooling.
+- [ ] Validate all partial components against representative anime/reference media, and implement omission detection, visual sync, interactive editor and true multi-engine ASR execution.
 - [ ] Ensure every stage uses existing permitted Agensi capabilities; do not build/train a model, introduce paid services, or claim unsupported functionality.
 
 
@@ -137,3 +139,13 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Verify file access, Python, subprocess permissions, FFmpeg/FFprobe, ASR prerequisites, output delivery, and runtime limits using a small user-approved sample.
 - [x] Implement a local-first pipeline with explicit runtime/model gates and no install/download behavior.
 - [ ] Do not claim Agensi compatibility or run the pipeline there until the live probe determines which capabilities actually work.
+
+## Phase 7A — Delivery and project continuity extension (draft PR #6)
+- [x] Add ASS export, dubbing worksheet, explicit cue patching, mux, burn-in and bounded preview in a standalone delivery script.
+- [x] Add evidence-linked, human-reviewed, versioned project context with update/remove operations.
+- [x] Query CTranslate2-supported CPU/CUDA/MPS backend capabilities without model loading.
+- [x] Integrate new scripts in the builder, package manifest, tests and primary Skill.
+- [ ] Re-run full CI after the latest FFmpeg diagnostic redaction test.
+- [ ] Run the real connected-Agent runtime probe, model load/inference, and output-file delivery test.
+- [ ] Benchmark Japanese/English/Persian/multilingual anime audio; verify OCR, RTL, player styling, speaker/sound events and visual synchronization using trusted references.
+- [ ] Resolve all remaining capability acceptance gates before calling the product complete or updating the live Agensi Skill.

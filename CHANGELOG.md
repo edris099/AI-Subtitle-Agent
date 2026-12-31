@@ -1,3 +1,15 @@
+## 2026-12-31 — Subtitle delivery, project continuity and runtime probing (draft PR #6)
+
+- Added standalone subtitle_delivery.py for SRT/WebVTT-to-ASS export, timed dubbing worksheets, explicit cue-edit patches, separate-track mux, hard-subtitle burn-in and short previews.
+- Delivery parser uses configurable default safeguards of 100 MiB and 250,000 cues; zero disables either bound explicitly. Malformed untimed blocks are rejected, and valid WebVTT cue IDs such as NOTEBOOK, STYLEGUIDE and REGION_NAME are not mistaken for metadata.
+- FFmpeg diagnostics redact selected input/output file paths; a regression test covers that behavior.
+- Added standalone subtitle_project.py for revisioned, evidence-linked episode/project facts, summaries, character facts, terms and relationships. Items start as candidates, require human approval before use, and become candidates again after content edits. Updates/removals write new versions.
+- Runtime probe now queries CTranslate2 CPU/CUDA/MPS compute types and visible devices without loading model weights or searching model caches.
+- Package builder, manifest, tests and primary Skill include the two new scripts; total package inventory is 6 Skills and 14 standalone scripts.
+- CI run 642 (before the latest FFmpeg-path-redaction test) passed 236 tests plus 65 subtests on Python 3.11, 3.12 and 3.13; package validation passed at 98,711 bytes. The latest code revision requires a fresh CI run.
+- The synthetic FFmpeg smoke test passed burn, mux and preview on the isolated development sandbox. This is not target-player or Agensi evidence.
+- All new capabilities remain partial local implementations until the live Agent runtime and feature-specific accuracy/rendering acceptance tests pass. No model/package was installed or downloaded and no user media was uploaded.
+
 ## 2026-12-31 — Hardware-adaptive transcription and full-window OCR
 
 - Removed the pipeline's unconditional CPU/INT8 choice. Faster-Whisper now receives CTranslate2 `device=auto` and `compute_type=auto` by default; explicit CPU/CUDA/MPS device overrides are available, with MPS documented as experimental and explicit-only. CPU threads default to 0 for CTranslate2's runtime-selected behavior.

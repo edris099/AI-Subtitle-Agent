@@ -90,3 +90,12 @@ Report the exact interpreter/platform and commands executed. A local pass does n
 - Success, partial and failed chunk outcomes; failed transcription never creates a fabricated subtitle.
 
 The pipeline's FFmpeg and Faster-Whisper integration is mocked in unit tests. A bounded external smoke benchmark ran real tiny-model inference on 20 public English audiobook clips and exercised the exact pipeline on concatenated reference audio. This is not anime-domain quality evidence. Real anime subtitle accuracy and Agensi execution remain unverified.
+
+## Delivery and project-context extension (draft PR #6)
+
+- SRT/WebVTT parser round-trip, reserved VTT cue-ID prefixes, malformed untimed-block rejection, and configurable byte/cue safeguards (zero means explicitly unlimited).
+- ASS timestamp and basic inline markup conversion; ordered JSON cue replace/insert/delete/time patches; source preservation.
+- Synthetic FFmpeg end-to-end smoke for hard-subtitle burn-in, separate-track mux and short preview on the test sandbox build.
+- Project-context validation, required evidence, candidate-only creation, approved-only lookup, edits that reset approval, versioned removals, and source preservation.
+- Runtime probe checks CT2 CPU/CUDA/MPS supported compute types and available device counts without loading models.
+- These checks validate local code and one synthetic FFmpeg build. They do not prove a buyer Agent can execute temporary scripts, access media/model files, load ASR models, deliver outputs, or render identical fonts/codecs on target players.
