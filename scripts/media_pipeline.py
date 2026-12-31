@@ -95,7 +95,7 @@ def load_model(value:str,threads:int)->Any:
     for name in("config.json","model.bin","tokenizer.json"):
         file=path/name
         if file.is_symlink()or not file.is_file():
-            raise PipelineError(f"Local model incomplete ({name} missing); no download will occur.")
+            raise PipelineError(f"Model incomplete: {name} missing.")
     try:
         cls=importlib.import_module("faster_whisper").WhisperModel
         if"local_files_only"not in inspect.signature(cls).parameters:
@@ -103,8 +103,8 @@ def load_model(value:str,threads:int)->Any:
         return cls(str(path),device="cpu",compute_type="int8",cpu_threads=threads,num_workers=1,local_files_only=True)
     except PipelineError:raise
     except(ImportError,AttributeError)as exc:
-        raise PipelineError("faster-whisper unavailable; installation disabled.")from exc
-    except Exception as exc:raise PipelineError(f"Local model could not be loaded ({type(exc).__name__}).")from exc
+        raise PipelineError("faster-whisper unavailable.")from exc
+    except Exception as exc:raise PipelineError(f"Model load failed ({type(exc).__name__}).")from exc
 def extract(ffmpeg:str,source:Path,stream:int,chunk:Chunk,output:Path,timeout:float)->None:
     args=[ffmpeg,"-nostdin","-hide_banner","-loglevel","error","-protocol_whitelist","file","-ss",f"{chunk.start:.3f}","-i",str(source),"-t",f"{chunk.end-chunk.start:.3f}","-map",f"0:{stream}","-vn","-sn","-dn","-ac","1","-ar","16000","-c:a","pcm_s16le","-n",str(output)]
     command(args,timeout,12_000)
@@ -280,7 +280,7 @@ def run(args:argparse.Namespace)->dict[str,Any]:
     final,removed=reconcile(all_cues,chunks)
     scores=[{"cue":i,"mean":round(sum(c.probabilities)/len(c.probabilities),6)if c.probabilities else None,"min":round(min(c.probabilities),6)if c.probabilities else None,"words":len(c.probabilities)}for i,c in enumerate(final,1)]
     status="success"if final and not failures else"partial"if final else"failed"
-    report={"schema":"anime-subtitle.pipeline-report.v1","version":"0.1.0","status":status,"input":{"filename":source.name,"duration_seconds":round(media.duration,3),"format":media.format,"audio_codec":media.audio_codec,"audio_stream_index":media.audio_index},"processing":{"engine":"faster-whisper","model":Path(args.model_dir).name,"device":"cpu","compute_type":"int8","language_override":args.language,"chunk_count":len(chunks),"completed_chunks":len(chunks)-len(failures),"failed_chunks":failures,"boundary_duplicates_removed":removed,"languages_by_chunk":languages,"word_timestamps_requested":word_timestamps,"cue_segmentation":segmentation_stats,"segmentation_limits":{"max_cue_duration_seconds":max_cue_duration,"max_characters_per_line":max_cpl,"max_lines":max_lines,"max_characters_per_second":max_cps,"max_inter_word_gap_seconds":max_word_gap},"network_transfer":False,"package_installation":False,"model_download":False},"output":{"format":args.format,"cue_count":len(final)},"cue_confidence":{"source":"Faster-Whisper word.probability","calibrated":False,"scores":scores},"limitations":["Faster-Whisper model inference has no internal hard timeout; FFmpeg/FFprobe subprocesses are timeout-bounded, subject to the outer agent/job limit.","Uncalibrated probabilities.","Optional stages may not run.","Review fallbacks."]}
+    report={"schema":"anime-subtitle.pipeline-report.v1","version":"0.1.0","status":status,"input":{"filename":source.name,"duration_seconds":round(media.duration,3),"format":media.format,"audio_codec":media.audio_codec,"audio_stream_index":media.audio_index},"processing":{"engine":"faster-whisper","model":Path(args.model_dir).name,"device":"cpu","compute_type":"int8","language_override":args.language,"chunk_count":len(chunks),"completed_chunks":len(chunks)-len(failures),"failed_chunks":failures,"boundary_duplicates_removed":removed,"languages_by_chunk":languages,"word_timestamps_requested":word_timestamps,"cue_segmentation":segmentation_stats,"segmentation_limits":{"max_cue_duration_seconds":max_cue_duration,"max_characters_per_line":max_cpl,"max_lines":max_lines,"max_characters_per_second":max_cps,"max_inter_word_gap_seconds":max_word_gap},"network_transfer":False,"package_installation":False,"model_download":False},"output":{"format":args.format,"cue_count":len(final)},"cue_confidence":{"source":"Faster-Whisper word.probability","calibrated":False,"scores":scores},"limitations":["Model inference has no internal timeout; FFmpeg/FFprobe calls are timeout-bounded.","Word probabilities are uncalibrated.","Review fallback cues."]}
     if final:
         name="subtitles.srt"if args.format=="srt"else"subtitles.vtt"
         write_new(work/name,render(final,args.format));report["output"]["subtitle_file"]=name
