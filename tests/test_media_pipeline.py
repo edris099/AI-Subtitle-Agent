@@ -25,7 +25,7 @@ def test_probe_rejects_missing_audio(monkeypatch,tmp_path):
     media=tmp_path/"silent.mp4"; media.write_bytes(b"x")
     payload={"format":{"duration":"3"},"streams":[{"index":0,"codec_type":"video"}]}
     monkeypatch.setattr(mp,"command",lambda *a,**k:subprocess.CompletedProcess([],0,json.dumps(payload),""))
-    with pytest.raises(mp.PipelineError,match="no audio"):
+    with pytest.raises(mp.PipelineError,match="Invalid audio"):
         mp.probe(media,"ffprobe")
 
 
@@ -269,8 +269,8 @@ def test_pipeline_report_scopes_missing_timeout_to_model_inference(tmp_path,monk
     folder=out/report["output"]["directory_name"]
     saved=json.loads((folder/"report.json").read_text())
     limitation=saved["limitations"][0]
-    assert "Model inference" in limitation
-    assert "no internal timeout" in limitation
+    assert "Inference has no hard timeout" in limitation
+    assert "hard timeout" in limitation
     assert "FFmpeg/FFprobe calls are timeout-bounded" in limitation
     assert str(tmp_path) not in json.dumps(saved)
 
@@ -351,7 +351,7 @@ def test_reconcile_finds_duplicate_after_more_than_eight_dense_cues():
 
 def test_nan_max_duration_is_rejected_before_processing(tmp_path):
     source, out, model = setup_files(tmp_path)
-    with pytest.raises(mp.PipelineError, match="maximum duration"):
+    with pytest.raises(mp.PipelineError, match="Bad duration limit"):
         mp.run(args_for(source, out, model, max_duration=float("nan")))
 
 
