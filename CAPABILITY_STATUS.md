@@ -1,6 +1,6 @@
 # Capability Status Ledger — Anime-Subtitle for Agensi
 
-**Canonical status ledger:** 2026-12-30  
+**Canonical status ledger:** 2026-12-31  
 **Scope:** 16 core requirements + 38 supplementary requirements  
 **Release state:** Partial local prototype; a bounded English audiobook smoke benchmark has run, but anime-domain ASR quality and Agensi end-to-end execution are not verified.
 
@@ -103,4 +103,4 @@ No requirement is marked fully complete or Agensi-verified. A partial status mus
 4. **Visual and RTL validation:** confirm OCR, frame access, Persian shaping, WebVTT rendering and any timing changes in representative target players.
 5. **Expanded capabilities:** implement and verify each planned requirement separately; do not treat approval, documentation or a supporting Skill as evidence of completion.
 
-**Latest verified test and package CI (2026-12-30):** commit `ce405e3b7774602547061803f8beac321759420a` passed GitHub Actions run [**52796822472**](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52796822472) on Python 3.11, 3.12 and 3.13; every job compiled the project, passed **205 tests plus 62 subtests**, and built/verified the package. Artifact `18261050297` is 83,808 bytes (wrapper SHA-256 `cc145076ad2ee75457032e6532d847d0e75761c67302d164afd04fe9adcf37b0`). Its inner 84,896-byte Skill ZIP has SHA-256 `d5c52801c66d1abfbc10dce34034ca202d347ead0291a4364de7b915707d3595`; independent verification passed all 20 ZIP CRCs and 19 manifest SHA-256 entries. The ZIP contains 6 Skills at version 0.1.1 and 12 standalone scripts. `media_pipeline.py` is 19,809 bytes; the builder retains at least 150 bytes of headroom for it and 100 bytes for all other scripts. Randomized parser and chunk ownership checks are recorded in `TESTING.md`. This verifies code and packaging only, not anime ASR quality, Agensi runtime, or file delivery.
+**Latest verified test and package CI (2026-12-31):** main commit `d4b9ce5eaac3e659a19622d661a50a88d3ac0315` passed GitHub Actions run [**53016920268**](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53016920268) on Python 3.11, 3.12 and 3.13. Every matrix job compiled the project, passed **209 tests plus 65 subtests**, and built/verified the Agensi ZIP (85,811 bytes; ZIP integrity passed; manifest included). The uploaded GitHub artifact is `18351681337` (84,716 bytes) and contains 6 Skills at version 0.1.1 plus 12 standalone scripts. Key script sizes: `media_pipeline.py` 19,783 bytes; `media_analysis.py` 19,807; `subtitle_qc.py` 19,710. This verifies repository tests and packaging only; it does not prove Faster-Whisper inference quality, GPU/MPS execution, anime-domain accuracy, a live Agensi runtime, or file delivery.
