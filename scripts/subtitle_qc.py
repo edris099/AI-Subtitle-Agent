@@ -245,6 +245,11 @@ def direction_profile(text: str) -> dict:
 
 def audit(doc: Document, max_cpl: int | None = None, max_lines: int | None = None,
           max_cps: float | None = None, overlap_tolerance: float = 0.0) -> dict:
+    for label, value in (("max_cpl", max_cpl), ("max_lines", max_lines), ("max_cps", max_cps)):
+        if value is not None and (not math.isfinite(value) or value <= 0):
+            raise ValueError(f"{label} must be finite and greater than zero")
+    if not math.isfinite(overlap_tolerance) or overlap_tolerance < 0:
+        raise ValueError("overlap tolerance must be finite and non-negative")
     issues: list[dict] = []
     def add(level: str, code: str, cue: int | None, message: str, **extra) -> None:
         issues.append({"severity": level, "code": code, "cue": cue, "message": message, **extra})
@@ -388,7 +393,7 @@ def main(argv: list[str] | None = None) -> int:
         doc = load_document(args.input, getattr(args, "format", None))
         if args.command == "audit":
             for label, value in (("--max-cpl", args.max_cpl), ("--max-lines", args.max_lines), ("--max-cps", args.max_cps)):
-                if value is not None and value <= 0:
+                if value is not None and (not math.isfinite(value) or value <= 0):
                     raise ValueError(f"{label} must be greater than zero")
             if not math.isfinite(args.overlap_tolerance) or args.overlap_tolerance < 0:
                 raise ValueError("overlap tolerance must be finite and non-negative")
