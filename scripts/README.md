@@ -202,3 +202,12 @@ Resolve only approved context:
     python scripts/subtitle_project.py list series.project.v4.json --status candidate
 
 New items always start as candidates and require non-empty evidence references. The store does not infer plot facts or relationships. It is a user-managed JSON file, not an Agensi memory service; explicitly retain/reuse it across episodes and sessions. Every mutation writes a new file, increments the revision, refuses overwrite, and keeps the original unchanged.
+
+
+## subtitle_job_report.py (C16)
+
+Aggregate only exact stage-report and output files selected by the user. Supply each stage as name=path and each output as role=path. The utility records file names, sizes and SHA-256 hashes, preserves each selected JSON report, normalizes known statuses, and marks unknown status evidence as partial rather than claiming success.
+
+    python scripts/subtitle_job_report.py --stage pipeline=report.json --stage analysis=media-analysis.json --stage qa=qa-report.json --input-media episode.mp4 --output-file subtitle=subtitles.srt --out final-job-report.json
+
+The report does not execute processing or upload media. Stage reports default to a 20 MiB per-file limit; --max-stage-bytes 0 disables it. Only explicitly supplied paths are read. Unknown or missing status makes the overall job partial; failed/blocked stages make it failed.

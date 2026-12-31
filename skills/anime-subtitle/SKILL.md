@@ -152,6 +152,9 @@ Use scripts/subtitle_project.py only when the user explicitly supplies or asks t
 
 ### 8. Deliver files and processing report
 
+When multiple stage reports exist, use scripts/subtitle_job_report.py to combine only the exact user-selected report and output paths. It computes media/output SHA-256 hashes, retains each JSON stage report, normalizes known success/partial/failed/blocked states and reports unknown statuses as not_reported. A failed/blocked stage makes the unified report failed; partial or unreported stages make it partial. It does not run media processing.
+
+
 Return the generated subtitle file(s) only if the connected agent can actually create and deliver them. Do not claim a file was attached if only a path or text preview was produced.
 
 The report must state:
