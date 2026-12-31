@@ -392,11 +392,6 @@ def main(argv: list[str] | None = None) -> int:
     try:
         doc = load_document(args.input, getattr(args, "format", None))
         if args.command == "audit":
-            for label, value in (("--max-cpl", args.max_cpl), ("--max-lines", args.max_lines), ("--max-cps", args.max_cps)):
-                if value is not None and (not math.isfinite(value) or value <= 0):
-                    raise ValueError(f"{label} must be greater than zero")
-            if not math.isfinite(args.overlap_tolerance) or args.overlap_tolerance < 0:
-                raise ValueError("overlap tolerance must be finite and non-negative")
             report = audit(doc, args.max_cpl, args.max_lines, args.max_cps, args.overlap_tolerance)
             rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
             if args.report:
