@@ -167,7 +167,7 @@ def test_invalid_sampling_limits_are_rejected(monkeypatch, tmp_path):
     args = Namespace(input=str(source), output_dir=str(out), max_duration=1800,
                      sample_interval=0, max_frames=30, scene_threshold=.35,
                      max_scenes=500, ocr=False, ocr_languages="eng", keep_frames=False)
-    with pytest.raises(ma.AnalysisError, match="Frame interval"):
+    with pytest.raises(ma.AnalysisError, match="Sample interval and frame count"):
         ma.analyze(args)
 
 
