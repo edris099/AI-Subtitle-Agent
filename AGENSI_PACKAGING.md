@@ -78,8 +78,3 @@ Official references:
 ## Integrated 0.2.0 candidate inventory
 
 The candidate ZIP contains 6 Skills, 19 standalone Python scripts, the three required root text files and a SHA-256 manifest. The package builder enforces the published per-script byte ceiling with headroom, validates archive paths and symlink rejection, and verifies ZIP CRC/hash manifest before delivery. No dependencies, executables, compiled artifacts, media, model weights, credentials or user files are bundled. The candidate is not submitted to the live listing until connected-Agent testing and the remaining product acceptance gates pass.
-
-
-## Integrated candidate CI evidence
-
-The integrated candidate's CI run passed on Python 3.11, 3.12 and 3.13 (259 tests passed, 1 skipped, 65 subtests passed in each matrix job). The resulting product ZIP contains exactly six version-0.2.0 Skills and 19 standalone scripts. All 28 payload files match the SHA-256 manifest, the ZIP CRC is valid, and the largest script is 19,896 bytes. This is repository/package validation—not an end-to-end live Agensi Agent transcription test.
