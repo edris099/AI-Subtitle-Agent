@@ -173,7 +173,41 @@ def inspect_media(path_text: str, ffprobe_path: str | None,
     return result
 
 
-def build_report(media: str | None = None) -> dict[str, Any]:
+def inspect_model(path_text: str) -> dict[str, Any]:
+    path = Path(path_text).expanduser()
+    if path.is_symlink():
+        return {"status": "symbolic_link_rejected", "name": path.name}
+    try:
+        resolved = path.resolve(strict=True)
+        if not resolved.is_dir():
+            return {"status": "not_a_directory", "name": path.name}
+        files = {}
+        missing = []
+        for name in ("config.json", "model.bin", "tokenizer.json"):
+            item = resolved / name
+            if item.is_symlink():
+                return {"status": "symbolic_link_rejected", "name": resolved.name,
+                        "file": name}
+            if not item.is_file():
+                missing.append(name)
+            else:
+                try:
+                    files[name] = item.stat().st_size
+                except OSError:
+                    missing.append(name)
+        return {"status": "ready_for_load" if not missing else "incomplete",
+                "name": resolved.name, "files": files, "missing": missing,
+                "model_bytes": files.get("model.bin", 0)}
+    except FileNotFoundError:
+        return {"status": "not_found", "name": path.name}
+    except PermissionError:
+        return {"status": "permission_denied", "name": path.name}
+    except OSError as exc:
+        return {"status": "access_error", "name": path.name,
+                "detail": type(exc).__name__}
+
+
+def build_report(media: str | None = None, model_dir: str | None = None) -> dict[str, Any]:
     commands = {name: shutil.which(name) for name in COMMANDS}
     subprocess_check = run_command(
         [sys.executable, "-c", "print('probe-ok')"], timeout=VERSION_TIMEOUT_SECONDS
@@ -205,6 +239,7 @@ def build_report(media: str | None = None) -> dict[str, Any]:
         "commands": tool_report,
         "subprocess_check": subprocess_check,
         "temporary_directory_write_check": check_temp_writing(),
+        "model_probe": inspect_model(model_dir) if model_dir else {"status": "not_requested"},
         "media_probe": inspect_media(media, ffprobe_path, subprocess_status) if media else {
             "status": "not_requested"
         },
@@ -219,7 +254,8 @@ def build_report(media: str | None = None) -> dict[str, Any]:
         },
         "not_verified_by_this_probe": [
             "whether the agent can return an output file to the user",
-            "whether a speech-recognition model weight file is already cached",
+            "whether an unselected model cache contains a compatible model",
+            "whether model loading and actual transcription succeed",
             "actual transcription accuracy or audio decoding quality",
             "frame extraction, OCR, diarization and sound-event model quality",
             "agent-specific execution time, memory and file-size limits",
@@ -236,9 +272,11 @@ def main(argv: list[str] | None = None) -> int:
         "--media", type=str, default=None,
         help="Optional path to a user-selected local media file; ffprobe reads metadata only.",
     )
+    parser.add_argument("--model-dir", type=str, default=None,
+                        help="Optional exact user-selected CTranslate2 model directory; checks required files only.")
     args = parser.parse_args(argv)
     try:
-        report = build_report(args.media)
+        report = build_report(args.media, args.model_dir)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
     except Exception as exc:  # Keep the diagnostic report failure explicit and non-destructive.
