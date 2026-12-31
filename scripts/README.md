@@ -201,7 +201,7 @@ Resolve only approved context:
     python scripts/subtitle_project.py resolve series.project.v4.json --query "artifact"
     python scripts/subtitle_project.py list series.project.v4.json --status candidate
 
-New items always start as candidates and require non-empty evidence references. The store does not infer plot facts or relationships. It is a user-managed JSON file, not an Agensi memory service; explicitly retain/reuse it across episodes and sessions. Every mutation writes a new file, increments the revision, refuses overwrite, and keeps the original unchanged.
+New items always start as candidates and require non-empty evidence references. Project JSON defaults to 10 MiB; use --max-file-bytes 0 to disable this safety bound when the Agent can handle the larger file. The store does not infer plot facts or relationships. It is a user-managed JSON file, not an Agensi memory service; explicitly retain/reuse it across episodes and sessions. Every mutation writes a new file, increments the revision, refuses overwrite, and keeps the original unchanged.
 
 
 ## subtitle_job_report.py (C16)
@@ -211,3 +211,6 @@ Aggregate only exact stage-report and output files selected by the user. Supply 
     python scripts/subtitle_job_report.py --stage pipeline=report.json --stage analysis=media-analysis.json --stage qa=qa-report.json --not-run diarization --not-run sound_events --input-media episode.mp4 --output-file subtitle=subtitles.srt --out final-job-report.json
 
 The report does not execute processing or upload media. Stage reports default to a 20 MiB per-file limit; --max-stage-bytes 0 disables it. Only explicitly supplied paths are read. Unknown or missing status makes the overall job partial; failed/blocked stages make it failed.
+
+
+Full list of workload defaults and fixed safety bounds: ../LIMITS.md.

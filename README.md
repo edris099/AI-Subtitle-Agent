@@ -67,3 +67,6 @@ See [AGENSI_CAPABILITY_MATRIX.md](https://github.com/edris099/AI-Subtitle-Agent/
 
 
 Optional local model compatibility, licensing and offline constraints are documented in [MODEL_COMPATIBILITY.md](MODEL_COMPATIBILITY.md). These models are not auto-installed or bundled; package detection is not proof of weights or quality.
+
+
+Resource and input bounds, including defaults, explicit overrides and still-fixed safeguards, are listed in LIMITS.md. These are per-job safety controls, not creator-hardware requirements.

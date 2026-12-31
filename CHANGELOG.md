@@ -1,3 +1,10 @@
+## 2026-12-31 — Configurable project-context size and resource transparency
+
+- Made the project-context JSON file-size guard configurable on every subcommand; the default is 10 MiB and --max-file-bytes 0 disables it explicitly.
+- Added tests for both the configured limit and explicit no-limit operation.
+- Added LIMITS.md inventory of per-stage workload defaults, configurable overrides, fixed text/store/algorithm caps, and host Agent boundaries.
+- Added optional local model compatibility notes; no model weights are bundled or automatically downloaded.
+
 ## 2026-12-31 — Subtitle delivery, project continuity and runtime probing (draft PR #6)
 
 - Added standalone subtitle_delivery.py for SRT/WebVTT-to-ASS export, timed dubbing worksheets, explicit cue-edit patches, separate-track mux, hard-subtitle burn-in and short previews.

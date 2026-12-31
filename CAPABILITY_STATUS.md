@@ -117,3 +117,6 @@ No requirement is marked fully complete or Agensi-verified. A partial status mus
 
 
 **Latest draft branch CI (2026-12-31, PR #6):** commit `e73e20e8c434c3773e62d7601ce7b40b76e73fd3` passed GitHub Actions run [**53024654669**](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53024654669) on Python 3.11, 3.12 and 3.13; each matrix job passed **243 tests plus 65 subtests**. The builder validated 6 Skills, 15 standalone scripts, a 101,722-byte ZIP, SHA-256 manifest and ZIP CRC. The uploaded wrapper artifact is ID `18354826672` (100,418 bytes; SHA-256 `fe97324ec499fcb630e8a65d87f2136761ae1aafb8b83f3cdcfbda4d0eeb1b4c`). This is the latest verified branch package, not a live Agensi runtime test. PR #6 remains draft.
+
+
+Resource defaults, configurable overrides and fixed safety bounds are inventoried in LIMITS.md. These are not creator-device hardware locks; fixed caps remain visible release limitations until they are safely configurable.
