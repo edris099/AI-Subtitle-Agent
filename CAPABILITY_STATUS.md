@@ -56,8 +56,8 @@ No requirement is marked fully complete or Agensi-verified. A partial status mus
 | A14 | Visible-character detection | **Planned.** OCR and scene-change timestamps do not identify characters. | Test a permitted visual recognition capability on representative frames with identity uncertainty. |
 | A15 | Voice/visible-character matching | **Planned.** No diarization or visual/voice association exists. | Require reliable diarization plus synchronized visual evidence and human correction. |
 | A16 | Animated/on-screen text detection | **Partial — local.** Static OCR now samples across the selected window rather than only its opening segment; motion tracking and stylized-text tracking do not exist. | Detect changing text over time, avoid subtitle/sign duplication and validate multilingual text. |
-| A17 | Advanced ASS export | **Planned.** The product supports SRT/WebVTT only. | Implement ASS parsing/export and validate styles, positioning, fonts and round trips. |
-| A18 | Dubbing/voice-over script output | **Planned.** No dedicated dubbing-script export exists. | Define speaker, timing, delivery and pronunciation fields; validate export without claiming audio generation. |
+| A17 | Advanced ASS export | **Partial — local.** A standalone converter writes new ASS files from SRT/WebVTT and maps common italic/bold/underline/strike and line-break markup into a basic editable style. | Validate positioning, RTL, font fallback, WebVTT metadata loss, advanced ASS tags and rendering across target players. |
+| A18 | Dubbing/voice-over script output | **Partial — local.** A timestamp-preserving UTF-8 CSV export records cue number, start/end/duration and exact dialogue text; it does not fabricate speakers or delivery notes. | Add optional user-approved pronunciation/context notes and verify round-trip workflows; no voice generation is included. |
 | A19 | Intelligent cue segmentation | **Partial — local.** Genuine word times are used when available; segment timestamps are used as fallback and may not meet word-level layout limits. A bounded 20-clip English LibriSpeech tiny-model smoke test exercised real word timestamps. Chunk-overlap ownership now filters words/fallback segments to one core window; synthetic concatenated-audio WER improved from 13.61% to 6.58% at 30-second chunks. This is not anime-domain evidence. | Validate on representative anime audio, cue readability, word-time accuracy, multilingual dialogue and fallback warnings; investigate resource and latency limits in the target agent. |
 | A20 | Subtitle collision prevention | **Partial — local.** Read-only audit and conservative, opt-in SRT/WebVTT repair exist; sync impact and intentional overlaps need human review. | Test long overlap chains, simultaneous dialogue and source-audio synchronization. |
 | A21 | Persian and RTL support | **Partial — local.** Unicode bidi direction profiling exists and preserves source characters; shaping/rendering is not verified. | Test Persian/Arabic mixed-direction shaping, punctuation and glyph rendering in real target players. |
@@ -76,9 +76,16 @@ No requirement is marked fully complete or Agensi-verified. A partial status mus
 | A34 | Visual synchronization review | **Planned.** Scene-change candidates do not provide cue-to-frame synchronization review. | Review cue boundaries against selected frames and source media with measurable sync findings. |
 | A35 | Video preview with subtitles | **Planned.** No video preview/rendering workflow exists. | Demonstrate safe preview capability without source overwrite or unsupported output claims. |
 | A36 | Subtitle editing workflow | **Planned.** Deterministic file operations are not an interactive cue editor. | Support human cue edits, change tracking, validation and source preservation. |
-| A37 | Hard-subtitle rendering | **Planned.** No subtitle burn-in operation exists. | Render only to a new output file and validate codecs, fonts, synchronization and resource limits. |
-| A38 | Embedded subtitle track output | **Planned.** No subtitle muxing operation exists. | Mux as a separate track into a new copy and validate playback, metadata and source preservation. |
+| A37 | Hard-subtitle rendering | **Partial — local.** An opt-in FFmpeg operation burns selected SRT/VTT/ASS subtitles into a new video with libass and a configurable video encoder/CRF. | Verify filter/encoder availability, Windows/macOS/Linux path escaping, codec compatibility, output playback, resource use and RTL rendering in real Agents. |
+| A38 | Embedded subtitle track output | **Partial — local.** An opt-in FFmpeg command copies mapped source video/audio streams and adds a subtitle track to new MKV/MP4 output (MP4 uses mov_text). | Verify codec/track preservation, language metadata, mixed input streams, container limitations and playback in target agents. |
 
+
+
+
+## Optional media output tools added (2026-12-31)
+
+- A17/A18/A37/A38 now have a standalone local implementation in `scripts/subtitle_media_output.py`: basic SRT/WebVTT-to-ASS conversion, timestamped UTF-8 CSV dialogue sheet, FFmpeg soft-track mux to MKV/MP4 and libass hard-subtitle rendering to a new video. These are opt-in, preserve sources and refuse overwrite.
+- The output tool does not synthesize speech, infer speaker identity, guarantee visual sync, preserve every advanced WebVTT/ASS feature or prove target-player rendering. Live Agent FFmpeg/libass/device/file-delivery compatibility remains unverified.
 
 ## Runtime adaptability update (2026-12-31)
 
