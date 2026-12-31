@@ -82,3 +82,20 @@ def test_remove_item_writes_new_revision_and_keeps_source(tmp_path):
     sp.remove_item(args)
     assert json.loads(output.read_text(encoding="utf-8"))["items"]==[]
     assert len(json.loads(source.read_text(encoding="utf-8"))["items"])==1
+
+
+def test_project_file_size_limit_is_configurable_and_can_be_disabled(tmp_path):
+    data=make_project()
+    source=tmp_path/"project.json"
+    source.write_text(json.dumps(data),encoding="utf-8")
+    with pytest.raises(sp.ProjectError):
+        sp.read_json(str(source), max_file_bytes=1)
+    assert sp.read_json(str(source), max_file_bytes=0)["project_id"]=="demo-series"
+
+def test_project_write_limit_is_configurable_and_can_be_disabled(tmp_path):
+    data=make_project()
+    with pytest.raises(sp.ProjectError):
+        sp.write_new(None,str(tmp_path/"blocked.json"),data,max_file_bytes=1)
+    result=tmp_path/"unlimited.json"
+    sp.write_new(None,str(result),make_project(),max_file_bytes=0)
+    assert json.loads(result.read_text(encoding="utf-8"))["project_id"]=="demo-series"
