@@ -138,6 +138,39 @@ def review_item(args: argparse.Namespace) -> None:
     print(json.dumps({"status": "updated", "id": item["id"], "review_state": item["status"],
                       "revision": data["revision"]}, ensure_ascii=False))
 
+def update_item(args: argparse.Namespace) -> None:
+    data = read_json(args.input)
+    index = next((i for i, item in enumerate(data["items"]) if item["id"] == args.item_id), None)
+    if index is None:
+        raise ProjectError("Project item was not found.")
+    try:
+        item = json.loads(args.item_json)
+    except json.JSONDecodeError as exc:
+        raise ProjectError("Updated item must be valid JSON.") from exc
+    if not isinstance(item, dict) or item.get("id") != args.item_id:
+        raise ProjectError("Updated item must be an object with the same item ID.")
+    if "status" in item:
+        raise ProjectError("Content edits must be reviewed again; do not supply a status.")
+    if item.get("kind") not in KINDS:
+        raise ProjectError("Updated item kind is missing or invalid.")
+    item["status"] = "candidate"
+    data["items"][index] = item
+    validate(data)
+    write_new(args.input, args.out, data)
+    print(json.dumps({"status": "updated_candidate", "id": item["id"],
+                      "revision": data["revision"], "review_required": True}, ensure_ascii=False))
+
+def remove_item(args: argparse.Namespace) -> None:
+    data = read_json(args.input)
+    before = len(data["items"])
+    data["items"] = [item for item in data["items"] if item["id"] != args.item_id]
+    if len(data["items"]) == before:
+        raise ProjectError("Project item was not found.")
+    validate(data)
+    write_new(args.input, args.out, data)
+    print(json.dumps({"status": "removed_from_new_revision", "id": args.item_id,
+                      "revision": data["revision"], "source_preserved": True}, ensure_ascii=False))
+
 def resolve_items(args: argparse.Namespace) -> None:
     data = read_json(args.input)
     query = unicodedata.normalize("NFKC", args.query).casefold().strip()
@@ -182,6 +215,15 @@ def parser() -> argparse.ArgumentParser:
         p.add_argument("--item-json", required=True)
         p.add_argument("--out", required=True)
         p.set_defaults(item_kind=kind)
+    p = sub.add_parser("update-item")
+    p.add_argument("input")
+    p.add_argument("--item-id", required=True)
+    p.add_argument("--item-json", required=True)
+    p.add_argument("--out", required=True)
+    p = sub.add_parser("remove-item")
+    p.add_argument("input")
+    p.add_argument("--item-id", required=True)
+    p.add_argument("--out", required=True)
     p = sub.add_parser("set-status")
     p.add_argument("input")
     p.add_argument("--item-id", required=True)
@@ -206,6 +248,10 @@ def main(argv: list[str] | None = None) -> int:
                               "revision": data["revision"], "item_count": len(data["items"])}, ensure_ascii=False))
         elif args.command.startswith("add-"):
             add_item(args, args.item_kind)
+        elif args.command == "update-item":
+            update_item(args)
+        elif args.command == "remove-item":
+            remove_item(args)
         elif args.command == "set-status":
             review_item(args)
         elif args.command == "resolve":
