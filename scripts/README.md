@@ -37,7 +37,7 @@ Run only after the actual agent preflight has verified local file access, subpro
 
     python scripts/media_pipeline.py --input "/exact/selected/episode.mp4" --output-dir "/selected/output" --model-dir "/exact/local/faster-whisper-ct2" --format srt
 
-The output directory must already exist. The model directory must already exist and contain `config.json`, `model.bin`, and `tokenizer.json`; Faster-Whisper must already be installed. The script forces CPU/int8 and `local_files_only=True`, extracts bounded 5-minute mono/16 kHz chunks with 3-second overlap, detects language per chunk unless overridden, and writes to a new `anime-subtitle-*` directory. By default it requests genuine word timestamps, segments cues at sentence endings or gaps over 0.8 seconds, and applies a 6-second maximum cue duration, 42-character generic CPL, and two-line limit. Use `--max-cpl` and optional `--max-cps` to tune locale-specific readability; `--max-word-gap` and `--max-cue-duration` are configurable. If word alignment is unavailable, it falls back to genuine segment timestamps and reports the count. Exit code 0 means success, 3 partial output, and 2 blocked/failed. The JSON report stores only `output.directory_name`, not the absolute output path; combine that name with the exact user-selected `--output-dir` to locate the generated files. No package/model downloads, network transfer, paid service, or source overwrite is permitted. Diarization, OCR, sound-event analysis, translation and visual synchronization are outside this stage.
+The output directory must already exist. The model directory must already exist and contain `config.json`, `model.bin`, and `tokenizer.json`; Faster-Whisper must already be installed. The script defaults to CTranslate2 `device=auto` and `compute_type=auto`, with explicit `--device cpu|cuda|mps` and `--compute-type` overrides. MPS is experimental and explicit-only; CPU threads default to 0 for library-managed sizing. Model loading remains `local_files_only=True`., extracts bounded 5-minute mono/16 kHz chunks with 3-second overlap, detects language per chunk unless overridden, and writes to a new `anime-subtitle-*` directory. By default it requests genuine word timestamps, segments cues at sentence endings or gaps over 0.8 seconds, and applies a 6-second maximum cue duration, 42-character generic CPL, and two-line limit. Use `--max-cpl` and optional `--max-cps` to tune locale-specific readability; `--max-word-gap` and `--max-cue-duration` are configurable. If word alignment is unavailable, it falls back to genuine segment timestamps and reports the count. Duration and chunk safeguards default to 6 hours and 1,000 chunks; `--max-duration 0` and `--max-chunks 0` explicitly disable them. Actual Agent time, memory and storage limits still apply. Exit code 0 means success, 3 partial output, and 2 blocked/failed. The JSON report stores only `output.directory_name`, not the absolute output path; combine that name with the exact user-selected `--output-dir` to locate the generated files. No package/model downloads, network transfer, paid service, or source overwrite is permitted. Diarization, OCR, sound-event analysis, translation and visual synchronization are outside this stage.
 
 
 ## media_analysis.py
@@ -159,6 +159,8 @@ The report includes SHA-256 fingerprints of transcript inputs, temporal-overlap 
 
 ## subtitle_delivery.py (A17, A18, A35–A38)
 
+SRT/VTT parsing defaults to 100 MiB and 250,000 cues; pass `--max-input-bytes 0` and/or `--max-cues 0` to disable those explicit safety guards.
+
 Convert SRT/WebVTT to ASS, prepare a dubbing/voice-over worksheet, apply explicit cue edits from a JSON patch, mux subtitles as a separate media track, burn subtitles into a new video, or create a short burned-in preview.
 
     python scripts/subtitle_delivery.py to-ass input.srt --out output.ass --font Arial --font-size 48
@@ -188,6 +190,11 @@ Add a relationship candidate (both character IDs must already be human-reviewed 
 After human review, approve or reject an item in a new version:
 
     python scripts/subtitle_project.py set-status series.project.v3.json --item-id a-trusts-b --status approved --out series.project.v4.json
+
+Update or remove a project item into a new version. Content edits require reapproval:
+
+    python scripts/subtitle_project.py update-item series.project.v4.json --item-id a-trusts-b --item-json '{"id":"a-trusts-b","kind":"relationship","from_character_id":"character-a","to_character_id":"character-b","relation":"trusts","text":"A trusts B after the rescue.","evidence":["episode-03 cue 220"]}' --out series.project.v5.json
+    python scripts/subtitle_project.py remove-item series.project.v5.json --item-id a-trusts-b --out series.project.v6.json
 
 Resolve only approved context:
 
