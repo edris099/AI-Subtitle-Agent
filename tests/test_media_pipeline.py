@@ -73,7 +73,7 @@ def test_model_requires_local_assets_before_import(tmp_path,monkeypatch):
     with pytest.raises(mp.PipelineError,match="tokenizer.json"): mp.load_model(str(model),2)
 
 
-def test_model_forces_cpu_int8_and_offline(tmp_path,monkeypatch):
+def test_model_uses_requested_backend_auto_compute_and_offline(tmp_path,monkeypatch):
     model=tmp_path/"model"; model.mkdir()
     for name in ("config.json","model.bin","tokenizer.json"): (model/name).write_bytes(b"x")
     called={}
@@ -82,8 +82,8 @@ def test_model_forces_cpu_int8_and_offline(tmp_path,monkeypatch):
             called.update(device=device,compute_type=compute_type,cpu_threads=cpu_threads,
                           num_workers=num_workers,local_files_only=local_files_only)
     monkeypatch.setattr(mp.importlib,"import_module",lambda _:SimpleNamespace(WhisperModel=Fake))
-    mp.load_model(str(model),3)
-    assert called=={"device":"cpu","compute_type":"int8","cpu_threads":3,"num_workers":1,"local_files_only":True}
+    mp.load_model(str(model),3,"cuda")
+    assert called=={"device":"cuda","compute_type":"auto","cpu_threads":3,"num_workers":1,"local_files_only":True}
 
 
 def test_cues_rebase_clamp_and_ignore_invalid():
