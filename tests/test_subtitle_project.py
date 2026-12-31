@@ -34,7 +34,7 @@ def test_only_approved_context_is_resolved(tmp_path,capsys):
       {"id":"candidate","kind":"fact","status":"candidate","text":"Team leader is B","evidence":["unreviewed user note"]},
     ]
     source=tmp_path/"p.json"; source.write_text(json.dumps(data),encoding="utf-8")
-    sp.resolve_items(type("Args",(),{"input":str(source),"query":"team leader"})())
+    sp.resolve_items(type("Args",(),{"input":str(source),"query":"team leader","max_file_bytes":sp.MAX_FILE_BYTES})())
     result=json.loads(capsys.readouterr().out)
     assert [x["id"] for x in result["matches"]]==["approved"]
 
@@ -44,7 +44,7 @@ def test_new_file_mutation_increments_revision_and_preserves_source(tmp_path):
     new=tmp_path/"p.next.json"
     args=type("Args",(),{"input":str(source),"item_json":json.dumps(
       {"id":"plot-fact","kind":"fact","text":"The artifact was found","evidence":["episode 1 00:12:00"]}),
-      "out":str(new)})()
+      "out":str(new),"max_file_bytes":sp.MAX_FILE_BYTES})()
     sp.add_item(args,"fact")
     output=json.loads(new.read_text(encoding="utf-8"))
     assert output["revision"]==2 and output["items"][0]["status"]=="candidate"
@@ -64,7 +64,7 @@ def test_update_requires_reapproval_and_preserves_source(tmp_path):
     output=tmp_path/"p.updated.json"
     args=type("Args",(),{"input":str(source),"item_id":"plot-fact",
         "item_json":json.dumps({"id":"plot-fact","kind":"fact","text":"The key is in the temple",
-                                "evidence":["episode 2 cue 18"]}),"out":str(output)})()
+                                "evidence":["episode 2 cue 18"]}),"out":str(output),"max_file_bytes":sp.MAX_FILE_BYTES})()
     sp.update_item(args)
     result=json.loads(output.read_text(encoding="utf-8"))
     assert result["revision"]==2

@@ -34,6 +34,13 @@ MODULES = (
     "transformers",
     "easyocr",
     "paddleocr",
+    "df",
+    "demucs",
+    "tensorflow",
+    "tensorflow_hub",
+    "tflite_runtime",
+    "ultralytics",
+    "scenedetect",
 )
 COMMANDS = ("ffmpeg", "ffprobe", "whisper-cli", "yt-dlp", "tesseract")
 VERSION_TIMEOUT_SECONDS = 8
