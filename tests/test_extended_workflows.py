@@ -70,8 +70,9 @@ def test_reprocess_timestamp_offset_and_range_validation():
         sr.parse_time("00:60:00,000")
 
 
-def test_media_enhance_input_values_are_validated(tmp_path):
+def test_media_enhance_input_values_are_validated(tmp_path, monkeypatch):
     source = tmp_path / "input.wav"; source.write_bytes(b"RIFF" + b"0" * 100)
+    monkeypatch.setattr(me.shutil, "which", lambda _name: "/usr/bin/ffmpeg")
     args = me.parser().parse_args([str(source), "--out", str(tmp_path / "out.wav"), "--noise-reduction", "99"])
     with pytest.raises(me.EnhanceError, match="range"):
         me.run(args)
