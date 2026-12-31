@@ -281,8 +281,7 @@ def test_pipeline_report_scopes_missing_timeout_to_model_inference(tmp_path,monk
     folder=out/report["output"]["directory_name"]
     saved=json.loads((folder/"report.json").read_text())
     limitation=saved["limitations"][0]
-    assert "Inference has no hard timeout" in limitation
-    assert "hard timeout" in limitation
+    assert "No inference timeout." in limitation
     assert "FFmpeg/FFprobe calls are timeout-bounded" in limitation
     assert str(tmp_path) not in json.dumps(saved)
 
