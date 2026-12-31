@@ -169,3 +169,29 @@ Convert SRT/WebVTT to ASS, prepare a dubbing/voice-over worksheet, apply explici
     python scripts/subtitle_delivery.py preview episode.mp4 subtitles.srt --seek 120 --duration 30 --out preview-120s.mp4
 
 The input media/subtitle files are read-only. All destinations must be new paths inside existing directories. FFmpeg commands use argument arrays (no shell), a timeout and a bounded diagnostic stream; partial media files after interruption or failure are not deliverable and may need manual removal. Subtitle burn-in requires FFmpeg's subtitles filter and its rendering dependencies (commonly libass); verify with the exact installed FFmpeg build. mux uses stream copy and a selectable subtitle codec; codec/container compatibility is the user's responsibility and failures are reported. ASS export preserves cue timing and basic italic/bold/underline markup, but does not reproduce every WebVTT region, CSS, animation or player-specific style. Dubbing CSV contains blank speaker/delivery/translation columns for human or agent completion; it does not invent speakers or generate voice audio. Cue edits are explicit, ordered JSON operations and are written to a new file.
+
+
+## subtitle_project.py (A01, A07, A25)
+
+Create an explicit series/project continuity file:
+
+    python scripts/subtitle_project.py init --out series.project.json --project-id demo-series --series-name "Demo Series" --source-language Japanese --target-language Persian
+
+Add an evidence-backed project fact or episode summary as a candidate:
+
+    python scripts/subtitle_project.py add-fact series.project.json --item-json '{"id":"artifact-origin","text":"The artifact was recovered in the northern temple.","evidence":["episode-01 cue 122","user-approved episode notes"]}' --out series.project.v2.json
+
+Add a relationship candidate (both character IDs must already be human-reviewed in the character database):
+
+    python scripts/subtitle_project.py add-relationship series.project.v2.json --item-json '{"id":"a-trusts-b","from_character_id":"character-a","to_character_id":"character-b","relation":"trusts","text":"A trusts B.","evidence":["episode-02 00:10:14–00:10:22"]}' --out series.project.v3.json
+
+After human review, approve or reject an item in a new version:
+
+    python scripts/subtitle_project.py set-status series.project.v3.json --item-id a-trusts-b --status approved --out series.project.v4.json
+
+Resolve only approved context:
+
+    python scripts/subtitle_project.py resolve series.project.v4.json --query "artifact"
+    python scripts/subtitle_project.py list series.project.v4.json --status candidate
+
+New items always start as candidates and require non-empty evidence references. The store does not infer plot facts or relationships. It is a user-managed JSON file, not an Agensi memory service; explicitly retain/reuse it across episodes and sessions. Every mutation writes a new file, increments the revision, refuses overwrite, and keeps the original unchanged.
