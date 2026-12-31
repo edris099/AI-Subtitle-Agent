@@ -1,4 +1,5 @@
 from __future__ import annotations
+# Extended workflow regression tests; intentionally no external services required.
 import importlib.util
 import json
 from pathlib import Path
