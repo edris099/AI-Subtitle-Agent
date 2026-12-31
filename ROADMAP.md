@@ -41,7 +41,9 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Test malformed media, missing codecs/tools, oversized inputs, path edge cases, and interrupted jobs.
 
 ## Phase 4 — Local speech-to-text engine (Agensi and real-model verification pending)
-- [x] Implement a zero-paid-cost local Faster-Whisper adapter requiring existing CTranslate2 model files and CPU/int8 plus offline-only loading.
+- [x] Implement a zero-paid-cost local Faster-Whisper adapter requiring existing CTranslate2 model files, automatic device/compute selection, explicit CPU/CUDA/MPS overrides (MPS experimental), library-managed CPU threads, and offline-only loading.
+- [x] Replace the hardcoded CPU/INT8 default with CTranslate2 `device=auto`/`compute_type=auto`; expose explicit device override and library-managed CPU threading. Real CUDA/MPS/Agensi execution remains unverified.
+- [x] Spread OCR frame samples across the selected analysis window and record actual sample coverage; allow a zero duration cap for explicit full-window analysis.
 - [ ] Establish whether Faster-Whisper/PyAV can run in the actual Agensi script environment; do not infer this from ordinary Python CI.
 - [ ] Require explicit consent before installing packages or downloading model weights; do not bundle binaries or model weights.
 - [ ] Define a clearly disclosed optional online transcription path only if necessary and permitted; never silently upload media or imply it is free/private.
@@ -67,7 +69,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Add human-review flags for uncertain speech, names, songs, overlapping speakers, and low-confidence segments.
 - [ ] Provide repeatable project reports and safe batch processing.
 - [ ] Add cautious character-to-voice association only when contextual evidence supports it.
-- [x] Implement local FFmpeg scene-change candidate sampling and optional Tesseract OCR over bounded video-frame samples; check language packs and never auto-download them.
+- [x] Implement local FFmpeg scene-change candidate sampling and Tesseract OCR with uniform full-window frame distribution, configurable frame caps, accurate coverage reporting, installed-language checks and no auto-download.
 - [x] Add signal-level audio preflight for mean/peak volume and silence regions; do not claim music/speech/effect classification from these statistics.
 - [ ] Verify the media-analysis script, frame access, OCR languages, and generated-report delivery in a real Agensi agent.
 - [ ] Add semantic visual-text classification and visual synchronization only when the agent can inspect retained sampled frames.
