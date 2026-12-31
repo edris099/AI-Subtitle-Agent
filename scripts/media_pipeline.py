@@ -2,7 +2,7 @@
 import argparse,importlib,inspect,json,math,re,shutil,subprocess,sys,tempfile,unicodedata
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any,Sequence
+from typing import Any
 @dataclass(frozen=True)
 class Media:
     duration:float
@@ -46,7 +46,7 @@ def executable(value:str|None,name:str)->str:
     found=shutil.which(value or name)
     if not found:raise PipelineError(f"{name} unavailable; install disabled.")
     return found
-def command(args:Sequence[str],timeout:float,limit:int=2_000_000):
+def command(args,timeout:float,limit:int=2_000_000):
     if not args or any(not isinstance(x,str)or"\x00"in x for x in args):
         raise PipelineError("Bad args.")
     try:
@@ -224,7 +224,7 @@ def write_new(path:Path,content:str)->None:
         with path.open("x",encoding="utf-8",newline="\n")as f:f.write(content)
     except FileExistsError as exc:raise PipelineError(f"Refusing to overwrite {path.name}.")from exc
     except OSError as exc:raise PipelineError(f"Could not write {path.name}.")from exc
-def run(args:argparse.Namespace)->dict[str,Any]:
+def run(args):
     source=local_path(args.input,"Input media");out=local_path(args.output_dir,"Output directory",True)
     if not math.isfinite(args.max_duration)or args.max_duration<0:raise PipelineError("Bad duration limit.")
     ffprobe,ffmpeg=executable(args.ffprobe,"ffprobe"),executable(args.ffmpeg,"ffmpeg")
@@ -287,7 +287,7 @@ def run(args:argparse.Namespace)->dict[str,Any]:
     report["output"].update(report_file="report.json",directory_name=work.name)
     write_new(work/"report.json",json.dumps(report,ensure_ascii=False,indent=2)+"\n")
     return report
-def parser()->argparse.ArgumentParser:
+def parser():
     p=argparse.ArgumentParser()
     p.add_argument("--input",required=True)
     p.add_argument("--output-dir",required=True)
@@ -309,7 +309,7 @@ def parser()->argparse.ArgumentParser:
     p.add_argument("--max-cps",type=float,default=None)
     p.add_argument("--max-word-gap",type=float,default=0.8)
     return p
-def main(argv:Sequence[str]|None=None)->int:
+def main(argv=None):
     args=parser().parse_args(argv)
     if min(args.cpu_threads,args.max_chunks)<0 or not 1<=args.beam_size<=10:raise SystemExit("Bad limits.")
     if not 0<args.ffmpeg_timeout<=3600:raise SystemExit("Invalid FFmpeg timeout.")
