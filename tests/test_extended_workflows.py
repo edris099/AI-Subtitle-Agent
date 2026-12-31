@@ -122,12 +122,20 @@ def test_reprocess_time_helpers_preserve_source_timeline():
         reprocess.parse_time("00:60:00,000")
 
 
-def test_reprocess_rejects_invalid_ranges_and_negative_audio_stream():
+def test_reprocess_rejects_invalid_ranges_and_negative_audio_stream(tmp_path):
+    source = tmp_path / "input.mp4"
+    source.write_bytes(b"selected media")
+    pipeline = tmp_path / "pipeline.py"
+    pipeline.write_text("# selected script\n", encoding="utf-8")
+    model = tmp_path / "model"
+    model.mkdir()
+    output = tmp_path / "out"
+    output.mkdir()
     parser = reprocess.parser()
     args = parser.parse_args([
-        "input.mp4", "--start", "15", "--end", "10",
-        "--pipeline-script", "pipeline.py", "--model-dir", "model",
-        "--output-dir", "out",
+        str(source), "--start", "15", "--end", "10",
+        "--pipeline-script", str(pipeline), "--model-dir", str(model),
+        "--output-dir", str(output),
     ])
     with pytest.raises(reprocess.ReprocessError, match="finite bounds"):
         reprocess.run(args)
@@ -217,7 +225,7 @@ def test_edit_configurable_input_and_cue_caps(tmp_path):
         "2\n00:00:02,000 --> 00:00:03,000\nTwo\n",
         encoding="utf-8",
     )
-    with pytest.raises(edit.EditError, match="2-cue limit"):
+    with pytest.raises(edit.EditError, match="1-cue limit"):
         edit.prepare(edit.parser().parse_args([
             "prepare", str(source), "--out", str(tmp_path / "too-many.json"),
             "--max-cues", "1",
