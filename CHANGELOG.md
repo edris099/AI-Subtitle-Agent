@@ -1,3 +1,12 @@
+## 2026-12-31 — Hardware-adaptive transcription and full-window OCR
+
+- Removed the pipeline's unconditional CPU/INT8 choice. Faster-Whisper now receives CTranslate2 `device=auto` and `compute_type=auto` by default; explicit CPU/CUDA/MPS device overrides are available, with MPS documented as experimental and explicit-only. CPU threads default to 0 for CTranslate2's runtime-selected behavior.
+- The processing report records backend and compute details exposed by the loaded engine; an unresolved `auto` value is not proof that an accelerator was selected. Existing model weights remain local-only; no install, model download, network transfer or paid service was introduced.
+- Corrected OCR frame sampling so the bounded frame budget is spread across the selected analysis window rather than exhausted at the beginning of a long video. The report records requested/effective interval, sample count and last sampled timestamp. `--max-frames` is configurable up to 1,000; `--max-duration 0` means explicitly analyze the full media.
+- Hardened subtitle QA so direct API calls and CLI reject NaN/infinite CPL, line-count and CPS thresholds.
+- Added regression tests for backend selection, uniform OCR coverage, expanded frame limits, unlimited-duration analysis and non-finite QA limits.
+- These changes are local implementation work only. Actual CUDA/MPS behavior, live Agensi script execution/file delivery, anime-domain accuracy, Persian/RTL player rendering and the remaining planned capabilities are still release gates.
+
 ## 2026-12-27 — Final repository and evidence synchronization
 
 - Rechecked the GitHub default branch. The final code-bearing commit is `a5a10140788753223d61e88be602b9a10be39c15`; the following documentation-only sync commit `9a32965de944a8c706ce228f80dadf6c02fc96c7` was also verified.
