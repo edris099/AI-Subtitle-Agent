@@ -1,4 +1,4 @@
-"""Subtitle delivery utilities."""
+"""Subtitle delivery."""
 import argparse
 import csv
 import html
@@ -57,10 +57,10 @@ def output_path(value: str) -> Path:
 def parse_time(value: str) -> float:
     match = TIME.fullmatch(value.strip())
     if not match:
-        raise DeliveryError(f"Invalid subtitle timestamp: {value!r}")
+        raise DeliveryError(f"Invalid subtitle timestamp.")
     h, m, s, ms = match.groups()
     if int(m) > 59 or int(s) > 59:
-        raise DeliveryError("Minutes and seconds must be between 00 and 59.")
+        raise DeliveryError("Invalid minute/second value.")
     result = int(h or 0) * 3600 + int(m) * 60 + int(s) + int(ms.ljust(3, "0")) / 1000
     if not math.isfinite(result):
         raise DeliveryError("Timestamp is not finite.")
@@ -68,7 +68,7 @@ def parse_time(value: str) -> float:
 
 def stamp(value: float, separator: str = ",") -> str:
     if not math.isfinite(value) or value < 0:
-        raise DeliveryError("Cue time must be finite and non-negative.")
+        raise DeliveryError("Invalid cue time.")
     total = round(value * 1000)
     h, total = divmod(total, 3_600_000)
     m, total = divmod(total, 60_000)
@@ -112,11 +112,11 @@ def parse_subtitles(path: Path, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES,
         if max_cues and len(cues) > max_cues:
             raise DeliveryError(f"Subtitle exceeds the configured {max_cues}-cue limit.")
     if not cues:
-        raise DeliveryError("No valid subtitle cues were found.")
+        raise DeliveryError("No valid subtitle cues.")
     previous = -1.0
     for cue in cues:
         if cue["start"] < previous:
-            raise DeliveryError("Cues are not in chronological order.")
+            raise DeliveryError("Cues are out of order.")
         previous = cue["start"]
     return fmt, cues
 
@@ -200,11 +200,11 @@ def validate_cue_text(value: object) -> str:
 def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[str, Any]]:
     operations = patch.get("operations") if isinstance(patch, dict) else None
     if not isinstance(operations, list) or not operations:
-        raise DeliveryError("Patch must contain a non-empty operations array.")
+        raise DeliveryError("Patch operations are required.")
     result = [dict(cue) for cue in cues]
     for op in operations:
         if not isinstance(op, dict):
-            raise DeliveryError("Each patch operation must be an object.")
+            raise DeliveryError("Patch operation must be an object.")
         kind = op.get("op")
         if kind == "insert":
             after = op.get("after", len(result))
@@ -213,7 +213,7 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
             start, end = parse_time(str(op.get("start", ""))), parse_time(str(op.get("end", "")))
             text = validate_cue_text(op.get("text"))
             if end <= start:
-                raise DeliveryError("Inserted cues need non-empty text and valid timing.")
+                raise DeliveryError("Invalid inserted cue.")
             ident = op.get("id", "")
             if not isinstance(ident, str) or "-->" in ident or any(ord(ch) < 32 for ch in ident):
                 raise DeliveryError("Invalid WebVTT cue identifier.")
@@ -222,7 +222,7 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
             continue
         index = op.get("cue")
         if not isinstance(index, int) or isinstance(index, bool) or not 1 <= index <= len(result):
-            raise DeliveryError("Patch cue must be a 1-based position in the current cue list.")
+            raise DeliveryError("Invalid patch cue position.")
         item = result[index - 1]
         if kind == "replace":
             item["text"] = validate_cue_text(op.get("text"))
@@ -245,12 +245,12 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
 
 def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] = (), cwd: Path | None = None) -> None:
     if not math.isfinite(timeout) or timeout < 0:
-        raise DeliveryError("FFmpeg timeout must be finite and non-negative; zero disables it.")
+        raise DeliveryError("Invalid FFmpeg timeout.")
     try:
         process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                    stderr=subprocess.PIPE, shell=False, cwd=str(cwd) if cwd else None)
     except OSError as exc:
-        raise DeliveryError("FFmpeg could not be started.") from exc
+        raise DeliveryError("Could not start FFmpeg.") from exc
     captured = bytearray()
     overflow = [False]
     limit = 2 * 1024 * 1024
@@ -279,10 +279,10 @@ def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] =
         process.kill()
         process.wait()
         reader.join()
-        raise DeliveryError("FFmpeg timed out; any partial output is not a valid result.") from exc
+        raise DeliveryError("FFmpeg timed out; partial output is invalid.") from exc
     reader.join()
     if overflow[0]:
-        raise DeliveryError("FFmpeg error output exceeded the 2 MiB safety limit.")
+        raise DeliveryError("FFmpeg diagnostics exceeded 2 MiB.")
     if process.returncode:
         detail = re.sub(r"\s+", " ", captured.decode("utf-8", "replace"))
         for path in redact_paths:
@@ -292,7 +292,7 @@ def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] =
 
 def subtitle_filter_path(path: Path) -> str:
     if path.name != path.as_posix() or not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", path.name):
-        raise DeliveryError("Subtitle filter path must be a safe generated relative filename.")
+        raise DeliveryError("Unsafe subtitle filter path.")
     return "subtitles=filename='" + path.name + "'"
 
 def media_command(args: argparse.Namespace) -> None:
@@ -323,7 +323,7 @@ def media_command(args: argparse.Namespace) -> None:
             cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n"]
             if args.action == "preview":
                 cmd += ["-ss", str(args.seek)]
-            cmd += ["-protocol_whitelist", "file", "-i", ffmpeg_input(media)]
+            cmd += ["-protocol_whitelist", "file", "-i", str(media)]
             if args.action == "preview":
                 cmd += ["-t", str(args.duration)]
             cmd += ["-vf", subtitle_filter_path(Path(safe_subtitle.name)), "-c:v", args.video_codec,
@@ -342,15 +342,15 @@ def parser() -> argparse.ArgumentParser:
         p = sub.add_parser(name)
         p.add_argument("input")
         p.add_argument("--out", required=True)
-        p.add_argument("--max-input-bytes", type=int, default=DEFAULT_MAX_INPUT_BYTES, help="Bytes; 0 disables.")
-        p.add_argument("--max-cues", type=int, default=DEFAULT_MAX_CUES, help="Cues; 0 disables.")
+        p.add_argument("--max-input-bytes", type=int, default=DEFAULT_MAX_INPUT_BYTES, help="Input bytes; 0 disables.")
+        p.add_argument("--max-cues", type=int, default=DEFAULT_MAX_CUES, help="Cue count; 0 disables.")
         if name == "to-ass":
             p.add_argument("--font", default="Arial")
             p.add_argument("--font-size", type=float, default=48)
         elif name == "edit":
             p.add_argument("--patch", required=True)
             p.add_argument("--max-patch-bytes", type=int, default=MAX_PATCH_BYTES,
-                           help="Patch JSON bytes; 0 disables the limit.")
+                           help="Patch bytes; 0 disables.")
     for name in ("mux", "burn", "preview"):
         p = sub.add_parser(name)
         p.add_argument("media")
