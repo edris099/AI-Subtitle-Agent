@@ -2,7 +2,7 @@
 
 **Canonical status ledger:** 2027-01-01  
 **Scope:** 16 core requirements + 38 supplementary requirements  
-**Marketplace state (rechecked 2027-01-01):** Agensi reports 0.2.0 live and security-approved; no 0.2.1 update is pending or submitted.\n\n**Release state:** 52 partial, 2 planned, 0 complete. The 21-script candidate passes run `53167336060` and PR run `53167344417` on Python 3.11–3.13 (301 tests, 65 subtests, one FFmpeg skip), and its 31-entry package passes CRC and 30/30 manifest hash verification. Anime-domain quality, Agensi security review and connected-Agent end-to-end execution are not verified. PR #11 remains draft and unmerged; no new package has been submitted or delivered.
+**Marketplace state (rechecked 2027-01-01):** Agensi reports 0.2.0 live and security-approved; no 0.2.1 update is pending or submitted.\n\n**Release state:** 52 partial, 2 planned, 0 complete. The 21-script candidate passes run `53169251403` and PR run `53169256988` on Python 3.11–3.13 (317 tests, 65 subtests, one FFmpeg skip), and its 31-entry package passes CRC and 30/30 manifest hash verification. Anime-domain quality, Agensi security review and connected-Agent end-to-end execution are not verified. PR #11 remains draft and unmerged; no new package has been submitted or delivered.
 
 This file is the single source of truth for implementation status. `PRODUCT_REQUIREMENTS.md` defines what is approved; this ledger states what exists and what evidence is still required; `ROADMAP.md` tracks delivery order.
 
