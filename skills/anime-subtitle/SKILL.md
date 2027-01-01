@@ -115,7 +115,7 @@ When diarization is requested and the buyer approves the quoted provider route, 
 
 When supported, request audio-event tags from ElevenLabs or Fish Audio and retain their provider/source metadata. Fish Audio must keep timestamps enabled for timed work. Emotion and vocal-event scores are uncalibrated provider outputs and require human review. Text-only tone analysis must be labelled as textual inference, not audio emotion or delivery.
 
-The attached voice tools do not provide a validated general background-music/effect classifier or speech/music source separation. Do not infer music or effects from silence/volume statistics and do not claim source separation. Mark A11/A12 unavailable unless a separately approved, actually available tool provides that capability.
+The attached voice tools do not provide a validated general background-music classifier or source separation. The optional local `media_event_detect.py` adapter can score generic AudioSet/YAMNet event labels only when a compatible TFLite model, its indexed class-map CSV, FFmpeg, NumPy and a TFLite runtime are already available and explicitly selected. This is candidate event evidence, not proof of background music, scene meaning or dialogue/music separation. A12 remains unavailable: no speech/music/effect source-separation stage is implemented.
 
 
 Normalize provider output into this internal structure before subtitle creation:
@@ -155,11 +155,13 @@ The script writes a new subtitle and JSON report in a new output directory. Deli
 
 ## 5. Audio and visual analysis
 
-Use `scripts/media_analysis.py` only when the selected route supports local FFmpeg/FFprobe. It provides stream inspection, signal-level volume/silence statistics, scene-change candidates, and optional sampled-frame OCR.
+Use `scripts/media_analysis.py` only when the selected route supports local FFmpeg/FFprobe. It provides stream inspection, signal-level volume/silence statistics, scene-change candidates, and optional sampled-frame OCR. These statistics do not classify speech, music or effects.
 
-OCR is candidate text, not confirmed dialogue. It may contain burned-in subtitles, signs, labels, or decorative text. Do not append OCR text to the transcript without context review. Volume/silence statistics do not classify speech, music, or effects. Scene-change timestamps are not semantic scene understanding.
+For optional A11 candidate analysis, use `scripts/media_event_detect.py INPUT --model /exact/selected/yamnet.tflite --labels /exact/selected/class-map.csv --out /new/output/events.json` only when the user selects those exact local files and the agent already has NumPy, FFmpeg and either `tflite_runtime` or TensorFlow Lite. Never search model caches, download weights, fetch labels, or install dependencies. The class-map indices must match the selected model output order. Report per-window labels/scores as uncalibrated generic event candidates. Music scores can be caused by foreground music, singing or mixed sound; do not describe them as isolated background music or merge them into dialogue captions without human review.
 
-Use diarization, music/effect classification, visual-character detection, and voice-character matching only when an actual compatible capability is available and its output can be reviewed. Keep identity and speaker assignments uncertain unless supported by evidence. Do not invent character names.
+For optional A14/A34 review, use `scripts/media_visual_review.py VIDEO --model /exact/selected/character.onnx --subtitles /exact/selected/subtitles.srt --out-dir /new/output/visual-review` when the user authorizes the selected video, subtitle and ONNX model. The model, FFmpeg/FFprobe, NumPy, OpenCV and ONNX Runtime must already exist. It samples subtitle cue midpoints, stores annotated frames and a JSON evidence report. Its detector has one generic `character` class: it does not identify names, faces, speakers, voices or lip-sync. Treat boxes as candidate visual presence only, and let a human inspect the frames before any association. No model or package is downloaded or installed.
+
+OCR is candidate text, not confirmed dialogue. It may contain burned-in subtitles, signs, labels, or decorative text. Do not append OCR text to the transcript without context review. Scene-change timestamps are not semantic scene understanding. Diarization, sound-event labels and generic character boxes remain separate evidence streams; never infer voice/character identity from any one of them. Keep uncertainty explicit and do not invent character names.
 
 ## 6. Transcription and subtitle generation
 
