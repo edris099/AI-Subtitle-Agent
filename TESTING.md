@@ -114,4 +114,13 @@ The `subtitle_speaker_map.py` unit suite verifies that mapping starts as candida
 
 ## 0.2.1 final integration update
 
-The candidate now includes 22 standalone scripts, six Skills, three shared root documents and a SHA-256 manifest (32 ZIP entries). The added `subtitle_speaker_map.py` suite checks candidate-only behavior, current A24 approval, duplicate speaker approval prevention, evidence-path rejection, duplicate-key parsing, configurable map/character limits, and POSIX mode-0600 creation. Batch tests now verify private POSIX manifest creation. A new complete CI run and artifact inspection are required after these final changes; previous successful CI runs predate the speaker-map integration.
+The preceding 22-script baseline contained six Skills and three shared root documents; it was superseded by the 26-script multimodal-review candidate documented below. The added `subtitle_speaker_map.py` suite checks candidate-only behavior, current A24 approval, duplicate speaker approval prevention, evidence-path rejection, duplicate-key parsing, configurable map/character limits, and POSIX mode-0600 creation. Batch tests now verify private POSIX manifest creation. A new complete CI run and artifact inspection are required after these final changes; previous successful CI runs predate the speaker-map integration.
+
+
+## 0.2.1 multimodal review integration — final candidate
+
+The current candidate has **26 standalone scripts**, six Skills and three shared root documents. With `MANIFEST.sha256`, the expected inner archive contains **36 entries** (35 source files plus the manifest). The package builder test asserts all 26 script names, size headroom and archive membership.
+
+New tests cover: TFLite class-map index ordering/contiguous IDs, local interpreter interface and event-window merging; YOLOX raw output decoding, cue-midpoint frame sampling, selected local model/path safety and private output-directory mode; per-cue visibility review with same-recording and same-series speaker-map checks, current A24 approval, exact cue/frame reference formats and unresolved candidates; and independent timed-transcript coverage, cue interval union, duplicate JSON keys, bad thresholds and private reports. All model runtimes are mocked or optional in unit tests; no real TFLite/ONNX/Demucs checkpoint is loaded, and no anime media benchmark has been run.
+
+The latest code changes require a new CI matrix run on Python 3.11/3.12/3.13 plus independent inspection of the 36-entry artifact, CRC, SHA-256 manifest, per-script size headroom and standalone `--help` execution. The earlier 22-script CI artifact is stale and cannot validate the current package. No package has been submitted to Agensi and no deliverable is being handed to the user.
