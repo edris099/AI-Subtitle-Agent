@@ -199,7 +199,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     cues = read_subtitles(subtitle_path, args.max_bytes, args.max_segments)
     result = audit(reference, cues, args.min_coverage)
     report = {"schema": "subtitlecraft.subtitle-coverage-report.v1",
-              "status": "partial" if result["possible_omission_count"] else "no_time_gaps_detected",
+              "status": "partial" if result["possible_omission_count"] else "no_large_time_gaps_detected",
               "reference": {"filename": reference_path.name, "sha256": sha256(reference_path),
                             "language": language},
               "target": {"filename": subtitle_path.name, "sha256": sha256(subtitle_path),
