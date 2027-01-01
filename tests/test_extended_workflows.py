@@ -297,3 +297,25 @@ def test_edit_rejects_non_vtt_note_metadata_and_preserves_original(tmp_path):
     source.write_text("NOTE preserve this\n", encoding="utf-8")
     with pytest.raises(edit.EditError, match="no valid cue timing"):
         edit.parse_document(source, 0, 0)
+
+
+def test_edit_patch_byte_limit_zero_disables_local_cap(tmp_path):
+    source = tmp_path / "source.srt"
+    source.write_text("1\n00:00:01,000 --> 00:00:02,000\nHello\n", encoding="utf-8")
+    review = tmp_path / "review.json"
+    edit.prepare(edit.parser().parse_args(["prepare", str(source), "--out", str(review)]))
+    patch = json.loads(review.read_text(encoding="utf-8"))
+    patch["cues"][0]["text"] = "سلام" * 500
+    patch_file = tmp_path / "large-edit.json"
+    patch_file.write_text(json.dumps(patch, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(edit.EditError, match="byte limit"):
+        edit.apply(edit.parser().parse_args([
+            "apply", str(source), str(patch_file), "--out", str(tmp_path / "blocked.srt"),
+            "--max-patch-bytes", "1"
+        ]))
+    output = tmp_path / "unlimited.srt"
+    edit.apply(edit.parser().parse_args([
+        "apply", str(source), str(patch_file), "--out", str(output),
+        "--max-patch-bytes", "0"
+    ]))
+    assert output.exists()
