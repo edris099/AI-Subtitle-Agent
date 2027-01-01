@@ -35,7 +35,7 @@ The user gives the Skill an anime/video file. The Skill should understand the av
 - Distinguish machine confidence from verified correctness. A high model confidence is not proof of semantic accuracy.
 - Keep original media unchanged and never overwrite user files by default.
 - Do not upload media, install packages, download model weights, or call external services silently; disclose relevant consequences and obtain explicit consent first.
-- Do not silently incur costs. Free/local routes may be preferred when suitable, but buyers must not inherit the creator's personal budget. Paid APIs, subscriptions, or hosted services may be offered only when actually available, with provider, destination, data-handling disclosure, exact price, and explicit buyer approval.
+- Strict zero-incremental-cost requirement: use only local tools/model weights already available, native Agent capabilities already included without additional per-use fees, or user-supplied transcript/subtitle files. Paid APIs, subscriptions, paid Agensi tools, hosted inference and third-party media transfers are excluded, not optional fallbacks.
 - No silent telemetry or hidden transfers.
 - Every feature must be labeled accurately as planned, implemented, tested, or verified in a real Agensi agent.
 - Preserve source dialogue, timestamps, cue identity, glossary constraints, protected markup, and provenance through transformations.
@@ -118,4 +118,9 @@ All items above are approved as product requirements only. They are not claims o
 
 ## v0.2.1 implementation note
 
-The 54 approved requirements remain the product scope; v0.2.1 does not mark them all complete. The current capability ledger records exact evidence for every requirement. The release adds partial local foundations for output delivery, human editing, evidence-backed episode context, reporting, file batches and recovery, targeted range reprocessing, optional conventional noise reduction, and canonical transcript conversion. These workflow tools do not themselves implement missing ML capabilities such as speaker diarization, music/speech separation, visual character recognition, voice/character association, semantic omission detection, or story understanding. The acceptance criteria still require real runtime and domain validation. A user can choose native-agent, local, or connected-provider routes; no creator-specific hardware, OS, language or budget is imposed. External media transfer and paid usage remain disclosure- and approval-gated.
+The 54 approved requirements remain the product scope; v0.2.1 does not mark them all complete. The current capability ledger records exact evidence for every requirement. The release adds partial local foundations for output delivery, human editing, evidence-backed episode context, reporting, file batches and recovery, targeted range reprocessing, optional conventional noise reduction, and canonical transcript conversion. These workflow tools do not themselves implement missing ML capabilities such as speaker diarization, music/speech separation, visual character recognition, voice/character association, semantic omission detection, or story understanding. The acceptance criteria still require real runtime and domain validation. A user can use included native-Agent capabilities, already-available local tools/models, or supply a transcript/subtitle. No creator-specific hardware or OS is imposed. External-provider and paid routes are excluded from this product.
+
+
+## 0.2.1 zero-cost acceptance rule
+
+A release may not attach, advertise, call or rely on paid Agensi tools, paid APIs, hosted transcription, subscription services or third-party media-transfer services. Native Agent processing is allowed only when already included in the buyer's current access and no additional per-use fee is incurred. Local model/package downloads are not automatic; absent consent, missing assets are a blocker.
