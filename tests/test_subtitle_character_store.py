@@ -237,5 +237,28 @@ class CharacterStoreTests(unittest.TestCase):
                 '{"id":"character-naruto","id":"other"}',
             )
 
+
+    def test_character_and_alias_limits_can_be_disabled_from_cli(self):
+        payload = json.loads(json.dumps(self.base))
+        payload["characters"] = [
+            self.record(id=f"character-{i:03d}")
+            for i in range(301)
+        ]
+        source = self.root / "large-characters.json"
+        source.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "at most 300"):
+            store.validate_payload(payload)
+        self.assertEqual(store.main(["validate", str(source), "--max-characters", "0"]), 0)
+
+        aliases = json.loads(json.dumps(self.base))
+        record = self.record()
+        record["names"]["ja"]["aliases"] = [f"alias-{i}" for i in range(21)]
+        aliases["characters"] = [record]
+        alias_source = self.root / "many-character-aliases.json"
+        alias_source.write_text(json.dumps(aliases, ensure_ascii=False), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "at most 20"):
+            store.validate_payload(aliases)
+        self.assertEqual(store.main(["validate", str(alias_source), "--max-aliases", "0"]), 0)
+
 if __name__ == "__main__":
     unittest.main()
