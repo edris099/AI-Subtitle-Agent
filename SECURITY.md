@@ -49,7 +49,8 @@ Before submission:
 
 - The transcript converter accepts only the canonical normalized transcript schema, rejects duplicate JSON keys and non-finite/invalid timestamps, validates word times against the parent segment, and refuses to overwrite existing output files.
 - The edit workflow locks changes to the exact source SHA-256 and original cue ID/order, bounds edit JSON size and removes a newly written subtitle if a requested report cannot be written.
-- The project store rejects duplicate JSON keys and requires explicit evidence for continuity facts; new items are candidates, not trusted facts.
-- Batch resume requires explicit re-selection of exact inputs and hashes to detect changed/missing media. Manifests contain local paths and must be treated as private.
+- The project store and selected A24 character database reject duplicate JSON keys and require explicit evidence for continuity facts; new items are candidates, not trusted facts.
+- Batch manifests, pipeline reports, stage reports, delivery patches and character updates reject duplicate JSON keys. Batch resume requires explicit re-selection of exact inputs and hashes to detect changed/missing media. Manifests contain local paths and must be treated as private.
+- CLI/JSON reports expose output basenames and generated directory names, not absolute local paths; the agent resolves them only against the exact user-selected output directory.
 - Local FFmpeg/FFprobe processing uses the file protocol allowlist for selected media. Child processes use argument arrays and shell=False. Never treat protocol allowlisting as proof that arbitrary media is safe to decode.
 - Denoising, editing, targeted reprocessing, muxing and burn-in create new outputs; original media/subtitles remain unchanged.
