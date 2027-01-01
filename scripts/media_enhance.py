@@ -15,6 +15,8 @@ from pathlib import Path
 class EnhanceError(ValueError):
     pass
 
+MEDIA_FORMATS = "mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
+
 
 def selected_file(value: str) -> Path:
     raw = Path(value).expanduser()
