@@ -245,6 +245,7 @@ def main(argv: list[str] | None = None) -> int:
     status.add_argument("--status", choices=sorted(STATUSES), required=True)
     status.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
+    previous_limits = (MAX_BYTES, MAX_ENTRIES, MAX_ALIASES)
     if args.no_safety_limits: MAX_BYTES = MAX_ENTRIES = MAX_ALIASES = 0
     try:
         if args.command == "init":
@@ -261,6 +262,9 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+
+    finally:
+        MAX_BYTES, MAX_ENTRIES, MAX_ALIASES = previous_limits
 
 
 if __name__ == "__main__":
