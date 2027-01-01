@@ -211,15 +211,23 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                   "Shortened, translated, split or merged subtitle cues can be legitimate; low timing coverage is a review flag, not proof of omitted dialogue.",
                   "The report does not infer missing words or generate replacement subtitles.",
               ]}
+    fd = None
+    created = False
     try:
-        with output.open("x", encoding="utf-8", newline="\n") as handle:
+        fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        created = True
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            fd = None
             json.dump(report, handle, ensure_ascii=False, indent=2)
             handle.write("\n")
             handle.flush()
             os.fsync(handle.fileno())
     except OSError as exc:
-        output.unlink(missing_ok=True)
-        raise CoverageError("Could not create a new coverage report.") from exc
+        if fd is not None:
+            os.close(fd)
+        if created:
+            output.unlink(missing_ok=True)
+        raise CoverageError("Could not create a private coverage report.") from exc
     return report
 
 
