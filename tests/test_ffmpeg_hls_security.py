@@ -24,6 +24,7 @@ delivery = load("subtitle_delivery")
 enhance = load("media_enhance")
 events = load("media_event_detect")
 visual = load("media_visual_review")
+diarize = load("media_diarize")
 @pytest.fixture(scope="module")
 def clips(tmp_path_factory):
     ffmpeg, ffprobe = shutil.which("ffmpeg"), shutil.which("ffprobe")
