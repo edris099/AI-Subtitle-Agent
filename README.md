@@ -56,7 +56,7 @@ Agensi's actual support for video/audio attachments, filesystem access, subproce
 - Paid tools or hosted services are optional routes only; they require disclosure and explicit approval before use.
 - Never claim offline transcription or end-to-end support until a real compatible Agensi agent test proves it.
 
-The 0.2.1 buyer package contains no cloud transcription adapters, API credentials, paid-service integrations or provider-specific media upload flows. Voice-to-character association remains a manually reviewed mapping step, not automated recognition. Its 21 standalone scripts include a per-recording speaker-map utility that accepts only evidence-backed human review; it does not perform diarization.
+The 0.2.1 buyer package contains no cloud transcription adapters, API credentials, paid-service integrations or provider-specific media upload flows. Voice-to-character association remains a manually reviewed mapping step, not automated recognition. Its 23 standalone scripts include a per-recording speaker-map utility that accepts only evidence-backed human review; it does not perform diarization.
 
 ## Development and validation
 
@@ -75,3 +75,8 @@ The owner approved 38 additional capabilities beyond the initial 16. The two exc
 ## Agensi runtime findings
 
 See [AGENSI_CAPABILITY_MATRIX.md](https://github.com/edris099/AI-Subtitle-Agent/blob/main/AGENSI_CAPABILITY_MATRIX.md) for the public-documentation review and live-agent verification checklist. The new [Runtime Capability Probe](skills/agensi-runtime-probe/SKILL.md) reports local Python, subprocess, FFmpeg/FFprobe, selected package availability, and optional explicitly selected media metadata without installing, downloading, uploading, or altering source media. It has not yet been executed inside a real Agensi-connected agent.
+
+
+### Optional local audio and visual review
+
+Two additional opt-in scripts use only model assets and dependencies already present on the buyer's local Agent: a YAMNet-compatible TFLite event scorer and a single-class YOLOX-s ONNX generic character-presence reviewer. They produce candidate evidence for human review; they are not anime-trained, do not identify characters, and do not replace ASR, diarization or source separation. Neither installs, downloads, uploads or calls a paid service.
