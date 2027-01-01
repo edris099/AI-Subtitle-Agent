@@ -205,6 +205,7 @@ def main(argv: list[str] | None = None) -> int:
     reset.add_argument("--project-id")
     reset.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
+    previous_limits = (MAX_BYTES, MAX_PROJECTS)
     if args.no_safety_limits: MAX_BYTES = MAX_PROJECTS = 0
     try:
         if args.command == "init":
@@ -226,6 +227,9 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+
+    finally:
+        MAX_BYTES, MAX_PROJECTS = previous_limits
 
 
 if __name__ == "__main__":
