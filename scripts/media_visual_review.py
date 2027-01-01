@@ -24,8 +24,8 @@ class VisualError(ValueError):
 
 
 TIMING = re.compile(
-    r"(?P<start>\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})\s*-->\s*"
-    r"(?P<end>\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})"
+    r"(?P<start>(?:\d{1,2}:)?\d{2}:\d{2}[,.]\d{1,3})\s*-->\s*"
+    r"(?P<end>(?:\d{1,2}:)?\d{2}:\d{2}[,.]\d{1,3})"
 )
 
 
@@ -64,10 +64,12 @@ def digest(path: Path) -> str:
 
 
 def parse_timestamp(value: str) -> float:
-    h, m, rest = value.replace(",", ".").split(":")
+    parts = value.replace(",", ".").split(":")
+    if len(parts) == 2: h, m, rest = "0", *parts
+    elif len(parts) == 3: h, m, rest = parts
+    else: raise VisualError("Invalid subtitle time.")
     sec, millis = rest.split(".")
-    if int(m) >= 60 or int(sec) >= 60:
-        raise VisualError("Invalid subtitle time.")
+    if int(m) >= 60 or int(sec) >= 60: raise VisualError("Invalid subtitle time.")
     return int(h) * 3600 + int(m) * 60 + int(sec) + int(millis.ljust(3, "0")) / 1000
 
 
@@ -312,7 +314,6 @@ def review(args: argparse.Namespace) -> dict[str, Any]:
     if not points:
         raise VisualError("No frame timestamps fall inside the selected interval.")
     session, input_name, _, np, cv2 = create_session(model, args.providers)
-    input_shape = session.get_inputs()[0].shape
     target_height, target_width = 640, 640
     output.mkdir(parents=False, exist_ok=False)
     results = []
