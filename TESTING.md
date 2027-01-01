@@ -136,3 +136,8 @@ A fresh CI run is required after the final audio-event/visual-review integration
 ## Local Demucs separation tests
 
 `test_media_source_separate.py` verifies selected local checkpoint presence, model-name/path safety, local `--repo` invocation, offline environment flags, duration truncation, stem/report output, and no-overwrite behavior using a fake Demucs runner. The FFmpeg-enabled HLS security test also verifies that a nested playlist is rejected by the source-separation probe before audio conversion. CI does not benchmark real model quality or anime dialogue separation.
+
+
+## Local audio-emotion tests
+
+`test_media_emotion_detect.py` uses fake Transformers/PyTorch models and synthetic audio. It verifies local-files-only model loading, isolated empty cache, known-label validation, score ordering, WAV windowing, report output, and symlink/no-overwrite behavior. The FFmpeg-enabled playlist test verifies that the media probe rejects nested HLS inputs. CI does not test a real model's accuracy or claim calibrated emotion detection.
