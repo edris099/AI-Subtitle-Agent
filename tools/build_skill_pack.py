@@ -34,6 +34,7 @@ SCRIPT_PATHS = (
     "scripts/subtitle_engine_compare.py",
     "scripts/subtitle_delivery.py",
     "scripts/subtitle_project.py",
+    "scripts/subtitle_speaker_map.py",
     "scripts/subtitle_job_report.py",
     "scripts/subtitle_batch.py",
     "scripts/subtitle_reprocess.py",
