@@ -227,7 +227,7 @@ def write_new(path:Path,content:str)->None:
     except OSError as exc:raise PipelineError(f"Could not write {path.name}.")from exc
 def run(args):
     source=local_path(args.input,"Input media");out=local_path(args.output_dir,"Output directory",True)
-    if not math.isfinite(args.max_duration)or args.max_duration<0:raise PipelineError("Bad duration.")
+    if not math.isfinite(args.max_duration)or args.max_duration<0:raise PipelineError("Bad duration limit.")
     if not math.isfinite(args.ffmpeg_timeout)or args.ffmpeg_timeout<0:raise PipelineError("Bad FFmpeg timeout.")
     ffprobe,ffmpeg=executable(args.ffprobe,"ffprobe"),executable(args.ffmpeg,"ffmpeg")
     media=probe(source,ffprobe)
