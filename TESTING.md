@@ -98,3 +98,10 @@ Report the exact interpreter/platform and commands executed. A local pass does n
 - Success, partial and failed chunk outcomes; failed transcription never creates a fabricated subtitle.
 
 The pipeline's FFmpeg and Faster-Whisper integration is mocked in unit tests. A bounded external smoke benchmark ran real tiny-model inference on 20 public English audiobook clips and exercised the exact pipeline on concatenated reference audio. This is not anime-domain quality evidence. Real anime subtitle accuracy and Agensi execution remain unverified.
+
+
+## Demucs and optional TTS adapters
+
+`media_separate.py` has unit tests using mocked Demucs/PyTorch imports. They verify the exact user-selected local repository is passed into both model listing and separator construction, a missing local model fails before the separator is constructed, no existing output directory is overwritten, symlinked input is rejected, and invalid device/resource parameters are refused. The tests do **not** load a real checkpoint, run separation, validate audio quality, or prove that anime dialogue is isolated. Real Demucs test requires trusted local weights and user-approved audio.
+
+The two newly documented TTS adapters (Fish Audio Speech with Word Timings and ElevenLabs Text to Dialogue) have not been run, quoted for a real request, attached to the Agensi listing or quality-tested. Their live provider schemas were inspected; no paid request or voice upload was made.
