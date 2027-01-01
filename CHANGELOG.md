@@ -299,3 +299,11 @@ All entries describe changes that have been committed and inspected. Test status
 - The input is converted to a temporary WAV through FFmpeg's file-protocol/demuxer allowlists before Demucs reads it. The runner passes the local repository explicitly and has no remote model fallback.
 - Added mocked tests for selected local model checks, stem output, duration caps, and output safety; extended FFmpeg playlist security integration coverage.
 - This is music-stem separation, not anime dialogue/music/effect separation. A12 remains partial, not complete.
+
+
+## 2027-01-01 — Offline local audio-emotion candidate scoring
+
+- Added `media_emotion_detect.py`, an opt-in local Transformers audio-classification runner requiring a user-selected pre-existing model directory.
+- It loads with `local_files_only=True`, offline flags and a temporary empty model cache; no token, download, install or hosted inference is used.
+- Added synthetic audio/model tests for window scoring, recognised label maps, cache isolation and output safety.
+- A04 becomes partial local candidate scoring only; emotion scores are uncalibrated and require anime/dub evaluation and human review.
