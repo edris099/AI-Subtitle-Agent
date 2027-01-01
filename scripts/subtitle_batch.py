@@ -98,20 +98,24 @@ def atomic_json(path: Path, payload: dict[str, Any], max_bytes: int = MAX_MANIFE
 def create_manifest(path: Path, payload: dict[str, Any], max_bytes: int = 50 * 1024 * 1024) -> None:
     if max_bytes < 0:
         raise ProjectError("Manifest byte limit must be non-negative; 0 disables it.")
-    rendered = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    rendered = json.dumps(payload, ensure_ascii=False, indent=2) + "\\n"
     if max_bytes and len(rendered.encode("utf-8")) > max_bytes:
         raise ProjectError("Project manifest exceeds the configured byte limit.")
+    fd = None
     try:
-        with path.open("x", encoding="utf-8", newline="\n") as handle:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as handle:
+            fd = None
             handle.write(rendered)
             handle.flush()
             os.fsync(handle.fileno())
     except FileExistsError as exc:
         raise ProjectError("Manifest already exists; choose a new path or use resume.") from exc
     except OSError as exc:
+        if fd is not None:
+            os.close(fd)
         path.unlink(missing_ok=True)
-        raise ProjectError("Could not create project manifest.") from exc
-
+        raise ProjectError("Could not create private project manifest.") from exc
 
 def read_manifest(path: Path, max_bytes: int = 50 * 1024 * 1024, max_files: int = MAX_FILES) -> dict[str, Any]:
     if path.is_symlink() or not path.is_file():
