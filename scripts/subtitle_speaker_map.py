@@ -54,8 +54,11 @@ def read_payload(path_text: str, max_file_bytes: int = MAX_FILE_BYTES) -> dict[s
     return data
 
 
-def approved_character_ids(path_text: str) -> set[str]:
-    payload = read_payload(path_text)
+def approved_character_ids(path_text: str, max_file_bytes: int = MAX_FILE_BYTES,
+                           max_characters: int = 300) -> set[str]:
+    if max_characters < 0:
+        raise MapError("Character-count limit must be non-negative; 0 disables it.")
+    payload = read_payload(path_text, max_file_bytes)
     if (payload.get("schema") != CHARACTER_SCHEMA or isinstance(payload.get("version"), bool)
             or payload.get("version") != 1):
         raise MapError("Selected file is not a supported A24 character database.")
@@ -65,7 +68,7 @@ def approved_character_ids(path_text: str) -> set[str]:
         raise MapError("Character database has invalid series metadata.")
     source_language = series["source_language"]
     characters = payload.get("characters")
-    if not isinstance(characters, list) or len(characters) > 300:
+    if not isinstance(characters, list) or (max_characters and len(characters) > max_characters):
         raise MapError("Character database has an invalid character list.")
     approved = set()
     seen = set()
@@ -194,7 +197,7 @@ def init_map(args: argparse.Namespace) -> None:
 def add_mapping(args: argparse.Namespace) -> None:
     data = read_payload(args.input, args.max_file_bytes)
     validate(data)
-    approved = approved_character_ids(args.characters)
+    approved = approved_character_ids(args.characters, args.max_character_file_bytes, args.max_characters)
     if args.character_id not in approved:
         raise MapError("New mappings must reference an approved character in the selected A24 database.")
     if any(x["id"] == args.mapping_id for x in data["mappings"]):
@@ -227,7 +230,7 @@ def review_mapping(args: argparse.Namespace) -> None:
         raise MapError("Speaker mapping was not found.")
     if args.status == "approved":
         if not args.characters: raise MapError("Approval requires the current A24 character database.")
-        approved = approved_character_ids(args.characters)
+        approved = approved_character_ids(args.characters, args.max_character_file_bytes, args.max_characters)
         if item["character_id"] not in approved:
             raise MapError("Approval requires a currently approved A24 character record.")
     item["status"] = args.status
@@ -250,7 +253,7 @@ def list_mappings(args: argparse.Namespace) -> None:
 def resolve_mapping(args: argparse.Namespace) -> None:
     data = read_payload(args.input, args.max_file_bytes)
     validate(data)
-    approved = approved_character_ids(args.characters)
+    approved = approved_character_ids(args.characters, args.max_character_file_bytes, args.max_characters)
     matches = [x for x in data["mappings"]
                if x["speaker_id"] == args.speaker_id and x["status"] == "approved"
                and x["character_id"] in approved]
@@ -282,7 +285,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--mapping-id", required=True)
     p.add_argument("--speaker-id", required=True)
     p.add_argument("--character-id", required=True)
-    p.add_argument("--characters", required=True, help="Explicitly selected A24 character database.")
+    p.add_argument("--characters", required=True)
+    p.add_argument("--max-character-file-bytes", type=int, default=MAX_FILE_BYTES)
+    p.add_argument("--max-characters", type=int, default=300)
     p.add_argument("--evidence", action="append", required=True, help="Cue/frame evidence reference; repeat as needed.")
     p.add_argument("--provider")
     p.add_argument("--confidence", type=float)
@@ -293,7 +298,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--out", required=True)
     p.add_argument("--mapping-id", required=True)
     p.add_argument("--status", choices=["approved", "rejected"], required=True)
-    p.add_argument("--characters", help="Required when approving; select the current A24 character database.")
+    p.add_argument("--characters")
+    p.add_argument("--max-character-file-bytes", type=int, default=MAX_FILE_BYTES)
+    p.add_argument("--max-characters", type=int, default=300)
     p = sub.add_parser("list")
     add_file_limit(p)
     p.add_argument("input")
@@ -302,7 +309,9 @@ def parser() -> argparse.ArgumentParser:
     add_file_limit(p)
     p.add_argument("input")
     p.add_argument("--speaker-id", required=True)
-    p.add_argument("--characters", required=True, help="Explicitly selected A24 character database.")
+    p.add_argument("--characters", required=True)
+    p.add_argument("--max-character-file-bytes", type=int, default=MAX_FILE_BYTES)
+    p.add_argument("--max-characters", type=int, default=300)
     return root
 
 
