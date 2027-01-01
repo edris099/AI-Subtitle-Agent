@@ -164,3 +164,11 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [x] Remove paid/hosted transcription adapters and all quote/run/poll instructions from the buyer-facing primary Skill.
 - [x] Restrict the local, native-included and user-supplied transcript routes; never transfer media to third-party providers.
 - [ ] Verify the no-extra-charge native Agent or pre-existing local ASR route in a real connected Agent; otherwise document raw-audio transcription as unavailable in that environment.
+
+
+## 0.2.1 zero-cost acceptance gate
+
+- [x] Remove paid/hosted transcription adapters and quote/run/poll instructions from the buyer-facing primary Skill.
+- [x] Restrict processing to already-included no-extra-charge native Agent capabilities, local tools/model weights already available, or user-supplied transcript/subtitle files.
+- [ ] Verify the allowed native Agent or pre-existing local ASR route in a real connected Agent. If neither exists, raw-media transcription remains unavailable in that environment.
+- [ ] Verify actual delivered subtitle/report files, anime-domain accuracy, RTL/player rendering and media synchronization before submission.
