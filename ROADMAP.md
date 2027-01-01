@@ -56,7 +56,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Test representative Japanese, English, Persian, and multilingual anime audio; automated tests do not prove semantic accuracy.
 - [ ] Benchmark realistic file sizes, duration, memory, timeouts, and chunk-boundary behavior.
 - [ ] Add automatic language detection and multilingual/code-switch handling where the chosen engine supports them.
-- [ ] Evaluate speaker diarization separately from speech recognition; preserve uncertainty labels.
+- [ ] Benchmark the optional local pyannote and approved provider diarization routes separately from ASR; measure speaker-turn error, overlap recovery and uncertainty on licensed anime samples.
 - [ ] Evaluate music and sound-event detection as a separate optional pipeline.
 
 ## Phase 5 — Subtitle generation and localization workflow
@@ -74,7 +74,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Add signal-level audio preflight for mean/peak volume and silence regions; do not claim music/speech/effect classification from these statistics.
 - [ ] Verify the media-analysis script, frame access, OCR languages, and generated-report delivery in a real Agensi agent.
 - [ ] Add semantic visual-text classification and visual synchronization only when the agent can inspect retained sampled frames.
-- [ ] Implement speaker diarization, music/effect classification and speech/music separation only through existing, demonstrably available local models/tools.
+- [ ] Validate optional local diarization and generic sound-event/visual-review adapters with licensed anime samples; do not claim music/effect source separation or automatic character identity without a proven route.
 - [ ] Add story-context-aware localization without inventing unavailable plot facts.
 - [x] Add explicit file-based project context with evidence-linked facts, episode summaries, character facts, terms and human-approved relationships; cross-episode reuse and conflict behavior remain to be validated.
 - [x] Add a local WebVTT style inspector and three allowlisted presentation profiles; preserve existing custom style blocks and cue settings.
