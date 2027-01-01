@@ -11,7 +11,7 @@ from typing import Any
 
 SCHEMA = "subtitlecraft.project-context.v1"
 MAX_FILE_BYTES = 10 * 1024 * 1024
-MAX_CHARACTER_DB_BYTES = 2 * 1024 * 1024
+MAX_CHARACTER_DB_BYTES = 2 << 20
 MAX_CHARACTER_RECORDS = 300
 SLUG = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
 ITEM_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{0,79}$")
@@ -87,7 +87,7 @@ def validate(data: Any) -> None:
             if not isinstance(item.get("relation"), str) or not item["relation"].strip():
                 raise ProjectError("Relationship items require an explicit relationship label.")
 
-def approved_character_ids(path_text: str, max_file_bytes: int | None = None, max_records: int | None = None) -> set[str]:
+def approved_character_ids(path_text, max_file_bytes=None, max_records=None):
     raw = Path(path_text).expanduser()
     if raw.is_symlink():
         raise ProjectError("Character database must not be a symbolic link.")
@@ -106,14 +106,14 @@ def approved_character_ids(path_text: str, max_file_bytes: int | None = None, ma
             raise ProjectError("Character database exceeds the configured size limit.")
         payload = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError, ProjectError) as exc:
-        raise ProjectError("Selected character database is not valid UTF-8 JSON or contains duplicate keys.") from exc
+        raise ProjectError("Invalid character JSON.") from exc
     version = payload.get("version") if isinstance(payload, dict) else None
     if not isinstance(payload, dict) or payload.get("schema") != "subtitlecraft.character-database.v1" or isinstance(version, bool) or version != 1:
-        raise ProjectError("Selected file is not a supported SubtitleCraft character database.")
+        raise ProjectError("Unsupported character database.")
     series = payload.get("series")
     if (not isinstance(series, dict) or not isinstance(series.get("source_language"), str)
             or not series["source_language"].strip()):
-        raise ProjectError("Character database has invalid series metadata.")
+        raise ProjectError("Invalid character series.")
     source_language = series["source_language"]
     characters = payload.get("characters")
     if not isinstance(characters, list) or (max_records and len(characters) > max_records):
@@ -122,12 +122,12 @@ def approved_character_ids(path_text: str, max_file_bytes: int | None = None, ma
     approved: set[str] = set()
     for record in characters:
         if not isinstance(record, dict):
-            raise ProjectError("Character database contains a malformed character record.")
+            raise ProjectError("Malformed character record.")
         ident = record.get("id")
         status = record.get("status", "candidate")
         names = record.get("names")
         if not isinstance(ident, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", ident) or ident in seen:
-            raise ProjectError("Character database contains an invalid or duplicate character ID.")
+            raise ProjectError("Invalid/duplicate character ID.")
         if not isinstance(status, str) or status not in {"candidate", "approved", "rejected"}:
             raise ProjectError(f"Character {ident} has an invalid review state.")
         if (not isinstance(names, dict) or source_language not in names
@@ -148,7 +148,7 @@ def require_approved_relationship_characters(item: dict[str, Any], path_text: st
     missing = [key for key in ("from_character_id", "to_character_id")
                if not isinstance(item.get(key), str) or item[key] not in approved]
     if missing:
-        raise ProjectError("Relationship endpoints must both reference approved character records in the selected A24 database.")
+        raise ProjectError("Relationship endpoints must be approved A24 IDs.")
 
 
 def write_new(source_text: str | None, output_text: str, data: dict[str, Any],
@@ -296,7 +296,7 @@ def add_file_limit(parser: argparse.ArgumentParser) -> None:
 
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Manage explicit, human-reviewed subtitle project continuity.")
-    root.add_argument("--no-safety-limits", action="store_true", help="Disable character database caps.")
+    root.add_argument("--no-safety-limits", action="store_true", help="Disable character caps.")
     sub = root.add_subparsers(dest="command", required=True)
     p = sub.add_parser("init")
     add_file_limit(p)
