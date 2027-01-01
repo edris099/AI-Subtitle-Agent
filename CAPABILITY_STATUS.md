@@ -1,8 +1,8 @@
 # Capability Status Ledger — Anime-Subtitle for Agensi
 
-**Canonical status ledger:** 2026-12-31  
+**Canonical status ledger:** 2027-01-01  
 **Scope:** 16 core requirements + 38 supplementary requirements  
-**Release state:** Partial local prototype; a bounded English audiobook smoke benchmark has run, but anime-domain ASR quality and Agensi end-to-end execution are not verified.
+**Release state (0.2.1 candidate):** 45 partial, 9 planned, 0 complete. The 22-script candidate has not yet rerun CI after the final speaker-map/privacy integration. Anime-domain ASR quality, live Agensi execution, paid-provider quality and buyer output delivery remain unverified.
 
 This file is the single source of truth for implementation status. `PRODUCT_REQUIREMENTS.md` defines what is approved; this ledger states what exists and what evidence is still required; `ROADMAP.md` tracks delivery order.
 
