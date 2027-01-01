@@ -156,3 +156,18 @@ def test_delivery_rejects_duplicate_patch_json_keys(tmp_path):
     result = sd.main(["edit", str(source), "--patch", str(patch), "--out", str(output)])
     assert result == 2
     assert not output.exists()
+
+
+def test_delivery_patch_size_limit_override(tmp_path):
+    source = write(tmp_path / "in.srt", "1\n00:00:01,000 --> 00:00:02,000\nHello\n")
+    patch = write(tmp_path / "patch.json", json.dumps({
+        "operations": [{"op": "replace", "cue": 1, "text": "Edited"}]
+    }))
+    blocked = tmp_path / "blocked.srt"
+    assert sd.main(["edit", str(source), "--patch", str(patch), "--out", str(blocked),
+                    "--max-patch-bytes", "1"]) == 2
+    assert not blocked.exists()
+    allowed = tmp_path / "allowed.srt"
+    assert sd.main(["edit", str(source), "--patch", str(patch), "--out", str(allowed),
+                    "--max-patch-bytes", "0"]) == 0
+    assert "Edited" in allowed.read_text(encoding="utf-8")
