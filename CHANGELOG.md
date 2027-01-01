@@ -5,6 +5,14 @@
 - Generic model stems and vocals-versus-rest are estimates only. Dialogue/music/effect separation is not validated for anime; A12 remains partial pending labelled evaluation.
 - Added mocked tests for offline routing, local model path validation, symlinks, no-overwrite, timeout and failure reporting.
 
+## 2027-01-01 — Current 27-script release verification
+
+- Current branch head: `fc8b9e8e2a7b4cbd84531a44e2997bfe3b7c989f`; GitHub Actions run [53188785918](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53188785918) passed on Python 3.11, 3.12 and 3.13 plus the FFmpeg-enabled security job.
+- Each Python matrix job reported 369 passed, 4 skipped and 65 subtests; FFmpeg-enabled job reported 373 passed and 65 subtests.
+- The current buyer ZIP contains six Skills, 27 standalone scripts, three shared root documents and `MANIFEST.sha256`: 37 entries. Independent inspection confirmed CRC, all 36 manifest hashes, all six Skill versions 0.2.1, compilation of every script, no symlinks, and a maximum script size of 19,899 bytes.
+- Inner ZIP size: 165,710 bytes; SHA-256: `fe7e449d0b108836e09800f5a828cdb52b1c8bd246395474520e0ad9240ffedc`. The Demucs CLI `--help` was also tested locally in isolation; its real model inference remains mocked in tests.
+- The 54 approved capabilities remain partial, not complete or Agensi-verified. No live connected-Agent test, Agensi security review, Japanese/Persian anime benchmark or RTL/player validation has passed. Version 0.2.1 is not submitted or live.
+
 ## 2027-01-01 — Earlier 26-script hardening candidate (historical; superseded)
 
 - Current release branch: `release/subtitlecraft-0.2.1-hardening-2027-01-01`, head `14b7c076bab705c02fd895f61c675ec2cdf1e153`.
