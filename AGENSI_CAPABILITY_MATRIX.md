@@ -154,3 +154,7 @@ This matrix preserves factual evidence about Agensi marketplace tools and their 
 ## New local foundations for 0.2.1
 
 The package includes optional TFLite YAMNet-compatible audio-event scoring and ONNX YOLOX-s generic character-presence/cue-frame review. These are local-only, user-selected model routes with no included weights or downloads. They do not turn the public Agensi marketplace research into paid dependencies and do not establish anime-domain accuracy.
+
+## Offline local diarization note — 0.2.1
+
+The product adds a local-only pyannote runner that can load a fully materialized pipeline directory from disk in offline mode. It does not call or attach paid Agensi speaker diarization tools. The selected pipeline must already exist, all internal model assets must be local, and the user must comply with its model terms. This is a partial implementation, not a claim of anime-domain speaker accuracy.
