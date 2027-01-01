@@ -46,7 +46,7 @@ def selected_file(value: str, label: str) -> Path:
 def output_path(value: str) -> Path:
     raw = Path(value).expanduser()
     if raw.is_symlink() or raw.exists():
-        raise DeliveryError("Output exists or is a symbolic link.")
+        raise DeliveryError("Output unavailable.")
     try:
         parent = raw.parent.resolve(strict=True)
     except (OSError, RuntimeError) as exc:
@@ -64,7 +64,7 @@ def parse_time(value: str) -> float:
         raise DeliveryError("Invalid minute/second value.")
     result = int(h or 0) * 3600 + int(m) * 60 + int(s) + int(ms.ljust(3, "0")) / 1000
     if not math.isfinite(result):
-        raise DeliveryError("Timestamp is not finite.")
+        raise DeliveryError("Invalid timestamp.")
     return result
 
 def stamp(value: float, separator: str = ",") -> str:
@@ -235,10 +235,10 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
         elif kind == "delete":
             result.pop(index - 1)
         else:
-            raise DeliveryError(f"Unknown patch operation: {kind!r}")
+            raise DeliveryError(f"Unknown patch operation.")
     for cue in result:
         if cue["end"] <= cue["start"]:
-            raise DeliveryError("Patch produced an invalid cue.")
+            raise DeliveryError("Invalid patched cue.")
         cue["text"] = validate_cue_text(cue.get("text"))
     ids = [cue["id"] for cue in result if cue.get("id")]
     if len(ids) != len(set(ids)):
@@ -354,7 +354,7 @@ def parser() -> argparse.ArgumentParser:
         elif name == "edit":
             p.add_argument("--patch", required=True)
             p.add_argument("--max-patch-bytes", type=int, default=MAX_PATCH_BYTES,
-                           help="Patch bytes; 0 disables.")
+                           help="Patch bytes; 0 off.")
     for name in ("mux", "burn", "preview"):
         p = sub.add_parser(name)
         p.add_argument("media")
