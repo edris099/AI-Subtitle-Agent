@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import sys
 import pytest
@@ -297,3 +298,71 @@ def test_edit_rejects_non_vtt_note_metadata_and_preserves_original(tmp_path):
     source.write_text("NOTE preserve this\n", encoding="utf-8")
     with pytest.raises(edit.EditError, match="no valid cue timing"):
         edit.parse_document(source, 0, 0)
+
+def test_batch_manifest_rejects_duplicate_json_keys(tmp_path):
+    manifest = tmp_path / "duplicate.json"
+    manifest.write_text(
+        '{"schema":"subtitlecraft.batch.v1","schema":"other","files":[]}',
+        encoding="utf-8",
+    )
+    with pytest.raises(batch.ProjectError, match="duplicate keys"):
+        batch.read_manifest(manifest)
+
+
+def test_batch_pipeline_rejects_duplicate_json_keys(monkeypatch):
+    def fake(command, **kwargs):
+        kwargs["stdout"].write(b'{"status":"success","status":"failed"}')
+        return batch.subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(batch.subprocess, "run", fake)
+    code, report, _ = batch.run_pipeline(["python", "pipeline.py"], 1)
+    assert code == 0
+    assert report is None
+
+
+def test_reprocess_pipeline_rejects_duplicate_json_keys(monkeypatch):
+    def fake(command, **kwargs):
+        kwargs["stdout"].write(b'{"status":"success","status":"failed"}')
+        return reprocess.subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(reprocess.subprocess, "run", fake)
+    code, report, _ = reprocess.run_pipeline(["python", "pipeline.py"], 1)
+    assert code == 0
+    assert report is None
+
+
+def test_batch_manifest_has_private_permissions_on_posix(tmp_path):
+    if os.name != "posix":
+        pytest.skip("POSIX file-mode assertion")
+    manifest = tmp_path / "private-batch.json"
+    batch.create_manifest(manifest, {"schema": batch.SCHEMA, "files": []})
+    assert manifest.stat().st_mode & 0o077 == 0
+
+
+def test_edit_patch_size_limit_can_be_disabled(tmp_path):
+    source = tmp_path / "source.srt"
+    source.write_text("1\\n00:00:01,000 --> 00:00:02,000\\nHello\\n", encoding="utf-8")
+    review = tmp_path / "review.json"
+    edit.prepare(edit.parser().parse_args(["prepare", str(source), "--out", str(review)]))
+    patch = json.loads(review.read_text(encoding="utf-8"))
+    patch["cues"][0]["text"] = "Edited text"
+    patch_path = tmp_path / "patch.json"
+    patch_path.write_text(json.dumps(patch) + " " * 32, encoding="utf-8")
+    blocked = edit.parser().parse_args([
+        "apply", str(source), str(patch_path), "--out", str(tmp_path / "blocked.srt"),
+        "--max-patch-bytes", "1",
+    ])
+    with pytest.raises(edit.EditError, match="configured 1-byte limit"):
+        edit.apply(blocked)
+    allowed = edit.parser().parse_args([
+        "apply", str(source), str(patch_path), "--out", str(tmp_path / "allowed.srt"),
+        "--max-patch-bytes", "0",
+    ])
+    result = edit.apply(allowed)
+    assert result["changed_cues"] == 1
+    assert "Edited text" in (tmp_path / "allowed.srt").read_text(encoding="utf-8")
+    with pytest.raises(edit.EditError, match="non-negative"):
+        edit.apply(edit.parser().parse_args([
+            "apply", str(source), str(patch_path), "--out", str(tmp_path / "negative.srt"),
+            "--max-patch-bytes", "-1",
+        ]))

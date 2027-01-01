@@ -140,3 +140,36 @@ def test_burn_handles_subtitle_path_with_filter_special_characters(tmp_path):
     assert result.returncode == 0, result.stderr
     assert output.exists() and output.stat().st_size > 0
     assert media.exists() and subtitle.exists()
+
+def test_delivery_rejects_duplicate_patch_json_keys(tmp_path):
+    source = write(tmp_path / "input.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nHello\\n")
+    patch = write(tmp_path / "patch.json", '{"schema":"subtitlecraft.edit.v1","schema":"other"}')
+    output = tmp_path / "edited.srt"
+    result = sd.main(["edit", str(source), "--patch", str(patch), "--out", str(output)])
+    assert result == 2
+    assert not output.exists()
+
+
+def test_delivery_patch_size_limit_can_be_disabled(tmp_path):
+    source = write(tmp_path / "in.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nHello\\n")
+    patch = write(tmp_path / "patch.json", json.dumps({
+        "operations": [{"op": "replace", "cue": 1, "text": "Edited"}]
+    }))
+    blocked = tmp_path / "blocked.srt"
+    assert sd.main([
+        "edit", str(source), "--patch", str(patch), "--out", str(blocked),
+        "--max-patch-bytes", "1",
+    ]) == 2
+    assert not blocked.exists()
+    allowed = tmp_path / "allowed.srt"
+    assert sd.main([
+        "edit", str(source), "--patch", str(patch), "--out", str(allowed),
+        "--max-patch-bytes", "0",
+    ]) == 0
+    assert "Edited" in allowed.read_text(encoding="utf-8")
+    negative = tmp_path / "negative.srt"
+    assert sd.main([
+        "edit", str(source), "--patch", str(patch), "--out", str(negative),
+        "--max-patch-bytes", "-1",
+    ]) == 2
+    assert not negative.exists()

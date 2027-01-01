@@ -14,6 +14,14 @@ from typing import Any
 SCHEMA = "subtitlecraft.batch.v1"
 class ProjectError(ValueError):
     pass
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ProjectError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
 def selected_file(value: str, label: str) -> Path:
     raw = Path(value).expanduser()
     if raw.is_symlink():
@@ -82,17 +90,25 @@ def atomic_json(path: Path, payload: dict[str, Any]) -> None:
             temp.unlink(missing_ok=True)
         raise ProjectError("Could not save project checkpoint.") from exc
 def create_manifest(path: Path, payload: dict[str, Any]) -> None:
+    descriptor = None
+    created = False
     try:
-        with path.open("x", encoding="utf-8", newline="\n") as handle:
+        descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        created = True
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
+            descriptor = None
             json.dump(payload, handle, ensure_ascii=False, indent=2)
             handle.write("\n")
             handle.flush()
             os.fsync(handle.fileno())
     except FileExistsError as exc:
         raise ProjectError("Manifest already exists; choose a new path or use resume.") from exc
-    except OSError as exc:
-        path.unlink(missing_ok=True)
-        raise ProjectError("Could not create project manifest.") from exc
+    except Exception as exc:
+        if descriptor is not None:
+            os.close(descriptor)
+        if created:
+            path.unlink(missing_ok=True)
+        raise ProjectError("Could not create private project manifest.") from exc
 
 
 def read_manifest(path: Path) -> dict[str, Any]:
@@ -101,9 +117,9 @@ def read_manifest(path: Path) -> dict[str, Any]:
     try:
         if path.stat().st_size > 50 * 1024 * 1024:
             raise ProjectError("Project manifest exceeds the 50 MB safety limit.")
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        raise ProjectError("Project manifest is unreadable or invalid JSON.") from exc
+        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    except (OSError, UnicodeError, json.JSONDecodeError, ProjectError) as exc:
+        raise ProjectError("Project manifest is unreadable, invalid JSON, or contains duplicate keys.") from exc
     if not isinstance(data, dict) or data.get("schema") != SCHEMA or not isinstance(data.get("files"), list):
         raise ProjectError("Unsupported project manifest schema.")
     if len(data["files"]) > 10000:
@@ -157,8 +173,8 @@ def run_pipeline(command: list[str], timeout: float) -> tuple[int, dict[str, Any
     except OSError as exc:
         raise ProjectError("Pipeline process could not be started.") from exc
     try:
-        report = json.loads(stdout) if stdout.strip() else None
-    except json.JSONDecodeError:
+        report = json.loads(stdout, object_pairs_hook=unique_object) if stdout.strip() else None
+    except (json.JSONDecodeError, ProjectError):
         report = None
     detail = stderr.strip()[:3000] or stdout.strip()[:3000]
     return result.returncode, report if isinstance(report, dict) else None, detail

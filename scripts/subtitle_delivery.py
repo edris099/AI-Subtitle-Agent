@@ -24,6 +24,15 @@ DEFAULT_MAX_CUES = 250_000
 class DeliveryError(ValueError):
     pass
 
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise DeliveryError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
 def selected_file(value: str, label: str) -> Path:
     raw = Path(value).expanduser()
     if raw.is_symlink():
@@ -336,6 +345,8 @@ def parser() -> argparse.ArgumentParser:
             p.add_argument("--font-size", type=float, default=48)
         elif name == "edit":
             p.add_argument("--patch", required=True)
+            p.add_argument("--max-patch-bytes", type=int, default=MAX_PATCH_BYTES,
+                            help="Maximum JSON patch bytes; 0 disables this local limit.")
     for name in ("mux", "burn", "preview"):
         p = sub.add_parser(name)
         p.add_argument("media")
@@ -375,9 +386,11 @@ def main(argv: list[str] | None = None) -> int:
                                          "delivery": "", "source_text": cue["text"], "translated_text": ""})
             else:
                 patch_path = selected_file(args.patch, "Patch file")
-                if patch_path.stat().st_size > MAX_PATCH_BYTES:
-                    raise DeliveryError("Patch file exceeds the 5 MiB safety limit.")
-                patch = json.loads(patch_path.read_text(encoding="utf-8"))
+                if args.max_patch_bytes < 0:
+                    raise DeliveryError("Patch-size limit must be non-negative; 0 disables it.")
+                if args.max_patch_bytes and patch_path.stat().st_size > args.max_patch_bytes:
+                    raise DeliveryError(f"Patch file exceeds the configured {args.max_patch_bytes}-byte limit.")
+                patch = json.loads(patch_path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
                 write_new(out, render_subtitles(patch_cues(cues, patch), fmt))
             print(json.dumps({"status": "success", "operation": args.action, "input_format": fmt,
                               "cue_count": len(cues), "output": out.name,
