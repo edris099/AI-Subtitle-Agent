@@ -204,3 +204,17 @@ def test_filter_commands_reject_nested_media_playlist(tmp_path, monkeypatch, act
     with pytest.raises(sd.DeliveryError, match="Nested/large"):
         sd.media_command(sd.parser().parse_args(args))
     assert not output.exists()
+
+
+
+def test_filter_subtitle_size_limit_is_checked_before_read(tmp_path, monkeypatch):
+    source = tmp_path / "oversized.srt"
+    with source.open("wb") as handle:
+        handle.truncate(sd.DEFAULT_MAX_INPUT_BYTES + 1)
+
+    def forbidden_read(*args, **kwargs):
+        pytest.fail("Oversized subtitle must be rejected before reading.")
+
+    monkeypatch.setattr(Path, "read_text", forbidden_read)
+    with pytest.raises(sd.DeliveryError, match="Nested/large"):
+        sd.validate_filter_subtitle(source)
