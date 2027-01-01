@@ -123,8 +123,14 @@ def load_classifier(model_dir: Path, cache_dir: Path):
     if getattr(model.config, "id2label", None) is None:
         raise EmotionError("Selected model has no id2label emotion mapping.")
     mapping = model.config.id2label
-    labels = {int(k): str(v).strip() for k, v in mapping.items()}
-    expected = set(range(int(model.config.num_labels)))
+    try:
+        count = model.config.num_labels
+        if isinstance(count, bool) or not isinstance(count, int) or count < 2 or not isinstance(mapping, dict):
+            raise ValueError
+        labels = {int(k): str(v).strip() for k, v in mapping.items()}
+    except (TypeError, ValueError, AttributeError) as exc:
+        raise EmotionError("Selected model has an invalid emotion label map.") from exc
+    expected = set(range(count))
     if set(labels) != expected:
         raise EmotionError("Model label IDs do not match its configured output count.")
     categories = {i: ALIASES[label.casefold()] for i, label in labels.items()
@@ -134,8 +140,11 @@ def load_classifier(model_dir: Path, cache_dir: Path):
     sample_rate = getattr(extractor, "sampling_rate", None)
     if isinstance(sample_rate, bool) or not isinstance(sample_rate, int) or sample_rate < 8000:
         raise EmotionError("Selected feature extractor has an unsupported sample rate.")
-    model.to("cpu")
-    model.eval()
+    try:
+        model.to("cpu")
+        model.eval()
+    except Exception as exc:
+        raise EmotionError("Selected local model could not be prepared for CPU inference.") from exc
     return extractor, model, torch, labels, categories, sample_rate
 
 
