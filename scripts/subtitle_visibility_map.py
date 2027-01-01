@@ -97,10 +97,13 @@ def approved_speaker_mapping(value: str, max_bytes: int, speaker_id: str,
 
 
 def validate(data: dict) -> None:
-    if data.get("schema") != SCHEMA or not isinstance(data.get("revision"), int) or isinstance(data.get("revision"), bool) or data["revision"] < 1:
+    if (data.get("schema") != SCHEMA or not isinstance(data.get("revision"), int)
+            or isinstance(data.get("revision"), bool) or data["revision"] < 1):
         raise VisibilityError("Unsupported visibility map or revision.")
     if not isinstance(data.get("recording_id"), str) or not ID.fullmatch(data["recording_id"]):
         raise VisibilityError("Invalid recording ID.")
+    if not isinstance(data.get("series_name"), str) or not data["series_name"].strip():
+        raise VisibilityError("Missing visibility-map series name.")
     observations = data.get("observations")
     if not isinstance(observations, list):
         raise VisibilityError("Visibility observations must be an array.")
@@ -112,11 +115,9 @@ def validate(data: dict) -> None:
         if not isinstance(ident, str) or not ID.fullmatch(ident) or ident in seen:
             raise VisibilityError("Invalid or duplicate observation ID.")
         seen.add(ident)
-        if not isinstance(data.get("series_name"), str) or not data["series_name"].strip():
-        raise VisibilityError("Missing visibility-map series name.")
-    for key in ("speaker_id", "character_id", "mapping_id"):
-            if not isinstance(item.get(key), str) or not ID.fullmatch(item[key]):
-                raise VisibilityError(f"Invalid {key}.")
+        for field in ("speaker_id", "character_id", "mapping_id"):
+            if not isinstance(item.get(field), str) or not ID.fullmatch(item[field]):
+                raise VisibilityError(f"Invalid {field}.")
         if not isinstance(item.get("cue_ref"), str) or not item["cue_ref"].startswith("cue:"):
             raise VisibilityError("Cue reference must start with cue:.")
         if item.get("visibility") not in {"visible", "offscreen"}:
@@ -127,15 +128,15 @@ def validate(data: dict) -> None:
             raise VisibilityError("Human visibility notes are required.")
         evidence = item.get("evidence")
         if not isinstance(evidence, list) or not evidence or any(
-            not isinstance(x, str) or not x.startswith("frame:") or x.startswith(("frame:/", "frame:\\"))
-            or re.match(r"^frame:[A-Za-z]:[\\/]", x) for x in evidence
-        ):
+                not isinstance(ref, str) or not ref.startswith("frame:")
+                or ref.startswith(("frame:/", "frame:\\\\"))
+                or re.match(r"^frame:[A-Za-z]:[\\\\/]", ref) for ref in evidence):
             raise VisibilityError("Evidence must contain frame: references, not local paths.")
         if item["status"] == "approved":
-            key = (item["speaker_id"], item["cue_ref"])
-            if key in approved:
+            pair = (item["speaker_id"], item["cue_ref"])
+            if pair in approved:
                 raise VisibilityError("Only one approved visibility decision is allowed per speaker and cue.")
-            approved.add(key)
+            approved.add(pair)
 
 
 def write_new(source: str | None, destination: str, data: dict, max_bytes: int) -> None:
