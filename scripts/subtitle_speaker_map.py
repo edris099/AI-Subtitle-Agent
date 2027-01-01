@@ -55,10 +55,12 @@ def read_payload(path_text: str, max_file_bytes: int = MAX_FILE_BYTES) -> dict[s
 
 def approved_character_ids(path_text: str) -> set[str]:
     payload = read_payload(path_text)
-    if (payload.get("schema") != CHARACTER_SCHEMA or isinstance(payload.get("version"), bool)\n            or payload.get("version") != 1):
+    if (payload.get("schema") != CHARACTER_SCHEMA or isinstance(payload.get("version"), bool)
+            or payload.get("version") != 1):
         raise MapError("Selected file is not a supported A24 character database.")
     series = payload.get("series")
-    if (not isinstance(series, dict) or not isinstance(series.get("source_language"), str)\n            or not series["source_language"].strip()):
+    if (not isinstance(series, dict) or not isinstance(series.get("source_language"), str)
+            or not series["source_language"].strip()):
         raise MapError("Character database has invalid series metadata.")
     source_language = series["source_language"]
     characters = payload.get("characters")
@@ -74,7 +76,7 @@ def approved_character_ids(path_text: str) -> set[str]:
         names = item.get("names")
         if not isinstance(ident, str) or not SLUG.fullmatch(ident) or ident in seen:
             raise MapError("Character database contains an invalid or duplicate ID.")
-        if status not in STATES:
+        if not isinstance(status, str) or status not in STATES:
             raise MapError(f"Character {ident} has an invalid review state.")
         if (not isinstance(names, dict) or not isinstance(names.get(source_language), dict)
                 or not isinstance(names[source_language].get("canonical"), str)
@@ -120,8 +122,8 @@ def validate(data: Any) -> None:
         if not isinstance(evidence, list) or not evidence:
             raise MapError(f"Mapping {ident} requires evidence references.")
         for ref in evidence:
-            if (not isinstance(ref, str) or not ref.strip()
-                    or re.match(r"^(?:/|[A-Za-z]:[\\/]|\\\\)", ref)):
+            if (not isinstance(ref, str) or not ref.strip() or ref.startswith("/") or ref.startswith("\\")
+                    or re.match(r"^[A-Za-z]:[\\/]", ref)):
                 raise MapError("Evidence must use cue/frame references, not local file paths.")
         if item.get("provider") is not None and (
                 not isinstance(item["provider"], str) or not item["provider"].strip()):
