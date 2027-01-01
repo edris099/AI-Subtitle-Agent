@@ -99,3 +99,76 @@ def test_project_write_limit_is_configurable_and_can_be_disabled(tmp_path):
     result=tmp_path/"unlimited.json"
     sp.write_new(None,str(result),make_project(),max_file_bytes=0)
     assert json.loads(result.read_text(encoding="utf-8"))["project_id"]=="demo-series"
+
+
+def character_database(path, statuses=("approved", "approved")):
+    records = []
+    for ident, status, ja, fa in (
+        ("character-a", statuses[0], "A", "الف"),
+        ("character-b", statuses[1], "B", "ب"),
+    ):
+        records.append({
+            "id": ident,
+            "names": {"ja": {"canonical": ja, "aliases": []},
+                      "fa": {"canonical": fa, "aliases": []}},
+            "kind": "person", "description": "", "notes": "", "status": status,
+        })
+    payload = {
+        "schema": "subtitlecraft.character-database.v1", "version": 1,
+        "series": {"id": "demo-series", "name": "Demo", "source_language": "ja", "target_language": "fa"},
+        "characters": records,
+    }
+    path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def relationship_item():
+    return {"id": "friendship", "kind": "relationship", "from_character_id": "character-a",
+            "to_character_id": "character-b", "relation": "friend",
+            "text": "A and B are friends", "evidence": ["episode 1 cue 12"]}
+
+
+def test_relationship_add_and_approval_require_approved_a24_ids(tmp_path):
+    source = tmp_path / "project.json"
+    source.write_text(json.dumps(make_project()), encoding="utf-8")
+    chars = character_database(tmp_path / "characters.json", ("approved", "candidate"))
+    args = type("Args", (), {
+        "input": str(source), "item_json": json.dumps(relationship_item()),
+        "out": str(tmp_path / "candidate.json"), "max_file_bytes": sp.MAX_FILE_BYTES,
+        "characters": str(chars),
+    })()
+    with pytest.raises(sp.ProjectError, match="approved character records"):
+        sp.add_item(args, "relationship")
+    chars = character_database(tmp_path / "characters-approved.json")
+    args.characters = str(chars)
+    sp.add_item(args, "relationship")
+    candidate = tmp_path / "candidate.json"
+    approval = type("Args", (), {
+        "input": str(candidate), "item_id": "friendship", "status": "approved",
+        "out": str(tmp_path / "approved.json"), "max_file_bytes": sp.MAX_FILE_BYTES,
+        "characters": str(chars),
+    })()
+    sp.review_item(approval)
+    approved = json.loads((tmp_path / "approved.json").read_text(encoding="utf-8"))
+    assert approved["items"][0]["status"] == "approved"
+
+
+def test_relationship_resolution_requires_current_approved_character_database(tmp_path, capsys):
+    data = make_project()
+    item = relationship_item()
+    item["status"] = "approved"
+    data["items"] = [item]
+    source = tmp_path / "project.json"
+    source.write_text(json.dumps(data), encoding="utf-8")
+    args = type("Args", (), {
+        "input": str(source), "query": "friends", "max_file_bytes": sp.MAX_FILE_BYTES,
+    })()
+    sp.resolve_items(args)
+    without_db = json.loads(capsys.readouterr().out)
+    assert without_db["matches"] == []
+    assert without_db["relationships_excluded_without_character_database"] is True
+    chars = character_database(tmp_path / "characters.json")
+    args.characters = str(chars)
+    sp.resolve_items(args)
+    with_db = json.loads(capsys.readouterr().out)
+    assert [x["id"] for x in with_db["matches"]] == ["friendship"]
