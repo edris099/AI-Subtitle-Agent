@@ -11,7 +11,7 @@ The primary job is not merely subtitle-file cleanup. It is to help a user turn a
 ## Required end-to-end product workflow
 1. Accept a user-selected anime/video file and confirm supported input and output locations.
 2. Extract audio and inspect media duration using an explicitly available, safe media-processing capability.
-3. Transcribe speech with timestamps using the best compatible native-agent, local, or explicitly approved connected-provider route available in the buyer's environment.
+3. Transcribe speech with timestamps using an already-included native Agent capability with no additional charge, an already-available local model, or a user-supplied transcript.
 4. Support long media through bounded/chunked processing, overlap handling, cancellation where available, and recovery/reporting for partial failures.
 5. Reconcile chunk boundaries and validate timestamped segments.
 6. Generate SRT and WebVTT outputs.
@@ -82,7 +82,7 @@ The owner has approved 38 additional capabilities listed in `PRODUCT_REQUIREMENT
 
 
 ## Agensi public runtime review
-The official public documentation review is recorded in AGENSI_CAPABILITY_MATRIX.md. Agensi Skills are delivered to and executed by the buyer's connected agent; scripts run as standalone temporary files, and bundled dependencies/binaries are not permitted. Local media processing is therefore agent-specific and must be proven with a live capability probe. Agensi hosted tools may be paid per use, so they are optional routes that require exact price disclosure and explicit buyer approval. We use the connected agent's existing model for reasoning/localization; we do not build or train a model. No real Agensi video-to-subtitle run has been verified yet.
+The official public documentation review is recorded in AGENSI_CAPABILITY_MATRIX.md. Agensi Skills are delivered to and executed by the buyer's connected agent; scripts run as standalone temporary files, and bundled dependencies/binaries are not permitted. Local media processing is agent-specific and must be proven with a live capability probe. Paid Agensi tools are excluded from this product. We use only an already-included Agent model with no additional per-use charge or local models already available; we do not build or train a model. No real Agensi video-to-subtitle run has been verified yet.
 
 
 ## Runtime probe
