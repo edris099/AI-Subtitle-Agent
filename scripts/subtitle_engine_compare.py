@@ -32,7 +32,9 @@ class Cue:
     text: str
 
 
-def input_file(path: Path, limit: int = MAX_INPUT_BYTES) -> tuple[Path, bytes]:
+def input_file(path: Path, limit: int | None = None) -> tuple[Path, bytes]:
+    if limit is None:
+        limit = MAX_INPUT_BYTES
     path = path.expanduser()
     if path.is_symlink() or not path.is_file():
         raise ValueError("Input must be a regular, non-symlink file")
