@@ -424,7 +424,7 @@ def main(argv: list[str] | None = None) -> int:
         output, warnings = serialize(doc, fmt)
         destination = _output_arg(args, suffix)
         result_path = write_output(args.input, destination, output, getattr(args, "force", False))
-        print(json.dumps({"status": "written", "output": str(result_path), "format": fmt,
+        print(json.dumps({"status": "written", "output": result_path.name, "format": fmt,
                           "cue_count": len(doc.cues), "warnings": warnings}, ensure_ascii=False, indent=2))
         return 0
     except (OSError, ValueError, TypeError) as exc:
