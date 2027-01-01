@@ -101,7 +101,7 @@ def parse_subtitles(path: Path, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES,
             raise DeliveryError("Malformed cue timing line.")
         start, end = parse_time(match.group(1)), parse_time(match.group(2))
         if end <= start:
-            raise DeliveryError("Cue end must be after cue start.")
+            raise DeliveryError("Invalid cue timing.")
         identifier = lines[match_at - 1].strip() if match_at else ""
         if fmt == "srt" and identifier.isdigit():
             identifier = ""
@@ -230,7 +230,7 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
         elif kind == "set_time":
             start, end = parse_time(str(op.get("start", ""))), parse_time(str(op.get("end", "")))
             if end <= start:
-                raise DeliveryError("Cue end must be after cue start.")
+                raise DeliveryError("Invalid cue timing.")
             item["start"], item["end"] = start, end
         elif kind == "delete":
             result.pop(index - 1)
@@ -240,6 +240,9 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
         if cue["end"] <= cue["start"]:
             raise DeliveryError("Patch produced an invalid cue.")
         cue["text"] = validate_cue_text(cue.get("text"))
+    ids = [cue["id"] for cue in result if cue.get("id")]
+    if len(ids) != len(set(ids)):
+        raise DeliveryError("Duplicate cue IDs.")
     if any(result[i]["start"] < result[i - 1]["start"] for i in range(1, len(result))):
         raise DeliveryError("Cues must remain chronological.")
     return result
