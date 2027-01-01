@@ -53,3 +53,8 @@ Before submission:
 - Batch resume requires explicit re-selection of exact inputs and hashes to detect changed/missing media. Manifests contain local paths and must be treated as private.
 - Local FFmpeg/FFprobe processing uses the file protocol allowlist for selected media. Child processes use argument arrays and shell=False. Never treat protocol allowlisting as proof that arbitrary media is safe to decode.
 - Denoising, editing, targeted reprocessing, muxing and burn-in create new outputs; original media/subtitles remain unchanged.
+
+
+- `--no-safety-limits` disables only documented processing caps. It does not bypass path/symlink validation, source/destination separation, no-overwrite checks, JSON/schema validation, timestamp checks or SHA-256 source matching.
+- Batch manifests contain absolute user-selected media, model, pipeline and output paths for resume verification. They are private local state; do not log, upload, attach or relay them unless the user explicitly asks and approves.
+- Structured JSON reports use basenames rather than absolute paths. Resolve a basename only against the explicitly selected output directory; never search for a matching file elsewhere.
