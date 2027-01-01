@@ -253,5 +253,6 @@ def test_probe_cli_can_disable_command_output_caps_and_restores_default():
 
 
 def test_probe_cli_rejects_negative_command_output_cap():
-    with pytest.raises(SystemExit):
-        probe.main(["--max-output-bytes", "-1"])
+    previous = probe.COMMAND_OUTPUT_LIMIT_BYTES
+    assert probe.main(["--max-output-bytes", "-1"]) == 2
+    assert probe.COMMAND_OUTPUT_LIMIT_BYTES == previous
