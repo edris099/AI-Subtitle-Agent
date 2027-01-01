@@ -87,3 +87,7 @@ A package upload does not make an update live immediately. The current live vers
 ## Strict zero-cost integration rule
 
 The 0.2.1 buyer package excludes paid tool integrations. Do not attach or invoke paid Agensi tools, external ASR APIs, hosted inference, subscription services or third-party media upload/relay. The only permitted processing routes are already-included native Agent capabilities that do not add per-use cost, local tools/model weights already available, and user-supplied transcript/subtitle data. Platform marketplace listings in the capability matrix are research evidence only.
+
+## 0.2.1 security verification
+
+The FFmpeg workflow uses file-protocol and demuxer allowlists. Burn/preview rejects nested playlist references. A dedicated CI job installs FFmpeg on the runner and tests that an HLS playlist cannot read an unselected local file. This is repository-side validation; it does not imply that FFmpeg is installed in every buyer Agent.
