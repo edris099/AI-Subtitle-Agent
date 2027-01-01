@@ -20,6 +20,7 @@ class VisualError(ValueError):
     pass
 
 
+F="mov,matroska,avi,mpegts,mp3,wav,ogg,aac"
 TIMING = re.compile(
     r"(?P<start>\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})\s*-->\s*"
     r"(?P<end>\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})"
@@ -135,7 +136,7 @@ def sample_points(duration: float, *, start: float, end: float, interval: float,
 
 
 def ffprobe_duration(source: Path, ffprobe: str, timeout: float) -> float:
-    args = [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-show_entries",
+    args = [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-format_whitelist", F, "-show_entries",
             "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(source)]
     try:
         result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -160,7 +161,7 @@ def extract_frame(source: Path, timestamp: float, ffmpeg: str, timeout: float):
     except Exception as exc:
         raise VisualError("OpenCV and NumPy must already be installed for local image decoding.") from exc
     args = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error",
-            "-protocol_whitelist", "file", "-ss", f"{timestamp:.3f}", "-i", str(source),
+            "-protocol_whitelist", "file", "-format_whitelist", F, "-ss", f"{timestamp:.3f}", "-i", str(source),
             "-frames:v", "1", "-vf", "scale=1920:1080:force_original_aspect_ratio=decrease",
             "-q:v", "3", "-f", "image2pipe", "-vcodec", "mjpeg", "pipe:1"]
     try:
