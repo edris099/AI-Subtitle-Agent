@@ -18,8 +18,9 @@ class PackageBuilderTests(unittest.TestCase):
         self.assertIn("skills/anime-subtitle/SKILL.md", report["files"])
         primary = (pack.ROOT / "skills/anime-subtitle/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("Current implementation boundary", primary)
-        self.assertIn("implemented locally, not Agensi-verified", primary)
-        self.assertIn("Do not upload media", primary)
+        self.assertIn("Truthful results", primary)
+        self.assertIn("Obtain explicit consent", primary)
+        self.assertIn("partial or planned", primary)
         self.assertIn("scripts/media_pipeline.py", report["script_sizes"])
         self.assertIn("scripts/media_analysis.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_collision.py", report["script_sizes"])
@@ -205,10 +206,6 @@ class PackageBuilderTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "ZIP symlinks are forbidden"):
                     pack.verify_manifest(archive)
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_root_readme_local_links_resolve_inside_package(self):
         import re
         report = pack.validate_sources()
@@ -220,3 +217,7 @@ if __name__ == "__main__":
             path = target.split("#", 1)[0]
             if path:
                 self.assertIn(path, names, f"README link target missing from package: {path}")
+
+
+if __name__ == "__main__":
+    unittest.main()
