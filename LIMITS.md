@@ -2,7 +2,7 @@
 
 Last reviewed: 2027-01-01
 
-The defaults below protect memory, disk and CPU on unknown Agent runtimes. They are not user-personalization restrictions. Explicit opt-outs are available where removing a local cap is safe to expose. The connected Agent may still impose its own execution limits.
+The defaults below protect memory, disk and CPU on unknown Agent runtimes. Version 0.2.1 contains 20 standalone scripts. They are not user-personalization restrictions. Explicit opt-outs are available where removing a local cap is safe to expose. The connected Agent may still impose its own execution limits.
 
 ## Explicit opt-outs
 
@@ -16,7 +16,10 @@ Pass `--no-safety-limits` **before the subcommand** for these standalone tools:
 
 For the other utilities, use their explicit zero-valued overrides:
 
-- `subtitle_delivery.py`: `--max-input-bytes 0 --max-cues 0 --max-patch-bytes 0`; `--timeout 0` disables its inner FFmpeg timeout.
+- `subtitle_delivery.py`: `--max-input-bytes 0 --max-cues 0 --max-patch-bytes 0 --max-diagnostic-bytes 0`; `--timeout 0` disables its inner FFmpeg timeout.
+- `subtitle_edit.py`: `--max-input-bytes 0 --max-cues 0 --max-patch-bytes 0`.
+- `transcript_to_subtitle.py`: `--max-input-bytes 0 --max-segments 0`.
+- `subtitle_project.py`: root-level `--no-safety-limits` disables the selected character-database byte/record caps; `--max-file-bytes 0` separately disables the project-file cap.
 - `subtitle_project.py`: `--max-file-bytes 0`.
 - `subtitle_job_report.py`: `--max-stage-bytes 0`.
 - `subtitle_reprocess.py`: `--max-file-bytes 0`.
