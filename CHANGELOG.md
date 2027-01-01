@@ -1,3 +1,13 @@
+## 2027-01-01 — Integrated local workflow suite and transcript conversion (0.2.1 candidate)
+
+- Integrated eight standalone workflow components: batch/resume, selected-range reprocessing, optional FFmpeg FFT denoising, source-hash-locked human edits, revisioned evidence-backed project context, unified stage reporting, ASS/dubbing/mux/burn/preview delivery, and strict normalized transcript-to-SRT/WebVTT conversion.
+- Expanded the candidate from 12 to 20 standalone scripts; included LIMITS.md and MODEL_COMPATIBILITY.md in the buyer package and extended manifest/package-builder checks.
+- Added duplicate-JSON-key rejection, finite and parent-bounded transcript/word timestamps, chronological validation, safe no-overwrite outputs, file-protocol restrictions for local FFmpeg/FFprobe calls, patch/manifest resource controls, and regression coverage for parser and workflow edge cases.
+- Extended the read-only runtime probe to report optional CTranslate2 CPU/CUDA/MPS compute types without loading a model or scanning caches.
+- Reconciled provider adapter instructions with connected Agensi schemas: Fish Audio timestamp option, OpusClip supported languages and paid add-ons, ElevenLabs entity/keyterm add-ons, forced-alignment semantics, media URL limits and transfer flow. Prices must be quoted live for each exact request.
+- Updated capability evidence: new workflow features are **partial local**, not complete ML features. The wider 54-capability scope remains subject to domain, connected-agent, output-delivery, localization and player acceptance tests.
+- **Release state:** candidate branch completion/subtitlecraft-v0.2.1-reconciled; fresh CI and package artifact inspection are required before submission. Agensi live listing remains 0.1.1, with 0.2.0 pending review at the time of the last marketplace check. No package is being delivered and no paid provider/media test was run.
+
 ## 2027-01-01 — Adaptive runtime and general-purpose buyer support
 
 - Reworked the primary Anime-Subtitle workflow to route across native agent media capabilities, optional local processing, and connected external providers when available.
