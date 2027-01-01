@@ -150,6 +150,7 @@ class SeriesGlossaryStoreTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "at most 500"):
             store.validate_payload(payload)
         self.assertEqual(store.main(["validate", str(source), "--max-entries", "0"]), 0)
+        self.assertEqual(store.main(["--no-safety-limits", "validate", str(source)]), 0)
 
         aliases = dict(self.base)
         aliases["entries"] = [self.entry(aliases=[f"alias-{i}" for i in range(21)])]
