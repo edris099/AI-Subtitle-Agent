@@ -20,6 +20,8 @@ ARROW = re.compile(r"^\s*(\S+)\s+-->\s+(\S+)(?:\s+(.*))?$")
 MAX_PATCH_BYTES = 5 * 1024 * 1024
 DEFAULT_MAX_INPUT_BYTES = 100 * 1024 * 1024
 DEFAULT_MAX_CUES = 250_000
+MEDIA_FORMATS="mov,matroska,avi,mpegts,mp3,wav,flac,ogg,aac"
+SUBTITLE_FORMATS="srt,webvtt,ass,ssa"
 
 class DeliveryError(ValueError):
     pass
@@ -47,7 +49,7 @@ def selected_file(value: str, label: str) -> Path:
 def output_path(value: str) -> Path:
     raw = Path(value).expanduser()
     if raw.is_symlink() or raw.exists():
-        raise DeliveryError("Output already exists or is a symbolic link; choose a new path.")
+        raise DeliveryError("Unsafe output path.")
     parent = raw.parent.resolve(strict=True)
     if not parent.is_dir():
         raise DeliveryError("Missing output directory.")
@@ -172,7 +174,7 @@ def ass_text(value: str) -> str:
 
 def to_ass(cues: list[dict[str, Any]], font: str, size: float) -> str:
     if not font.strip() or any(c in font for c in ",\r\n"):
-        raise DeliveryError("ASS font name must be non-empty and cannot contain commas or newlines.")
+        raise DeliveryError("Invalid ASS font.")
     if not math.isfinite(size) or size <= 0:
         raise DeliveryError("ASS font size must be finite and positive.")
     lines = [
@@ -199,7 +201,7 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
         if kind == "insert":
             after = op.get("after", len(result))
             if not isinstance(after, int) or isinstance(after, bool) or not 0 <= after <= len(result):
-                raise DeliveryError("Insert 'after' must be a cue position from 0 to the current cue count.")
+                raise DeliveryError("Invalid cue position.")
             start, end = parse_time(str(op["start"])), parse_time(str(op["end"]))
             text = op.get("text")
             if not isinstance(text, str) or not text.strip() or end <= start:
@@ -287,13 +289,24 @@ def subtitle_filter_path(path: Path) -> str:
         raise DeliveryError("Subtitle filter path must be a safe generated relative filename.")
     return "subtitles=filename='" + path.name + "'"
 
+def validate_filter_subtitle(p: Path) -> None:
+    if p.stat().st_size > DEFAULT_MAX_INPUT_BYTES: raise DeliveryError("Subtitle too large.")
+    t=p.read_text(encoding="utf-8-sig")
+    if re.search(r"(?im)^\s*(?:#extm3u|#ext-x-|#extinf:|ffconcat version|file\s+|<mpd|(?:file|concat|https?)://)",t):
+        raise DeliveryError("Nested references blocked.")
+    if p.suffix.lower() in {".srt",".vtt"}: parse_subtitles(p)
+    elif p.suffix.lower() not in {".ass",".ssa"} or "[Events]" not in t or "Dialogue:" not in t:
+        raise DeliveryError("Invalid subtitle.")
+
+
 def media_command(args: argparse.Namespace) -> None:
     media = selected_file(args.media, "Media input")
     sub = selected_file(args.subtitle, "Subtitle input")
     out = output_path(args.out)
     ffmpeg = shutil.which(args.ffmpeg or "ffmpeg")
     if not ffmpeg:
-        raise DeliveryError("FFmpeg is unavailable; no installation will be attempted.")
+        raise DeliveryError("FFmpeg unavailable.")
+    validate_filter_subtitle(sub)
     if args.action == "mux":
         cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n",
                "-protocol_whitelist", "file", "-i", ffmpeg_input(media),
@@ -304,18 +317,18 @@ def media_command(args: argparse.Namespace) -> None:
     else:
         if args.action == "preview":
             if not math.isfinite(args.seek) or not math.isfinite(args.duration) or args.seek < 0 or args.duration <= 0:
-                raise DeliveryError("Preview seek must be non-negative and duration must be positive.")
+                raise DeliveryError("Invalid preview range.")
         with tempfile.TemporaryDirectory(prefix="subtitlecraft-") as temp_name:
             temp_dir = Path(temp_name)
             safe_subtitle = temp_dir / ("subtitle" + (sub.suffix.lower() or ".srt"))
             try:
                 shutil.copyfile(sub, safe_subtitle)
             except OSError as exc:
-                raise DeliveryError("Could not stage the selected subtitle in a temporary directory.") from exc
+                raise DeliveryError("Subtitle staging failed.") from exc
             cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n"]
             if args.action == "preview":
                 cmd += ["-ss", str(args.seek)]
-            cmd += ["-protocol_whitelist", "file", "-i", ffmpeg_input(media)]
+            cmd += ["-protocol_whitelist", "file", "-format_whitelist", MEDIA_FORMATS, "-i", ffmpeg_input(media)]
             if args.action == "preview":
                 cmd += ["-t", str(args.duration)]
             cmd += ["-vf", subtitle_filter_path(Path(safe_subtitle.name)), "-c:v", args.video_codec,
@@ -328,20 +341,20 @@ def media_command(args: argparse.Namespace) -> None:
 
 
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(description="Safe subtitle conversion, editing and media delivery.")
+    root = argparse.ArgumentParser(description="Subtitle delivery.")
     sub = root.add_subparsers(dest="action", required=True)
     for name in ("to-ass", "dubbing-csv", "edit"):
         p = sub.add_parser(name)
         p.add_argument("input")
         p.add_argument("--out", required=True)
-        p.add_argument("--max-input-bytes", type=int, default=DEFAULT_MAX_INPUT_BYTES, help="Maximum subtitle input bytes; 0 disables this safety limit.")
-        p.add_argument("--max-cues", type=int, default=DEFAULT_MAX_CUES, help="Maximum parsed cues; 0 disables this safety limit.")
+        p.add_argument("--max-input-bytes", type=int, default=DEFAULT_MAX_INPUT_BYTES, )
+        p.add_argument("--max-cues", type=int, default=DEFAULT_MAX_CUES, )
         if name == "to-ass":
             p.add_argument("--font", default="Arial")
             p.add_argument("--font-size", type=float, default=48)
         elif name == "edit":
             p.add_argument("--patch", required=True)
-            p.add_argument("--max-patch-bytes", type=int, default=MAX_PATCH_BYTES, help="Maximum JSON patch bytes; 0 disables this limit.")
+            p.add_argument("--max-patch-bytes", type=int, default=MAX_PATCH_BYTES, )
     for name in ("mux", "burn", "preview"):
         p = sub.add_parser(name)
         p.add_argument("media")
