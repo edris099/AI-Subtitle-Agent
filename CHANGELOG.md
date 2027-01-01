@@ -1,17 +1,13 @@
-## 2027-01-01 — A12 local source-separation foundation (0.2.1 candidate)
+## 2027-01-01 — SubtitleCraft 0.2.1 release-candidate hardening
 
-- Added `media_separate.py`, an opt-in local Demucs adapter that requires a pre-installed package and an explicitly selected local model repository.
-- The wrapper always passes Demucs `--repo` to use its local model loader; no model download, dependency install, network transfer or source overwrite is performed.
-- Supports generic model stems or vocals-versus-rest estimates. This does not establish dialogue/music/effect separation, and A12 remains partial pending anime-domain artifact and speech-impact evaluation.
-- Added mocked tests for local-only routing, model path validation, symlink rejection, no-overwrite behavior, timeout and failure reporting.
-
-## 2027-01-01 — SubtitleCraft 0.2.1 local-first, consent-aware boundary
-
-- Restricted buyer-facing processing to no-extra-charge native Agent capabilities, local tools/model weights already available, or user-supplied transcript/subtitle files.
-- Removed paid/hosted transcription adapter instructions, provider-specific upload routes and quote/run/poll tool workflows from the primary Skill.
-- Added 23 standalone scripts, including transcript-to-subtitle conversion and a manual, evidence-backed per-recording speaker map. Speaker mapping does not perform diarization or automatic character recognition.
-- Kept diarization and audio-emotion planned; local generic vocal-event scoring and background-music window candidates are partial and uncalibrated. Visual presence and cue-frame review are generic candidates, not character identity or lip-sync.
-- Preserved all 54 approved requirements without claiming they are complete. The product remains pending fresh CI and controlled no-extra-charge connected-Agent validation.
+- Current release branch: `release/subtitlecraft-0.2.1-hardening-2027-01-01`, head `14b7c076bab705c02fd895f61c675ec2cdf1e153`.
+- The buyer ZIP contains six Skills, 26 standalone scripts, three shared root documents and `MANIFEST.sha256`: 36 entries total.
+- The current additions include offline local diarization, generic YAMNet event scoring, generic YOLOX character-presence/frame review, temporal transcript-coverage flags, and human-reviewed visible/off-screen evidence mapping. None proves character identity, speech/music separation, semantic omission, lip-sync or anime-domain accuracy.
+- `media_diarize.py` is a partial optional local adapter. It requires an already-present user-selected pyannote pipeline and keeps recording-local overlapping speaker turns; no model weights are bundled or downloaded.
+- The 54 approved requirements remain honestly classified as 53 partial, 1 planned and 0 complete. No capability is Agensi-verified.
+- Exact-head GitHub Actions run [53183529189](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53183529189) passed: Python 3.11, 3.12 and 3.13 each reported 361 passed, 4 skipped and 65 subtests passed; the FFmpeg-enabled security job reported 365 passed and 65 subtests passed.
+- Independently inspected the downloaded package: inner ZIP has 36 entries, valid CRCs, all 35 manifest hashes match, all six Skills declare version 0.2.1, all 26 scripts compile, no symlinks were present, and the largest script is 19,899 bytes. Inner ZIP size: 160,259 bytes; SHA-256: `9f1f299ca36ba76f578206295d8854613336609de06f090aff37d6458de30e5c`.
+- CI/package verification is not Agensi security approval, live connected-Agent execution, Japanese/Persian anime quality validation, RTL player rendering, or proof of output delivery. Version 0.2.1 has not been submitted or published.
 
 ## 2027-01-01 — Release audit and safety-cap controls
 
