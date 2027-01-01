@@ -36,20 +36,21 @@ Disabling a cap can increase memory, disk and execution-time use. The host Agent
 
 These bounds are not hardware profiles and are not silently adjusted by the creator's machine. Some protect algorithmic complexity or package/diagnostic parsing. Where a user-facing override exists, it is listed below; the remaining fixed limits are explicit release debt, not requirements imposed by the creator's hardware. The outer Agent may enforce separate execution, memory and storage quotas.
 
-| Component | Current fixed bound |
-|---|---|
-| subtitle_localize.py | 20 MiB input/report; 100,000 cues |
-| subtitle_qc.py | 20 MiB input; 100,000 cues |
-| subtitle_collision.py | 20 MiB input; 100,000 cues; 200 simultaneously active cues |
-| subtitle_glossary.py | 20 MiB input; 100,000 cues |
-| subtitle_style.py | 20 MiB input; 100,000 cues |
-| subtitle_engine_compare.py | 20 MiB each subtitle input; 64 KiB metadata; 20,000 cues; 250,000 pair checks; 1,000 detail records; 10 MiB report |
-| subtitle_glossary_store.py | 2 MiB file; 500 terms; 20 aliases per term |
-| subtitle_character_store.py | 2 MiB file; 300 character records; 20 aliases per record; 12 language-name entries per character |
-| subtitle_preferences.py | 1 MiB file; 500 project profiles |
-| agensi_runtime_probe.py | 1 MiB combined subprocess diagnostic output |
+| Component | Default limits | Explicit override |
+|---|---|---|
+| subtitle_localize.py | 20 MiB input/report; 100,000 cues | global `--no-safety-limits` disables both |
+| subtitle_qc.py | 20 MiB input; 100,000 cues | global `--no-safety-limits` |
+| subtitle_collision.py | 20 MiB input; 100,000 cues; 200 active cues | global `--no-safety-limits` |
+| subtitle_glossary.py | 20 MiB input; 100,000 cues | global `--no-safety-limits` |
+| subtitle_style.py | 20 MiB input; 100,000 cues | global `--no-safety-limits` |
+| subtitle_engine_compare.py | 20 MiB inputs; 64 KiB metadata; 20,000 cues; 250,000 pair checks; 1,000 detail records; 10 MiB report | global `--no-safety-limits` |
+| subtitle_glossary_store.py | 2 MiB file; 500 terms; 20 aliases/term | global `--no-safety-limits` |
+| subtitle_character_store.py | 2 MiB file; 300 records; 20 aliases/record; 12 language names/character | global `--no-safety-limits` |
+| subtitle_preferences.py | 1 MiB file; 500 project profiles | global `--no-safety-limits` |
+| subtitle_batch.py | 50 MiB manifest; 10,000 files; 2 MB child diagnostics | global `--no-safety-limits` or individual byte/file options |
+| agensi_runtime_probe.py | 1 MiB combined subprocess diagnostic output | Fixed in this release; bounds untrusted subprocess output |
 
-When a fixed bound blocks a legitimate workload, the agent must name the exact bound and stop; it must not silently truncate or fabricate completion. Raising/removing these bounds is a future implementation task that must preserve complexity and memory protections and add boundary tests.
+`--no-safety-limits` is a buyer-controlled opt-out for processing-size/count/diagnostic caps. It does **not** disable path validation, symlink rejection, source/output separation, no-overwrite rules, JSON/schema validation, finite timestamp checks, or the hosting Agent's own memory/time quotas. Place the flag before the subcommand (for example `python subtitle_qc.py --no-safety-limits audit input.srt`).
 
 ## Important distinctions
 
@@ -82,6 +83,11 @@ The 20,000-byte per-script ceiling and 50 MB package ceiling are Agensi packagin
 
 ## Configurable vs. fixed safeguards
 
-The defaults in the table are workload safeguards, not buyer profiles. Where disabling is reasonable, `0` explicitly disables the cap; choose a workload-appropriate value when processing very large media or subtitle projects. Some algorithmic safeguards remain fixed in existing parsers (for example maximum simultaneous collision candidates, glossary schema-field lengths and ASR comparison pair/detail expansion); these protect quadratic work or the file schema and are documented above as release debt rather than being tied to a creator's machine. The media/Agent host's own maximum runtime, memory and file-delivery limits are outside this Skill's control.
+The defaults are workload safeguards, not buyer profiles. Where disabling is reasonable, `0` or the global opt-out is explicit. Fixed bounds remain only where needed for untrusted diagnostic output or schema integrity, or where the script does not yet expose an override; these are documented release debt, not hardware assumptions. The media/Agent host's own maximum runtime, memory and file-delivery limits remain outside the Skill's control.
 
 The project context store's selected character database currently uses a fixed 2 MiB / 300-record validation bound. The standalone character database uses a 2 MiB / 300-record schema limit. These are not creator-machine settings; exposing a larger portable schema is separate release work and should include boundary tests.
+
+
+## 0.2.1 explicit opt-out behavior
+
+The following tools accept `--no-safety-limits` before their subcommand: `subtitle_localize.py`, `subtitle_qc.py`, `subtitle_collision.py`, `subtitle_glossary.py`, `subtitle_style.py`, `subtitle_engine_compare.py`, `subtitle_glossary_store.py`, `subtitle_character_store.py`, `subtitle_preferences.py`, and `subtitle_batch.py`. They disable only documented workload caps; path validation, symlink rejection, source/output separation, no-overwrite rules, schema validation and timestamp checks remain active.
