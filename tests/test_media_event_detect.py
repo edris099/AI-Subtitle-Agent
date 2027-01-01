@@ -87,6 +87,8 @@ def test_analyze_uses_only_selected_local_files_and_writes_report(tmp_path, monk
     assert saved["event_segments"][0]["segments"][0]["window_count"] >= 1
     assert saved["input"]["filename"] == "episode.mp4"
     assert saved["network_transfer"] is False
+    if os.name == "posix":
+        assert out.stat().st_mode & 0o077 == 0
 
 
 def test_class_map_requires_unique_display_names(tmp_path):
