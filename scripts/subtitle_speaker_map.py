@@ -14,6 +14,7 @@ from typing import Any
 SCHEMA = "subtitlecraft.speaker-map.v1"
 CHARACTER_SCHEMA = "subtitlecraft.character-database.v1"
 MAX_FILE_BYTES = 2 * 1024 * 1024
+MAX_CHARACTERS = 300
 SLUG = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
 STATES = {"candidate", "approved", "rejected"}
 
@@ -289,7 +290,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--character-id", required=True)
     p.add_argument("--characters", required=True)
     p.add_argument("--max-character-file-bytes", type=int, default=MAX_FILE_BYTES)
-    p.add_argument("--max-characters", type=int, default=300)
+    p.add_argument("--max-characters", type=int, default=MAX_CHARACTERS)
     p.add_argument("--evidence", action="append", required=True, help="Cue/frame evidence reference; repeat as needed.")
     p.add_argument("--provider")
     p.add_argument("--confidence", type=float)
