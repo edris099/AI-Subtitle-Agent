@@ -336,3 +336,12 @@ def test_reprocess_pipeline_rejects_duplicate_json_keys(monkeypatch):
     code, report, _ = reprocess.run_pipeline(["python", "pipeline.py"], 1)
     assert code == 0
     assert report is None
+
+
+def test_batch_manifest_uses_private_posix_permissions(tmp_path):
+    import os
+    if os.name != "posix":
+        pytest.skip("POSIX mode assertion")
+    path = tmp_path / "manifest.json"
+    batch.create_manifest(path, {"schema": batch.SCHEMA, "files": []})
+    assert path.stat().st_mode & 0o077 == 0
