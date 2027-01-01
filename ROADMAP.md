@@ -154,7 +154,7 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [x] Add optional read-only CTranslate2 compute-backend discovery to the local runtime probe.
 - [x] Add opt-in local YAMNet-compatible TFLite event scoring with explicit model/class-map paths, contiguous output-index validation, bounded windows and no download/install fallback; A11 remains partial because generic music scores do not isolate background music.
 - [x] Add opt-in YOLOX-s generic character-presence and subtitle cue-midpoint visual review with exact 1x3x640x640 input validation; A14/A34 remain partial and do not infer names, speakers or lip-sync.
-- [x] Add three optional model adapters plus temporal-coverage and human-reviewed visibility tools to the 27-script packer, standalone `--help` checks and usage/limits/compatibility documentation.
+- [x] Add four optional model adapters plus temporal-coverage and human-reviewed visibility tools to the 27-script packer, standalone `--help` checks and usage/limits/compatibility documentation.
 - [x] Extend the FFmpeg-enabled security regression to reject HLS/playlist references in diarization, range reprocessing and burn/preview paths while preserving normal MP4/SRT processing.
 - [x] Run the earlier 21-script candidate through CI and independently inspect its archive (historical evidence only; it predates the current multimodal adapters and evidence tools).
 - [ ] Pass fresh full CI on Python 3.11, 3.12 and 3.13 plus the FFmpeg-enabled security job for the exact 27-script release head; build the exact ZIP, independently verify its 37 entries, CRC and manifest hashes. Do not use the older archive as current release evidence.
