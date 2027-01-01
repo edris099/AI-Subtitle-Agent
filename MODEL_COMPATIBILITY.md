@@ -49,3 +49,8 @@ The local media_enhance.py utility exposes FFmpeg's built-in afftdn FFT noise-re
 - Buyers still need a compatible installed CTranslate2 build, drivers/runtime and a model that fits the connected Agent host.
 
 Sources: [Whisper API](https://opennmt.net/CTranslate2/python/ctranslate2.models.Whisper.html), [hardware support](https://opennmt.net/CTranslate2/hardware_support.html), [installation](https://opennmt.net/CTranslate2/installation/), [performance](https://opennmt.net/CTranslate2/performance.html).
+
+
+## Normalized transcript conversion
+
+`transcript_to_subtitle.py` is model-independent. It accepts the internal `subtitlecraft.transcript.v1` JSON schema and exports SRT/WebVTT using supplied segment timestamps. It does not transcribe audio or infer missing times. Raw audio ASR remains local-only in this zero-cost build and requires an already-installed compatible model/runtime; no model weights or paid API are bundled.
