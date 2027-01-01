@@ -344,7 +344,8 @@ def parser() -> argparse.ArgumentParser:
             p.add_argument("--font", default="Arial")
             p.add_argument("--font-size", type=float, default=48)
         elif name == "edit":
-            p.add_argument("--patch", required=True)\n            p.add_argument("--max-patch-bytes", type=int, default=MAX_PATCH_BYTES, help="Patch JSON byte cap; 0 disables.")
+            p.add_argument("--patch", required=True)
+            p.add_argument("--max-patch-bytes", type=int, default=MAX_PATCH_BYTES)
     for name in ("mux", "burn", "preview"):
         p = sub.add_parser(name)
         p.add_argument("media")
@@ -384,7 +385,9 @@ def main(argv: list[str] | None = None) -> int:
                                          "delivery": "", "source_text": cue["text"], "translated_text": ""})
             else:
                 patch_path = selected_file(args.patch, "Patch file")
-                if args.max_patch_bytes < 0:\n                    raise DeliveryError("Patch-size limit must be non-negative; 0 disables it.")\n                if args.max_patch_bytes and patch_path.stat().st_size > args.max_patch_bytes:
+                if args.max_patch_bytes < 0:
+                    raise DeliveryError("Invalid patch-size limit.")
+                if args.max_patch_bytes and patch_path.stat().st_size > args.max_patch_bytes:
                     raise DeliveryError("Patch file exceeds the 5 MiB safety limit.")
                 patch = json.loads(patch_path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
                 write_new(out, render_subtitles(patch_cues(cues, patch), fmt))
