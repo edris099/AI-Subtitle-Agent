@@ -222,3 +222,39 @@ def test_diagnostic_output_cap_terminates_and_reports_child(tmp_path, monkeypatc
     assert result["diagnostic_bytes_seen"] == 100
     assert process.killed is True
     assert result["network_transfer"] is False
+
+
+
+def test_stem_output_cap_terminates_child_and_reports_partial_bytes(tmp_path, monkeypatch):
+    audio, repo = setup_inputs(tmp_path)
+    output = tmp_path / "stems"
+    process = FakeProcess(returncode=None)
+
+    def popen(command, **kwargs):
+        destination = Path(command[command.index("--out") + 1])
+        (destination / "partial.wav").write_bytes(b"x" * 20)
+        return process
+
+    monkeypatch.setattr(module.subprocess, "Popen", popen)
+    result = module.separate(args_for(audio, repo, output, "--max-output-bytes", "10"))
+    assert result["status"] == "failed"
+    assert "stem files" in result["error"]
+    assert result["output_bytes_seen"] == 20
+    assert process.killed is True
+    assert result["model_download"] is False
+
+
+def test_zero_output_cap_disables_the_local_disk_limit(tmp_path, monkeypatch):
+    audio, repo = setup_inputs(tmp_path)
+    output = tmp_path / "stems"
+
+    def popen(command, **kwargs):
+        destination = Path(command[command.index("--out") + 1])
+        (destination / "large.wav").write_bytes(b"x" * 20)
+        return FakeProcess(returncode=0)
+
+    monkeypatch.setattr(module.subprocess, "Popen", popen)
+    result = module.separate(args_for(audio, repo, output, "--max-output-bytes", "0"))
+    assert result["status"] == "success"
+    assert result["output_bytes_seen"] == 20
+    assert result["stem_files"] == ["large.wav"]
