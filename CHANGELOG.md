@@ -1,3 +1,10 @@
+## 2027-01-01 — Optional local cinematic stem separation
+
+- Added `media_source_separate.py`, an opt-in BandIt v2 adapter that returns 48 kHz speech, music and effects WAV stems.
+- Requires the exact official `checkpoint-multi.ckpt` file, its recorded size/SHA-256, and a pre-installed `bandit-infer`/PyTorch runtime. The script passes a direct checkpoint path and checksum, so the library's automatic cache/download resolver is not used.
+- No model weights or Python dependencies are bundled, installed, downloaded, searched or uploaded. The official multi weights are CC BY-SA 4.0; attribution and share-alike obligations must be respected.
+- A12 is now partial local capability, not a claim of anime-domain quality. Real separation artifact, downstream subtitle and connected-Agent acceptance tests remain outstanding.
+
 ## 2027-01-01 — Full-audit multimodal foundations
 
 - Added an opt-in YAMNet-compatible TFLite event-scoring adapter using explicitly selected local model and class-map files. It validates contiguous output indices and score bounds, reports timestamped generic AudioSet candidates, and never downloads models or packages.
