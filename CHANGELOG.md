@@ -3,7 +3,7 @@
 - Create batch manifests with owner-only POSIX permissions because they contain absolute source, model and output paths; atomic checkpoints retain private temporary-file permissions.
 - Expose the 5 MiB JSON patch safeguard as a configurable CLI option in both editing tools; `--max-patch-bytes 0` disables that local cap, while negative values are rejected.
 - Correct the documented media-pipeline CLI surface and update the processing report version to 0.2.1.
-- Add regression coverage for private manifest permissions, duplicate JSON keys in reprocessing reports, and both patch-size override paths.
+- Add regression coverage for private manifest permissions, duplicate JSON keys in reprocessing reports, and both patch-size override paths; 284 tests + 65 subtests passed on each supported CI Python version, with one FFmpeg integration test skipped (FFmpeg unavailable).
 
 ## 2027-01-01 — Adaptive runtime and general-purpose buyer support
 

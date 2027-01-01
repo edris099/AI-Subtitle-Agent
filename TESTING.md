@@ -42,11 +42,11 @@ A bounded real-model smoke benchmark used 20 public LibriSpeech test-clean clips
 
 ## Latest verified code and documentation CI
 
-The current test commit `ce405e3b7774602547061803f8beac321759420a` passed GitHub Actions run [**52796822472**](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52796822472) on Python 3.11, 3.12 and 3.13. Every job completed compilation, **205 tests plus 62 subtests per job**, and Agensi package validation successfully.
+Commit `b239e2b9f9ea8dc14c54c8c88cd65d9dbf8c7430` passed GitHub Actions run [**53165173492**](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53165173492) on Python 3.11, 3.12 and 3.13. Each matrix job compiled the repository and passed **284 tests plus 65 subtests**. One FFmpeg integration test was skipped because FFmpeg was unavailable in the runner.
 
-The CI artifact is **18261050297** (83,808 bytes; wrapper SHA-256 `cc145076ad2ee75457032e6532d847d0e75761c67302d164afd04fe9adcf37b0`; expires 2027-01-06 16:56:35 UTC). Its inner `subtitlecraft-suite.zip` is **84,896 bytes**, SHA-256 `d5c52801c66d1abfbc10dce34034ca202d347ead0291a4364de7b915707d3595`. Independent verification passed: 20 ZIP entries, 19 manifest entries, valid CRCs and no SHA-256 mismatches; 6 Skills are version 0.1.1 and all 12 scripts are below 20,000 bytes. `media_pipeline.py` is **19,809 bytes**, leaving **191 bytes**; the builder enforces at least 150 bytes for this script and 100 bytes for the others.
+The CI artifact is **18411648944** (127,977 bytes; wrapper SHA-256 `0fef14cca16dd560ea3209cb33436072c8ee471c5d5a6d4266f21cc5c3e16259`). Its inner `subtitlecraft-suite.zip` is **129,644 bytes**, SHA-256 `21fe7635752017a5396f799bd74846b6f0d318c5c8342ddc89d7eda3a41b359c`. Independent verification passed: 30 ZIP entries, 29 manifest entries, valid CRC and no SHA-256 mismatches; the package contains 6 Skills at version 0.2.1 and 20 standalone scripts. The tightest size headrooms are `subtitle_localize.py` 104 bytes, `media_pipeline.py` 151 bytes and `subtitle_delivery.py` 168 bytes; the builder enforces at least 100 bytes for every script and 150 bytes for `media_pipeline.py`.
 
-The ZIP verifies source and packaging only; it is not an Agensi runtime or anime-quality acceptance test.
+The artifact verifies source integrity, tests and package structure only; it is not an Agensi runtime or anime-quality acceptance test.
 
 ## Not covered yet
 
