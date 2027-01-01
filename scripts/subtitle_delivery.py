@@ -18,6 +18,7 @@ ARROW = re.compile(r"^\s*(\S+)\s+-->\s+(\S+)(?:\s+(.*))?$")
 MAX_PATCH_BYTES = 5 * 1024 * 1024
 DEFAULT_MAX_INPUT_BYTES = 100 * 1024 * 1024
 DEFAULT_MAX_CUES = 250_000
+MAX_FFMPEG_DIAGNOSTIC_BYTES = 2 * 1024 * 1024
 
 class DeliveryError(ValueError):
     pass
@@ -253,15 +254,15 @@ def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] =
         raise DeliveryError("Could not start FFmpeg.") from exc
     captured = bytearray()
     overflow = [False]
-    limit = 2 * 1024 * 1024
+    limit = MAX_FFMPEG_DIAGNOSTIC_BYTES
     def drain() -> None:
         assert process.stderr is not None
         while True:
             block = process.stderr.read(65536)
             if not block:
                 break
-            room = limit - len(captured)
-            if len(block) > room:
+            room = limit - len(captured) if limit else len(block)
+            if limit and len(block) > room:
                 if room > 0:
                     captured.extend(block[:room])
                 overflow[0] = True
@@ -282,7 +283,7 @@ def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] =
         raise DeliveryError("FFmpeg timed out; partial output is invalid.") from exc
     reader.join()
     if overflow[0]:
-        raise DeliveryError("FFmpeg diagnostics exceeded 2 MiB.")
+        raise DeliveryError("FFmpeg diagnostics exceeded the configured cap.")
     if process.returncode:
         detail = re.sub(r"\s+", " ", captured.decode("utf-8", "replace"))
         for path in redact_paths:
@@ -357,7 +358,9 @@ def parser() -> argparse.ArgumentParser:
         p.add_argument("subtitle")
         p.add_argument("--out", required=True)
         p.add_argument("--ffmpeg")
-        p.add_argument("--timeout", type=float, default=3600)
+        p.add_argument("--timeout", type=float, default=3600, help="FFmpeg seconds; 0 disables.")
+        p.add_argument("--max-diagnostic-bytes", type=int, default=MAX_FFMPEG_DIAGNOSTIC_BYTES,
+                       help="Diagnostic bytes; 0 disables.")
         if name == "mux":
             p.add_argument("--subtitle-codec", default="copy")
             p.add_argument("--language", default="und")
@@ -372,6 +375,7 @@ def parser() -> argparse.ArgumentParser:
     return root
 
 def main(argv: list[str] | None = None) -> int:
+    global MAX_FFMPEG_DIAGNOSTIC_BYTES
     args = parser().parse_args(argv)
     try:
         if args.action in ("to-ass", "dubbing-csv", "edit"):
@@ -400,6 +404,9 @@ def main(argv: list[str] | None = None) -> int:
                               "cue_count": len(cues), "output": out.name,
                               "source_preserved": True}, ensure_ascii=False))
         else:
+            if args.max_diagnostic_bytes < 0:
+                raise DeliveryError("Diagnostic byte limit cannot be negative.")
+            MAX_FFMPEG_DIAGNOSTIC_BYTES = args.max_diagnostic_bytes
             media_command(args)
         return 0
     except (DeliveryError, OSError, UnicodeError, json.JSONDecodeError) as exc:
