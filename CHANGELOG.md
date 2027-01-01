@@ -261,3 +261,11 @@ All entries describe changes that have been committed and inspected. Test status
 - Kept Agensi marketplace tool descriptions only as platform research; the buyer package does not attach or call them.
 - Added a standalone manual per-recording speaker-to-character mapping file workflow, requiring cue/frame evidence and explicit human approval against an approved A24 character record. It does not diarize audio or identify characters automatically.
 - Reclassified diarization, audio emotion/delivery and vocal-event detection as planned/unavailable in the zero-cost package.
+
+
+## 2027-01-01 — FFmpeg demuxer isolation and nested-playlist hardening
+
+- Added explicit media/subtitle demuxer allowlists to FFprobe and all FFmpeg media-input commands.
+- Validated burn/preview subtitle files and blocked nested HLS/concat/DASH, remote and `file://` references from the subtitle filter.
+- Added integration coverage for an HLS playlist that points to an unselected local media file and a dedicated CI job with FFmpeg installed.
+- Made project character-database byte/record caps explicitly disableable without disabling schema, path, symlink or relationship-approval validation.
