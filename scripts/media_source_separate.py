@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib
+from importlib import metadata
 import json
 import math
 import os
@@ -23,6 +24,9 @@ from pathlib import Path
 from typing import Any
 
 MODEL = "v2-multi"
+BANDIT_INFER_VERSION = "0.1.0"
+BANDIT_INFER_REPOSITORY = "https://github.com/openmirlab/bandit-infer.git"
+BANDIT_INFER_COMMIT = "96ea0ec12aeb444f379c2f5145fb8ee58b58cf19"
 CHECKPOINT_NAME = "checkpoint-multi.ckpt"
 CHECKPOINT_BYTES = 446_680_129
 CHECKPOINT_SHA256 = "abcfccf65446752a057f4a302c941479a54b7560ebf8d7bca039d2ea98e64cfc"
@@ -152,6 +156,22 @@ def write_float_wav(path: Path, audio, channels: int) -> None:
         handle.write(interleaved)
 
 
+def verify_runtime_provenance() -> None:
+    try:
+        distribution = metadata.distribution("bandit-infer")
+        direct_url = json.loads(distribution.read_text("direct_url.json") or "{}")
+    except (metadata.PackageNotFoundError, OSError, TypeError, ValueError) as exc:
+        raise SeparationError("Install the reviewed bandit-infer source revision explicitly; unpinned runtimes are rejected.") from exc
+    repository = str(direct_url.get("url", "")).rstrip("/")
+    expected = BANDIT_INFER_REPOSITORY.rstrip("/")
+    vcs = direct_url.get("vcs_info")
+    if (distribution.version != BANDIT_INFER_VERSION
+            or repository.removesuffix(".git") != expected.removesuffix(".git")
+            or not isinstance(vcs, dict) or vcs.get("vcs") != "git"
+            or vcs.get("commit_id") != BANDIT_INFER_COMMIT):
+        raise SeparationError("bandit-infer version or source commit is not the reviewed release.")
+
+
 def verify_checkpoint(path: Path) -> None:
     if path.name != CHECKPOINT_NAME:
         raise SeparationError(f"Select the official {CHECKPOINT_NAME} file.")
@@ -181,6 +201,7 @@ def separate(args: argparse.Namespace) -> dict[str, Any]:
     duration, channels = probe_audio(source, ffprobe, args.timeout)
     processed = min(duration, args.max_duration) if args.max_duration else duration
     truncated = processed < duration
+    verify_runtime_provenance()
     try:
         bandit = importlib.import_module("bandit_infer")
         session_type = getattr(bandit, "BanditSession")
