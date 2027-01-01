@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone SRT/WebVTT inspection, QA, conversion, and timecode utility."""
+"""SRT/WebVTT QA and timecode utility."""
 from __future__ import annotations
 
 import argparse
@@ -359,10 +359,10 @@ def _output_arg(args, suffix: str) -> Path:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Inspect SRT/WebVTT subtitles.")
+    parser = argparse.ArgumentParser(description="Subtitle QA.")
     parser.add_argument("--no-safety-limits", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
-    qa = sub.add_parser("audit", help="Run structural and optional reading-layout checks")
+    qa = sub.add_parser("audit")
     qa.add_argument("input", type=Path)
     qa.add_argument("--format", choices=("srt", "vtt"))
     qa.add_argument("--max-cpl", type=int)
@@ -370,13 +370,13 @@ def build_parser() -> argparse.ArgumentParser:
     qa.add_argument("--max-cps", type=float)
     qa.add_argument("--overlap-tolerance", type=float, default=0.0)
     qa.add_argument("--report", type=Path)
-    cv = sub.add_parser("convert", help="Convert between SRT and WebVTT")
+    cv = sub.add_parser("convert")
     cv.add_argument("input", type=Path)
     cv.add_argument("--to", choices=("srt", "vtt"), required=True)
     cv.add_argument("--out", type=Path)
     cv.add_argument("--force", action="store_true")
     for name in ("shift", "scale"):
-        cmd = sub.add_parser(name, help="Adjust subtitle timecodes")
+        cmd = sub.add_parser(name)
         cmd.add_argument("input", type=Path)
         cmd.add_argument("--out", type=Path)
         cmd.add_argument("--force", action="store_true")
