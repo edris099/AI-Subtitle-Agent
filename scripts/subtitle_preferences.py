@@ -192,6 +192,7 @@ def add_limit_options(parser: argparse.ArgumentParser) -> None:
 def main(argv: list[str] | None = None) -> int:
     global MAX_BYTES, MAX_PROJECTS
     parser = argparse.ArgumentParser(description="Manage explicitly selected subtitle preference profiles.")
+    parser.add_argument("--no-safety-limits", action="store_true", help="Disable preference JSON-size and project-count caps.")
     sub = parser.add_subparsers(dest="command", required=True)
     init = sub.add_parser("init")
     add_limit_options(init)
@@ -218,6 +219,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     original_limits = (MAX_BYTES, MAX_PROJECTS)
     try:
+        if args.no_safety_limits:
+            args.max_file_bytes = args.max_projects = 0
         if min(args.max_file_bytes, args.max_projects) < 0:
             raise ValueError("Configured limits must be non-negative; 0 disables the corresponding cap")
         MAX_BYTES, MAX_PROJECTS = args.max_file_bytes, args.max_projects
