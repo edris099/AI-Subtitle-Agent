@@ -210,3 +210,27 @@ def test_burn_preview_reject_playlist_disguised_as_srt(tmp_path,monkeypatch,acti
     with pytest.raises(sd.DeliveryError,match="Nested references"):
         sd.media_command(sd.parser().parse_args([action,str(media),str(sub),"--out",str(out)]))
     assert not out.exists()
+
+
+def test_delivery_zero_ffmpeg_timeout_disables_child_timeout(monkeypatch):
+    import io
+
+    seen = {}
+    class FakeProcess:
+        def __init__(self):
+            self.stderr = io.BytesIO()
+            self.returncode = 0
+        def wait(self, timeout=None):
+            seen["timeout"] = timeout
+        def kill(self):
+            raise AssertionError("Unexpected process termination.")
+
+    process = FakeProcess()
+    monkeypatch.setattr(sd.subprocess, "Popen", lambda *a, **k: process)
+    sd.run_ffmpeg(["ffmpeg", "-version"], 0)
+    assert seen["timeout"] is None
+
+
+def test_delivery_negative_ffmpeg_timeout_is_rejected():
+    with pytest.raises(sd.DeliveryError, match="non-negative"):
+        sd.run_ffmpeg(["ffmpeg", "-version"], -1)
