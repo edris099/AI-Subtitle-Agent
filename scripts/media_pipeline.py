@@ -81,7 +81,7 @@ def probe(path:Path,ffprobe:str)->Media:
     return Media(duration,str(data["format"].get("format_name","unknown")),index,str(audio.get("codec_name","unknown")))
 def chunks_for(duration:float,seconds:float,overlap:float,limit:int=1000)->list[Chunk]:
     if not math.isfinite(duration)or duration<=0:raise PipelineError("Invalid media duration.")
-    if not math.isfinite(seconds)or seconds<=0:raise PipelineError("Bad chunk size.")
+    if not math.isfinite(seconds)or seconds<=0:raise PipelineError("Bad chunk.")
     if not math.isfinite(overlap)or not 0<=overlap<seconds:raise PipelineError("Bad overlap.")
     result=[];start=0.0
     while start<duration:
@@ -227,11 +227,11 @@ def write_new(path:Path,content:str)->None:
     except OSError as exc:raise PipelineError(f"Could not write {path.name}.")from exc
 def run(args):
     source=local_path(args.input,"Input media");out=local_path(args.output_dir,"Output directory",True)
-    if not math.isfinite(args.max_duration)or args.max_duration<0:raise PipelineError("Bad duration.")
+    if not math.isfinite(args.max_duration)or args.max_duration<0:raise PipelineError("Bad duration limit.")
     if not math.isfinite(args.ffmpeg_timeout)or args.ffmpeg_timeout<0:raise PipelineError("Bad timeout.")
     ffprobe,ffmpeg=executable(args.ffprobe,"ffprobe"),executable(args.ffmpeg,"ffmpeg")
     media=probe(source,ffprobe)
-    if args.max_duration and media.duration>args.max_duration:raise PipelineError("Media too long.")
+    if args.max_duration and media.duration>args.max_duration:raise PipelineError("Too long.")
     chunks=chunks_for(media.duration,args.chunk_seconds,args.overlap_seconds,getattr(args,"max_chunks",1000))
     max_cue_duration=getattr(args,"max_cue_duration",6.0)
     max_cpl=getattr(args,"max_cpl",42)
