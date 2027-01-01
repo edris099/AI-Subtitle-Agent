@@ -257,6 +257,7 @@ def main(argv: list[str] | None = None) -> int:
     status.add_argument("--status", choices=sorted(STATUSES), required=True)
     status.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
+    original_limits = (MAX_BYTES, MAX_ENTRIES, MAX_ALIASES)
     try:
         if min(args.max_file_bytes, args.max_entries, args.max_aliases) < 0:
             raise ValueError("Configured limits must be non-negative; 0 disables the corresponding cap")
@@ -275,6 +276,8 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+    finally:
+        MAX_BYTES, MAX_ENTRIES, MAX_ALIASES = original_limits
 
 
 if __name__ == "__main__":
