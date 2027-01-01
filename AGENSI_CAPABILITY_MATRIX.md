@@ -125,7 +125,7 @@ This is still outstanding. It must be run in at least one real Agensi-connected,
 6. Verify a short, user-approved sample can be processed into timestamped segments.
 7. Verify generated SRT/VTT files can be delivered back to the user.
 8. Record CPU/RAM/time and any execution/file-size limits.
-9. Confirm no paid Agensi tool was invoked and no media left the user's machine.
+9. Record whether a paid Agensi tool was selected, the quoted and actual charge, provider/destination, consent state, and whether media left the user's machine.
 
 Until that probe passes, all local execution items remain **unknown for our target runtime**.
 
