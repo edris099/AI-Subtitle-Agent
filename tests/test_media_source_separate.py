@@ -155,6 +155,22 @@ def test_no_overwrite_of_existing_output_or_source(tmp_path, monkeypatch):
     assert source.read_bytes() == b"selected media"
 
 
+def test_zero_timeout_removes_only_child_process_timeout(monkeypatch):
+    captured = {}
+
+    def fake(args, **kwargs):
+        captured.update(kwargs)
+        kwargs["stdout"].write(b"ok")
+        return subprocess.CompletedProcess(args, 0, None, None)
+
+    monkeypatch.setattr(module.subprocess, "run", fake)
+    result = module.run_command(["ffprobe", "-version"], 0)
+    assert result.stdout == "ok"
+    assert captured["timeout"] is None
+    assert captured["shell"] is False
+    assert captured["stdin"] == subprocess.DEVNULL
+
+
 def test_non_finite_resource_limits_are_rejected(tmp_path, monkeypatch):
     source, checkpoint = prepare_case(tmp_path, monkeypatch)
     args = module.parser().parse_args([
