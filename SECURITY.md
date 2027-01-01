@@ -58,3 +58,7 @@ Before submission:
 - `--no-safety-limits` disables only documented processing caps. It does not bypass path/symlink validation, source/destination separation, no-overwrite checks, JSON/schema validation, timestamp checks or SHA-256 source matching.
 - Batch manifests contain absolute user-selected media, model, pipeline and output paths for resume verification. They are private local state; do not log, upload, attach or relay them unless the user explicitly asks and approves.
 - Structured JSON reports use basenames rather than absolute paths. Resolve a basename only against the explicitly selected output directory; never search for a matching file elsewhere.
+
+
+- Batch checkpoint manifests contain absolute selected media/model/output paths. They are created with owner-only POSIX mode 0600; atomic checkpoints preserve private temporary-file permissions. Treat them as private local state and never attach/upload without explicit user approval.
+- `subtitle_speaker_map.py` writes new mapping revisions with owner-only POSIX mode 0600. Evidence references must be cue/frame identifiers rather than local file paths. A mapping only resolves a character after a human approves it against the currently selected A24 character database.
