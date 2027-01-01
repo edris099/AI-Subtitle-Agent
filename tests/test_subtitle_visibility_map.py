@@ -64,3 +64,45 @@ def test_visibility_rejects_speaker_map_from_another_recording_or_series(tmp_pat
         module.approved_speaker_mapping(str(speaker), 0, "speaker_1", "hero", "episode-1", "Demo")
     with pytest.raises(module.VisibilityError, match="this recording"):
         module.approved_speaker_mapping(str(speaker), 0, "speaker_1", "hero", "episode-2", "Another")
+
+
+def test_review_approval_requires_same_recording_and_series_evidence(tmp_path):
+    chars = tmp_path / "characters.json"
+    chars.write_text(json.dumps({
+        "schema": module.CHAR_SCHEMA, "version": 1,
+        "series": {"id":"demo","name":"Demo","source_language":"ja","target_language":"fa"},
+        "characters": [{"id":"hero","status":"approved","names":{"ja":{"canonical":"Hero","aliases":[]}}}]
+    }), encoding="utf-8")
+    speakers = tmp_path / "speakers.json"
+    speakers.write_text(json.dumps({
+        "schema": module.SPEAKER_SCHEMA, "recording_id":"episode-1", "series_name":"Demo",
+        "mappings": [{"id":"sp-map","speaker_id":"speaker_1","character_id":"hero","status":"approved"}]
+    }), encoding="utf-8")
+    source = tmp_path / "visibility.json"
+    source.write_text(json.dumps({
+        "schema":module.SCHEMA,"revision":1,"recording_id":"episode-1","series_name":"Demo",
+        "observations":[{"id":"obs-1","speaker_id":"speaker_1","character_id":"hero",
+            "mapping_id":"sp-map","cue_ref":"cue:4","visibility":"visible",
+            "evidence":["frame:frame_0004.jpg@4.2"],"notes":"Observed in sampled frame.",
+            "status":"candidate"}]
+    }), encoding="utf-8")
+    approved = tmp_path / "approved.json"
+    args = module.parser().parse_args([
+        "review", str(source), "--out", str(approved), "--observation-id", "obs-1",
+        "--status", "approved", "--speaker-map", str(speakers), "--characters", str(chars)
+    ])
+    module.review(args)
+    result = json.loads(approved.read_text(encoding="utf-8"))
+    assert result["observations"][0]["status"] == "approved"
+
+    other_speaker_map = tmp_path / "other.json"
+    other_speaker_map.write_text(json.dumps({
+        "schema":module.SPEAKER_SCHEMA,"recording_id":"episode-2","series_name":"Demo",
+        "mappings":[{"id":"sp-map","speaker_id":"speaker_1","character_id":"hero","status":"approved"}]
+    }), encoding="utf-8")
+    args2 = module.parser().parse_args([
+        "review", str(source), "--out", str(tmp_path / "bad.json"), "--observation-id", "obs-1",
+        "--status", "approved", "--speaker-map", str(other_speaker_map), "--characters", str(chars)
+    ])
+    with pytest.raises(module.VisibilityError, match="this recording"):
+        module.review(args2)
