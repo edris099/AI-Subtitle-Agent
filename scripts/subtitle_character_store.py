@@ -316,6 +316,7 @@ def add_limit_options(parser: argparse.ArgumentParser) -> None:
 def main(argv: list[str] | None = None) -> int:
     global MAX_BYTES, MAX_CHARACTERS, MAX_ALIASES, MAX_LANGUAGES
     parser = argparse.ArgumentParser(description="Maintain explicit, portable series character records.")
+    parser.add_argument("--no-safety-limits", action="store_true", help="Disable all character JSON, record, alias and language caps.")
     sub = parser.add_subparsers(dest="command", required=True)
     create = sub.add_parser("init", help="Create an empty character database without overwriting files")
     add_limit_options(create)
@@ -352,6 +353,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     original_limits = (MAX_BYTES, MAX_CHARACTERS, MAX_ALIASES, MAX_LANGUAGES)
     try:
+        if args.no_safety_limits:
+            args.max_file_bytes = args.max_characters = args.max_aliases = args.max_languages = 0
         if min(args.max_file_bytes, args.max_characters, args.max_aliases, args.max_languages) < 0:
             raise ValueError("Configured limits must be non-negative; 0 disables the corresponding cap")
         MAX_BYTES, MAX_CHARACTERS, MAX_ALIASES, MAX_LANGUAGES = (args.max_file_bytes, args.max_characters, args.max_aliases, args.max_languages)
