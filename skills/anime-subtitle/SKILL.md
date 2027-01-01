@@ -84,6 +84,51 @@ Evaluate routes in this order, adapting to the user's stated priorities:
 
 Select a route based on actual capability, quality, resource fit, cost, privacy, and the user's stated preferences. Do not impose a global zero-cost or local-only rule on every buyer. Do not silently select paid services. If no suitable route is available, explain the specific blocker and offer the next feasible action.
 
+### Agensi transcription and alignment tools
+
+The primary Agensi listing has four optional voice tools attached. They are external paid processing routes, not required dependencies. Use them only when the buyer's connected agent exposes them and the buyer's privacy/cost choices allow them. Their current prices and availability can change; always quote the exact request before execution.
+
+| Tool | Appropriate use | Important constraints |
+|---|---|---|
+| `elevenlabs:v1.speech-to-text` | Broad multilingual transcription; Scribe v2 supports 90+ languages, word timestamps, optional diarization and audio-event tags. | HTTPS media URL; up to 2 GB. Use word timestamps. Optional entity detection/keyterms are paid add-ons. |
+| `fishaudio:speech-to-text` | Lower-cost transcription for smaller recordings, with language detection, word-level segments, speaker turns and event/emotion cues. | HTTPS media URL; up to 20 MB and 60 minutes. Set `ignore_timestamps=false` when timed segments are required. |
+| `opusclip:speech-to-text` | Larger media where the spoken language is supported; can return SRT/VTT and word timestamps. | HTTPS media URL; up to 100 MB and 10 hours. Language is required (11 supported languages); diarization is limited to 15 minutes. |
+| `elevenlabs:v1.forced-alignment` | Add word-level timestamps to a user-supplied or already-reviewed transcript. | Requires transcript text and HTTPS audio URL; audio max 20 MB. This aligns supplied text; it does not transcribe or validate its correctness. |
+
+Before using a tool:
+1. If the input is a local attachment rather than an HTTPS URL, explain that the file must be uploaded to Agensi's temporary file storage and then relayed to the selected provider. Disclose the destination, purpose, known retention (temporary upload links last 7 days), and privacy implications. Obtain the buyer's explicit consent before upload. A user-provided HTTPS URL may be used directly when permitted.
+2. Determine the actual media duration and size where possible. Do not invent them. Pass `expected_duration_minutes` when supported to size the quote hold; the final charge is based on actual audio duration.
+3. Call Agensi `quote_tool` with this Skill's slug, the exact tool ID, and the complete request including every option that affects price. Never quote one configuration and execute another.
+4. Respect the quote result. If it says `ask_first`, show the exact price and wait for approval. If it says `runs_without_asking`, the buyer's connected Agensi permissions authorize that behavior; execute only if the buyer requested this route and has not prohibited paid processing. Report the actual charge after completion. Never change to a different paid provider after a refusal.
+5. Call `run_tool` only with the quote ID and exact quoted price. If it returns a job ID, poll with `check_job` until completion. A failed provider call is not a completed transcription.
+
+Provider selection:
+- Prefer ElevenLabs Scribe v2 when broad language coverage, larger input files, or its diarization/event features are needed and the buyer approves its quoted cost.
+- Consider Fish Audio for smaller files when its language and file limits fit; its speaker labels are per-file labels, not character identities.
+- Consider OpusClip only when the spoken language is one of its supported languages; always pass the explicit language because it does not auto-detect.
+- Use forced alignment only when the transcript already exists and needs word timings. Never present alignment as ASR.
+- Do not claim these providers have been benchmarked on anime dialogue. Their reliability is marked new; evaluate results with the same QA and human-review gates as local ASR.
+
+Normalize provider output into this internal structure before subtitle creation:
+```json
+{
+  "schema": "subtitlecraft.transcript.v1",
+  "language": "ja",
+  "segments": [
+    {
+      "start": 0.2,
+      "end": 1.1,
+      "text": "Example dialogue",
+      "speaker": "speaker_1",
+      "words": [
+        {"start": 0.2, "end": 0.5, "text": "Example"}
+      ]
+    }
+  ]
+}
+```
+Use only actual timestamps returned by the provider. If only word-level entries are returned, group them into readable cues using their actual times and punctuation/pauses; never estimate timestamps. Speaker labels identify voices only within that file and must not be converted into character names. Preserve event tags as distinct non-dialogue cues when the requested output format and user instructions allow them. Run subtitle QA and report provider, model, language, timing granularity, speaker/event metadata, cost, and transfer status.
+
 ## 4. Local media pipeline
 
 The included `scripts/media_pipeline.py` is an optional local adapter, not a required execution route. Use it only when Python, FFmpeg/FFprobe, Faster-Whisper, and a compatible CTranslate2 model are actually available.
