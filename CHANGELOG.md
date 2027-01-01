@@ -2,8 +2,8 @@
 
 - Restricted buyer-facing processing to no-extra-charge native Agent capabilities, local tools/model weights already available, or user-supplied transcript/subtitle files.
 - Removed paid/hosted transcription adapter instructions, provider-specific upload routes and quote/run/poll tool workflows from the primary Skill.
-- Added 26 standalone scripts, including local audio-event and emotion candidates, visual presence review, offline diarization, Demucs music stems, and a manual evidence-backed per-recording speaker map. Speaker mapping does not perform automatic character recognition.
-- Added offline local diarization and general Demucs music-stem separation as partial foundations; audio emotion remains planned, and music-stem separation is not dialogue/effect separation. Visual presence and cue-frame review are generic candidates, not character identity or lip-sync.
+- Added 26 standalone scripts, including local audio-event/emotion candidates, visual presence review, offline diarization, Demucs music stems and manual evidence-backed per-recording speaker mapping. Speaker mapping does not perform automatic character recognition.
+- Added offline local diarization, general Demucs music-stem separation and uncalibrated local audio-emotion candidates as partial foundations; music-stem separation is not dialogue/effect separation. Visual presence and cue-frame review are generic candidates, not character identity or lip-sync.
 - Preserved all 54 approved requirements without claiming they are complete. The product remains pending fresh CI and controlled no-extra-charge connected-Agent validation.
 
 ## 2027-01-01 — Release audit and safety-cap controls
@@ -13,7 +13,7 @@
 - Added per-recording speaker-to-character mapping candidates with evidence references; no automatic voice/visual identity claim is made.
 - Corrected the media pipeline report version and CLI documentation; compute type remains backend-selected and is not exposed as a CLI override.
 - Verified the 21-script, 6-Skill candidate on Python 3.11–3.13: 301 tests + 65 subtests per job, one FFmpeg integration skip. The 31-entry CI artifact passed ZIP CRC and all 30 manifest hashes.
-- Repository verification is not Agensi security review, live connected-Agent acceptance or anime-domain quality validation. Capability status remains 53 partial, 1 planned and 0 complete; the candidate has not been submitted or delivered.
+- Repository verification is not Agensi security review, live connected-Agent acceptance or anime-domain quality validation. Current status is 54 partial, 0 planned and 0 complete. The 26-script candidate passed Python 3.11–3.13 CI and the FFmpeg-enabled security job on 2027-01-01; no 0.2.1 update has been submitted or delivered.
 
 ## 2027-01-01 — Zero-cost buyer workflow correction
 
