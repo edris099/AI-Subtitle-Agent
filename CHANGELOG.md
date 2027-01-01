@@ -1,3 +1,10 @@
+## 2027-01-01 — Human-reviewed speaker map and private batch manifests (0.2.1 candidate)
+
+- Added `subtitle_speaker_map.py` for per-recording diarization speaker-to-approved-character mapping with explicit cue/frame evidence, candidate/review/resolve states and one approved character per speaker.
+- New speaker-map JSON files use owner-only POSIX permissions; evidence cannot contain absolute local file paths. This is human-approved mapping, not automatic voice recognition.
+- Batch resume manifests now use owner-only POSIX creation permissions because they contain absolute selected media/model/output paths; atomic checkpoints retain private temporary-file permissions.
+- Expanded the buyer package from 21 to 22 standalone scripts and added unit tests for mapping approval, duplicate-key rejection, A24 integrity, private permissions and file-cap controls.
+
 
 ## 2027-01-01 — Optional Demucs and dubbing route discovery (0.2.1 candidate)
 
