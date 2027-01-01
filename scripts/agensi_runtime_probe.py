@@ -64,12 +64,12 @@ def run_command(args: list[str], timeout: int, include_output: bool = False) -> 
                 args, stdin=subprocess.DEVNULL, stdout=stdout_file, stderr=stderr_file,
                 timeout=timeout, check=False, shell=False,
             )
-            if stdout_file.tell() + stderr_file.tell() > COMMAND_OUTPUT_LIMIT_BYTES:
+            if COMMAND_OUTPUT_LIMIT_BYTES and stdout_file.tell() + stderr_file.tell() > COMMAND_OUTPUT_LIMIT_BYTES:
                 return {"status": "output_limit_exceeded", "returncode": result.returncode}
             stdout_file.seek(0)
-            stdout = stdout_file.read(COMMAND_OUTPUT_LIMIT_BYTES + 1).decode("utf-8", "replace")
+            stdout = stdout_file.read(COMMAND_OUTPUT_LIMIT_BYTES + 1 if COMMAND_OUTPUT_LIMIT_BYTES else -1).decode("utf-8", "replace")
             stderr_file.seek(0)
-            stderr = stderr_file.read(COMMAND_OUTPUT_LIMIT_BYTES + 1).decode("utf-8", "replace")
+            stderr = stderr_file.read(COMMAND_OUTPUT_LIMIT_BYTES + 1 if COMMAND_OUTPUT_LIMIT_BYTES else -1).decode("utf-8", "replace")
     except subprocess.TimeoutExpired:
         return {"status": "timeout", "returncode": None}
     except PermissionError:
@@ -315,9 +315,12 @@ def build_report(media: str | None = None, model_dir: str | None = None) -> dict
 
 
 def main(argv: list[str] | None = None) -> int:
+    global COMMAND_OUTPUT_LIMIT_BYTES
     parser = argparse.ArgumentParser(
         description="Inspect local Agensi-agent capabilities without installing, downloading or uploading."
     )
+    parser.add_argument("--no-safety-limits", action="store_true", help="Disable the diagnostic command-output cap.")
+    parser.add_argument("--max-output-bytes", type=int, default=COMMAND_OUTPUT_LIMIT_BYTES, help="Combined stdout/stderr cap per command; 0 disables it.")
     parser.add_argument(
         "--media", type=str, default=None,
         help="Optional path to a user-selected local media file; ffprobe reads metadata only.",
@@ -325,7 +328,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model-dir", type=str, default=None,
                         help="Optional exact user-selected CTranslate2 model directory; checks required files only.")
     args = parser.parse_args(argv)
+    previous_limit = COMMAND_OUTPUT_LIMIT_BYTES
     try:
+        if args.max_output_bytes < 0:
+            raise ValueError("Output-size limit must be non-negative; 0 disables it.")
+        COMMAND_OUTPUT_LIMIT_BYTES = 0 if args.no_safety_limits else args.max_output_bytes
         report = build_report(args.media, args.model_dir)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
@@ -336,6 +343,8 @@ def main(argv: list[str] | None = None) -> int:
             "error_type": type(exc).__name__,
         }, ensure_ascii=False, indent=2))
         return 2
+    finally:
+        COMMAND_OUTPUT_LIMIT_BYTES = previous_limit
 
 
 if __name__ == "__main__":
