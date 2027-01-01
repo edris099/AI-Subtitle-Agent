@@ -39,7 +39,6 @@ def selected_file(value: str, label: str) -> Path:
         raise ProjectError(f"{label} is not readable.") from exc
     return path
 def selected_input_reference(value: str) -> Path:
-    """Normalize an explicitly re-selected input, even when it is now missing."""
     raw = Path(value).expanduser()
     if raw.is_symlink():
         raise ProjectError("A re-selected input must not be a symbolic link.")
@@ -319,13 +318,13 @@ def add_pipeline_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--word-timestamps", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--ffmpeg")
     parser.add_argument("--ffprobe")
-    parser.add_argument("--job-timeout", type=float, default=0, help="Per-file timeout in seconds; zero disables the outer timeout.")
+    parser.add_argument("--job-timeout", type=float, default=0, help="Per-file timeout; 0 disables it.")
     parser.add_argument("--max-manifest-bytes", type=int, default=50 * 1024 * 1024)
     parser.add_argument("--max-files", type=int, default=10000)
     parser.add_argument("--max-diagnostic-bytes", type=int, default=2_000_000)
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(description="Explicit-path batch, resume and targeted subtitle processing.")
-    root.add_argument("--no-safety-limits", action="store_true", help="Disable manifest, file-count and diagnostic-output caps for this run.")
+    root = argparse.ArgumentParser(description="Explicit-path subtitle batch and resume.")
+    root.add_argument("--no-safety-limits", action="store_true", help="Disable manifest, file-count and diagnostic caps.")
     commands = root.add_subparsers(dest="action", required=True)
     batch = commands.add_parser("batch")
     batch.add_argument("--input", dest="inputs", action="append", required=True)
@@ -333,7 +332,7 @@ def parser() -> argparse.ArgumentParser:
     add_pipeline_options(batch)
     resume = commands.add_parser("resume")
     resume.add_argument("--input", dest="inputs", action="append", required=True,
-                        help="Re-select each original input in the same order; no manifest path is opened implicitly.")
+                        help="Re-select original inputs in original order.")
     resume.add_argument("--manifest", required=True)
     add_pipeline_options(resume)
     return root
