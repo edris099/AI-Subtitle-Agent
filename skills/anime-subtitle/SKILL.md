@@ -253,7 +253,7 @@ Use these optional standalone utilities only when the user's selected workflow n
 
 ### Large trusted inputs and safety-cap overrides
 
-For a legitimate large workload, the buyer may explicitly opt out of script-level resource caps. The scripts `subtitle_localize.py`, `subtitle_qc.py`, `subtitle_collision.py`, `subtitle_glossary.py`, `subtitle_style.py`, `subtitle_engine_compare.py`, `subtitle_batch.py`, `agensi_runtime_probe.py`, `subtitle_glossary_store.py`, `subtitle_character_store.py` and `subtitle_preferences.py` accept `--no-safety-limits` before the subcommand. Batch manifests record this choice; resume with the same flag.
+For a legitimate large workload, the buyer may explicitly opt out of script-level resource caps. The scripts `subtitle_localize.py`, `subtitle_qc.py`, `subtitle_collision.py`, `subtitle_glossary.py`, `subtitle_style.py`, `subtitle_engine_compare.py`, `media_analysis.py`, `subtitle_batch.py`, `agensi_runtime_probe.py`, `subtitle_glossary_store.py`, `subtitle_character_store.py` and `subtitle_preferences.py` accept `--no-safety-limits` before the subcommand. Batch manifests record this choice; resume with the same flag.
 
 Other scripts expose per-cap `--max-... 0` options documented in `LIMITS.md`. Disable only the cap that blocks the workload where possible. Explain the potential memory, CPU, disk and runtime impact before using unlimited mode. These flags do not override the host Agent's own quotas, provider limits, path checks, source-hash checks, human-review gates or no-overwrite rules.
 

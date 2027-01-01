@@ -4,7 +4,8 @@
 - Hardened private batch and speaker-map file creation, required human approval against an explicit character database, and rejected duplicate JSON keys in batch, delivery and reprocessing reports.
 - Added per-recording speaker-to-character mapping candidates with evidence references; no automatic voice/visual identity claim is made.
 - Corrected the media pipeline report version and CLI documentation; compute type remains backend-selected and is not exposed as a CLI override.
-- Verified the 21-script, 6-Skill candidate on Python 3.11–3.13: 317 tests + 65 subtests per job, one FFmpeg integration skip. The 31-entry CI artifact passed ZIP CRC and all 30 manifest hashes.
+- Verified the 21-script, 6-Skill candidate on Python 3.11–3.13: 324 tests + 65 subtests per job, one FFmpeg integration skip. The 31-entry CI artifact passed ZIP CRC and all 30 manifest hashes.
+- Project-context, edit and delivery text outputs now use owner-only POSIX file creation; regression tests cover their private permissions.
 - Repository verification is not Agensi security review, live connected-Agent acceptance or anime-domain quality validation. Capability status remains 52 partial, 2 planned and 0 complete; the candidate has not been submitted or delivered.
 
 ## 2027-01-01 — Adaptive runtime and general-purpose buyer support

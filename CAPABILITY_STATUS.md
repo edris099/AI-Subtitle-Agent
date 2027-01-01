@@ -2,7 +2,11 @@
 
 **Canonical status ledger:** 2027-01-01  
 **Scope:** 16 core requirements + 38 supplementary requirements  
-**Marketplace state (rechecked 2027-01-01):** Agensi reports 0.2.0 live and security-approved; no 0.2.1 update is pending or submitted.\n\n**Release state:** 52 partial, 2 planned, 0 complete. The 21-script candidate passes run `53169251403` and PR run `53169256988` on Python 3.11–3.13 (317 tests, 65 subtests, one FFmpeg skip), and its 31-entry package passes CRC and 30/30 manifest hash verification. Anime-domain quality, Agensi security review and connected-Agent end-to-end execution are not verified. PR #11 remains draft and unmerged; no new package has been submitted or delivered.
+**Marketplace state (rechecked 2027-01-01):** Agensi reports 0.2.0 live and security-approved; no 0.2.1 update is pending or submitted.
+
+**Latest verified 0.2.1 candidate (2027-01-01):** PR #11 head `83ecb0aad6729b13105394ec77706141f2a87086` passed push run [53170351776](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53170351776) and pull-request run [53170355853](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53170355853) on Python 3.11–3.13. Each job passed **324 tests + 65 subtests**; one FFmpeg-dependent integration test was skipped because FFmpeg was unavailable. The 6-Skill/21-script package has 31 ZIP entries and 30 manifest entries. Artifact 18413682797 was independently inspected: CRC passed, all 30 hashes matched, no symlinks or oversized scripts. Outer wrapper: 134,736 bytes, SHA-256 `4b1dd1b4359ca35f2f9bd0b0707ffc73b19b3639499445a567d13928aec7db46`; inner ZIP: 136,481 bytes, SHA-256 `316e186f4c7554b71c074abb40d83e2bee883ce962c9d4b9b5af517e124e0a4d`. This verifies repository tests and package integrity only; it does not verify Agensi security review, connected-Agent execution, anime-domain accuracy, RTL/player rendering or end-to-end file delivery.
+
+**Release state:** 52 partial, 2 planned, 0 complete. PR #11 remains draft and unmerged; no new package has been submitted or delivered.
 
 This file is the single source of truth for implementation status. `PRODUCT_REQUIREMENTS.md` defines what is approved; this ledger states what exists and what evidence is still required; `ROADMAP.md` tracks delivery order.
 
