@@ -43,6 +43,8 @@ SCRIPT_PATHS = (
     "scripts/transcript_to_subtitle.py",
     "scripts/media_event_detect.py",
     "scripts/media_visual_review.py",
+    "scripts/subtitle_visibility_map.py",
+    "scripts/subtitle_coverage_audit.py",
 )
 REQUIRED_ROOT_FILES = ("README.md", "MODEL_COMPATIBILITY.md", "LIMITS.md")
 SKILL_ROOT = "skills"
