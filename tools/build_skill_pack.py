@@ -41,6 +41,7 @@ SCRIPT_PATHS = (
     "scripts/subtitle_batch.py",
     "scripts/subtitle_reprocess.py",
     "scripts/media_enhance.py",
+    "scripts/media_source_separate.py",
     "scripts/subtitle_edit.py",
     "scripts/transcript_to_subtitle.py",
 )
