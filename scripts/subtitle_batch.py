@@ -12,6 +12,9 @@ import tempfile
 from pathlib import Path
 from typing import Any
 SCHEMA = "subtitlecraft.batch.v1"
+MAX_MANIFEST_BYTES = 50 * 1024 * 1024
+MAX_FILES = 10_000
+MAX_DIAGNOSTIC_BYTES = 2 * 1024 * 1024
 class ProjectError(ValueError):
     pass
 def selected_file(value: str, label: str) -> Path:
@@ -83,8 +86,11 @@ def atomic_json(path: Path, payload: dict[str, Any]) -> None:
         raise ProjectError("Could not save project checkpoint.") from exc
 def create_manifest(path: Path, payload: dict[str, Any]) -> None:
     try:
+        rendered = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+        if MAX_MANIFEST_BYTES and len(rendered.encode("utf-8")) > MAX_MANIFEST_BYTES:
+            raise ProjectError("Manifest exceeds the configured size limit.")
         with path.open("x", encoding="utf-8", newline="\n") as handle:
-            json.dump(payload, handle, ensure_ascii=False, indent=2)
+            handle.write(rendered)
             handle.write("\n")
             handle.flush()
             os.fsync(handle.fileno())
@@ -99,14 +105,14 @@ def read_manifest(path: Path) -> dict[str, Any]:
     if path.is_symlink() or not path.is_file():
         raise ProjectError("Project manifest must be an existing regular file, not a symlink.")
     try:
-        if path.stat().st_size > 50 * 1024 * 1024:
-            raise ProjectError("Project manifest exceeds the 50 MB safety limit.")
+        if MAX_MANIFEST_BYTES and path.stat().st_size > MAX_MANIFEST_BYTES:
+            raise ProjectError("Project manifest exceeds the configured size limit.")
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ProjectError("Project manifest is unreadable or invalid JSON.") from exc
     if not isinstance(data, dict) or data.get("schema") != SCHEMA or not isinstance(data.get("files"), list):
         raise ProjectError("Unsupported project manifest schema.")
-    if len(data["files"]) > 10000:
+    if MAX_FILES and len(data["files"]) > MAX_FILES:
         raise ProjectError("Project manifest contains too many file records.")
     required = {"source_path", "source_name", "source_sha256", "status", "attempts"}
     allowed_status = {"pending", "running", "success", "partial", "failed", "interrupted", "stale_input", "missing_input"}
@@ -148,10 +154,10 @@ def run_pipeline(command: list[str], timeout: float) -> tuple[int, dict[str, Any
         with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
             result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
                                     timeout=timeout or None, shell=False, check=False)
-            if out.tell() > 2_000_000 or err.tell() > 2_000_000:
-                raise ProjectError("Pipeline output exceeded the 2 MB diagnostic limit.")
-            out.seek(0); stdout = out.read(2_000_001).decode("utf-8", "replace")
-            err.seek(0); stderr = err.read(2_000_001).decode("utf-8", "replace")
+            if MAX_DIAGNOSTIC_BYTES and (out.tell() > MAX_DIAGNOSTIC_BYTES or err.tell() > MAX_DIAGNOSTIC_BYTES):
+                raise ProjectError("Pipeline output exceeded the configured diagnostic limit.")
+            out.seek(0); stdout = out.read(MAX_DIAGNOSTIC_BYTES + 1 if MAX_DIAGNOSTIC_BYTES else -1).decode("utf-8", "replace")
+            err.seek(0); stderr = err.read(MAX_DIAGNOSTIC_BYTES + 1 if MAX_DIAGNOSTIC_BYTES else -1).decode("utf-8", "replace")
     except subprocess.TimeoutExpired as exc:
         raise ProjectError("Pipeline job exceeded the configured timeout; its partial files were left for review.") from exc
     except OSError as exc:
@@ -188,6 +194,8 @@ def run_batch(args: argparse.Namespace) -> dict[str, Any]:
         if manifest_path.exists():
             raise ProjectError("Manifest already exists; choose a new path or use resume.")
         paths = [selected_file(value, "Batch input") for value in args.inputs]
+        if MAX_FILES and len(paths) > MAX_FILES:
+            raise ProjectError("Batch contains too many input files.")
         if len({str(path) for path in paths}) != len(paths):
             raise ProjectError("Duplicate input paths are not allowed in one batch.")
         manifest = {"schema": SCHEMA, "revision": 0, "options": options,
@@ -285,6 +293,7 @@ def add_pipeline_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--job-timeout", type=float, default=0, help="Per-file timeout in seconds; zero disables the outer timeout.")
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Explicit-path batch, resume and targeted subtitle processing.")
+    root.add_argument("--no-safety-limits", action="store_true", help="Disable manifest, file-count and diagnostic caps.")
     commands = root.add_subparsers(dest="action", required=True)
     batch = commands.add_parser("batch")
     batch.add_argument("--input", dest="inputs", action="append", required=True)
@@ -297,7 +306,9 @@ def parser() -> argparse.ArgumentParser:
     add_pipeline_options(resume)
     return root
 def main(argv: list[str] | None = None) -> int:
+    global MAX_MANIFEST_BYTES, MAX_FILES, MAX_DIAGNOSTIC_BYTES
     args = parser().parse_args(argv)
+    if args.no_safety_limits: MAX_MANIFEST_BYTES = MAX_FILES = MAX_DIAGNOSTIC_BYTES = 0
     try:
         result = run_batch(args)
         print(json.dumps(result, ensure_ascii=False, indent=2))
