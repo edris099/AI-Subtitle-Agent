@@ -14,6 +14,7 @@ from typing import Any
 SCHEMA = "subtitlecraft.speaker-map.v1"
 CHARACTER_SCHEMA = "subtitlecraft.character-database.v1"
 MAX_FILE_BYTES = 2 * 1024 * 1024
+ALLOWED_MAPPING_FIELDS = {"id", "speaker_id", "character_id", "status", "notes", "evidence"}
 SLUG = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
 STATES = {"candidate", "approved", "rejected"}
 
@@ -43,10 +44,12 @@ def read_payload(path_text: str, max_file_bytes: int = MAX_FILE_BYTES) -> dict[s
         raise MapError("Selected path must be a regular file.")
     if max_file_bytes < 0:
         raise MapError("File-size limit must be non-negative; 0 disables it.")
-    if max_file_bytes and path.stat().st_size > max_file_bytes:
-        raise MapError(f"Selected JSON exceeds the configured {max_file_bytes}-byte limit.")
     try:
-        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+        with path.open("rb") as handle:
+            raw_bytes = handle.read(max_file_bytes + 1 if max_file_bytes else -1)
+        if max_file_bytes and len(raw_bytes) > max_file_bytes:
+            raise MapError(f"Selected JSON exceeds the configured {max_file_bytes}-byte limit.")
+        data = json.loads(raw_bytes.decode("utf-8-sig"), object_pairs_hook=unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise MapError("Selected JSON is not valid readable UTF-8.") from exc
     if not isinstance(data, dict):
@@ -54,8 +57,8 @@ def read_payload(path_text: str, max_file_bytes: int = MAX_FILE_BYTES) -> dict[s
     return data
 
 
-def approved_character_ids(path_text: str) -> set[str]:
-    payload = read_payload(path_text)
+def approved_character_ids(path_text: str, max_file_bytes: int = MAX_FILE_BYTES) -> set[str]:
+    payload = read_payload(path_text, max_file_bytes)
     if (payload.get("schema") != CHARACTER_SCHEMA or isinstance(payload.get("version"), bool)
             or payload.get("version") != 1):
         raise MapError("Selected file is not a supported A24 character database.")
@@ -117,6 +120,8 @@ def validate(data: Any) -> None:
                 raise MapError(f"Mapping {ident} requires a valid {key}.")
         if not isinstance(item.get("status"), str) or item["status"] not in STATES:
             raise MapError(f"Mapping {ident} has an invalid review state.")
+        if not set(item).issubset(ALLOWED_MAPPING_FIELDS):
+            raise MapError(f"Mapping {ident} contains unsupported fields.")
         if not isinstance(item.get("notes"), str) or not item["notes"].strip():
             raise MapError(f"Mapping {ident} requires an explanation.")
         evidence = item.get("evidence")
@@ -126,18 +131,7 @@ def validate(data: Any) -> None:
             if (not isinstance(ref, str) or not ref.strip() or ref.startswith("/") or ref.startswith("\\")
                     or re.match(r"^[A-Za-z]:[\\/]", ref)):
                 raise MapError("Evidence must use cue/frame references, not local file paths.")
-        if item.get("provider") is not None and (
-                not isinstance(item["provider"], str) or not item["provider"].strip()):
-            raise MapError("Provider must be non-empty text when supplied.")
-        if item.get("confidence") is not None:
-            value = item["confidence"]
-            try:
-                valid_confidence = (not isinstance(value, bool)
-                                    and math.isfinite(float(value)) and 0 <= float(value) <= 1)
-            except (OverflowError, TypeError, ValueError):
-                valid_confidence = False
-            if not isinstance(value, (int, float)) or not valid_confidence:
-                raise MapError("Confidence must be a finite value from 0 to 1.")
+
         if item["status"] == "approved":
             if item["speaker_id"] in approved_speakers:
                 raise MapError("Only one character mapping may be approved per recording and speaker.")
@@ -194,7 +188,7 @@ def init_map(args: argparse.Namespace) -> None:
 def add_mapping(args: argparse.Namespace) -> None:
     data = read_payload(args.input, args.max_file_bytes)
     validate(data)
-    approved = approved_character_ids(args.characters)
+    approved = approved_character_ids(args.characters, args.max_file_bytes)
     if args.character_id not in approved:
         raise MapError("New mappings must reference an approved character in the selected A24 database.")
     if any(x["id"] == args.mapping_id for x in data["mappings"]):
@@ -206,11 +200,6 @@ def add_mapping(args: argparse.Namespace) -> None:
         "character_id": args.character_id, "status": "candidate",
         "notes": args.notes, "evidence": args.evidence,
     }
-    if args.provider:
-        item["provider"] = args.provider
-    if args.confidence is not None:
-        item["confidence"] = args.confidence
-        item["confidence_note"] = "Provider score is uncalibrated and must not be compared across providers."
     data["mappings"].append(item)
     write_new(args.input, args.out, data, args.max_file_bytes)
     print(json.dumps({"status": "candidate_added", "mapping_id": args.mapping_id,
@@ -227,7 +216,7 @@ def review_mapping(args: argparse.Namespace) -> None:
         raise MapError("Speaker mapping was not found.")
     if args.status == "approved":
         if not args.characters: raise MapError("Approval requires the current A24 character database.")
-        approved = approved_character_ids(args.characters)
+        approved = approved_character_ids(args.characters, args.max_file_bytes)
         if item["character_id"] not in approved:
             raise MapError("Approval requires a currently approved A24 character record.")
     item["status"] = args.status
@@ -250,7 +239,7 @@ def list_mappings(args: argparse.Namespace) -> None:
 def resolve_mapping(args: argparse.Namespace) -> None:
     data = read_payload(args.input, args.max_file_bytes)
     validate(data)
-    approved = approved_character_ids(args.characters)
+    approved = approved_character_ids(args.characters, args.max_file_bytes)
     matches = [x for x in data["mappings"]
                if x["speaker_id"] == args.speaker_id and x["status"] == "approved"
                and x["character_id"] in approved]
@@ -284,8 +273,6 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--character-id", required=True)
     p.add_argument("--characters", required=True, help="Explicitly selected A24 character database.")
     p.add_argument("--evidence", action="append", required=True, help="Cue/frame evidence reference; repeat as needed.")
-    p.add_argument("--provider")
-    p.add_argument("--confidence", type=float)
     p.add_argument("--notes", required=True)
     p = sub.add_parser("review")
     add_file_limit(p)
