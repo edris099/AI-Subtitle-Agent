@@ -422,3 +422,12 @@ def test_batch_pipeline_diagnostic_cap_zero_disables_limit(monkeypatch):
     code, report, _ = batch.run_pipeline(["python", "pipeline.py"], 1, 0)
     assert code == 0
     assert report == {"status": "success"}
+
+
+def test_edited_subtitle_uses_private_posix_permissions(tmp_path):
+    import os
+    if os.name != "posix":
+        pytest.skip("POSIX permissions are not available.")
+    output = tmp_path / "private-edited.srt"
+    edit.write_new(output, "subtitle text")
+    assert output.stat().st_mode & 0o077 == 0
