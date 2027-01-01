@@ -31,7 +31,7 @@ SubtitleCraft uses adaptive capability routing. The primary Skill can use a nati
 
 ## Release boundary
 
-The YAMNet-compatible event scorer and YOLOX-s generic character-presence reviewer now have opt-in local adapters, but both require explicitly selected, pre-existing model assets and compatible dependencies. They are partial foundations, not validated anime classifiers. A11 remains partial candidate event scoring (not background-music isolation); A14 is generic character presence only. A12 source separation, named-character recognition and automatic voice-to-character matching remain unimplemented. Neither adapter downloads or installs models. Verify each exact model's licence, provenance and checksum before use; do not bundle weights without redistribution permission.
+The YAMNet-compatible event scorer, YOLOX-s generic character-presence reviewer and pyannote speaker-turn runner have opt-in local adapters, but require explicitly selected, pre-existing model assets and compatible dependencies. The temporal coverage audit and visibility map use an independent transcript and human-approved evidence, not additional trained models. These are partial foundations, not validated anime classifiers. A11 remains generic event evidence; A14 generic character presence; C03 diarization; A33 temporal omission flags; A34 human-reviewed visual context. A12 source separation, named-character recognition and automatic voice-to-character matching remain unimplemented. No model weights are downloaded or installed. Verify each exact model's licence, provenance and checksum before use; do not bundle weights without redistribution permission.
 
 
 ## Implemented lightweight denoising option
