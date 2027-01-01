@@ -193,3 +193,27 @@ def test_project_rejects_duplicate_character_database_keys(tmp_path):
     )
     with pytest.raises(sp.ProjectError, match="duplicate keys"):
         sp.approved_character_ids(str(path))
+
+
+def test_project_character_database_caps_can_be_disabled(tmp_path):
+    chars = character_database(tmp_path / "characters.json")
+    sp.MAX_CHARACTER_DB_BYTES = 1
+    sp.MAX_CHARACTER_RECORDS = 1
+    with pytest.raises(sp.ProjectError, match="configured size"):
+        sp.approved_character_ids(str(chars))
+    assert sp.approved_character_ids(str(chars), 0, 0) == {"character-a"}
+
+
+def test_project_cli_no_safety_limits_disables_character_db_caps(tmp_path):
+    data = make_project()
+    data["items"] = [relationship_item()]
+    project_path = tmp_path / "project.json"
+    project_path.write_text(json.dumps(data), encoding="utf-8")
+    chars = character_database(tmp_path / "characters.json")
+    sp.MAX_CHARACTER_DB_BYTES = 1
+    sp.MAX_CHARACTER_RECORDS = 1
+    output = tmp_path / "approved.json"
+    assert sp.main(["--no-safety-limits", "set-status", str(project_path),
+                    "--item-id", "friendship", "--status", "approved",
+                    "--characters", str(chars), "--out", str(output)]) == 0
+    assert json.loads(output.read_text(encoding="utf-8"))["items"][0]["status"] == "approved"
