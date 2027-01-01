@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import json
+import os
 import re
 import sys
 import unicodedata
@@ -170,7 +171,8 @@ def write_new(source_text: str | None, output_text: str, data: dict[str, Any],
     if max_file_bytes and len(payload.encode("utf-8")) > max_file_bytes:
         raise ProjectError(f"Updated project would exceed the configured {max_file_bytes}-byte limit.")
     try:
-        with (parent / output.name).open("x", encoding="utf-8", newline="\n") as handle:
+        with os.fdopen(os.open(parent / output.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600),
+                       "w", encoding="utf-8", newline="\n") as handle:
             handle.write(payload)
     except FileExistsError as exc:
         raise ProjectError("Refusing to overwrite an existing project file.") from exc
@@ -179,7 +181,7 @@ def write_new(source_text: str | None, output_text: str, data: dict[str, Any],
 
 def new_project(args: argparse.Namespace) -> None:
     if not SLUG.fullmatch(args.project_id):
-        raise ProjectError("Project ID must be 2–64 lowercase letters, digits, dots, underscores or hyphens.")
+        raise ProjectError("Invalid project ID.")
     data = {"schema": SCHEMA, "revision": 0, "project_id": args.project_id,
             "series_name": args.series_name, "source_language": args.source_language,
             "target_language": args.target_language, "items": []}
@@ -237,6 +239,8 @@ def update_item(args: argparse.Namespace) -> None:
         raise ProjectError("Content edits must be reviewed again; do not supply a status.")
     if not isinstance(item.get("kind"), str) or item["kind"] not in KINDS:
         raise ProjectError("Updated item kind is missing or invalid.")
+    if item["kind"] == "relationship":
+        require_approved_relationship_characters(item, getattr(args, "characters", None))
     item["status"] = "candidate"
     data["items"][index] = item
     validate(data)
@@ -295,7 +299,7 @@ def add_file_limit(parser: argparse.ArgumentParser) -> None:
                         help="Maximum project JSON bytes; 0 disables this safety limit.")
 
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(description="Manage explicit, human-reviewed subtitle project continuity.")
+    root = argparse.ArgumentParser()
     root.add_argument("--no-safety-limits", action="store_true", help="Disable character caps.")
     sub = root.add_subparsers(dest="command", required=True)
     p = sub.add_parser("init")
@@ -324,6 +328,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("input")
     p.add_argument("--item-id", required=True)
     p.add_argument("--item-json", required=True)
+    p.add_argument("--characters")
     p.add_argument("--out", required=True)
     p = sub.add_parser("remove-item")
     add_file_limit(p)
@@ -335,7 +340,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("input")
     p.add_argument("--item-id", required=True)
     p.add_argument("--status", choices=sorted(STATES), required=True)
-    p.add_argument("--characters", help="Required when approving a relationship; select the A24 character database.")
+    p.add_argument("--characters", help="A24 DB for approval.")
     p.add_argument("--out", required=True)
     p = sub.add_parser("resolve")
     add_file_limit(p)
