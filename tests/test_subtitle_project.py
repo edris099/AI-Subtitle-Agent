@@ -196,7 +196,7 @@ def test_project_rejects_duplicate_character_database_keys(tmp_path):
 
 
 def test_project_character_database_caps_can_be_disabled(tmp_path):
-    chars = character_database(tmp_path / "characters.json")
+    chars = character_database(tmp_path / "characters.json", ("approved", "candidate"))
     sp.MAX_CHARACTER_DB_BYTES = 1
     sp.MAX_CHARACTER_RECORDS = 1
     with pytest.raises(sp.ProjectError, match="configured size"):
@@ -206,7 +206,9 @@ def test_project_character_database_caps_can_be_disabled(tmp_path):
 
 def test_project_cli_no_safety_limits_disables_character_db_caps(tmp_path):
     data = make_project()
-    data["items"] = [relationship_item()]
+    item = relationship_item()
+    item["status"] = "candidate"
+    data["items"] = [item]
     project_path = tmp_path / "project.json"
     project_path.write_text(json.dumps(data), encoding="utf-8")
     chars = character_database(tmp_path / "characters.json")
