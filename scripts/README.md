@@ -259,3 +259,16 @@ All four utilities are standalone and must be fetched/executed exactly as shippe
 ## transcript_to_subtitle.py
 
 Validate the normalized `subtitlecraft.transcript.v1` JSON format and deterministically render SRT or WebVTT using the supplied segment timestamps. The converter rejects duplicate JSON keys, invalid/non-finite times, unsorted segment starts, duplicate cue IDs, missing text, and word timings outside their parent cue. It does not guess timestamps or create cue boundaries from raw provider-specific output. Use `--report report.json` for input/output SHA-256, language, speakers, word-timestamp coverage and limitations. Speaker labels are metadata by default; `--include-speakers` explicitly prefixes them in cue text. Input bytes and segment count can be configured, with `0` disabling each local cap.
+
+
+## subtitle_speaker_map.py — manual per-recording reference
+
+Create one speaker map for a recording:
+
+    python scripts/subtitle_speaker_map.py init --out episode-01-speakers.json --recording-id episode-01 --series-name "Demo" --source-language ja --target-language fa
+
+Add a candidate only after an already-available no-extra-charge diarization route or user-supplied transcript has provided a stable speaker ID. The selected A24 character record must already be approved:
+
+    python scripts/subtitle_speaker_map.py add episode-01-speakers.json --out episode-01-speakers.v2.json --mapping-id voice-1 --speaker-id speaker_1 --character-id character-a --characters characters.approved.json --evidence "cue:12@00:01:20.400" --notes "Independent context review required"
+
+Mappings always start as candidates. A human must explicitly approve/reject them with `review`; approval rechecks the selected A24 database. `resolve` returns only approved mappings whose character ID remains approved. Evidence must be cue/frame references, not local file paths. IDs are recording-specific. Voice timbre alone is never enough to identify a character. This utility does not perform diarization, voice recognition, or visual character detection, and does not call any third-party service.
