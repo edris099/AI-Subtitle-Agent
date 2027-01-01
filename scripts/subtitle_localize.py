@@ -305,7 +305,7 @@ def apply(source: Path, translations_path: Path, output: Path, force: bool) -> d
     if output.suffix.lower() != expected_suffix:
         raise ValueError(f"Output extension must match the source format ({expected_suffix})")
     path = safe_write(source, output, rendered, force)
-    return {"status": "written", "output": str(path), "source_sha256": digest,
+    return {"status": "written", "output": path.name, "source_sha256": digest,
             "translated_cues": len(found), "target_language": payload.get("target_language"),
             "timings_preserved_from_source": True}
 
@@ -381,12 +381,12 @@ def main(argv: list[str] | None = None) -> int:
             rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
             if len(rendered.encode("utf-8")) > MAX_INPUT_BYTES: raise ValueError("Report exceeds the 20 MB limit")
             path = safe_write(args.source, args.out, rendered, False)
-            print(json.dumps({"status":"written","output":str(path),"summary":report["summary"]},ensure_ascii=False,indent=2))
+            print(json.dumps({"status":"written","output":path.name,"summary":report["summary"]},ensure_ascii=False,indent=2))
         elif args.command == "prepare":
             data = prepare(args.source, args.out, args.batch_size, args.context, args.target_language.strip())
             rendered = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
             path = safe_write(args.source, args.out, rendered, False)
-            print(json.dumps({"status": "prepared", "output": str(path), "cue_count": data["cue_count"],
+            print(json.dumps({"status": "prepared", "output": path.name, "cue_count": data["cue_count"],
                               "batch_count": len(data["batches"]), "source_sha256": data["source_sha256"]},
                              ensure_ascii=False, indent=2))
         else:
