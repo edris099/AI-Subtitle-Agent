@@ -114,7 +114,7 @@ def sample_points(duration, *, start, end, interval, max_frames, cues=None):
     points.sort(key=lambda x: x["timestamp"])
     if max_frames and len(points) > max_frames:
         if max_frames == 1:
-            indices = [len(points) // 2]
+            indices = [0]
         else:
             indices = [round(i * (len(points) - 1) / (max_frames - 1))
                        for i in range(max_frames)]
@@ -220,7 +220,7 @@ def decode_yolox(raw, ratio, original_shape, score_threshold, nms_threshold, np)
     if output.ndim == 3 and output.shape[0] == 1:
         output = output[0]
     if output.ndim != 2 or output.shape[1] != 6:
-        raise VisualError("Expected one-class YOLOX-s output.")
+        raise VisualError("Expected one generic YOLOX-s character class.")
     count = output.shape[0]
     strides = [8, 16, 32]
     grid_data = []
