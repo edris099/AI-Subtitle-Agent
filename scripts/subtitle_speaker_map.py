@@ -55,10 +55,10 @@ def read_payload(path_text: str, max_file_bytes: int = MAX_FILE_BYTES) -> dict[s
 
 def approved_character_ids(path_text: str) -> set[str]:
     payload = read_payload(path_text)
-    if payload.get("schema") != CHARACTER_SCHEMA or payload.get("version") != 1:
+    if (payload.get("schema") != CHARACTER_SCHEMA or isinstance(payload.get("version"), bool)\n            or payload.get("version") != 1):
         raise MapError("Selected file is not a supported A24 character database.")
     series = payload.get("series")
-    if not isinstance(series, dict) or not isinstance(series.get("source_language"), str):
+    if (not isinstance(series, dict) or not isinstance(series.get("source_language"), str)\n            or not series["source_language"].strip()):
         raise MapError("Character database has invalid series metadata.")
     source_language = series["source_language"]
     characters = payload.get("characters")
@@ -112,7 +112,7 @@ def validate(data: Any) -> None:
         for key in ("speaker_id", "character_id"):
             if not isinstance(item.get(key), str) or not SLUG.fullmatch(item[key]):
                 raise MapError(f"Mapping {ident} requires a valid {key}.")
-        if item.get("status") not in STATES:
+        if not isinstance(item.get("status"), str) or item["status"] not in STATES:
             raise MapError(f"Mapping {ident} has an invalid review state.")
         if not isinstance(item.get("notes"), str) or not item["notes"].strip():
             raise MapError(f"Mapping {ident} requires an explanation.")
@@ -128,8 +128,12 @@ def validate(data: Any) -> None:
             raise MapError("Provider must be non-empty text when supplied.")
         if item.get("confidence") is not None:
             value = item["confidence"]
-            if (not isinstance(value, (int, float)) or isinstance(value, bool)
-                    or not math.isfinite(value) or not 0 <= value <= 1):
+            try:
+                valid_confidence = (not isinstance(value, bool)
+                                    and math.isfinite(float(value)) and 0 <= float(value) <= 1)
+            except (OverflowError, TypeError, ValueError):
+                valid_confidence = False
+            if not isinstance(value, (int, float)) or not valid_confidence:
                 raise MapError("Confidence must be a finite value from 0 to 1.")
         if item["status"] == "approved":
             if item["speaker_id"] in approved_speakers:
