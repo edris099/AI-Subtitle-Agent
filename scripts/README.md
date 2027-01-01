@@ -310,3 +310,12 @@ Run only when Demucs/PyTorch and the exact local model checkpoint repository are
     python scripts/media_source_separate.py episode.mp4 --repo /selected/demucs-models --model htdemucs --out separated
 
 The repository must contain the selected `<model>.th` checkpoint or `<model>.yaml` model bag plus its referenced `.th` files. The runner passes the selected path through Demucs `--repo`, converts the source through FFmpeg with file-protocol/demuxer allowlists, and writes WAV stems to a new output directory. It never uses the remote Demucs repo or downloads/installs anything. Default duration cap is 30 minutes; `--max-duration 0` disables it. This is music-stem separation, not dialogue/music/effect separation. Check the selected checkpoint's license and listen to the output.
+
+
+## media_emotion_detect.py — offline local emotion candidates
+
+Run only when a local Transformers audio-classification model folder (with `config.json`, model weights and feature-extractor files), Transformers, PyTorch, NumPy, FFmpeg and FFprobe are already available:
+
+    python scripts/media_emotion_detect.py episode.mp4 --model /selected/local-emotion-model --out emotion-candidates.json
+
+The script validates the local model directory and recognised `id2label` emotion classes, loads the model/feature extractor with `local_files_only=True`, and uses a temporary empty Hugging Face cache plus offline flags. It never searches the shared cache, uses a token, downloads or installs anything. Output scores are generic, uncalibrated window candidates; they are not validated measures of a character's inner state. Anime/dubbing accuracy and delivery-cue quality need human review. Default duration/window caps are six hours/10,000; `--max-duration 0 --max-windows 0` disables them.
