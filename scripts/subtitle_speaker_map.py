@@ -230,7 +230,7 @@ def review_mapping(args: argparse.Namespace) -> None:
         raise MapError("Speaker mapping was not found.")
     if args.status == "approved":
         if not args.characters: raise MapError("Approval requires the current A24 character database.")
-        approved = approved_character_ids(args.characters, args.max_character_file_bytes, args.max_characters)
+        approved = approved_character_ids(args.characters, getattr(args, "max_character_file_bytes", MAX_FILE_BYTES), getattr(args, "max_characters", 300))
         if item["character_id"] not in approved:
             raise MapError("Approval requires a currently approved A24 character record.")
     item["status"] = args.status
