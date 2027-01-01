@@ -98,6 +98,9 @@ A read-only Agensi Runtime Capability Probe is included in this repository to he
 
 ## Integrated candidate status — 2027-01-01
 
-The integration branch `completion/subtitlecraft-v0.2.1-reconciled` is based on the current adaptive `main` lineage. It integrates 7 previously staged standalone workflow scripts and adds an eighth normalized transcript converter, resulting in 21 standalone scripts across 6 Skills. The package builder includes three shared root text files (README, LIMITS, MODEL_COMPATIBILITY) and a SHA-256 manifest; tests and development ledgers are not shipped. The latest candidate has not yet passed its fresh branch CI at the time of this note, and must not be packaged or submitted until that evidence exists.
+The integration branch `completion/subtitlecraft-v0.2.1-reconciled` is based on the current adaptive `main` lineage. It integrates 7 previously staged standalone workflow scripts and adds an eighth normalized transcript converter, resulting in 22 standalone scripts across 6 Skills. The package builder includes three shared root text files (README, LIMITS, MODEL_COMPATIBILITY) and a SHA-256 manifest; tests and development ledgers are not shipped. The latest candidate has not yet passed its fresh branch CI at the time of this note, and must not be packaged or submitted until that evidence exists.
 
 The live Agensi listing remains 0.1.1; pending updates remain invisible to buyers until approved. No paid transcription provider or media-upload test has been executed, and no connected Agent has yet been proven to execute the local scripts and attach outputs. The user's privacy/cost preference, not the creator's development budget, controls route selection.
+
+
+The candidate includes `subtitle_speaker_map.py`: it associates diarization speaker IDs with approved A24 character records through explicit cue/frame evidence. Candidate mappings require human approval; this is not automatic voice recognition. Batch manifests contain absolute selected paths and are written with private POSIX permissions.
