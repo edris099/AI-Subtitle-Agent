@@ -179,6 +179,23 @@ def model_scores(interpreter, input_detail, output_detail, samples):
     return scores
 
 
+def merge_event_windows(values: list[dict[str, float]], gap: float = 0.05) -> list[dict[str, float]]:
+    ordered = sorted(values, key=lambda x: x["start"])
+    merged = []
+    for item in ordered:
+        if not merged or item["start"] > merged[-1]["end"] + gap:
+            merged.append({"start": item["start"], "end": item["end"],
+                           "scores": [item["score"]]})
+        else:
+            merged[-1]["end"] = max(merged[-1]["end"], item["end"])
+            merged[-1]["scores"].append(item["score"])
+    return [{"start": round(item["start"], 3), "end": round(item["end"], 3),
+             "window_count": len(item["scores"]),
+             "max_score": max(item["scores"]),
+             "mean_score": sum(item["scores"]) / len(item["scores"])}
+            for item in merged]
+
+
 def analyze(args: argparse.Namespace) -> dict[str, Any]:
     if args.max_duration < 0 or args.max_windows < 0 or args.top_k < 1:
         raise EventError("Duration/window limits must be non-negative and top-k must be positive.")
@@ -244,11 +261,8 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
                                                               "score": float(scores[idx])})
         except (OSError, EOFError, wave.Error) as exc:
             raise EventError("Prepared WAV could not be decoded.") from exc
-    events = []
-    for label, values in merged.items():
-        events.append({"label": label, "windows": values,
-                       "max_score": max(x["score"] for x in values),
-                       "mean_score": sum(x["score"] for x in values) / len(values)})
+    events = [{"label": label, "segments": merge_event_windows(values)}
+               for label, values in merged.items()]
     report = {
         "schema": "subtitlecraft.audio-event-report.v1",
         "status": "success",
@@ -302,9 +316,10 @@ def parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
     try:
-        result = analyze(parser().parse_args(argv))
-        print(json.dumps({"status": result["status"], "report": Path(parser().parse_args(argv).out).name,
+        result = analyze(args)
+        print(json.dumps({"status": result["status"], "report": Path(args.out).name,
                           "windows": result["audio"]["windows_analyzed"],
                           "events": len(result["event_segments"])}, ensure_ascii=False))
         return 0
