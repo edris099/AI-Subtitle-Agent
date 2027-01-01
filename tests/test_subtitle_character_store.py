@@ -249,6 +249,7 @@ class CharacterStoreTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "at most 300"):
             store.validate_payload(payload)
         self.assertEqual(store.main(["validate", str(source), "--max-characters", "0"]), 0)
+        self.assertEqual(store.main(["--no-safety-limits", "validate", str(source)]), 0)
 
         aliases = json.loads(json.dumps(self.base))
         record = self.record()
