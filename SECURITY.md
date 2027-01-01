@@ -43,3 +43,12 @@ Before submission:
 - verify source files remain unchanged;
 - inspect the ZIP contents and total size;
 - run Agensi's current security checklist.
+
+
+## 0.2.1 hardening
+
+- Reject duplicate JSON keys in manifests, pipeline/stage reports, character databases, project updates and delivery/edit patches.
+- User-facing reports expose selected output filenames rather than absolute local paths; exact local paths remain only in user-managed resume manifests where required.
+- Failed writes remove partial new outputs; source files remain unchanged.
+- Validate cue IDs, speaker labels and blank-line boundaries before rendering subtitle text.
+- No paid Agensi tool, hosted provider, API or subscription is part of the product baseline.
