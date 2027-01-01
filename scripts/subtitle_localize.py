@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare translation batches and safely apply agent translations to SRT/WebVTT."""
+"""Subtitle translation workflow."""
 from __future__ import annotations
 
 import argparse
