@@ -78,7 +78,7 @@ Never say tests passed unless actually executed and observed. Never call code pr
 Agensi approval, ranking, sales volume, conversion, and income are not guaranteed. Verify platform terms, creator eligibility, payout requirements, technical limits, and marketplace rules before submission.
 
 ## Additional owner-approved requirements
-The owner has approved 38 additional capabilities listed in `PRODUCT_REQUIREMENTS.md`. The two excluded suggestions are bilingual subtitle output and SDH subtitle output. These are Skill orchestration requirements using existing models/tools available in Agensi; the project is not intended to create or train an AI model. All capabilities remain subject to verified runtime support, zero-paid-cost constraints, privacy, consent, testing, and honest status reporting.
+The owner has approved 38 additional capabilities listed in `PRODUCT_REQUIREMENTS.md`. The two excluded suggestions are bilingual subtitle output and SDH subtitle output. These are Skill orchestration requirements using existing models/tools available in Agensi; the project is not intended to create or train an AI model. All capabilities remain subject to verified runtime support, buyer-directed privacy and cost consent, testing, and honest status reporting.
 
 
 ## Agensi public runtime review
