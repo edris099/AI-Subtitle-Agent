@@ -1,3 +1,12 @@
+## 2027-01-01 — Local audio/visual evidence and temporal coverage review (0.2.1 candidate)
+
+- Added `media_event_detect.py` for optional local YAMNet-compatible TFLite scoring of generic AudioSet classes. A selected local model and matching indexed class-map CSV are required; no model/runtime download. Labels and scores remain uncalibrated candidates.
+- Added `media_visual_review.py` for optional local YOLOX-s generic character-presence boxes at selected times or subtitle cue midpoints. It does not identify names/faces/speakers or score lip-sync.
+- Added `subtitle_visibility_map.py` for per-cue human-reviewed visible/offscreen observations bound to the same recording/series speaker map and approved A24 character. Evidence is restricted to generated frame/cue references; absence of a detection is not treated as offscreen.
+- Added `subtitle_coverage_audit.py` for temporal cue-coverage warnings against an independent normalized timed transcript. It is not semantic omission detection or audio recognition.
+- Added owner-only POSIX permissions for frame-output directories and sensitive event/coverage reports. Updated the candidate to 26 standalone scripts (36 expected ZIP entries with six Skills, three shared documents and manifest).
+- New tests cover model schema handling, local path safety, class-index ordering, cue-frame sampling, same-recording identity-map checks, time-interval union and private output modes. Real model inference/anime quality remains untested; new CI and artifact inspection are required.
+
 ## 2027-01-01 — Speaker map and privacy hardening (0.2.1 candidate)
 
 - Added `subtitle_speaker_map.py` for human-reviewed per-recording diarization-label to approved-A24-character mapping with cue/frame evidence, candidate/review/resolve states, duplicate-key rejection and current-character validation.
