@@ -386,7 +386,7 @@ def main(argv: list[str] | None = None) -> int:
             data = prepare(args.source, args.out, args.batch_size, args.context, args.target_language.strip())
             rendered = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
             path = safe_write(args.source, args.out, rendered, False)
-            print(json.dumps({"status": "prepared", "output": str(path), "cue_count": data["cue_count"],
+            print(json.dumps({"status": "prepared", "output": path.name, "cue_count": data["cue_count"],
                               "batch_count": len(data["batches"]), "source_sha256": data["source_sha256"]},
                              ensure_ascii=False, indent=2))
         else:
