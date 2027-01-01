@@ -2,7 +2,7 @@
 name: Subtitle Timing and Format Toolkit
 description: Safely convert SRT and WebVTT subtitles and adjust timing with explicit offsets or rate scaling.
 summary: Deterministic local subtitle timecode tools that preserve sources and report unsupported metadata loss.
-version: 0.2.0
+version: 0.2.1
 tags:
   - subtitles
   - video
@@ -68,3 +68,8 @@ Available profiles are `standard`, `high-contrast`, and `compact`. The tool pres
 ## After the operation
 
 Run Subtitle QA Inspector on the output. Report operation, input/output format, cue count, and conversion warnings. Never claim an offset is acoustically correct unless verified against actual audio/video.
+
+
+## Delivery formats and preview
+
+For advanced ASS export, use `scripts/subtitle_delivery.py to-ass INPUT.srt --out OUTPUT.ass`. A human-completable dubbing worksheet is available with `dubbing-csv`; FFmpeg operations include subtitle-track muxing (`mux`), hard-burn (`burn`) and short preview (`preview`). Use an explicit new output path. A preview is a generated file, not proof of rendering on every player. Use `scripts/subtitle_edit.py` for source-hash-locked human cue review, then rerun timing and structure QA. The tools do not overwrite source media or subtitles.

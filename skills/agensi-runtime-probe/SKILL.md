@@ -2,7 +2,7 @@
 name: Anime-Subtitle Runtime Capability Probe
 description: Inspect optional local Python and media-processing capabilities for the adaptive Anime-Subtitle workflow.
 summary: A read-only diagnostic for local execution; native agent and connected-provider routes do not depend on this probe.
-version: 0.2.0
+version: 0.2.1
 tags:
   - video
   - subtitles
@@ -56,3 +56,8 @@ For each local capability, report **available (basic check passed)**, **unavaila
 Compare local findings with actual native agent capabilities and any connected providers. Choose a route based on quality, compatibility, resource fit, privacy, cost, and the user's stated priorities. Never require local execution when another compatible route is available.
 
 If a local dependency or model is missing, do not treat that as a global blocker. Explain the local route's gap and continue evaluating other routes. Installation or model download requires explicit informed user consent. External media transfer or paid processing requires disclosure of provider, destination, data handling, known retention terms, and exact cost, followed by explicit consent.
+
+
+## Optional compute-backend discovery
+
+When CTranslate2 is already installed, the probe may query supported CPU/CUDA/MPS compute types and visible accelerator counts. This imports the installed package but does not load a model, scan model caches, install packages, download weights, or perform inference. An available backend is only a discovery result; it does not prove a model can load, inference will fit memory, or sustained processing works.

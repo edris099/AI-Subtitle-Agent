@@ -53,6 +53,22 @@ Use the agent's available model to translate when requested. Preserve cue IDs, t
 ### 6. Deterministic support scripts
 Existing standalone scripts provide SRT/WebVTT parsing and conversion, time operations, translation batch integrity, glossary checks, and QA. They are supporting components in the main workflow, not a substitute for video ingestion and speech recognition.
 
+
+### 7. Expanded standalone workflow utilities (v0.2.1)
+
+Twenty standalone scripts are included in the package. The additional local workflow layer provides:
+
+- `subtitle_batch.py`: sequential selected-input batch jobs, SHA-256 manifest, per-file checkpoint and explicit resume after reselecting the same inputs in order.
+- `subtitle_reprocess.py`: selected time-range re-transcription with timestamps restored to the original source timeline; output remains separate for review.
+- `media_enhance.py`: opt-in FFmpeg `afftdn` FFT denoising to a new WAV copy; not neural enhancement or speech/music separation.
+- `subtitle_edit.py`: human cue editing through a source-hash-locked JSON patch; writes a new subtitle file and is not a GUI editor.
+- `subtitle_project.py`: revisioned evidence-backed project facts/relationships. New facts are candidates until explicit human approval; this is portable file state, not implicit Agent memory.
+- `subtitle_job_report.py`: combines explicitly selected JSON stage reports and output hashes; missing/unrun stages are not success.
+- `subtitle_delivery.py`: basic ASS export, dubbing worksheet CSV, selected subtitle-track mux, hard-burn and short preview. Rendering depends on FFmpeg build, codecs, fonts and player.
+- `transcript_to_subtitle.py`: strict conversion from canonical `subtitlecraft.transcript.v1` into SRT/WebVTT. It validates actual segment/word times and never estimates missing timestamps or accepts provider-specific raw formats without explicit mapping.
+
+These tools are optional workflow components. Their presence in the ZIP does not prove that the connected agent can execute local scripts, access media or deliver outputs. They do not implement or validate the remaining semantic/audio-visual ML capabilities.
+
 ## Explicit user-managed preferences (A30)
 
 `scripts/subtitle_preferences.py` stores a schema-versioned JSON file with a monotonic revision, subtitle/localization defaults and per-project overrides. It is read only when the user explicitly selects the file for a task; the agent must not search for or create a profile automatically. Direct instructions in the current request take precedence. `target_language`/`target_locale` are only relevant when localization is requested; tone and non-speech policy are translation guidance; CPL/line/CPS values go only to compatible QA tools; WebVTT style profiles are applied only by the supported style utility. The profile does not provide automatic project memory, semantic enforcement, or Agensi persistence. Mutations require an explicit request and write a new file without overwriting the selected one.

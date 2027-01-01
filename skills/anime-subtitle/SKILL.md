@@ -2,7 +2,7 @@
 name: Anime-Subtitle
 description: Create, translate, and quality-check timestamped subtitles for anime and video using the best compatible capabilities available in the user's agent environment.
 summary: An adaptive end-to-end subtitle workflow that routes across native agent, local, and explicitly approved external capabilities.
-version: 0.2.0
+version: 0.2.1
 tags:
   - anime
   - video
@@ -212,6 +212,22 @@ The report must include, where known:
 
 Use **not tested** when evidence is unavailable. Never claim a file was delivered unless it is attached or otherwise accessible to the user.
 
+
+## Deterministic output and project workflows (v0.2.1)
+
+Use these optional standalone utilities only when the user's selected workflow needs them:
+
+- `scripts/transcript_to_subtitle.py`: validate the canonical `subtitlecraft.transcript.v1` JSON and render SRT/WebVTT. It checks finite cue and word timestamps, chronological order, cue IDs, text fields and segment bounds; it never invents timestamps. Example: `python transcript_to_subtitle.py transcript.json --out subtitles.srt --report conversion-report.json`. Use `--include-speakers` only when the user requests visible file-local speaker labels. The converter validates word timings but writes each segment's cue timing; it does not infer cue boundaries from raw provider JSON.
+- `scripts/subtitle_batch.py`: sequential processing of explicitly selected files with a private SHA-256 manifest and file-boundary checkpoints. Resume only after the user re-selects the same inputs in the original order and confirms the same pipeline, model and options. It is not parallel processing; an interrupted file restarts from its beginning.
+- `scripts/subtitle_reprocess.py`: re-transcribe an explicitly selected interval, then restore the source timeline. The result is separate and is not automatically merged into the full subtitle.
+- `scripts/media_enhance.py`: optional FFmpeg `afftdn` noise reduction to a new WAV. This is conventional signal processing, not AI enhancement or speech/music separation; compare it with the original.
+- `scripts/subtitle_edit.py`: prepare a JSON review file locked to the source SHA-256 and cue order, then apply approved text/time edits to a new SRT/VTT. It is file-based, not a graphical editor; re-run QA.
+- `scripts/subtitle_project.py`: versioned, evidence-backed project notes and continuity facts. New entries remain candidates until a human approves them. It is explicit file-based continuity, not automatic agent memory.
+- `scripts/subtitle_job_report.py`: combine only explicitly selected stage reports and output files into one hash-bearing status report. Stages not run must be listed as not run; never treat missing reports as successful.
+- `scripts/subtitle_delivery.py`: optional ASS export, dubbing worksheet CSV, explicit cue patches, FFmpeg subtitle-track mux, hard-burn and short preview. Rendering depends on the selected FFmpeg build, codecs and target player; inspect the result.
+
+All utilities are optional. They do not download models, install packages, search folders, overwrite selected source files, or transfer media to a network service. A missing dependency is a blocker for that local operation, not permission to install or switch to a paid provider. Preserve actual reports and disclose unsupported stages.
+
 ## Current implementation boundary
 
-The package currently contains six Skills and twelve standalone Python scripts. Local foundations include SRT/WebVTT parsing and conversion, deterministic QA, timecode tools, glossary/character reference management, cue-safe localization, media preflight/OCR, a local Faster-Whisper pipeline, collision repair, style inspection, preference profiles, and transcript comparison. Several of the 54 approved capabilities remain partial or planned. Real anime-domain ASR accuracy, broad multilingual quality, diarization, sound-event classification, visual character identification, voice-character matching, player rendering, and end-to-end Agensi file delivery are not established merely by CI or package validation. Keep the capability ledger accurate and never market planned features as completed.
+The package currently contains six Skills and twenty standalone Python scripts. Local foundations include SRT/WebVTT parsing and conversion, deterministic QA, timecode tools, glossary/character reference management, cue-safe localization, media preflight/OCR, a local Faster-Whisper pipeline, collision repair, style inspection, preference profiles, and transcript comparison. Several of the 54 approved capabilities remain partial or planned. Real anime-domain ASR accuracy, broad multilingual quality, diarization, sound-event classification, visual character identification, voice-character matching, player rendering, and end-to-end Agensi file delivery are not established merely by CI or package validation. Keep the capability ledger accurate and never market planned features as completed.

@@ -1,6 +1,6 @@
 # Agensi Packaging and Submission Rules
 
-This document records Agensi public requirements rechecked on 2026-12-27. Recheck the live documentation before every submission because limits and policies may change.
+This document records Agensi public requirements rechecked on 2027-01-01. Recheck the live documentation before every submission because limits and policies may change.
 
 ## Product status references
 
@@ -73,3 +73,10 @@ Official references:
 - https://www.agensi.io/security
 - https://www.agensi.io/docs/creator-quickstart
 - https://www.agensi.io/docs/submit-on-the-website
+
+
+## SubtitleCraft 0.2.1 package layout and validation
+
+The internally validated 0.2.1 candidate contains six Skills, twenty standalone Python scripts, three shared root text files (`README.md`, `LIMITS.md`, and `MODEL_COMPATIBILITY.md`), plus `MANIFEST.sha256`: 30 ZIP entries in total (29 source files plus the manifest). Commit `b239e2b9f9ea8dc14c54c8c88cd65d9dbf8c7430` passed CI run [53165173492](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53165173492) on Python 3.11–3.13 with 284 tests + 65 subtests per job and one FFmpeg skip. Artifact 18411648944 was independently inspected: the 127,977-byte wrapper (SHA-256 `0fef14cca16dd560ea3209cb33436072c8ee471c5d5a6d4266f21cc5c3e16259`) contains a 129,644-byte buyer ZIP (SHA-256 `21fe7635752017a5396f799bd74846b6f0d318c5c8342ddc89d7eda3a41b359c`). CRC and all 29 manifest hashes passed. No package has been submitted to Agensi or delivered to buyers. The candidate still requires connected-Agent validation and domain-specific quality acceptance.
+
+A package upload does not make an update live immediately. The current live version continues serving buyers until Agensi approves the submitted higher version; if rejected, the live version remains. Never withdraw or replace the live listing just to force an update. The upload/update should happen only after repo CI and local package validation pass. The current 0.2.1 candidate is not live until Agensi reports approval.
