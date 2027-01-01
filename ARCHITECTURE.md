@@ -87,3 +87,8 @@ A public Agensi marketplace Skill, Video Transcriber, documents a local FFmpeg +
 
 ## Runtime diagnostic gate
 Before selecting an audio-transcription implementation, use the supporting Anime-Subtitle Runtime Capability Probe Skill. Its standalone script checks the local OS/Python, child-process availability, temporary-file write access, FFmpeg/FFprobe discovery and selected package metadata. An explicitly selected media path can be inspected with FFprobe for container and stream metadata using only the local file protocol. It does not install or download dependencies, inspect model caches, upload media, or prove transcription/output-delivery support. The probe must be run in the actual connected agent; CI tests of the script are not a substitute.
+
+
+## Normalized timestamped transcript conversion (0.2.1)
+
+`scripts/transcript_to_subtitle.py` accepts only the internal `subtitlecraft.transcript.v1` JSON schema and exports SRT/WebVTT using supplied segment timestamps. It validates word times, IDs, speaker labels and cue text; it does not transcribe raw audio or invent missing timing. This is a deterministic adapter for already-timestamped data, not an ASR engine.
