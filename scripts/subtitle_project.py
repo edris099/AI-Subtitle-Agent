@@ -97,20 +97,20 @@ def approved_character_ids(path_text: str, max_file_bytes: int = MAX_CHARACTER_F
     except (OSError, RuntimeError) as exc:
         raise ProjectError("Selected character database is unavailable.") from exc
     if not path.is_file() or max_file_bytes < 0 or max_characters < 0:
-        raise ProjectError("Invalid character database limits or file path.")
+        raise ProjectError("Invalid A24 limits or file.")
     if max_file_bytes and path.stat().st_size > max_file_bytes:
         raise ProjectError("Character database exceeds configured file-size limit.")
     try:
         payload = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError, ProjectError) as exc:
-        raise ProjectError("Selected character database is not valid UTF-8 JSON or contains duplicate keys.") from exc
+        raise ProjectError("Invalid A24 JSON or duplicate keys.") from exc
     version = payload.get("version") if isinstance(payload, dict) else None
     if not isinstance(payload, dict) or payload.get("schema") != "subtitlecraft.character-database.v1" or isinstance(version, bool) or version != 1:
-        raise ProjectError("Selected file is not a supported SubtitleCraft character database.")
+        raise ProjectError("Unsupported A24 character database.")
     series = payload.get("series")
     if (not isinstance(series, dict) or not isinstance(series.get("source_language"), str)
             or not series["source_language"].strip()):
-        raise ProjectError("Character database has invalid series metadata.")
+        raise ProjectError("Invalid A24 series metadata.")
     source_language = series["source_language"]
     characters = payload.get("characters")
     if not isinstance(characters, list) or (max_characters and len(characters) > max_characters):
@@ -119,19 +119,19 @@ def approved_character_ids(path_text: str, max_file_bytes: int = MAX_CHARACTER_F
     approved: set[str] = set()
     for record in characters:
         if not isinstance(record, dict):
-            raise ProjectError("Character database contains a malformed character record.")
+            raise ProjectError("Malformed A24 character record.")
         ident = record.get("id")
         status = record.get("status", "candidate")
         names = record.get("names")
         if not isinstance(ident, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", ident) or ident in seen:
-            raise ProjectError("Character database contains an invalid or duplicate character ID.")
+            raise ProjectError("Invalid or duplicate character ID.")
         if not isinstance(status, str) or status not in {"candidate", "approved", "rejected"}:
-            raise ProjectError(f"Character {ident} has an invalid review state.")
+            raise ProjectError(f"Invalid review state: {ident}.")
         if (not isinstance(names, dict) or source_language not in names
                 or not isinstance(names.get(source_language), dict)
                 or not isinstance(names[source_language].get("canonical"), str)
                 or not names[source_language]["canonical"].strip()):
-            raise ProjectError(f"Character {ident} has no valid source-language name record.")
+            raise ProjectError(f"Missing source-language name: {ident}.")
         seen.add(ident)
         if status == "approved":
             approved.add(ident)
@@ -142,12 +142,12 @@ def require_approved_relationship_characters(item: dict[str, Any], path_text: st
                                             max_file_bytes: int = MAX_CHARACTER_FILE_BYTES,
                                             max_characters: int = MAX_CHARACTERS) -> None:
     if not path_text:
-        raise ProjectError("Select the A24 character database to validate relationship endpoints.")
+        raise ProjectError("Select A24 character database.")
     approved = approved_character_ids(path_text, max_file_bytes, max_characters)
     missing = [key for key in ("from_character_id", "to_character_id")
                if not isinstance(item.get(key), str) or item[key] not in approved]
     if missing:
-        raise ProjectError("Relationship endpoints must both reference approved character records in the selected A24 database.")
+        raise ProjectError("Both endpoints must be approved A24 IDs.")
 
 
 def write_new(source_text: str | None, output_text: str, data: dict[str, Any],
@@ -203,8 +203,7 @@ def add_item(args: argparse.Namespace, kind: str) -> None:
     item["kind"] = kind
     if kind == "relationship":
         require_approved_relationship_characters(item, getattr(args, "characters", None),
-            getattr(args, "max_character_file_bytes", MAX_CHARACTER_FILE_BYTES),
-            getattr(args, "max_characters", MAX_CHARACTERS))
+            getattr(args, "max_character_file_bytes", MAX_CHARACTER_FILE_BYTES), getattr(args, "max_characters", MAX_CHARACTERS))
     item["status"] = "candidate"
     data["items"].append(item)
     validate(data)
@@ -218,8 +217,7 @@ def review_item(args: argparse.Namespace) -> None:
         raise ProjectError("Project item was not found.")
     if args.status == "approved" and item["kind"] == "relationship":
         require_approved_relationship_characters(item, getattr(args, "characters", None),
-            getattr(args, "max_character_file_bytes", MAX_CHARACTER_FILE_BYTES),
-            getattr(args, "max_characters", MAX_CHARACTERS))
+            getattr(args, "max_character_file_bytes", MAX_CHARACTER_FILE_BYTES), getattr(args, "max_characters", MAX_CHARACTERS))
     item["status"] = args.status
     write_new(args.input, args.out, data, args.max_file_bytes)
     print(json.dumps({"status": "updated", "id": item["id"], "review_state": item["status"],
@@ -242,8 +240,7 @@ def update_item(args: argparse.Namespace) -> None:
         raise ProjectError("Updated item kind is missing or invalid.")
     if item["kind"] == "relationship":
         require_approved_relationship_characters(item, getattr(args, "characters", None),
-            getattr(args, "max_character_file_bytes", MAX_CHARACTER_FILE_BYTES),
-            getattr(args, "max_characters", MAX_CHARACTERS))
+            getattr(args, "max_character_file_bytes", MAX_CHARACTER_FILE_BYTES), getattr(args, "max_characters", MAX_CHARACTERS))
     item["status"] = "candidate"
     data["items"][index] = item
     validate(data)
@@ -280,7 +277,7 @@ def resolve_items(args: argparse.Namespace) -> None:
                 relationships_excluded = True
                 continue
             if item.get("from_character_id") not in approved_ids or item.get("to_character_id") not in approved_ids:
-                raise ProjectError("An approved relationship references a character that is not approved in the selected A24 database.")
+                raise ProjectError("Relationship references unapproved A24 character.")
         haystack = unicodedata.normalize("NFKC", " ".join(
             [item["text"], *item["evidence"], str(item.get("relation", "")),
              str(item.get("from_character_id", "")), str(item.get("to_character_id", ""))]
@@ -307,7 +304,7 @@ def add_character_limits(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--max-characters", type=int, default=MAX_CHARACTERS)
 
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(description="Manage explicit, human-reviewed subtitle project continuity.")
+    root = argparse.ArgumentParser(description="Project context.")
     sub = root.add_subparsers(dest="command", required=True)
     p = sub.add_parser("init")
     add_file_limit(p)
