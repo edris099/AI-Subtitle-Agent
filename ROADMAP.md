@@ -68,7 +68,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Add an A30 local JSON preference manager with explicit opt-in, revision history, default/per-project overrides and reset; real Skill/Agensi preference application remains unverified.
 - [x] Add approved-only glossary and character-reference integration plus configurable structural readability checks. Linguistic style profiles and semantic localization QA remain pending.
 - [ ] Add human-review flags for uncertain speech, names, songs, overlapping speakers, and low-confidence segments.
-- [ ] Provide repeatable project reports and safe batch processing.
+- [x] Add a unified stage-report utility and sequential selected-file batch processing with file-boundary checkpoints and strict resume validation; live-Agent delivery and interruption tests remain pending.
 - [ ] Add cautious character-to-voice association only when contextual evidence supports it.
 - [x] Implement local FFmpeg scene-change candidate sampling and Tesseract OCR with uniform full-window frame distribution, configurable frame caps, accurate coverage reporting, installed-language checks and no auto-download.
 - [x] Add signal-level audio preflight for mean/peak volume and silence regions; do not claim music/speech/effect classification from these statistics.
@@ -76,7 +76,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Add semantic visual-text classification and visual synchronization only when the agent can inspect retained sampled frames.
 - [ ] Implement speaker diarization, music/effect classification and speech/music separation only through existing, demonstrably available local models/tools.
 - [ ] Add story-context-aware localization without inventing unavailable plot facts.
-- [ ] Preserve series-level names, terminology, character, and style continuity across episodes using explicit project state.
+- [x] Add explicit file-based project context with evidence-linked facts, episode summaries, character facts, terms and human-approved relationships; cross-episode reuse and conflict behavior remain to be validated.
 - [x] Add a local WebVTT style inspector and three allowlisted presentation profiles; preserve existing custom style blocks and cue settings.
 - [ ] Verify font availability, rendering, color contrast, and cue placement in representative subtitle players; global embedded styling remains unavailable in SRT.
 - [ ] Add iterative correction with traceable changes and uncertainty-based human-review flags.
@@ -116,14 +116,14 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Verify A22 visual results across target players and available font families; SRT supports preserved inline markup only.
 - [x] Add standalone SRT/WebVTT collision detection and conservative repair: trim earlier cue ends only when minimum duration is preserved; report unresolved collisions.
 - [ ] Verify collision repair on representative anime subtitles, including intentional simultaneous dialogue and source-audio synchronization.
-- [ ] Evaluate ASS export, dubbing-script preparation, and styling preservation.
+- [x] Add basic ASS export and a human-completable dubbing CSV worksheet; advanced ASS styling, pronunciation/delivery data and player compatibility remain unverified.
 - [x] A23 partial local foundation — maintain a portable series glossary with stable IDs, canonical terms, aliases, accepted target aliases, notes, category, and candidate/approved/rejected review state; only approved terms enter glossary QA, and all edits write new versions.
 - [ ] Verify multi-episode glossary continuity in a real agent workflow and add optional safe import/export/merge with conflict review.
 - [x] A24 partial local foundation — maintain portable, human-reviewed character records with stable IDs, per-language canonical names/aliases, kind, description, notes and candidate/approved/rejected states; exact resolution uses approved records only and candidate matches require review.
 - [ ] Verify explicit character-database reuse across multiple episodes in a real agent workflow; do not infer visible-character identity or voice association from these records.
-- [ ] Evaluate A25 supported project memory, translation comparison, targeted reprocessing, interruption recovery, batch processing, and user preference profiles.
+- [x] Add partial local foundations for A25 project context, A26 translation comparison, A27 targeted reprocessing, A28 file-boundary recovery, A29 sequential batch processing and A30 opt-in preference profiles; real-agent workflows and acceptance tests remain pending.
 - [x] Implement local intelligent cue segmentation using genuine word timestamps; segment-time fallback is truthful but may exceed word-level duration/layout limits and is explicitly reported (A19).
-- [ ] Evaluate multi-engine comparison, genuine per-cue confidence, omission detection, visual sync review, preview/editing, hard-subtitle rendering, and embedded subtitle tracks.
+- [x] Add partial local foundations for A31 comparison, A32 uncalibrated per-cue indicators, A35 preview, A36 hash-locked editing, A37 hard-burn and A38 mux. A33 omission detection and A34 visual synchronization review remain planned; quality/playback validation remains pending.
 - [ ] Ensure every stage uses existing permitted Agensi capabilities; do not build/train a model, introduce paid services, or claim unsupported functionality.
 
 
