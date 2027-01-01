@@ -45,7 +45,7 @@ The probe does not establish native agent model capabilities, external-provider 
 
 ## Step 2 — Optional exact-path checks
 
-Only inspect a media path or model directory that the user selected or explicitly authorized. Run the script with the exact arguments supported by its help output. The media check reads metadata only; it does not extract audio or transcribe. The model check inspects expected filenames/sizes only; it does not load weights.
+Only inspect a media path or model directory that the user selected or explicitly authorized. Run the script with the exact arguments supported by its help output. The media check reads metadata only; it does not extract audio or transcribe. The model check inspects expected filenames/sizes only; it does not load weights. A media result with `status: file_accessible` proves only that the exact selected path is readable. Only the nested `metadata_probe.status: success` means FFprobe recognized the media container and streams. Do not transcribe or treat the file as supported unless that nested status is success; `nonzero_exit`, `invalid_ffprobe_output`, `ffprobe_not_found`, and `subprocess_unavailable` are not successful media recognition.
 
 If the agent cannot access the supplied attachment or path, report that limitation. Do not search unrelated directories.
 

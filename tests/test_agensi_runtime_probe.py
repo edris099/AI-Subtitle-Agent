@@ -149,6 +149,8 @@ class RuntimeProbeTests(unittest.TestCase):
         args = run.call_args.args[0]
         self.assertIn("-protocol_whitelist", args)
         self.assertEqual(args[args.index("-protocol_whitelist") + 1], "file")
+        self.assertIn("-format_whitelist", args)
+        self.assertEqual(args[args.index("-format_whitelist") + 1], probe.MEDIA_FORMATS)
         self.assertNotIn(temp, json.dumps(result))
 
     def test_media_probe_rejects_symlink_before_resolving_target(self):

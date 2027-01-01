@@ -19,6 +19,7 @@ def test_probe_selects_audio_stream_and_restricts_protocol(monkeypatch,tmp_path)
     info=mp.probe(media,"ffprobe")
     assert (info.duration,info.audio_index,info.audio_codec)==(12.5,2,"aac")
     assert "-protocol_whitelist" in seen["args"] and "file" in seen["args"]
+    assert seen["args"][seen["args"].index("-format_whitelist") + 1] == mp.F
 
 
 def test_probe_rejects_missing_audio(monkeypatch,tmp_path):

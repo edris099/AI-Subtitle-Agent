@@ -16,6 +16,9 @@ class EnhanceError(ValueError):
     pass
 
 
+MEDIA_FORMATS = "mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
+
+
 def selected_file(value: str) -> Path:
     raw = Path(value).expanduser()
     if raw.is_symlink():
@@ -60,7 +63,7 @@ def run(args: argparse.Namespace) -> dict:
         os.close(fd); Path(name).unlink(); temp = Path(name)
         filt = f"afftdn=nr={args.noise_reduction}:nf={args.noise_floor}:tn={1 if args.track_noise else 0}"
         command = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n",
-                   "-protocol_whitelist", "file", "-i", str(source), "-map", f"0:a:{args.audio_stream}", "-vn", "-sn", "-dn",
+                   "-protocol_whitelist", "file", "-format_whitelist", MEDIA_FORMATS, "-i", str(source), "-map", f"0:a:{args.audio_stream}", "-vn", "-sn", "-dn",
                    "-af", filt, "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(temp)]
         try:
             result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,

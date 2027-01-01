@@ -141,3 +141,10 @@ The integration candidate is built on the already-approved adaptive runtime arch
 Agensi's current official packaging documentation was rechecked on 2027-01-01. It still documents a 50 MB ZIP, 1,000 files, 50 skills, 20 KB per-script guideline, up to 100 files / 5 MB via agent upload, 6 million characters per listing, and standalone execution from temporary files. Official references: https://www.agensi.io/docs/packaging and https://www.agensi.io/docs/updates. A submitted update does not replace the live version until approved.
 
 **Current marketplace distinction (rechecked 2027-01-01):** Agensi reports 0.2.0 as the live, security-approved version, with no pending update. The 0.2.1 candidate passes repository CI but has not been submitted and is not live. No buyer receives the new scripts until a 0.2.1 update is submitted and approved.
+
+ 
+## FFmpeg nested-media reference security — rechecked 2027-01-01
+
+A selected playlist is not necessarily a self-contained media file. `-protocol_whitelist file` alone does not prevent HLS/concat demuxers from following secondary local-file references. The product's six FFmpeg/FFprobe entrypoints now use an explicit demuxer allowlist as well as the file-protocol allowlist. Mux media and subtitle inputs have separate allowlists. Burn/preview validates bounded SRT/WebVTT/ASS/SSA text before passing it to FFmpeg's internal subtitle filter.
+
+The HLS local-file regression and normal MP4/SRT positive path pass in the dedicated FFmpeg-enabled CI run [53172439150](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53172439150). This validates the tested repository paths; it does not establish that every connected Agent can execute FFmpeg or deliver media outputs. Keep live-Agent acceptance outstanding.
