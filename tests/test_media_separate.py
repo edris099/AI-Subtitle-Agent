@@ -258,3 +258,33 @@ def test_zero_output_cap_disables_the_local_disk_limit(tmp_path, monkeypatch):
     assert result["status"] == "success"
     assert result["output_bytes_seen"] == 20
     assert result["stem_files"] == ["large.wav"]
+
+
+
+def test_rejects_empty_or_non_hex_demucs_checksum_suffix(tmp_path):
+    for filename in ("model-.th", "model-nothex.th", "model-" + "a" * 65 + ".th"):
+        repo = tmp_path / filename.replace(".", "-")
+        repo.mkdir()
+        (repo / filename).write_bytes(b"model")
+        with pytest.raises(module.SeparationError, match="checksum"):
+            module.selected_model_repo(str(repo), "model")
+
+
+def test_rejects_oversized_yaml_bag_before_demucs_launch(tmp_path, monkeypatch):
+    audio, repo = setup_inputs(tmp_path)
+    (repo / "htdemucs.yaml").write_bytes(b"x" * (module.MAX_BAG_BYTES + 1))
+    with pytest.raises(module.SeparationError, match="256 KiB"):
+        module.selected_model_repo(str(repo), "htdemucs")
+    monkeypatch.setattr(module.subprocess, "Popen",
+                        lambda *a, **k: pytest.fail("Demucs must not launch"))
+    with pytest.raises(module.SeparationError, match="256 KiB"):
+        module.separate(args_for(audio, repo, tmp_path / "output"))
+
+
+def test_model_repository_entry_count_is_bounded(tmp_path):
+    repo = tmp_path / "crowded-models"
+    repo.mkdir()
+    for i in range(module.MAX_REPO_ENTRIES + 1):
+        (repo / f"entry-{i}.txt").write_text("x", encoding="utf-8")
+    with pytest.raises(module.SeparationError, match="too many entries"):
+        module.selected_model_repo(str(repo), "htdemucs")
