@@ -147,7 +147,7 @@ def write_new(path: Path, payload: dict, source: Path | None = None) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
     data = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     if MAX_BYTES and len(data.encode("utf-8")) > MAX_BYTES:
-        raise ValueError("Glossary exceeds the 2 MB safety limit")
+        raise ValueError("Glossary exceeds configured file-size limit")
     temporary = None
     try:
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n",
