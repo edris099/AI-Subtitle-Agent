@@ -26,7 +26,6 @@ A Skill cannot override limits imposed by the connected Agent host: execution ti
 | subtitle_edit.py JSON review patch | 5 MiB | `apply --max-patch-bytes 0` disables the byte cap |
 | subtitle_delivery.py FFmpeg timeout | 3,600 seconds | `--timeout 0` disables the inner timeout; the outer Agent may still stop the job |
 | subtitle_project.py project JSON | 10 MiB | `--max-file-bytes 0` disables the file cap |
-| subtitle_project.py selected character DB | 2 MiB; 300 characters | `--max-character-bytes 0` and/or `--max-characters 0` disable the corresponding caps |
 | subtitle_job_report.py each stage report | 20 MiB | --max-stage-bytes 0 disables the per-report cap |
 | transcript_to_subtitle.py normalized JSON | 50 MiB | `--max-input-bytes 0` disables the byte cap |
 | transcript_to_subtitle.py segment count | 250,000 | `--max-segments 0` disables the count cap |
@@ -72,7 +71,6 @@ When a fixed bound blocks a legitimate workload, the agent must name the exact b
 | media_enhance.py denoise strength | 12 dB reduction; -50 dB floor | --noise-reduction and --noise-floor tune FFmpeg afftdn; high reduction can damage speech |
 | subtitle_edit.py input bytes | 20 MiB | --max-input-bytes 0 disables the local byte cap |
 | subtitle_edit.py cue count | 100,000 | `--max-cues 0` disables the local cue cap |
-| subtitle_project.py character database count/bytes | 300 records / 2 MiB | `--max-characters 0` / `--max-character-bytes 0` disable these checks |
 
 The batch manifest contains absolute file paths, script/model/output locations and SHA-256 fingerprints. Its default byte/file-record caps are configurable or can be disabled explicitly. Treat it as private. Resume requires the user to re-select the exact same inputs in the original order; changed or missing files are skipped. Batch processing checkpoints after each file, not each chunk. Target-range transcription writes a separate output and does not alter/merge the original full subtitle. afftdn is conventional FFmpeg filtering, not model-based speech/music separation.
 
@@ -85,3 +83,5 @@ The 20,000-byte per-script ceiling and 50 MB package ceiling are Agensi packagin
 ## Configurable vs. fixed safeguards
 
 The defaults in the table are workload safeguards, not buyer profiles. Where disabling is reasonable, `0` explicitly disables the cap; choose a workload-appropriate value when processing very large media or subtitle projects. Some algorithmic safeguards remain fixed in existing parsers (for example maximum simultaneous collision candidates, glossary schema-field lengths and ASR comparison pair/detail expansion); these protect quadratic work or the file schema and are documented above as release debt rather than being tied to a creator's machine. The media/Agent host's own maximum runtime, memory and file-delivery limits are outside this Skill's control.
+
+The project context store's selected character database currently uses a fixed 2 MiB / 300-record validation bound. The standalone character database uses a 2 MiB / 300-record schema limit. These are not creator-machine settings; exposing a larger portable schema is separate release work and should include boundary tests.
