@@ -1,3 +1,12 @@
+## 2027-01-01 — Adaptive runtime and general-purpose buyer support
+
+- Reworked the primary Anime-Subtitle workflow to route across native agent media capabilities, optional local processing, and connected external providers when available.
+- Removed creator-specific assumptions about operating system, hardware, model, language, agent, and budget. The local runtime probe is now optional and does not block native-agent or subtitle-only workflows.
+- Added buyer-directed privacy and cost handling: external media transfer and paid processing require provider/destination/data-handling disclosure and explicit approval; no silent setup, transfer, or charges.
+- Made the local CTranslate2 path explicitly optional and hardware-adaptive; CPU, CUDA, and experimental MPS are not imposed on buyers.
+- Aligned all six Skill frontmatter versions to 0.2.0 and updated product requirements, decisions, runtime evidence, capability status, and roadmap.
+- This release changes orchestration and product policy, not the underlying ASR model or the 54 capability implementations. Live Agensi execution, provider availability, anime-domain accuracy, and output delivery still require real-agent validation.
+
 ## 2026-12-31 — Hardware-adaptive transcription and full-window OCR
 
 - Removed the pipeline's unconditional CPU/INT8 choice. Faster-Whisper now receives CTranslate2 `device=auto` and `compute_type=auto` by default; explicit CPU/CUDA/MPS device overrides are available, with MPS documented as experimental and explicit-only. CPU threads default to 0 for CTranslate2's runtime-selected behavior.

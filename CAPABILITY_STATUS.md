@@ -89,6 +89,10 @@ No requirement is marked fully complete or Agensi-verified. A partial status mus
 - Long-media safeguards are configurable: the transcription workflow defaults to a 6-hour duration cap and 1,000 chunks; `--max-duration 0` and `--max-chunks 0` disable either cap explicitly, and the JSON report records the chosen limits.
 - These changes do not close any of the 54 feature acceptance gates that require representative anime data, rendering review or a live connected-Agent test.
 
+## General-purpose runtime architecture (v0.2.0)
+
+The product must not impose the creator's personal hardware, operating system, local model, language, agent, or budget on buyers. The primary Skill now routes dynamically among native agent media capabilities, optional local processing, and connected external providers when available. A user-supplied transcript/subtitle remains a valid fallback for localization and QA. Local runtime probing is optional rather than a universal gate. External media transfer and paid services require clear provider/destination/data-handling disclosure and explicit user approval; declined consent must not trigger a different paid route. Hardware selection is adaptive by default, and no local accelerator is assumed. This is an orchestration and instruction change; it does not itself verify any route in a live Agensi agent or complete any of the 54 feature acceptance gates.
+
 ## Explicit exclusions
 
 | Requirement | Status |

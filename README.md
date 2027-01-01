@@ -5,11 +5,11 @@ An Agensi-native adaptation of the original Anime-Subtitle project. Its primary 
 **Original desktop project:** https://github.com/edris099/Anime-Subtitle  
 **Agensi implementation:** edris099/AI-Subtitle-Agent  
 **Status:** Local video-to-SRT/VTT pipeline with CTranslate2 hardware-adaptive backend/precision selection, audio/visual preflight, full-window bounded OCR sampling, A19 word-timed cue segmentation, A32 uncalibrated per-cue word-probability indicators, and Unicode RTL direction profiling in subtitle QA implemented; real ASR inference, actual RTL player rendering, and Agensi execution remain unverified.  
-**Principle:** maximum practical quality with zero paid development costs.
+**Principle:** maximum practical quality through adaptive capability routing, portable defaults, and user-directed privacy/cost choices.
 
 ## Product goal
 
-The defining workflow is: accept an anime/video file; inspect media and extract audio using capabilities actually available in Agensi; transcribe speech into timestamped segments, preferring a local/offline zero-paid-cost engine when supported; handle long media through bounded chunks and reconcile overlaps; generate SRT or WebVTT; optionally translate/localize while preserving timestamps, cue identity, glossary terms, and protected markup; run QA; return subtitle files and an honest processing report.
+The defining workflow is: accept an anime/video file or existing transcript; discover the connected agent's actual native, local, and connected-provider capabilities; select the best compatible route for the user's quality, privacy, cost, and resource priorities; transcribe speech into timestamped segments; handle long media through bounded chunks and reconcile overlaps; generate SRT or WebVTT; optionally translate/localize while preserving timestamps, cue identity, glossary terms, and protected markup; run QA; return subtitle files and an honest processing report. No creator-specific operating system, hardware, model, locale, or budget is imposed on buyers.
 
 A user should be able to request this as one coherent job. The primary Skill must orchestrate the workflow; the user should not need to manually combine several unrelated utility Skills.
 
@@ -36,7 +36,7 @@ The original repository is kept separate and unchanged. Its current repository h
 
 ## Where computation runs
 
-Agensi delivers this Skill to the connected AI agent; it does not provide a dedicated SubtitleCraft compute server. Python, FFmpeg, Faster-Whisper and any local model run on the host/runtime of the buyer's connected agent, subject to that agent's tools and permissions. The Skill therefore adapts the CTranslate2 backend to the host, but cannot guarantee GPU access, memory, runtime, file access or output delivery. The updated runtime probe checks an exact user-selected media path and/or model directory without searching folders, loading weights, installing software or transferring media. A selected model directory marked `ready_for_load` still needs a real model-load and transcription test.
+Agensi delivers this Skill to the connected AI agent; it does not provide a dedicated SubtitleCraft compute server. The product therefore uses capability routing rather than assuming a single compute location: native agent media models, local Python/FFmpeg/ASR, and connected external providers may be considered when actually exposed by the buyer's agent. Local processing adapts CTranslate2 to the detected host and does not assume CPU, CUDA, Apple/MPS, a model size, or a fixed device profile. The local runtime probe is optional and only checks the local route. Native agent or subtitle-only workflows do not depend on Python/FFmpeg. Any external media transfer or paid provider must be disclosed with destination, purpose, data handling/retention when known, and exact price, then explicitly approved by the buyer. No route is silently installed, downloaded, or charged. File access, runtime limits, and output delivery remain agent-specific and must be verified.
 
 ## Agensi feasibility and privacy
 
@@ -44,8 +44,10 @@ Agensi's actual support for video/audio attachments, filesystem access, subproce
 
 - No packages or model weights are installed/downloaded without explicit user consent.
 - No media is uploaded to an external service without clear disclosure and consent.
-- No paid Agensi tools or paid hosted services are part of the zero-cost baseline.
+- Paid tools or hosted services are optional routes only; they require disclosure and explicit approval before use.
 - Never claim offline transcription or end-to-end support until a real compatible Agensi agent test proves it.
+
+The primary Agensi Skill now exposes four optional voice-processing adapters: ElevenLabs Scribe v2 transcription and forced alignment, Fish Audio transcription, and OpusClip transcription. These enable timestamped cloud transcription and optional speaker/event metadata without requiring the buyer's own CPU/GPU or local model cache. They are not mandatory and have not yet been benchmarked on anime dialogue. Each requires a provider-compatible HTTPS media URL; file upload/relay and any paid call require clear disclosure and buyer approval. Current price is quoted per exact request at runtime, not hard-coded into the package.
 
 ## Development and validation
 
