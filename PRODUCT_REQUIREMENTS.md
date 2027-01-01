@@ -114,3 +114,8 @@ A38. **Embedded subtitle track output** — optionally mux subtitles as a separa
 - SDH subtitle output (proposal item 19): **not approved**.
 
 All items above are approved as product requirements only. They are not claims of current implementation or Agensi availability.
+
+
+## 0.2.1 transcript-conversion acceptance
+
+A normalized `subtitlecraft.transcript.v1` JSON input can be validated and rendered to SRT or WebVTT using its actual segment timestamps. Optional word-level times and speaker labels are retained only when supplied. The converter must reject malformed, duplicate or unsafe data and must never infer missing timestamps. It is not raw-audio ASR.
