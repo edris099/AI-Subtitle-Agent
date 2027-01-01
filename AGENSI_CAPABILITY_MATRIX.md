@@ -6,11 +6,11 @@
 
 ## Executive conclusion
 
-Anime-Subtitle should be designed as an **agent-orchestrated, local-first Skill**, not as a hosted application and not as a new AI model.
+Anime-Subtitle should be designed as an **agent-orchestrated, capability-adaptive Skill**, not as a hosted application and not as a new AI model. Local-first is a privacy-preserving option, not a universal buyer requirement.
 
 Agensi documents that a Skill's instructions and text files are delivered to the connected buyer's agent. Scripts are run by that agent exactly as shipped from temporary files and then removed. Agensi does not run ordinary Skills on its own servers. Consequently, video processing depends on the connected agent's actual local execution capabilities.
 
-Agensi also offers file-processing tools that can accept media, but each tool use is billed to the buyer's Agensi balance. Those tools are excluded from the zero-paid-cost baseline. The Skill must not silently call them or trigger paid processing.
+Agensi also offers file-processing tools that can accept media, and some uses are billed to the buyer's Agensi balance. These tools may be considered only when they are actually available and appropriate; disclose the provider, destination, data handling, and exact price and obtain explicit buyer approval before any paid processing.
 
 ## Current Agensi execution model — rechecked 2026-12-31
 
@@ -79,15 +79,16 @@ The public **media-to-transcript** listing describes a local ASR workflow with o
 
 These are public marketplace descriptions, not independently tested tools or endorsements. They are research leads only.
 
-## Zero-cost architecture decision
+## Adaptive runtime architecture decision
 
-1. **Baseline: local-first.** Run only on the user's own machine through a connected agent that demonstrably has file access, Python, safe subprocess execution, and the required local tools.
-2. **No paid Agensi tools by default.** Do not add a required paid Agensi tool, call a paid tool, upload media to a paid provider, or imply that a processing step is free merely because the Skill itself is free.
-3. **No silent installation or downloads.** Probe first. Ask explicit consent before installing packages or downloading model weights. A refusal must not trigger a paid fallback.
-4. **No external media transfer.** Keep media local for the baseline. Any future online route requires a separate owner-approved policy change and clear user consent; it is not part of this approved zero-cost scope.
-5. **Graceful capability gating.** If the agent cannot read the file, run FFmpeg, load a supported ASR engine, or return an output file, state the precise blocker. Never fake a transcript or claim the video was processed.
-6. **Agent model role.** Use the connected agent's existing model for orchestration, context-aware language work, translation when requested, and QA reasoning. The project does not build or train an AI model.
-7. **Separate deterministic tools.** Keep subtitle parsers, timing checks, glossary validation and report generation in self-contained scripts that can run independently from temporary files.
+1. **Capability routing, not creator-machine assumptions.** At runtime, inspect native agent media abilities, local execution, available ASR/OCR/diarization tools, connected providers, file access, and output delivery. Select a compatible route; never require a buyer to match the creator's OS, CPU, GPU, RAM, language, model path, or provider.
+2. **Route choices.** Consider native agent transcription, local ASR, and connected external providers when actually available. If media transcription is unavailable, continue with a supplied transcript or existing subtitle file for localization and QA.
+3. **User-directed privacy.** Prefer local processing when suitable, but do not force it. Before external media transfer, disclose provider, destination, purpose, data handling/retention when known, and obtain explicit consent.
+4. **User-directed cost.** Do not silently invoke paid tools or APIs. Show the exact quoted price and obtain explicit approval. A free Skill listing does not imply that third-party model or provider usage is free.
+5. **No hidden setup.** Do not silently install packages, download model weights, or change system settings. Ask before setup; if declined, continue with another compatible route when possible.
+6. **Adaptive hardware.** The local CTranslate2 adapter uses automatic device/compute selection by default and does not hard-code CPU/int8 or assume an accelerator. Explicit overrides are optional, not required.
+7. **Truthful capability gating.** A tool's presence or package discovery does not prove successful inference, quality, or file delivery. Report each stage and blocker honestly.
+8. **Deterministic tools remain portable.** Keep subtitle parsing, timing, glossary validation, and QA scripts standalone and independent of sibling imports.
 
 ## Runtime probe utility
 
