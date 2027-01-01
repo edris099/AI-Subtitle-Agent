@@ -84,7 +84,7 @@ def read_text(path: Path) -> tuple[str, bytes]:
     if not path.is_file():
         raise ValueError(f"Not a regular file: {path}")
     if MAX_INPUT_BYTES and path.stat().st_size > MAX_INPUT_BYTES:
-        raise ValueError("Input is larger than the 20 MB safety limit")
+        raise ValueError("Input exceeds 20 MiB")
     raw = path.read_bytes()
     if MAX_INPUT_BYTES and len(raw) > MAX_INPUT_BYTES:
         raise ValueError("Input is larger than the 20 MB safety limit")
@@ -93,7 +93,7 @@ def read_text(path: Path) -> tuple[str, bytes]:
             return raw.decode(encoding).replace("\r\n", "\n").replace("\r", "\n"), raw
         except UnicodeDecodeError:
             continue
-    raise ValueError("Unsupported encoding; use UTF-8 or UTF-16")
+    raise ValueError("Use UTF-8 or UTF-16")
 
 
 def timing(line: str) -> tuple[float, float, str]:
@@ -126,11 +126,11 @@ def parse(path: Path) -> tuple[Document, str]:
             raise ValueError("No SRT cues found")
         return Document("srt", cues, [], list(cues)), hashlib.sha256(raw).hexdigest()
     if fmt != "vtt":
-        raise ValueError("Only .srt and .vtt source files are supported")
+        raise ValueError("Only SRT/VTT source files are supported")
     normalized = text.lstrip("\ufeff").rstrip()
     lines = normalized.splitlines()
     if not lines or not re.fullmatch(r"WEBVTT(?:[ \t].*)?", lines[0]) or "-->" in lines[0]:
-        raise ValueError("WebVTT file must begin with WEBVTT")
+        raise ValueError("Missing WEBVTT header")
     separator = next((i for i, line in enumerate(lines[1:], 1) if not line.strip()), None)
     if separator is None:
         header, body = [line for line in lines[1:] if line.strip()], ""
@@ -146,7 +146,7 @@ def parse(path: Path) -> tuple[Document, str]:
             blocks.append(block)
             continue
         if len(positions) != 1 or positions[0] not in (0, 1):
-            raise ValueError(f"WebVTT block {number} is malformed")
+            raise ValueError(f"Malformed WebVTT block {number}")
         pos = positions[0]
         start, end, settings = timing(rows[pos])
         identifier = rows[0].strip() if pos == 1 else ""
@@ -188,7 +188,7 @@ def safe_write(source: Path, destination: Path, content: str, force: bool) -> Pa
         raise ValueError("Output must be a different file from the source")
     dst.parent.mkdir(parents=True, exist_ok=True)
     if dst.exists() and not force:
-        raise FileExistsError(f"Output exists; choose a new path or use --force: {dst}")
+        raise FileExistsError(f"Output exists: {dst}; use --force")
     temporary = None
     try:
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n", dir=dst.parent,
@@ -248,10 +248,10 @@ def prepare(source: Path, output: Path, batch_size: int, context: int, target: s
             "batch_size": batch_size, "batches": batches,
             "agent_instructions": [
                 "Translate source_text only; use context_before/context_after only as context.",
-                "Return one translation for every cue ID, exactly once, in the same IDs.",
-                "Do not edit cue IDs, timestamps, order, speaker labels, placeholders, or markup.",
-                "Follow the user's glossary and locale/style guide. Do not invent missing content.",
-                "Return schema, exact source_sha256, target_language and translations [{id,text}]."
+                "Return exactly one translation per cue ID; add or omit none.",
+                "Preserve cue IDs, timestamps, order, speaker labels, placeholders and markup.",
+                "Follow the supplied glossary/style; do not invent missing content.",
+                "Return schema, source_sha256, target_language and translations [{id,text}]."
             ]}
 
 
@@ -275,7 +275,7 @@ def apply(source: Path, translations_path: Path, output: Path, force: bool) -> d
     found = {}
     for index, entry in enumerate(entries, 1):
         if not isinstance(entry, dict) or not isinstance(entry.get("id"), str) or not isinstance(entry.get("text"), str):
-            raise ValueError(f"Translation item {index} must contain string id and text fields")
+            raise ValueError(f"Invalid translation item {index}")
         cue_id, translated = entry["id"], entry["text"]
         if cue_id not in expected:
             raise ValueError(f"Unexpected cue ID: {cue_id}")
@@ -300,7 +300,7 @@ def apply(source: Path, translations_path: Path, output: Path, force: bool) -> d
         doc.cues[index].text = found[cue_id]
     rendered = serialize(doc)
     if translations_path.resolve() == output.expanduser().resolve():
-        raise ValueError("Output must not replace the translation JSON file")
+        raise ValueError("Output cannot replace translation JSON")
     expected_suffix = ".vtt" if doc.fmt == "vtt" else ".srt"
     if output.suffix.lower() != expected_suffix:
         raise ValueError(f"Output extension must match the source format ({expected_suffix})")
