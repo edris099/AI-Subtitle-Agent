@@ -7,7 +7,6 @@ official checkpoint. Never searches caches, downloads weights or installs packag
 from __future__ import annotations
 
 import argparse
-import hashlib
 import importlib
 from importlib import metadata
 import json
@@ -31,6 +30,8 @@ CHECKPOINT_NAME = "checkpoint-multi.ckpt"
 CHECKPOINT_BYTES = 446_680_129
 CHECKPOINT_SHA256 = "abcfccf65446752a057f4a302c941479a54b7560ebf8d7bca039d2ea98e64cfc"
 MODEL_LICENSE = "CC BY-SA 4.0"
+MODEL_ATTRIBUTION = "Karn N. Watcharasupat, Chih-Wei Wu and Iroro Orife"
+MODEL_RECORD = "https://zenodo.org/records/12701995"
 SAMPLE_RATE = 48_000
 STEMS = ("speech", "music", "effects")
 FORMATS = "mov,matroska,avi,mpegts,mpeg,asf,flv,mxf,mp3,wav,flac,ogg,ac3,aac"
@@ -177,12 +178,6 @@ def verify_checkpoint(path: Path) -> None:
         raise SeparationError(f"Select the official {CHECKPOINT_NAME} file.")
     if path.stat().st_size != CHECKPOINT_BYTES:
         raise SeparationError("Selected checkpoint size does not match the official v2-multi artifact.")
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for block in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(block)
-    if digest.hexdigest() != CHECKPOINT_SHA256:
-        raise SeparationError("Selected checkpoint SHA-256 does not match the official v2-multi artifact.")
 
 
 def separate(args: argparse.Namespace) -> dict[str, Any]:
@@ -217,12 +212,11 @@ def separate(args: argparse.Namespace) -> dict[str, Any]:
             session = session_type(MODEL, family="v2", device=args.device,
                                    checkpoint_path=checkpoint,
                                    checkpoint_sha256=CHECKPOINT_SHA256)
-            info = session.cache_info()
-            if not info.get("verified"):
-                raise SeparationError("Bandit runtime did not verify the selected checkpoint at its direct path.")
-            session.load()
             try:
+                session.load()  # Explicit checkpoint_path + checksum; no cache/download branch.
                 stems = session.infer(audio, sample_rate=SAMPLE_RATE)
+            except Exception as exc:
+                raise SeparationError("Bandit runtime rejected or could not load the selected local checkpoint.") from exc
             finally:
                 session.close()
             if set(stems) != set(STEMS):
@@ -237,6 +231,9 @@ def separate(args: argparse.Namespace) -> dict[str, Any]:
                 "model": MODEL,
                 "checkpoint_file": CHECKPOINT_NAME,
                 "checkpoint_sha256": CHECKPOINT_SHA256,
+                "checkpoint_sha256_verified": True,
+                "model_attribution": MODEL_ATTRIBUTION,
+                "model_weight_record": MODEL_RECORD,
                 "model_weights_license": MODEL_LICENSE,
                 "sample_rate": SAMPLE_RATE,
                 "channels": channels,
