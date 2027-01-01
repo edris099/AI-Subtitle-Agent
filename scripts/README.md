@@ -251,11 +251,16 @@ Prepare a review file, let the user edit cue text or times, then apply it to a n
     python scripts/subtitle_edit.py prepare input.srt --out review.json
     python scripts/subtitle_edit.py apply input.srt review.json --out reviewed.srt --report edit-report.json
 
-Application verifies the source SHA-256, exact cue IDs/order, cue count and time validity; it rejects stale/altered review data and does not overwrite the source. It supports SRT/WebVTT and preserves WebVTT cue identifiers/settings and metadata blocks in tested cases. It is a file-based workflow, not an interactive GUI. The default 20 MiB input and 100,000 cue caps can be independently disabled with --max-input-bytes 0 and --max-cues 0; actual Agent resource limits still apply.
+Application verifies the source SHA-256, exact cue IDs/order, cue count and time validity; it rejects stale/altered review data and does not overwrite the source. It supports SRT/WebVTT and preserves WebVTT cue identifiers/settings and metadata blocks in tested cases. It is a file-based workflow, not an interactive GUI. The default 20 MiB input and 100,000 cue caps can be independently disabled with --max-input-bytes 0 and --max-cues 0; `--max-patch-bytes 0` disables the edit JSON cap. Actual Agent resource limits still apply.
 
 All four utilities are standalone and must be fetched/executed exactly as shipped. Do not import sibling scripts or assume the package is unpacked in a persistent folder.
 
 
+## transcript_to_subtitle.py
+
+Validate the normalized `subtitlecraft.transcript.v1` JSON format and deterministically render SRT or WebVTT using the supplied segment timestamps. The converter rejects duplicate JSON keys, invalid/non-finite times, unsorted segment starts, duplicate cue IDs, missing text, and word timings outside their parent cue. It does not guess timestamps or create cue boundaries from raw provider-specific output. Use `--report report.json` for input/output SHA-256, language, speakers, word-timestamp coverage and limitations. Speaker labels are metadata by default; `--include-speakers` explicitly prefixes them in cue text. Input bytes and segment count can be configured, with `0` disabling each local cap.
+
+
 ## Explicit resource-cap override
 
-For the local tools listed in `LIMITS.md`, the root-level `--no-safety-limits` flag must appear before the subcommand. Use it only when the user explicitly requests removing local file/count/diagnostic caps; disclose the resource risk. It does not bypass path, symlink, validation or no-overwrite protections. The outer Agent may still impose its own limits.
+For the local tools listed in `LIMITS.md`, the root-level `--no-safety-limits` flag must appear before the subcommand. This also disables the character-database size/record caps in `subtitle_project.py`; project file size remains controlled by `--max-file-bytes 0`. Use it only when the user explicitly requests removing local file/count/diagnostic caps; disclose the resource risk. It does not bypass path, symlink, validation or no-overwrite protections. The outer Agent may still impose its own limits.
