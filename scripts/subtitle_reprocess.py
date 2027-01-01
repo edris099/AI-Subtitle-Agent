@@ -259,7 +259,7 @@ def run(args: argparse.Namespace) -> dict:
     atomic_report(report_path, report)
     return {"status": report.get("status", "failed"), "source": source.name,
             "range_seconds": [args.start, args.end], "return_code": code,
-            "subtitle": str(subtitle) if subtitle else None, "report": str(report_path),
+            "subtitle": subtitle.name if subtitle else None, "report": report_path.name, "output_directory": folder.name,
             "detail": None if code == 0 else detail[:1000],
             "limitations": ["Only the selected interval is regenerated; existing full-video cues are not merged or changed.",
                             "ASR accuracy still depends on the selected model and runtime; this tool does not add diarization or semantic correction."]}
