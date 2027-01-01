@@ -15,7 +15,7 @@ from typing import Any
 SCHEMA = "subtitlecraft.transcript.v1"
 DEFAULT_MAX_BYTES = 50 * 1024 * 1024
 DEFAULT_MAX_SEGMENTS = 250_000
-TIME = re.compile(r"(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})")
+TIME = re.compile(r"(?:(\d{1,2}):)?(\d{2}):(\d{2})[,.](\d{1,3})")
 
 
 class CoverageError(ValueError):
@@ -70,6 +70,7 @@ def parse_timestamp(value: str) -> float:
     if not match:
         raise CoverageError("Unsupported subtitle timecode.")
     h, m, s, ms = match.groups()
+    h = h or "0"
     if int(m) >= 60 or int(s) >= 60:
         raise CoverageError("Invalid subtitle timecode.")
     return int(h) * 3600 + int(m) * 60 + int(s) + int(ms.ljust(3, "0")) / 1000
