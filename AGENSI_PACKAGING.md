@@ -97,3 +97,7 @@ The FFmpeg workflow uses file-protocol and demuxer allowlists. Burn/preview reje
 The package includes generic offline TFLite audio-event scoring and YOLOX-s generic character-presence review as optional tools. Model files and runtime dependencies are not bundled or downloaded. Buyers must select existing local model assets with suitable licences. Reports identify them as candidate outputs requiring human review; they do not claim transcription, diarization, named identity or synchronization accuracy.
 
 The audio-event and visual-review scripts are optional local-only tools. Their model files and runtime dependencies are not included in the ZIP; buyers must already have a compatible local model and runtime, and verify licence terms.
+
+## Offline diarization packaging
+
+The 0.2.1 buyer ZIP includes the standalone `media_diarize.py` script only. It does not bundle pyannote, model weights or third-party packages. Buyers must already have pyannote.audio and a complete local pipeline directory; the script loads it offline without a token or download. Model use remains subject to the selected model's license/terms, and anime-domain accuracy requires separate validation.
