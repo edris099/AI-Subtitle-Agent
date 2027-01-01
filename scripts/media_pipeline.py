@@ -51,7 +51,7 @@ def command(args,timeout:float,limit:int=2_000_000):
         raise PipelineError("Bad args.")
     try:
         with tempfile.TemporaryFile()as out,tempfile.TemporaryFile()as err:
-            result=subprocess.run(list(args),stdin=subprocess.DEVNULL,stdout=out,stderr=err,timeout=timeout,shell=False,check=False)
+            result=subprocess.run(list(args),stdin=subprocess.DEVNULL,stdout=out,stderr=err,timeout=timeout or None,shell=False,check=False)
             if out.tell()+err.tell()>limit:raise PipelineError("Output too large.")
             out.seek(0);stdout=out.read(limit+1).decode("utf-8","replace")
             if result.returncode:
@@ -227,6 +227,7 @@ def write_new(path:Path,content:str)->None:
 def run(args):
     source=local_path(args.input,"Input media");out=local_path(args.output_dir,"Output directory",True)
     if not math.isfinite(args.max_duration)or args.max_duration<0:raise PipelineError("Bad duration limit.")
+    if not math.isfinite(args.ffmpeg_timeout)or args.ffmpeg_timeout<0:raise PipelineError("Bad FFmpeg timeout.")
     ffprobe,ffmpeg=executable(args.ffprobe,"ffprobe"),executable(args.ffmpeg,"ffmpeg")
     media=probe(source,ffprobe)
     if args.max_duration and media.duration>args.max_duration:raise PipelineError("Media exceeds duration limit.")
@@ -280,7 +281,7 @@ def run(args):
     final,removed=reconcile(all_cues,chunks)
     scores=[{"cue":i,"mean":round(sum(c.probabilities)/len(c.probabilities),6)if c.probabilities else None,"min":round(min(c.probabilities),6)if c.probabilities else None,"words":len(c.probabilities)}for i,c in enumerate(final,1)]
     status="success"if final and not failures else"partial"if final else"failed"
-    report={"schema":"anime-subtitle.pipeline-report.v1","version":"0.1.0","status":status,"input":{"filename":source.name,"duration_seconds":round(media.duration,3),"format":media.format,"audio_codec":media.audio_codec,"audio_stream_index":media.audio_index},"processing":{"engine":"faster-whisper","model":Path(args.model_dir).name,"device":str(getattr(getattr(model,"model",None),"device",device)),"compute_type":str(getattr(getattr(model,"model",None),"compute_type","auto")),"language_override":args.language,"beam_size":args.beam_size,"chunk_seconds":args.chunk_seconds,"overlap_seconds":args.overlap_seconds,"limits":{"duration":args.max_duration,"chunks":getattr(args,"max_chunks",1000)},"chunk_count":len(chunks),"completed_chunks":len(chunks)-len(failures),"failed_chunks":failures,"boundary_duplicates_removed":removed,"languages_by_chunk":languages,"word_timestamps_requested":word_timestamps,"cue_segmentation":segmentation_stats,"segmentation_limits":{"max_cue_duration_seconds":max_cue_duration,"max_characters_per_line":max_cpl,"max_lines":max_lines,"max_characters_per_second":max_cps,"max_inter_word_gap_seconds":max_word_gap},"network_transfer":False,"package_installation":False,"model_download":False},"output":{"format":args.format,"cue_count":len(final)},"cue_confidence":{"source":"Faster-Whisper word.probability","calibrated":False,"scores":scores},"limitations":["Inference has no timeout; FFmpeg commands are bounded.","Uncalibrated word scores.","Review fallbacks."]}
+    report={"schema":"anime-subtitle.pipeline-report.v1","version":"0.2.0","status":status,"input":{"filename":source.name,"duration_seconds":round(media.duration,3),"format":media.format,"audio_codec":media.audio_codec,"audio_stream_index":media.audio_index},"processing":{"engine":"faster-whisper","model":Path(args.model_dir).name,"device":str(getattr(getattr(model,"model",None),"device",device)),"compute_type":str(getattr(getattr(model,"model",None),"compute_type","auto")),"language_override":args.language,"beam_size":args.beam_size,"chunk_seconds":args.chunk_seconds,"overlap_seconds":args.overlap_seconds,"limits":{"duration":args.max_duration,"chunks":getattr(args,"max_chunks",1000)},"chunk_count":len(chunks),"completed_chunks":len(chunks)-len(failures),"failed_chunks":failures,"boundary_duplicates_removed":removed,"languages_by_chunk":languages,"word_timestamps_requested":word_timestamps,"cue_segmentation":segmentation_stats,"segmentation_limits":{"max_cue_duration_seconds":max_cue_duration,"max_characters_per_line":max_cpl,"max_lines":max_lines,"max_characters_per_second":max_cps,"max_inter_word_gap_seconds":max_word_gap},"network_transfer":False,"package_installation":False,"model_download":False},"output":{"format":args.format,"cue_count":len(final)},"cue_confidence":{"source":"Faster-Whisper word.probability","calibrated":False,"scores":scores},"limitations":["ASR timeout is Agent-controlled.","FFmpeg timeout 0 disables inner timeout.","Word scores are uncalibrated.","Review fallback cues."]}
     if final:
         name="subtitles.srt"if args.format=="srt"else"subtitles.vtt"
         write_new(work/name,render(final,args.format));report["output"]["subtitle_file"]=name
@@ -312,7 +313,6 @@ def parser():
 def main(argv=None):
     args=parser().parse_args(argv)
     if min(args.cpu_threads,args.max_chunks)<0 or args.beam_size<1:raise SystemExit("Bad limits.")
-    if not 0<args.ffmpeg_timeout<=3600:raise SystemExit("Invalid FFmpeg timeout.")
     try:
         result=run(args);print(json.dumps(result,ensure_ascii=False,indent=2))
         return 0 if result["status"]=="success"else 3 if result["status"]=="partial"else 2
