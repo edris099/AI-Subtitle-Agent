@@ -26,6 +26,9 @@ A Skill cannot override limits imposed by the connected Agent host: execution ti
 | subtitle_edit.py JSON review patch | 5 MiB | Fixed safety cap; no CLI override currently |
 | subtitle_delivery.py FFmpeg timeout | 3,600 seconds | --timeout 0 disables the inner timeout; the outer Agent may still stop the job |
 | subtitle_project.py project JSON | 10 MiB | --max-file-bytes 0 disables the file cap |
+| subtitle_glossary_store.py | 2 MiB; 500 terms; 20 aliases per term | --max-file-bytes 0, --max-entries 0, and --max-aliases 0 disable the JSON, term-count and alias-count caps |
+| subtitle_character_store.py | 2 MiB; 300 characters; 20 aliases per language; 12 languages per character | --max-file-bytes 0, --max-characters 0, --max-aliases 0, and --max-languages 0 disable the JSON and record-count caps |
+| subtitle_preferences.py | 1 MiB; 500 project profiles | --max-file-bytes 0 and --max-projects 0 disable the JSON and project-override caps |
 | subtitle_speaker_map.py JSON | 2 MiB | --max-file-bytes 0 disables the file-size cap |
 | subtitle_job_report.py each stage report | 20 MiB | --max-stage-bytes 0 disables the per-report cap |
 | transcript_to_subtitle.py normalized JSON | 50 MiB | --max-input-bytes 0 disables the byte cap |
@@ -35,7 +38,7 @@ Disabling a cap can increase memory, disk and execution-time use. The host Agent
 
 ## Fixed safety and complexity bounds
 
-These bounds are not hardware profiles and are not silently adjusted by the creator's machine. Some protect algorithmic complexity or package/diagnostic parsing. Where a user-facing override exists, it is listed below; the remaining fixed limits are explicit release debt, not requirements imposed by the creator's hardware. The outer Agent may enforce separate execution, memory and storage quotas.
+These remaining fixed limits protect parser complexity, memory use and diagnostic output; they are not model, plan or creator-hardware restrictions. The glossary, character and preference stores now expose explicit per-command `--max-... 0` overrides for their file/count caps. Parsing and algorithmic-complexity caps remain bounded by default to prevent untrusted inputs from exhausting memory or CPU; any further override must be explicit and covered by regression tests. The outer Agent may enforce separate execution, memory and storage quotas.
 
 | Component | Current fixed bound |
 |---|---|
@@ -45,9 +48,6 @@ These bounds are not hardware profiles and are not silently adjusted by the crea
 | subtitle_glossary.py | 20 MiB input; 100,000 cues |
 | subtitle_style.py | 20 MiB input; 100,000 cues |
 | subtitle_engine_compare.py | 20 MiB each subtitle input; 64 KiB metadata; 20,000 cues; 250,000 pair checks; 1,000 detail records; 10 MiB report |
-| subtitle_glossary_store.py | 2 MiB file; 500 terms; 20 aliases per term |
-| subtitle_character_store.py | 2 MiB file; 300 character records; 20 aliases per record; 12 language-name entries per character |
-| subtitle_preferences.py | 1 MiB file; 500 project profiles |
 | agensi_runtime_probe.py | 1 MiB combined subprocess diagnostic output |
 
 When a fixed bound blocks a legitimate workload, the agent must name the exact bound and stop; it must not silently truncate or fabricate completion. Raising/removing these bounds is a future implementation task that must preserve complexity and memory protections and add boundary tests.
