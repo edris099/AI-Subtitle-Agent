@@ -31,7 +31,7 @@ The Agensi product must preserve the **core video-to-subtitle outcome**, not cop
 
 ## Non-negotiable product principles
 1. **Maximum practical quality:** prioritize reliable results, robust edge-case handling, and useful workflows over superficial feature count.
-2. **Zero paid development cost:** do not add paid APIs, subscriptions, model endpoints, or hosted services. A free/local route is preferred. Clearly disclose any optional online route and its privacy/cost implications.
+2. **Zero paid development cost:** do not add paid APIs, subscriptions, model endpoints, or hosted services. A free/local route is preferred. No paid or hosted online route is permitted in this product baseline; do not silently switch providers.
 3. **No quality theater:** do not advertise unimplemented features, untested behavior, or unsupported accuracy claims.
 4. **Privacy by default:** source media stays local where possible. Any upload or external processing requires clear disclosure and user consent; no hidden telemetry or transfers.
 5. **Explicit consent:** do not install dependencies, download model weights, contact external services, overwrite user files, or delete user data without clear permission.
@@ -93,7 +93,7 @@ A read-only Agensi Runtime Capability Probe is included in this repository to he
 
 - The last code-bearing baseline is commit `a5a10140788753223d61e88be602b9a10be39c15`; CI run `52163374512` passed on Python 3.11/3.12/3.13 with 199 tests plus 62 subtests per job, compilation and package validation. The verified Skill ZIP is 84,708 bytes with SHA-256 `a617c8eea7f8d7f70ae9451caff293067ec12b5891812c9e3dc8b64e35f46db4`.
 - Documentation-only synchronization commits `9a32965de944a8c706ce228f80dadf6c02fc96c7` and `2dc701e888f4dad07d0afb99b5758276be01319f` each passed their CI runs (`52163861675` and `52164054871`); each matrix job passed compilation, 199 tests plus 62 subtests, and package validation. No product code or package inputs were changed by those documentation commits.
-- `main` remains unprotected and no LICENSE has been selected. As of 2026-12-31, PRs #6 and #7 contain earlier 0.2.1 work; the 0.2.1 zero-cost release candidate consolidates the richer PR #6 base with selected PR #7 workflows. The earlier 0.2.1 audit revision passed CI, but the latest security and zero-cost integration changes still require a fresh CI run. The live Agensi listing remains 0.1.1. Real Faster-Whisper inference in a connected Agensi Agent, trusted-subtitle accuracy and downloadable output delivery remain unverified.
+- `main` remains unprotected and no LICENSE has been selected. As of 2027-01-01, PRs #6 and #7 contain earlier 0.2.1 work; the 0.2.1 zero-cost release candidate consolidates the richer PR #6 base with selected PR #7 workflows. The earlier 0.2.1 audit revision passed CI, but the latest security and zero-cost integration changes still require a fresh CI run. The live Agensi listing remains 0.1.1. Real Faster-Whisper inference in a connected Agensi Agent, trusted-subtitle accuracy and downloadable output delivery remain unverified.
 
 
 ## Integrated 0.2.1 candidate status — 2027-01-01
