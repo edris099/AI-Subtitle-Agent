@@ -245,7 +245,7 @@ def update_character(source: Path, output: Path, character_id: str, record_json:
         record if item["id"] == character_id else item for item in payload["characters"]
     ]
     report = validate_payload(payload)
-    report["output"] = str(write_new(output, payload, source))
+    report["output"] = write_new(output, payload, source).name
     report["status"] = "character-updated"
     report["character_id"] = character_id
     return report
@@ -260,7 +260,7 @@ def set_status(source: Path, output: Path, character_id: str, status: str) -> di
         raise ValueError(f"Character id not found: {character_id}")
     matches[0]["status"] = status
     report = validate_payload(payload)
-    report["output"] = str(write_new(output, payload, source))
+    report["output"] = write_new(output, payload, source).name
     report["status"] = "status-updated"
     report["character_id"] = character_id
     report["new_character_status"] = status
