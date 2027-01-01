@@ -39,7 +39,6 @@ def add_args(source, output, characters, mapping_id="voice-one", speaker_id="spe
         "input": str(source), "out": str(output), "mapping_id": mapping_id,
         "speaker_id": speaker_id, "character_id": "character-a",
         "characters": str(characters), "evidence": ["cue:12@00:01:20.400", "frame:00:01:20.500"],
-        "provider": "FishAudio", "confidence": 0.72,
         "notes": "Voice timbre and scene evidence; requires human confirmation.",
         "max_file_bytes": sm.MAX_FILE_BYTES,
     })()
@@ -146,3 +145,24 @@ def test_speaker_map_approval_requires_character_database(tmp_path):
         "max_file_bytes": sm.MAX_FILE_BYTES})()
     with pytest.raises(sm.MapError, match="requires the current A24"):
         sm.review_mapping(args)
+
+
+def test_mapping_rejects_third_party_provider_metadata(tmp_path):
+    source = make_map(tmp_path / "map.json")
+    payload = json.loads(source.read_text(encoding="utf-8"))
+    payload["mappings"] = [{
+        "id": "voice-one", "speaker_id": "speaker-1", "character_id": "character-a",
+        "status": "candidate", "notes": "manual review",
+        "evidence": ["cue:12"], "provider": "external-service",
+    }]
+    bad = tmp_path / "provider.json"
+    bad.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(sm.MapError, match="unsupported fields"):
+        sm.validate(json.loads(bad.read_text(encoding="utf-8")))
+
+
+def test_character_database_limit_override_is_applied_to_reference_file(tmp_path):
+    chars = character_database(tmp_path / "characters.json")
+    with pytest.raises(sm.MapError, match="configured"):
+        sm.approved_character_ids(str(chars), 1)
+    assert sm.approved_character_ids(str(chars), 0) == {"character-a"}
