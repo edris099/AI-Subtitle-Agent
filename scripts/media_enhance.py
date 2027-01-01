@@ -47,13 +47,13 @@ def destination_path(value: str) -> Path:
 def run(args: argparse.Namespace) -> dict:
     source = selected_file(args.input)
     destination = destination_path(args.out)
-    ffmpeg = shutil.which(args.ffmpeg or "ffmpeg")
-    if not ffmpeg:
-        raise EnhanceError("FFmpeg is unavailable; automatic installation is disabled.")
     if args.audio_stream < 0 or not 0.01 <= args.noise_reduction <= 97 or not -80 <= args.noise_floor <= -20:
         raise EnhanceError("Audio stream, noise reduction or noise floor is outside the documented FFmpeg range.")
     if not math.isfinite(args.timeout) or args.timeout < 0:
         raise EnhanceError("Timeout must be finite and non-negative; zero disables the timeout.")
+    ffmpeg = shutil.which(args.ffmpeg or "ffmpeg")
+    if not ffmpeg:
+        raise EnhanceError("FFmpeg is unavailable; automatic installation is disabled.")
     temp = None
     try:
         fd, name = tempfile.mkstemp(prefix=".subtitlecraft-denoise-", suffix=".wav", dir=destination.parent)
