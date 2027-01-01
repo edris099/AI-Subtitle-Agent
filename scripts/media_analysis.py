@@ -78,7 +78,7 @@ def run_command(args: Sequence[str], timeout: float, output_limit: int | None = 
             result = subprocess.run(list(args), stdin=subprocess.DEVNULL, stdout=out,
                                     stderr=err, timeout=timeout, shell=False, check=False)
             if output_limit and out.tell() + err.tell() > output_limit:
-                raise AnalysisError("Media-tool output exceeds safety limit.")
+                raise AnalysisError("Media-tool output limit exceeded.")
             out.seek(0); stdout = out.read(output_limit + 1 if output_limit else -1).decode("utf-8", "replace")
             err.seek(0); stderr = err.read(output_limit + 1 if output_limit else -1).decode("utf-8", "replace")
     except FileNotFoundError as exc:
