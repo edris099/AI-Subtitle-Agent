@@ -35,6 +35,8 @@ For these commands, the listed `--max-...` value can be set to `0` to disable th
 | `subtitle_glossary_store.py` | 2 MiB JSON; 500 terms; 20 aliases per term | `--max-file-bytes 0 --max-entries 0 --max-aliases 0` |
 | `subtitle_character_store.py` | 2 MiB JSON; 300 characters; 20 aliases per name; 12 languages per character | `--max-file-bytes 0 --max-characters 0 --max-aliases 0 --max-languages 0` |
 | `subtitle_preferences.py` | 1 MiB JSON; 500 project overrides | `--max-file-bytes 0 --max-projects 0` |
+| `subtitle_coverage_audit.py` | 50 MiB per input; 250,000 segments/cues | `--max-bytes 0 --max-segments 0` |
+| `subtitle_visibility_map.py` | 2 MiB per JSON; 300 character records | `--max-file-bytes 0 --max-character-file-bytes 0 --max-characters 0` |
 
 ## Remaining execution boundaries
 
