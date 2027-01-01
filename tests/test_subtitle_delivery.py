@@ -140,3 +140,24 @@ def test_burn_handles_subtitle_path_with_filter_special_characters(tmp_path):
     assert result.returncode == 0, result.stderr
     assert output.exists() and output.stat().st_size > 0
     assert media.exists() and subtitle.exists()
+
+
+def test_ffmpeg_timeout_zero_disables_inner_wait_timeout(monkeypatch):
+    captured = {}
+    class FakeProcess:
+        stderr = __import__("io").BytesIO(b"")
+        returncode = 0
+        def wait(self, timeout=None):
+            captured["timeout"] = timeout
+            return 0
+    monkeypatch.setattr(sd.subprocess, "Popen", lambda *a, **k: FakeProcess())
+    sd.run_ffmpeg(["ffmpeg"], 0)
+    assert captured["timeout"] is None
+
+
+def test_delivery_edit_patch_limit_can_be_disabled_and_duplicate_keys_are_rejected(tmp_path):
+    args = sd.parser().parse_args(["edit", "input.srt", "--patch", "patch.json",
+                                   "--out", "out.srt", "--max-patch-bytes", "0"])
+    assert args.max_patch_bytes == 0
+    with pytest.raises(sd.DeliveryError, match="Duplicate"):
+        sd.unique_object([("operations", []), ("operations", [])])
