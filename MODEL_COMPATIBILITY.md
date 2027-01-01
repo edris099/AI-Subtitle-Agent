@@ -31,7 +31,7 @@ SubtitleCraft uses zero-cost capability routing. The primary Skill may use an al
 
 ## Release boundary
 
-The listed model candidates are compatibility research, not implemented features in this repository. Diarization, sound-event classification, source separation, character identification and voice-to-character matching must remain marked partial/planned until adapters, model handling, licence review, representative evaluation data and live-Agent tests are complete.
+Model compatibility remains conditional on the exact local runtime, pre-existing model assets and their licences. This repository includes partial local runners for TFLite audio-event scoring, pyannote speaker diarization, Demucs music-stem separation, Transformers audio-emotion candidates and a generic YOLOX visual-presence review. Their weights and dependencies are not bundled or downloaded; each must already exist and is selected explicitly. These candidates are not anime-trained or domain-validated. Dialogue/music/effect separation, character identity, automatic voice-to-character matching and reliable acting-delivery recognition remain unimplemented or unverified.
 
 
 ## Implemented lightweight denoising option
