@@ -186,8 +186,8 @@ def load_glossary(path: Path, target_language: str = "") -> list[dict]:
         if declared.strip().casefold() != target_language.strip().casefold():
             raise ValueError("Glossary target_language does not match the requested language")
     entries = payload.get("entries")
-    if not isinstance(entries, list) or not entries or len(entries) > 500:
-        raise ValueError("Glossary must contain 1 to 500 entries")
+    if not isinstance(entries, list) or len(entries) > 500:
+        raise ValueError("Glossary must contain at most 500 entries")
     normalized: list[dict] = []
     seen: set[tuple[str, bool, bool]] = set()
     for index, entry in enumerate(entries, 1):
