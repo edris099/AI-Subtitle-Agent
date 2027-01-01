@@ -300,13 +300,7 @@ Run only when the selected local pyannote pipeline directory (including `config.
 The tool enables Hugging Face/Transformers offline mode before importing pyannote, uses no token, and does not download or install anything. It keeps overlapping turns and assigns recording-local IDs. `--max-duration 0` processes the full recording; default cap is six hours. The model must be licensed for the user's use. Speaker turns are estimates and need human review; no word transcription or character identity is produced.
 
 
-## media_diarize.py — offline local speaker diarization
 
-Run only when the selected local pyannote pipeline directory (including `config.yaml` and all model assets), pyannote.audio, FFmpeg and FFprobe are already available:
-
-    python scripts/media_diarize.py episode.wav --pipeline /selected/local-pyannote-pipeline --out speaker-turns.json
-
-The tool enables Hugging Face/Transformers offline mode before importing pyannote, uses no token, and does not download or install anything. It keeps overlapping turns and assigns recording-local IDs. `--max-duration 0` processes the full recording; default cap is six hours. The model must be licensed for the user's use. Speaker turns are estimates and need human review; no word transcription or character identity is produced.
 
 
 ## media_source_separate.py — offline Demucs music stems
