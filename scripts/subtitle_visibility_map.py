@@ -54,6 +54,9 @@ def approved_characters(value: str, max_bytes: int, max_count: int) -> set[str]:
     data = read_json(value, max_bytes)
     if data.get("schema") != CHAR_SCHEMA or isinstance(data.get("version"), bool) or data.get("version") != 1:
         raise VisibilityError("Selected file is not a supported A24 character database.")
+    series = data.get("series")
+    if not isinstance(series, dict) or not isinstance(series.get("name"), str) or not series["name"].strip():
+        raise VisibilityError("A24 character database has invalid series metadata.")
     chars = data.get("characters")
     if not isinstance(chars, list) or (max_count and len(chars) > max_count):
         raise VisibilityError("A24 character list exceeds the supported shape or configured cap.")
@@ -66,6 +69,13 @@ def approved_characters(value: str, max_bytes: int, max_count: int) -> set[str]:
             raise VisibilityError("Invalid or duplicate A24 character ID.")
         if status not in {"candidate", "approved", "rejected"}:
             raise VisibilityError("Invalid A24 character review state.")
+        names = item.get("names")
+        source_language = series.get("source_language")
+        if (not isinstance(names, dict) or not isinstance(source_language, str)
+                or not isinstance(names.get(source_language), dict)
+                or not isinstance(names[source_language].get("canonical"), str)
+                or not names[source_language]["canonical"].strip()):
+            raise VisibilityError("A24 character record lacks its canonical source-language name.")
         seen.add(ident)
         if status == "approved":
             result.add(ident)
@@ -73,10 +83,10 @@ def approved_characters(value: str, max_bytes: int, max_count: int) -> set[str]:
 
 
 def approved_speaker_mapping(value: str, max_bytes: int, speaker_id: str,
-                             character_id: str, recording_id: str) -> str:
+                             character_id: str, recording_id: str, series_name: str) -> str:
     data = read_json(value, max_bytes)
     if (data.get("schema") != SPEAKER_SCHEMA or data.get("recording_id") != recording_id
-            or not isinstance(data.get("mappings"), list)):
+            or data.get("series_name") != series_name or not isinstance(data.get("mappings"), list)):
         raise VisibilityError("Selected file is not a supported speaker map.")
     items = [x for x in data["mappings"] if isinstance(x, dict)
              and x.get("speaker_id") == speaker_id and x.get("character_id") == character_id
@@ -87,7 +97,7 @@ def approved_speaker_mapping(value: str, max_bytes: int, speaker_id: str,
 
 
 def validate(data: dict) -> None:
-    if data.get("schema") != SCHEMA or not isinstance(data.get("revision"), int) or data["revision"] < 1:
+    if data.get("schema") != SCHEMA or not isinstance(data.get("revision"), int) or isinstance(data.get("revision"), bool) or data["revision"] < 1:
         raise VisibilityError("Unsupported visibility map or revision.")
     if not isinstance(data.get("recording_id"), str) or not ID.fullmatch(data["recording_id"]):
         raise VisibilityError("Invalid recording ID.")
@@ -117,7 +127,7 @@ def validate(data: dict) -> None:
             raise VisibilityError("Human visibility notes are required.")
         evidence = item.get("evidence")
         if not isinstance(evidence, list) or not evidence or any(
-            not isinstance(x, str) or not x.startswith("frame:") or x.startswith("frame:/")
+            not isinstance(x, str) or not x.startswith("frame:") or x.startswith(("frame:/", "frame:\\"))
             or re.match(r"^frame:[A-Za-z]:[\\/]", x) for x in evidence
         ):
             raise VisibilityError("Evidence must contain frame: references, not local paths.")
@@ -174,7 +184,7 @@ def add_observation(args) -> None:
     if args.character_id not in chars:
         raise VisibilityError("Observation must reference a currently approved A24 character.")
     mapping_id = approved_speaker_mapping(args.speaker_map, args.max_file_bytes,
-                                          args.speaker_id, args.character_id, data["recording_id"])
+                                          args.speaker_id, args.character_id, data["recording_id"], data["series_name"])
     if any(x["id"] == args.observation_id for x in data["observations"]):
         raise VisibilityError("Observation ID already exists.")
     item = {"id": args.observation_id, "speaker_id": args.speaker_id,
@@ -200,7 +210,7 @@ def review(args) -> None:
         if item["character_id"] not in chars:
             raise VisibilityError("Approval requires a currently approved A24 character.")
         current_mapping = approved_speaker_mapping(args.speaker_map, args.max_file_bytes,
-                                                   item["speaker_id"], item["character_id"], data["recording_id"])
+                                                   item["speaker_id"], item["character_id"], data["recording_id"], data["series_name"])
         if current_mapping != item["mapping_id"]:
             raise VisibilityError("Speaker-to-character mapping changed; review the observation again.")
         if any(x is not item and x["status"] == "approved" and
@@ -224,7 +234,7 @@ def resolve(args) -> None:
         raise VisibilityError("Conflicting visibility observations.")
     if items:
         current_mapping = approved_speaker_mapping(args.speaker_map, args.max_file_bytes,
-                                                  args.speaker_id, items[0]["character_id"], data["recording_id"])
+                                                  args.speaker_id, items[0]["character_id"], data["recording_id"], data["series_name"])
         if current_mapping != items[0]["mapping_id"]:
             raise VisibilityError("Speaker-to-character mapping changed; re-review visibility evidence.")
     result = {"recording_id": data["recording_id"], "speaker_id": args.speaker_id,
