@@ -12,6 +12,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 SCHEMA = "subtitlecraft.batch.v1"
+MAX_DIAGNOSTIC_BYTES = 2_000_000
 class ProjectError(ValueError):
     pass
 def unique_object(pairs):
@@ -165,10 +166,10 @@ def run_pipeline(command: list[str], timeout: float) -> tuple[int, dict[str, Any
         with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
             result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
                                     timeout=timeout or None, shell=False, check=False)
-            if out.tell() > 2_000_000 or err.tell() > 2_000_000:
+            if MAX_DIAGNOSTIC_BYTES and (out.tell() > MAX_DIAGNOSTIC_BYTES or err.tell() > MAX_DIAGNOSTIC_BYTES):
                 raise ProjectError("Pipeline output exceeded the 2 MB diagnostic limit.")
-            out.seek(0); stdout = out.read(2_000_001).decode("utf-8", "replace")
-            err.seek(0); stderr = err.read(2_000_001).decode("utf-8", "replace")
+            out.seek(0); stdout = out.read(MAX_DIAGNOSTIC_BYTES + 1 if MAX_DIAGNOSTIC_BYTES else -1).decode("utf-8", "replace")
+            err.seek(0); stderr = err.read(MAX_DIAGNOSTIC_BYTES + 1 if MAX_DIAGNOSTIC_BYTES else -1).decode("utf-8", "replace")
     except subprocess.TimeoutExpired as exc:
         raise ProjectError("Pipeline job exceeded the configured timeout; its partial files were left for review.") from exc
     except OSError as exc:
@@ -181,7 +182,7 @@ def run_pipeline(command: list[str], timeout: float) -> tuple[int, dict[str, Any
     return result.returncode, report if isinstance(report, dict) else None, detail
 def options_from(args: argparse.Namespace, pipeline_hash: str, model_dir: Path,
                  output_dir: Path) -> dict[str, Any]:
-    return {"pipeline_sha256": pipeline_hash, "model_dir": str(model_dir), "output_dir": str(output_dir),
+    return {"pipeline_sha256": pipeline_hash, "model_dir": model_dir.name, "output_dir": output_dir.name,
             "format": args.format, "language": args.language, "device": args.device,
             "cpu_threads": args.cpu_threads, "beam_size": args.beam_size,
             "chunk_seconds": args.chunk_seconds, "overlap_seconds": args.overlap_seconds,
@@ -189,7 +190,7 @@ def options_from(args: argparse.Namespace, pipeline_hash: str, model_dir: Path,
             "ffmpeg_timeout": args.ffmpeg_timeout, "max_cue_duration": args.max_cue_duration,
             "max_cpl": args.max_cpl, "max_lines": args.max_lines, "max_cps": args.max_cps,
             "max_word_gap": args.max_word_gap, "word_timestamps": args.word_timestamps,
-            "ffmpeg": args.ffmpeg, "ffprobe": args.ffprobe, "job_timeout": args.job_timeout}
+            "ffmpeg": args.ffmpeg, "ffprobe": args.ffprobe, "job_timeout": args.job_timeout, "no_safety_limits": args.no_safety_limits}
 def run_batch(args: argparse.Namespace) -> dict[str, Any]:
     if args.max_manifest_bytes < 0 or args.max_files < 0:
         raise ProjectError("Manifest limits must be non-negative; 0 disables each limit.")
@@ -308,6 +309,7 @@ def add_pipeline_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--max-files", type=int, default=10000, help="Files per batch/resume manifest; 0 disables this safety limit.")
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Explicit-path batch, resume and targeted subtitle processing.")
+    root.add_argument("--no-safety-limits", action="store_true")
     commands = root.add_subparsers(dest="action", required=True)
     batch = commands.add_parser("batch")
     batch.add_argument("--input", dest="inputs", action="append", required=True)
@@ -321,6 +323,9 @@ def parser() -> argparse.ArgumentParser:
     return root
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
+    if args.no_safety_limits:
+        MAX_MANIFEST_BYTES = MAX_FILES = MAX_DIAGNOSTIC_BYTES = 0
+        args.max_manifest_bytes = args.max_files = 0
     try:
         result = run_batch(args)
         print(json.dumps(result, ensure_ascii=False, indent=2))
