@@ -126,3 +126,23 @@ def test_mapping_file_limit_can_be_disabled(tmp_path):
     with pytest.raises(sm.MapError, match="configured"):
         sm.read_payload(str(path), 1)
     assert sm.read_payload(str(path), 0)["recording_id"] == "episode-01"
+
+
+def test_speaker_map_uses_private_posix_permissions(tmp_path):
+    import os
+    if os.name != "posix":
+        pytest.skip("POSIX mode assertion")
+    output = make_map(tmp_path / "private.json")
+    assert output.stat().st_mode & 0o077 == 0
+
+
+def test_speaker_map_approval_requires_character_database(tmp_path):
+    source = make_map(tmp_path / "map.json")
+    chars = character_database(tmp_path / "characters.json")
+    candidate = tmp_path / "candidate.json"
+    sm.add_mapping(add_args(source, candidate, chars))
+    args = type("Args", (), {"input": str(candidate), "out": str(tmp_path / "approved.json"),
+        "mapping_id": "voice-one", "status": "approved", "characters": None,
+        "max_file_bytes": sm.MAX_FILE_BYTES})()
+    with pytest.raises(sm.MapError, match="requires the current A24"):
+        sm.review_mapping(args)
