@@ -276,6 +276,7 @@ def audit(source_path: Path, translated_path: Path, glossary_path: Path,
 
 
 def main(argv: list[str] | None = None) -> int:
+    global MAX_INPUT_BYTES, MAX_CUES
     parser = argparse.ArgumentParser(description="Check glossary and subtitle timing.")
     parser.add_argument("--no-safety-limits", action="store_true")
     parser.add_argument("source", type=Path)
