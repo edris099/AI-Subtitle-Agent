@@ -256,6 +256,6 @@ Application verifies the source SHA-256, exact cue IDs/order, cue count and time
 All four utilities are standalone and must be fetched/executed exactly as shipped. Do not import sibling scripts or assume the package is unpacked in a persistent folder.
 
 
-## transcript_to_subtitle.py
+## Explicit resource-cap override
 
-Validate the normalized `subtitlecraft.transcript.v1` JSON format and deterministically render SRT or WebVTT using the supplied segment timestamps. The converter rejects duplicate JSON keys, invalid/non-finite times, unsorted segment starts, duplicate cue IDs, missing text, and word timings outside their parent cue. It does not guess timestamps or create cue boundaries from raw provider-specific output. Use `--report report.json` for input/output SHA-256, language, speakers, word-timestamp coverage and limitations. Speaker labels are metadata by default; `--include-speakers` explicitly prefixes them in cue text. Input bytes and segment count can be configured, with `0` disabling each local cap.
+For the local tools listed in `LIMITS.md`, the root-level `--no-safety-limits` flag must appear before the subcommand. Use it only when the user explicitly requests removing local file/count/diagnostic caps; disclose the resource risk. It does not bypass path, symlink, validation or no-overwrite protections. The outer Agent may still impose its own limits.
