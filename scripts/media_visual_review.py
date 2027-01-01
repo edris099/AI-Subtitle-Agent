@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local YOLOX anime-character presence review at selected video/cue timestamps."""
+"""Local YOLOX character-presence and cue-frame review."""
 from __future__ import annotations
 
 import argparse
@@ -81,7 +81,7 @@ def parse_subtitle_midpoints(path: Path) -> list[dict[str, Any]]:
     try:
         text = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeError) as exc:
-        raise VisualError("Selected subtitle file must be readable UTF-8.") from exc
+        raise VisualError("Unreadable UTF-8 subtitle.") from exc
     blocks = re.split(r"\r?\n[ \t]*\r?\n", text.strip())
     cues = []
     for block in blocks:
@@ -108,7 +108,7 @@ def sample_points(duration: float, *, start: float, end: float, interval: float,
     if not all(math.isfinite(x) for x in (duration, start, end, interval)):
         raise VisualError("Sampling times must be finite.")
     if duration <= 0 or start < 0 or end <= start or end > duration:
-        raise VisualError("Selected sampling interval is outside the video duration.")
+        raise VisualError("Sampling interval outside video duration.")
     if interval <= 0 or max_frames < 0:
         raise VisualError("Frame interval must be positive and frame cap non-negative.")
     if cues is not None:
@@ -167,7 +167,7 @@ def extract_frame(source: Path, timestamp: float, ffmpeg: str, timeout: float):
         result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.DEVNULL, shell=False, timeout=timeout or None)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        raise VisualError("FFmpeg could not extract the selected frame.") from exc
+        raise VisualError("Frame extraction failed.") from exc
     if result.returncode or not result.stdout or len(result.stdout) > 12 * 1024 * 1024:
         raise VisualError("FFmpeg frame extraction failed or exceeded its output limit.")
     image = cv2.imdecode(np.frombuffer(result.stdout, dtype=np.uint8), cv2.IMREAD_COLOR)
@@ -235,7 +235,7 @@ def decode_yolox(raw, ratio: float, original_shape, score_threshold: float,
     if output.ndim == 3 and output.shape[0] == 1:
         output = output[0]
     if output.ndim != 2 or output.shape[1] != 6:
-        raise VisualError("Model output must be YOLOX-s with one generic character class.")
+        raise VisualError("Expected YOLOX-s single-class output.")
     count = output.shape[0]
     strides = [8, 16, 32]
     grid_data = []
@@ -245,7 +245,7 @@ def decode_yolox(raw, ratio: float, original_shape, score_threshold: float,
         grid_data.append(np.stack((xx, yy), axis=-1).reshape(-1, 2))
     grids = np.concatenate(grid_data, axis=0)
     if len(grids) != count:
-        raise VisualError("Model output size does not match the documented 640x640 YOLOX-s layout.")
+        raise VisualError("Unexpected YOLOX-s output size.")
     decoded = output.astype(np.float32, copy=True)
     strides_array = np.repeat(np.asarray(strides, dtype=np.float32),
                               [80 * 80, 40 * 40, 20 * 20])
