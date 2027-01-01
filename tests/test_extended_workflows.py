@@ -391,3 +391,15 @@ def test_localize_no_safety_limits_is_scoped_and_restored(tmp_path, monkeypatch)
     assert output.exists()
     assert localize.MAX_INPUT_BYTES == 1
     assert localize.MAX_CUES == 1
+
+
+def test_batch_pipeline_diagnostic_cap_zero_disables_limit(monkeypatch):
+    def fake(command, **kwargs):
+        kwargs["stdout"].write(b'{"status":"success"}')
+        return batch.subprocess.CompletedProcess(command, 0)
+    monkeypatch.setattr(batch.subprocess, "run", fake)
+    with pytest.raises(batch.ProjectError, match="diagnostic limit"):
+        batch.run_pipeline(["python", "pipeline.py"], 1, 1)
+    code, report, _ = batch.run_pipeline(["python", "pipeline.py"], 1, 0)
+    assert code == 0
+    assert report == {"status": "success"}
