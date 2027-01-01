@@ -259,3 +259,12 @@ All four utilities are standalone and must be fetched/executed exactly as shippe
 ## transcript_to_subtitle.py
 
 Validate the normalized `subtitlecraft.transcript.v1` JSON format and deterministically render SRT or WebVTT using the supplied segment timestamps. The converter rejects duplicate JSON keys, invalid/non-finite times, unsorted segment starts, duplicate cue IDs, missing text, and word timings outside their parent cue. It does not guess timestamps or create cue boundaries from raw provider-specific output. Use `--report report.json` for input/output SHA-256, language, speakers, word-timestamp coverage and limitations. Speaker labels are metadata by default; `--include-speakers` explicitly prefixes them in cue text. Input bytes and segment count can be configured, with `0` disabling each local cap.
+
+
+## media_diarize.py (C03/A08 — optional local speaker turns)
+
+Run only when the connected Agent already has `pyannote.audio`, FFmpeg/FFprobe, and a complete local pyannote pipeline directory selected by the user:
+
+    python scripts/media_diarize.py /exact/selected/episode.mp4 --pipeline /exact/local/pyannote-pipeline --out speaker-turns.json
+
+The pipeline directory must already contain a regular `config.yaml` and all model files; the script rejects symlinks and paths escaping that directory. It sets Hugging Face/Transformers offline flags and performs no model/package download, remote call, token lookup, or media upload. The output contains recording-local speaker IDs and timed turns, preserving simultaneous intervals; it does not transcribe words or identify characters. Use human review and `subtitle_speaker_map.py` for any speaker-to-character association. Anime-domain accuracy is not benchmarked. The default six-hour duration cap can be disabled with `--max-duration 0`; child-command timeouts can be disabled with `--timeout 0`, but outer Agent quotas still apply. Reports are created with owner-only POSIX permissions where supported and are never overwritten.
