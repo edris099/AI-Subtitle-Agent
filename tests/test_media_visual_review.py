@@ -1,4 +1,6 @@
 import importlib.util
+import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -48,6 +50,31 @@ def test_model_output_validation_accepts_only_generic_one_class_yolox_layout():
     with pytest.raises(module.VisualError, match="one generic"):
         module.decode_yolox(np.zeros((1, 8400, 7), dtype=np.float32), 1.0,
                             (640, 640, 3), 0.3, 0.45, np)
+
+
+@pytest.mark.parametrize("shape, valid", [
+    ([1, 3, 640, 640], True),
+    ([None, 3, 640, 640], True),
+    ([1, 3, 320, 320], False),
+    ([1, 640, 640, 3], False),
+])
+def test_session_requires_the_documented_yolox_input_shape(monkeypatch, shape, valid):
+    class FakeSession:
+        def get_inputs(self):
+            return [types.SimpleNamespace(shape=shape, name="images")]
+
+    fake_ort = types.SimpleNamespace(
+        InferenceSession=lambda *args, **kwargs: FakeSession(),
+        get_available_providers=lambda: ["CPUExecutionProvider"],
+    )
+    monkeypatch.setitem(sys.modules, "onnxruntime", fake_ort)
+    monkeypatch.setitem(sys.modules, "cv2", types.SimpleNamespace())
+    if valid:
+        result = module.create_session(Path("selected-model.onnx"), None)
+        assert result[1] == "images"
+    else:
+        with pytest.raises(module.VisualError, match="640x640"):
+            module.create_session(Path("selected-model.onnx"), None)
 
 
 def test_existing_output_directory_and_symlinked_model_are_rejected(tmp_path):
