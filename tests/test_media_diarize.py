@@ -163,3 +163,17 @@ def test_existing_report_is_never_overwritten(tmp_path):
     with pytest.raises(module.DiarizeError, match="overwrite"):
         module.new_output(str(output))
     assert output.read_text(encoding="utf-8") == "keep"
+
+
+
+def test_cli_summary_preserves_partial_report_status(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(module, "analyze", lambda args: {
+        "status": "partial", "speaker_count": 2, "turn_count": 5,
+    })
+    result = module.main([
+        str(tmp_path / "episode.wav"), "--pipeline", str(tmp_path / "model"),
+        "--out", str(tmp_path / "report.json"),
+    ])
+    assert result == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["status"] == "partial"
