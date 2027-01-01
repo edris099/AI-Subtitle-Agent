@@ -229,7 +229,7 @@ def run(args: argparse.Namespace) -> dict:
     with tempfile.TemporaryDirectory(prefix="subtitlecraft-range-", dir=output) as temp_dir:
         audio = Path(temp_dir) / "selected-range.wav"
         run_command([ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n", "-ss", str(args.start),
-                     "-protocol_whitelist", "file", "-i", str(source), "-t", str(args.end - args.start), "-map", f"0:a:{args.audio_stream}",
+                     "-protocol_whitelist", "file", "-format_whitelist", MEDIA_FORMATS, "-i", str(source), "-t", str(args.end - args.start), "-map", f"0:a:{args.audio_stream}",
                      "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(audio)], args.ffmpeg_timeout)
         if not audio.is_file() or audio.stat().st_size <= 44:
             raise ReprocessError("The selected range did not produce readable audio.")
