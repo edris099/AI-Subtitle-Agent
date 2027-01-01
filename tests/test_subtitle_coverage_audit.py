@@ -60,3 +60,17 @@ def test_no_overwrite_for_report(tmp_path):
     with pytest.raises(module.CoverageError,match="overwrite"):
         module.new_output(str(output))
     assert output.read_text()=="keep"
+
+
+def test_run_writes_owner_only_coverage_report_on_posix(tmp_path):
+    import os
+    if os.name != "posix":
+        pytest.skip("POSIX file-mode assertion")
+    ref = tmp_path / "reference.json"
+    target = tmp_path / "target.srt"
+    report = tmp_path / "coverage.json"
+    write_reference(ref, [{"start":0,"end":1,"text":"Hello"}])
+    target.write_text("1\\n00:00:00,000 --> 00:00:01,000\\nHello\\n", encoding="utf-8")
+    args = module.parser().parse_args(["--reference",str(ref),"--subtitles",str(target),"--out",str(report)])
+    module.run(args)
+    assert report.stat().st_mode & 0o077 == 0
