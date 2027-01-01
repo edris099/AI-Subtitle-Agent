@@ -6,7 +6,7 @@ SubtitleCraft uses adaptive capability routing. The primary Skill can use a nati
 
 ## Baseline transcription
 
-**Faster-Whisper + CTranslate2** is the implemented local ASR path. The pipeline defaults to `device=auto` and `compute_type=auto`, with explicit CPU/CUDA/MPS and compute-type overrides where the installed CTranslate2 build supports them. CPU thread sizing is delegated to the runtime by default. Model loading is local-only; the chosen model directory must already contain the required assets. A live model-load and reference-audio inference test is still a separate release gate.
+**Faster-Whisper + CTranslate2** is the implemented local ASR path. The pipeline defaults to `device=auto` and `compute_type=auto`. Its CLI exposes explicit `--device cpu|cuda|mps` selection; compute type remains automatically selected by the installed CTranslate2 backend and is not exposed as a CLI override. CPU thread sizing is delegated to the runtime by default. Model loading is local-only; the chosen model directory must already contain the required assets. A live model-load and reference-audio inference test is still a separate release gate.
 
 ## Optional capabilities
 
