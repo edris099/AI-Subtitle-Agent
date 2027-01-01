@@ -215,7 +215,7 @@ def set_status(source: Path, output: Path, entry_id: str, status: str) -> dict:
         raise ValueError(f"Entry id not found: {entry_id}")
     matches[0]["status"] = status
     report = validate_payload(payload)
-    report["output"] = str(write_new(output, payload, source))
+    report["output"] = write_new(output, payload, source).name
     report["status"] = "status-updated"
     report["entry_id"] = entry_id
     report["new_entry_status"] = status
