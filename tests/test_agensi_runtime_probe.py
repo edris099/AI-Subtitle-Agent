@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch, call
 import subprocess
+import pytest
 
 SCRIPTS = Path(__file__).parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -236,3 +237,21 @@ def test_compute_backend_probe_reports_missing_package(monkeypatch):
     monkeypatch.setattr(probe, "module_available", lambda name: False)
     result = probe.inspect_compute_backends()
     assert result == {"status": "package_unavailable", "backends": {}}
+
+
+def test_probe_cli_can_disable_command_output_caps_and_restores_default():
+    original = probe.COMMAND_OUTPUT_LIMIT_BYTES
+    captured = []
+    def fake_report(media=None, model_dir=None):
+        captured.append(probe.COMMAND_OUTPUT_LIMIT_BYTES)
+        return {"schema": probe.SCHEMA}
+    with patch.object(probe, "build_report", side_effect=fake_report):
+        assert probe.main(["--no-safety-limits"]) == 0
+        assert probe.main(["--max-output-bytes", "0"]) == 0
+    assert captured == [0, 0]
+    assert probe.COMMAND_OUTPUT_LIMIT_BYTES == original
+
+
+def test_probe_cli_rejects_negative_command_output_cap():
+    with pytest.raises(SystemExit):
+        probe.main(["--max-output-bytes", "-1"])
