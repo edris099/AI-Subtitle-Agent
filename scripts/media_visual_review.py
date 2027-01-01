@@ -353,11 +353,9 @@ def review(args: argparse.Namespace) -> dict[str, Any]:
                          "cue_midpoints_used": subtitles is not None},
             "frames": results,
             "limitations": [
-                "The selected YOLOX-s model detects one generic character class; it does not identify character names, faces, voices or speakers.",
-                "A detection is a candidate bounding box, not proof that a character is speaking or visible to a particular speaker.",
-                "No detection does not prove a speaker is off-screen; small, occluded or stylized characters may be missed.",
-                "Cue-midpoint frame sampling provides visual evidence for human synchronization review; it does not automatically judge lip-sync or cue accuracy.",
-                "Only the explicitly selected local ONNX model is used; no model download, network inference or package installation occurs.",
+                "One generic character class only; no names, face, voice or speaker recognition.",
+                "Boxes are candidates, not proof of speaking/visibility. No detection cannot prove offscreen; occlusion and stylization can hide characters.",
+                "Cue-midpoint frames support human review, not lip-sync scoring. Only the selected local model runs; no download or network inference.",
             ],
             "network_transfer": False,
             "model_download": False,
@@ -379,16 +377,16 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("input")
     p.add_argument("--model", required=True, help="Explicit local character.onnx YOLOX-s model.")
     p.add_argument("--out-dir", required=True, help="New output directory.")
-    p.add_argument("--subtitles", help="Optional SRT/VTT; sample cue midpoints for visual review.")
+    p.add_argument("--subtitles", help="SRT/VTT cue-midpoint sampling.")
     p.add_argument("--start", type=float, default=0)
-    p.add_argument("--max-duration", type=float, default=1800, help="Seconds; 0 selects through video end.")
+    p.add_argument("--max-duration", type=float, default=1800, help="Seconds; 0 uses video end.")
     p.add_argument("--interval", type=float, default=5)
-    p.add_argument("--max-frames", type=int, default=30, help="0 samples every selected subtitle cue or interval.")
+    p.add_argument("--max-frames", type=int, default=30, help="0 disables the frame cap.")
     p.add_argument("--score-threshold", type=float, default=0.3)
     p.add_argument("--nms-threshold", type=float, default=0.45)
     p.add_argument("--ffmpeg")
     p.add_argument("--ffprobe")
-    p.add_argument("--ffmpeg-timeout", type=float, default=900, help="0 disables the inner timeout.")
+    p.add_argument("--ffmpeg-timeout", type=float, default=900, )
     p.add_argument("--providers", nargs="*")
     return p
 
