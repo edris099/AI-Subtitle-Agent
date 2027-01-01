@@ -1,4 +1,5 @@
 import importlib.util
+import os
 from pathlib import Path
 
 import pytest
@@ -64,3 +65,11 @@ def test_existing_output_directory_and_symlinked_model_are_rejected(tmp_path):
         pytest.skip("Symlink creation unavailable.")
     with pytest.raises(module.VisualError, match="symbolic link"):
         module.selected_file(str(link), "ONNX model")
+
+
+def test_visual_review_output_directory_is_private_on_posix(tmp_path):
+    if os.name != "posix":
+        pytest.skip("POSIX file-mode assertion")
+    output = module.create_private_directory(tmp_path / "private-review")
+    assert output.is_dir()
+    assert output.stat().st_mode & 0o077 == 0
