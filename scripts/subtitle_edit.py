@@ -150,7 +150,7 @@ def format_like(seconds: float, original: str) -> str:
 
 def write_new(path: Path, text: str) -> None:
     try:
-        with path.open("x", encoding="utf-8", newline="\n") as handle:
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8", newline="\n") as handle:
             handle.write(text)
     except FileExistsError as exc:
         raise EditError("Refusing to overwrite an existing output.") from exc
