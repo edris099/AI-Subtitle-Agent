@@ -207,6 +207,8 @@ def run_batch(args: argparse.Namespace) -> dict[str, Any]:
         if manifest_path.exists():
             raise ProjectError("Manifest already exists; choose a new path or use resume.")
         paths = [selected_file(value, "Batch input") for value in args.inputs]
+        if MAX_FILES and len(paths) > MAX_FILES:
+            raise ProjectError("Batch contains too many input files.")
         if len({str(path) for path in paths}) != len(paths):
             raise ProjectError("Duplicate input paths are not allowed in one batch.")
         manifest = {"schema": SCHEMA, "revision": 0, "options": options,
