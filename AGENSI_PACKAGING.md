@@ -1,6 +1,6 @@
 # Agensi Packaging and Submission Rules
 
-This document records Agensi public requirements rechecked on 2026-12-27. Recheck the live documentation before every submission because limits and policies may change.
+This document records Agensi public requirements rechecked on 2027-01-01. Recheck the live documentation before every submission because limits and policies may change.
 
 ## Product status references
 
@@ -73,3 +73,10 @@ Official references:
 - https://www.agensi.io/security
 - https://www.agensi.io/docs/creator-quickstart
 - https://www.agensi.io/docs/submit-on-the-website
+
+
+## SubtitleCraft 0.2.1 package layout and validation
+
+The planned buyer package contains six Skills, twenty standalone Python scripts, and three shared root text files (`README.md`, `LIMITS.md`, and `MODEL_COMPATIBILITY.md`), plus `MANIFEST.sha256`. Tests, development ledgers, CI workflows and repository-only architecture/security documents are not shipped. The expected archive therefore contains 30 ZIP entries (29 source files plus the manifest). The builder checks that every script is independently executable from a temporary file, each remains below Agensi's 20 KB guideline with an internal reserve, all package paths are portable and non-symlinked, ZIP CRC is valid, every source file matches the SHA-256 manifest, and the archive stays below 50 MB. The final count/hash/size are not considered verified until the newly generated CI artifact is independently inspected.
+
+A package upload does not make an update live immediately. The current live version continues serving buyers until Agensi approves the submitted higher version; if rejected, the live version remains. Never withdraw or replace the live listing just to force an update. The upload/update should happen only after repo CI and local package validation pass. The current 0.2.1 candidate is not live until Agensi reports approval.
