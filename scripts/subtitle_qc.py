@@ -152,7 +152,7 @@ def parse_vtt(text: str) -> Document:
         cue = Cue(start, end, cue_text, identifier, settings)
         cues.append(cue)
         blocks.append(cue)
-        if len(cues) > MAX_CUES:
+        if MAX_CUES and len(cues) > MAX_CUES:
             raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     if not cues:
         raise ValueError("No WebVTT cues found")
