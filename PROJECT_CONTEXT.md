@@ -120,13 +120,13 @@ The buyer package includes two optional offline tools: generic YAMNet-compatible
 
 The package includes generic TFLite audio-event scoring and YOLOX-s character-presence/cue-frame review. These are opt-in, local only, use pre-existing models and dependencies, and require model provenance/licence checks. Outputs are candidates, not diarization, named identity, separation or sync accuracy.
 
-## Current 25-script package status — 2027-01-01
+## Current 26-script package status — 2027-01-01
 
-The current working branch is `release/subtitlecraft-0.2.1-zero-cost-final`. It contains 26 standalone scripts and six Skills. Latest CI run 53176394769 passed on Python 3.11, 3.12 and 3.13 and the FFmpeg-enabled security job; the resulting ZIP passed the builder's script-size, manifest and CRC checks. A fresh run is still required after any further source/doc changes. The product remains unsubmitted pending controlled zero-cost connected-Agent execution, anime-domain evaluation and Agensi security review.
+The current working branch is `release/subtitlecraft-0.2.1-zero-cost-final`. It contains 26 standalone scripts and six Skills. Latest CI run 53178122155 on commit `2cc86f4aa4a62b9ee282c7e5357e60a9ced8b32c` passed Python 3.11–3.13 (356 tests per interpreter, 65 subtests) and the FFmpeg-enabled security job. The CI builder verified a 36-entry ZIP, all 35 SHA-256 manifest entries and CRC integrity. The product remains unsubmitted pending controlled zero-cost connected-Agent execution, anime-domain evaluation and Agensi security review.
 
 ## 0.2.1 offline diarization foundation
 
-The buyer workflow now includes `media_diarize.py`, an optional offline runner for a user-selected local pyannote pipeline. It does not bundle or download model assets, install packages, use a token or send media to a hosted service. It preserves overlapping turns and uses recording-local IDs. This raises C03 to partial implementation only; anime/dub accuracy and real connected-Agent execution remain unverified. The release ledger currently records 53 partial, 1 planned and 0 complete requirements after adding a partial local Demucs music-stem utility.
+The buyer workflow now includes `media_diarize.py`, an optional offline runner for a user-selected local pyannote pipeline. It does not bundle or download model assets, install packages, use a token or send media to a hosted service. It preserves overlapping turns and uses recording-local IDs. This raises C03 to partial implementation only; anime/dub accuracy and real connected-Agent execution remain unverified. The release ledger currently records 54 partial, 0 planned and 0 complete requirements.
 
 
 ## 0.2.1 music stem foundation
@@ -136,7 +136,7 @@ The buyer package now includes `media_source_separate.py`, an optional music-ste
 
 ## 0.2.1 local audio-emotion foundation
 
-The buyer package now includes `media_emotion_detect.py`, an opt-in window-scoring workflow for an existing local Transformers audio-classification model. It uses `local_files_only=True`, offline flags and a temporary empty cache, with no token, download or installation. It returns generic uncalibrated emotion candidates, not reliable emotion facts or complete acting-delivery detection. A04 moves to partial local implementation; evaluation on labelled anime/dub audio remains pending.
+The buyer package now includes `media_emotion_detect.py`, an opt-in window-scoring workflow for an existing local Transformers audio-classification model. It uses `local_files_only=True`, offline flags and a temporary empty cache, with no token, download or installation. It returns generic uncalibrated emotion candidates, not reliable emotion facts or complete acting-delivery detection. A04 is a partial local implementation; evaluation on labelled anime/dub audio remains pending.
 
 
 ## 0.2.1 local emotion candidate foundation
