@@ -30,7 +30,6 @@ def unique_object(pairs):
         result[key] = value
     return result
 
-
 def selected_file(value: str, label: str) -> Path:
     raw = Path(value).expanduser()
     if raw.is_symlink():
@@ -95,10 +94,10 @@ def parse_subtitles(path: Path, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES,
             reserved = re.match(r"^(?:WEBVTT|NOTE|STYLE|REGION)(?:[ \t]|$)", lines[0])
             if fmt == "vtt" and reserved:
                 continue
-            raise DeliveryError("Non-empty subtitle block has no valid cue timing line.")
+            raise DeliveryError("Subtitle block has no timing line.")
         match = ARROW.fullmatch(lines[match_at])
         if not match:
-            raise DeliveryError("Malformed cue timing line.")
+            raise DeliveryError("Invalid timing line.")
         start, end = parse_time(match.group(1)), parse_time(match.group(2))
         if end <= start:
             raise DeliveryError("Bad cue time.")
@@ -107,7 +106,7 @@ def parse_subtitles(path: Path, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES,
             identifier = ""
         text = "\n".join(lines[match_at + 1:]).strip()
         if not text:
-            raise DeliveryError("Empty subtitle cue.")
+            raise DeliveryError("Empty cue.")
         cues.append({"id": identifier, "start": start, "end": end,
                      "text": text, "settings": match.group(3) or ""})
         if max_cues and len(cues) > max_cues:
@@ -177,7 +176,7 @@ def to_ass(cues: list[dict[str, Any]], font: str, size: float) -> str:
     if not font.strip() or any(c in font for c in ",\r\n"):
         raise DeliveryError("Invalid ASS font name.")
     if not math.isfinite(size) or size <= 0:
-        raise DeliveryError("ASS font size must be finite and positive.")
+        raise DeliveryError("Invalid ASS font size.")
     lines = [
         "[Script Info]", "ScriptType: v4.00+", "WrapStyle: 2",
         "ScaledBorderAndShadow: yes", "PlayResX: 1920", "PlayResY: 1080", "",
@@ -197,7 +196,6 @@ def validate_cue_text(value: object) -> str:
         raise DeliveryError("Invalid cue text.")
     return value.strip()
 
-
 def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[str, Any]]:
     operations = patch.get("operations") if isinstance(patch, dict) else None
     if not isinstance(operations, list) or not operations:
@@ -210,7 +208,7 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
         if kind == "insert":
             after = op.get("after", len(result))
             if not isinstance(after, int) or isinstance(after, bool) or not 0 <= after <= len(result):
-                raise DeliveryError("Insert 'after' must be a cue position from 0 to the current cue count.")
+                raise DeliveryError("Invalid insert position.")
             start, end = parse_time(str(op.get("start", ""))), parse_time(str(op.get("end", "")))
             text = validate_cue_text(op.get("text"))
             if end <= start:
@@ -223,7 +221,7 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
             continue
         index = op.get("cue")
         if not isinstance(index, int) or isinstance(index, bool) or not 1 <= index <= len(result):
-            raise DeliveryError("Invalid patch cue position.")
+            raise DeliveryError("Invalid cue position.")
         item = result[index - 1]
         if kind == "replace":
             item["text"] = validate_cue_text(op.get("text"))
@@ -283,7 +281,7 @@ def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] =
         process.kill()
         process.wait()
         reader.join()
-        raise DeliveryError("FFmpeg timed out; partial output is invalid.") from exc
+        raise DeliveryError("FFmpeg timeout.") from exc
     reader.join()
     if overflow[0]:
         raise DeliveryError("FFmpeg output too large.")
@@ -303,9 +301,8 @@ MEDIA_FORMATS = "mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,a
 SUBTITLE_FORMATS = "srt,webvtt,ass,ssa"
 
 def validate_filter_subtitle(p: Path) -> None:
-    if p.stat().st_size > DEFAULT_MAX_INPUT_BYTES: raise DeliveryError("Subtitle too large.")
     t=p.read_text(encoding="utf-8-sig");e=p.suffix.lower()
-    if re.search(r"(?im)^\s*(?:#extm3u|#ext-x-|#extinf:|ffconcat version|file\s+['\"]|<mpd|(?:file|concat|https?)://)",t): raise DeliveryError("Nested references blocked.")
+    if p.stat().st_size>DEFAULT_MAX_INPUT_BYTES or re.search(r"(?im)^\s*(?:#extm3u|#ext-x-|#extinf:|ffconcat version|file\s+['\"]|<mpd|(?:file|concat|https?)://)",t): raise DeliveryError("Nested/large subtitle blocked.")
     if e in {".srt",".vtt"}: parse_subtitles(p); return
     if e not in {".ass",".ssa"} or not re.search(r"(?im)^\[events\]$",t) or not re.search(r"(?im)^dialogue\s*:",t): raise DeliveryError("Invalid subtitle.")
 
@@ -345,10 +342,9 @@ def media_command(args: argparse.Namespace) -> None:
                     "-crf", str(args.crf), "-preset", args.preset, "-c:a", args.audio_codec, str(out)]
             run_ffmpeg(cmd, args.timeout, (media, sub, out, temp_dir), cwd=temp_dir)
     if not out.is_file() or out.stat().st_size == 0:
-        raise DeliveryError("FFmpeg did not create a non-empty output file.")
+        raise DeliveryError("FFmpeg output missing.")
     print(json.dumps({"status": "success", "output": out.name, "bytes": out.stat().st_size,
                       "operation": args.action, "source_preserved": True}, ensure_ascii=False))
-
 
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser()
@@ -357,8 +353,8 @@ def parser() -> argparse.ArgumentParser:
         p = sub.add_parser(name)
         p.add_argument("input")
         p.add_argument("--out", required=True)
-        p.add_argument("--max-input-bytes", type=int, default=DEFAULT_MAX_INPUT_BYTES, help="Input bytes; 0 disables.")
-        p.add_argument("--max-cues", type=int, default=DEFAULT_MAX_CUES, help="Cue count; 0 disables.")
+        p.add_argument("--max-input-bytes", type=int, default=DEFAULT_MAX_INPUT_BYTES, help="Bytes; 0 off.")
+        p.add_argument("--max-cues", type=int, default=DEFAULT_MAX_CUES, help="Cues; 0 off.")
         if name == "to-ass":
             p.add_argument("--font", default="Arial")
             p.add_argument("--font-size", type=float, default=48)
@@ -372,7 +368,7 @@ def parser() -> argparse.ArgumentParser:
         p.add_argument("subtitle")
         p.add_argument("--out", required=True)
         p.add_argument("--ffmpeg")
-        p.add_argument("--timeout", type=float, default=3600, help="Timeout; 0 disables.")
+        p.add_argument("--timeout", type=float, default=3600, help="Timeout; 0 off.")
         p.add_argument("--max-diagnostic-bytes", type=int, default=MAX_FFMPEG_DIAGNOSTIC_BYTES,
                        help="Diag bytes; 0 disables.")
         if name == "mux":
