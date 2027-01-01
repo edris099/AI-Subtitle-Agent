@@ -111,8 +111,8 @@ def test_input_symlink_and_malformed_cues_are_rejected(tmp_path):
 
 
 def test_cli_no_safety_limits_is_reported_and_restored(tmp_path, monkeypatch):
-    a = write(tmp_path / "a.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nHello\\n")
-    b = write(tmp_path / "b.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nHello\\n")
+    a = write(tmp_path / "a.srt", "1\n00:00:01,000 --> 00:00:02,000\nHello\n")
+    b = write(tmp_path / "b.srt", "1\n00:00:01,000 --> 00:00:02,000\nHello\n")
     out = tmp_path / "report.json"
     for name in ("MAX_INPUT_BYTES", "MAX_METADATA_BYTES", "MAX_CUES",
                  "MAX_PAIR_CHECKS", "MAX_DETAILS", "MAX_REPORT_BYTES"):
