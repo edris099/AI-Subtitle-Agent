@@ -64,7 +64,7 @@ def command(args,timeout:float,limit:int=2_000_000):
                         detail=detail.replace(argument,candidate.name or "<local-path>")
                 raise PipelineError(f"{Path(args[0]).name} failed ({result.returncode}): {detail}")
     except subprocess.TimeoutExpired as exc:raise PipelineError(f"{Path(args[0]).name} timed out.")from exc
-    except OSError as exc:raise PipelineError(f"Cannot start {Path(args[0]).name}.")from exc
+    except OSError as exc:raise PipelineError("Start failed.")from exc
     return subprocess.CompletedProcess(args,result.returncode,stdout,"")
 def probe(path:Path,ffprobe:str)->Media:
     args=[ffprobe,"-v","error","-protocol_whitelist","file","-show_entries","format=duration,format_name:stream=index,codec_type,codec_name","-of","json",str(path)]
@@ -223,7 +223,7 @@ def render(cues:list[Cue],fmt:str)->str:
 def write_new(path:Path,content:str)->None:
     try:
         with path.open("x",encoding="utf-8",newline="\n")as f:f.write(content)
-    except FileExistsError as exc:raise PipelineError(f"Refusing to overwrite {path.name}.")from exc
+    except FileExistsError as exc:raise PipelineError("Output exists.")from exc
     except OSError as exc:raise PipelineError(f"Could not write {path.name}.")from exc
 def run(args):
     source=local_path(args.input,"Input media");out=local_path(args.output_dir,"Output directory",True)
