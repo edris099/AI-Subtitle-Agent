@@ -182,3 +182,7 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [x] Add opt-in local YOLOX-s generic character-presence review with cue-midpoint sampling, local-only ONNX providers and bounded frame sampling.
 - [x] Keep model outputs as uncalibrated candidates; no word transcription from diarization, named-character recognition, dialogue/effect separation or lip-sync claims; Demucs output is music stems only.
 - [ ] Validate event precision/recall and generic character detection on labelled anime clips; verify model licences, dependencies, resource fit and false positives.
+
+
+- [x] Add offline local audio-emotion candidate scoring with an explicitly selected Transformers classifier; no model downloads or remote inference.
+- [ ] Validate emotion scores and separate acting-delivery cues on human-labelled anime/dub data.
