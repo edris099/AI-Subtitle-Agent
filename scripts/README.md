@@ -213,7 +213,7 @@ Aggregate only exact stage-report and output files selected by the user. Supply 
 The report does not execute processing or upload media. Stage reports default to a 20 MiB per-file limit; --max-stage-bytes 0 disables it. Only explicitly supplied paths are read. Unknown or missing status makes the overall job partial; failed/blocked stages make it failed.
 
 
-Full list of workload defaults and fixed safety bounds: ../LIMITS.md.
+Full list of workload defaults and fixed safety bounds: ../LIMITS.md. The two optional local model tools do not bundle weights or third-party services.
 
 
 ## subtitle_batch.py (C14/A28/A29)
