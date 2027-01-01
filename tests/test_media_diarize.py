@@ -68,6 +68,9 @@ def setup_inputs(tmp_path):
 def test_local_pipeline_runs_offline_and_preserves_overlapping_speakers(tmp_path, monkeypatch):
     audio, model = setup_inputs(tmp_path)
     install_fake_pyannote(monkeypatch)
+    for key in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_HUB_DISABLE_TELEMETRY",
+                "PYANNOTE_METRICS_ENABLED", "HF_HUB_DISABLE_IMPLICIT_TOKEN"):
+        monkeypatch.delenv(key, raising=False)
     monkeypatch.setattr(module.shutil, "which", lambda _: "/usr/bin/ffprobe")
     monkeypatch.setattr(module, "probe_audio", lambda *a: 3.0)
     output = tmp_path / "diarization.json"
@@ -87,6 +90,10 @@ def test_local_pipeline_runs_offline_and_preserves_overlapping_speakers(tmp_path
     ]
     assert report["network_transfer"] is False
     assert report["model_download"] is False
+    assert all(os.environ.get(key) is None for key in (
+        "HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_HUB_DISABLE_TELEMETRY",
+        "PYANNOTE_METRICS_ENABLED", "HF_HUB_DISABLE_IMPLICIT_TOKEN",
+    ))
 
 
 def test_duration_cap_uses_a_temporary_local_wav(tmp_path, monkeypatch):
@@ -111,6 +118,8 @@ def test_duration_cap_uses_a_temporary_local_wav(tmp_path, monkeypatch):
     report = module.analyze(args)
     assert seen["duration"] == 2.5
     assert report["processed_duration_seconds"] == 2.5
+    assert report["status"] == "partial"
+    assert report["truncated"] is True
     assert calls and calls[0] != audio
     assert not calls[0].exists()
 
