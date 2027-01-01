@@ -11,6 +11,8 @@ from typing import Any
 
 SCHEMA = "subtitlecraft.project-context.v1"
 MAX_FILE_BYTES = 10 * 1024 * 1024
+MAX_CHARACTER_FILE_BYTES = 2 * 1024 * 1024
+MAX_CHARACTERS = 300
 SLUG = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
 ITEM_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{0,79}$")
 KINDS = {"fact", "episode_summary", "character_fact", "relationship", "term", "note"}
@@ -85,7 +87,8 @@ def validate(data: Any) -> None:
             if not isinstance(item.get("relation"), str) or not item["relation"].strip():
                 raise ProjectError("Relationship items require an explicit relationship label.")
 
-def approved_character_ids(path_text: str) -> set[str]:
+def approved_character_ids(path_text: str, max_file_bytes: int = MAX_CHARACTER_FILE_BYTES,
+                           max_characters: int = MAX_CHARACTERS) -> set[str]:
     raw = Path(path_text).expanduser()
     if raw.is_symlink():
         raise ProjectError("Character database must not be a symbolic link.")
@@ -93,8 +96,10 @@ def approved_character_ids(path_text: str) -> set[str]:
         path = raw.resolve(strict=True)
     except (OSError, RuntimeError) as exc:
         raise ProjectError("Selected character database is unavailable.") from exc
-    if not path.is_file() or path.stat().st_size > 2 * 1024 * 1024:
-        raise ProjectError("Selected character database must be a regular JSON file up to 2 MiB.")
+    if not path.is_file() or max_file_bytes < 0 or max_characters < 0:
+        raise ProjectError("Invalid character database limits or file path.")
+    if max_file_bytes and path.stat().st_size > max_file_bytes:
+        raise ProjectError("Character database exceeds configured file-size limit.")
     try:
         payload = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError, ProjectError) as exc:
@@ -108,7 +113,7 @@ def approved_character_ids(path_text: str) -> set[str]:
         raise ProjectError("Character database has invalid series metadata.")
     source_language = series["source_language"]
     characters = payload.get("characters")
-    if not isinstance(characters, list) or len(characters) > 300:
+    if not isinstance(characters, list) or (max_characters and len(characters) > max_characters):
         raise ProjectError("Character database has an invalid character list.")
     seen: set[str] = set()
     approved: set[str] = set()
@@ -133,10 +138,12 @@ def approved_character_ids(path_text: str) -> set[str]:
     return approved
 
 
-def require_approved_relationship_characters(item: dict[str, Any], path_text: str | None) -> None:
+def require_approved_relationship_characters(item: dict[str, Any], path_text: str | None,
+                                            max_file_bytes: int = MAX_CHARACTER_FILE_BYTES,
+                                            max_characters: int = MAX_CHARACTERS) -> None:
     if not path_text:
         raise ProjectError("Select the A24 character database to validate relationship endpoints.")
-    approved = approved_character_ids(path_text)
+    approved = approved_character_ids(path_text, max_file_bytes, max_characters)
     missing = [key for key in ("from_character_id", "to_character_id")
                if not isinstance(item.get(key), str) or item[key] not in approved]
     if missing:
@@ -195,7 +202,9 @@ def add_item(args: argparse.Namespace, kind: str) -> None:
         raise ProjectError("New facts and relationships always start as candidates.")
     item["kind"] = kind
     if kind == "relationship":
-        require_approved_relationship_characters(item, getattr(args, "characters", None))
+        require_approved_relationship_characters(item, getattr(args, "characters", None),
+            getattr(args, "max_character_file_bytes", MAX_CHARACTER_FILE_BYTES),
+            getattr(args, "max_characters", MAX_CHARACTERS))
     item["status"] = "candidate"
     data["items"].append(item)
     validate(data)
@@ -208,7 +217,9 @@ def review_item(args: argparse.Namespace) -> None:
     if item is None:
         raise ProjectError("Project item was not found.")
     if args.status == "approved" and item["kind"] == "relationship":
-        require_approved_relationship_characters(item, getattr(args, "characters", None))
+        require_approved_relationship_characters(item, getattr(args, "characters", None),
+            getattr(args, "max_character_file_bytes", MAX_CHARACTER_FILE_BYTES),
+            getattr(args, "max_characters", MAX_CHARACTERS))
     item["status"] = args.status
     write_new(args.input, args.out, data, args.max_file_bytes)
     print(json.dumps({"status": "updated", "id": item["id"], "review_state": item["status"],
@@ -229,6 +240,10 @@ def update_item(args: argparse.Namespace) -> None:
         raise ProjectError("Content edits must be reviewed again; do not supply a status.")
     if not isinstance(item.get("kind"), str) or item["kind"] not in KINDS:
         raise ProjectError("Updated item kind is missing or invalid.")
+    if item["kind"] == "relationship":
+        require_approved_relationship_characters(item, getattr(args, "characters", None),
+            getattr(args, "max_character_file_bytes", MAX_CHARACTER_FILE_BYTES),
+            getattr(args, "max_characters", MAX_CHARACTERS))
     item["status"] = "candidate"
     data["items"][index] = item
     validate(data)
@@ -254,7 +269,8 @@ def resolve_items(args: argparse.Namespace) -> None:
         raise ProjectError("Query cannot be empty.")
     matches = []
     character_path = getattr(args, "characters", None)
-    approved_ids = approved_character_ids(character_path) if character_path else None
+    approved_ids = approved_character_ids(character_path, getattr(args, "max_character_file_bytes", MAX_CHARACTER_FILE_BYTES),
+        getattr(args, "max_characters", MAX_CHARACTERS)) if character_path else None
     relationships_excluded = False
     for item in data["items"]:
         if item["status"] != "approved":
@@ -283,8 +299,12 @@ def list_items(args: argparse.Namespace) -> None:
                       "items": items}, ensure_ascii=False, indent=2))
 
 def add_file_limit(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--max-file-bytes", type=int, default=MAX_FILE_BYTES,
-                        help="Maximum project JSON bytes; 0 disables this safety limit.")
+    parser.add_argument("--max-file-bytes", type=int, default=MAX_FILE_BYTES)
+
+
+def add_character_limits(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--max-character-file-bytes", type=int, default=MAX_CHARACTER_FILE_BYTES)
+    parser.add_argument("--max-characters", type=int, default=MAX_CHARACTERS)
 
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Manage explicit, human-reviewed subtitle project continuity.")
@@ -308,10 +328,13 @@ def parser() -> argparse.ArgumentParser:
         p.add_argument("--item-json", required=True)
         p.add_argument("--out", required=True)
         if kind == "relationship":
-            p.add_argument("--characters", required=True, help="Explicitly selected A24 character database.")
+            add_character_limits(p)
+            p.add_argument("--characters", required=True)
         p.set_defaults(item_kind=kind)
     p = sub.add_parser("update-item")
     add_file_limit(p)
+    add_character_limits(p)
+    p.add_argument("--characters")
     p.add_argument("input")
     p.add_argument("--item-id", required=True)
     p.add_argument("--item-json", required=True)
@@ -326,13 +349,15 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("input")
     p.add_argument("--item-id", required=True)
     p.add_argument("--status", choices=sorted(STATES), required=True)
-    p.add_argument("--characters", help="Required when approving a relationship; select the A24 character database.")
+    add_character_limits(p)
+    p.add_argument("--characters")
     p.add_argument("--out", required=True)
     p = sub.add_parser("resolve")
     add_file_limit(p)
     p.add_argument("input")
     p.add_argument("--query", required=True)
-    p.add_argument("--characters", help="Optional selected A24 database; required to return approved relationships.")
+    add_character_limits(p)
+    p.add_argument("--characters")
     p = sub.add_parser("list")
     add_file_limit(p)
     p.add_argument("input")
