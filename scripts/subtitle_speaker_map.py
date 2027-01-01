@@ -253,7 +253,9 @@ def list_mappings(args: argparse.Namespace) -> None:
 def resolve_mapping(args: argparse.Namespace) -> None:
     data = read_payload(args.input, args.max_file_bytes)
     validate(data)
-    approved = approved_character_ids(args.characters, args.max_character_file_bytes, args.max_characters)
+    approved = approved_character_ids(args.characters,
+            getattr(args, "max_character_file_bytes", MAX_FILE_BYTES),
+            getattr(args, "max_characters", MAX_CHARACTERS))
     matches = [x for x in data["mappings"]
                if x["speaker_id"] == args.speaker_id and x["status"] == "approved"
                and x["character_id"] in approved]
