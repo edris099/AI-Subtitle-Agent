@@ -251,7 +251,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         args = parser().parse_args(argv)
         report = analyze(args)
-        print(json.dumps({"status": "success", "report": Path(args.out).name,
+        print(json.dumps({"status": report["status"], "report": Path(args.out).name,
                           "speakers": report["speaker_count"], "turns": report["turn_count"]},
                          ensure_ascii=False))
         return 0
