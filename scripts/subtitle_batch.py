@@ -14,6 +14,13 @@ from typing import Any
 SCHEMA = "subtitlecraft.batch.v1"
 class ProjectError(ValueError):
     pass
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ProjectError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
 def selected_file(value: str, label: str) -> Path:
     raw = Path(value).expanduser()
     if raw.is_symlink():
@@ -64,16 +71,20 @@ def digest_file(path: Path) -> str:
     except OSError as exc:
         raise ProjectError(f"Could not hash selected file {path.name}.") from exc
     return digest.hexdigest()
-def atomic_json(path: Path, payload: dict[str, Any]) -> None:
+def atomic_json(path: Path, payload: dict[str, Any], max_bytes: int = 50 * 1024 * 1024) -> None:
     if path.is_symlink():
         raise ProjectError("Project manifest must not be a symbolic link.")
+    if max_bytes < 0:
+        raise ProjectError("Manifest byte limit must be non-negative; 0 disables it.")
+    rendered = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    if max_bytes and len(rendered.encode("utf-8")) > max_bytes:
+        raise ProjectError("Project manifest exceeds the configured byte limit.")
     temp = None
     try:
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n", dir=path.parent,
                                          prefix=".subtitlecraft-project-", suffix=".tmp", delete=False) as handle:
             temp = Path(handle.name)
-            json.dump(payload, handle, ensure_ascii=False, indent=2)
-            handle.write("\n")
+            handle.write(rendered)
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temp, path)
@@ -81,11 +92,15 @@ def atomic_json(path: Path, payload: dict[str, Any]) -> None:
         if temp is not None:
             temp.unlink(missing_ok=True)
         raise ProjectError("Could not save project checkpoint.") from exc
-def create_manifest(path: Path, payload: dict[str, Any]) -> None:
+def create_manifest(path: Path, payload: dict[str, Any], max_bytes: int = 50 * 1024 * 1024) -> None:
+    if max_bytes < 0:
+        raise ProjectError("Manifest byte limit must be non-negative; 0 disables it.")
+    rendered = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    if max_bytes and len(rendered.encode("utf-8")) > max_bytes:
+        raise ProjectError("Project manifest exceeds the configured byte limit.")
     try:
         with path.open("x", encoding="utf-8", newline="\n") as handle:
-            json.dump(payload, handle, ensure_ascii=False, indent=2)
-            handle.write("\n")
+            handle.write(rendered)
             handle.flush()
             os.fsync(handle.fileno())
     except FileExistsError as exc:
@@ -95,19 +110,21 @@ def create_manifest(path: Path, payload: dict[str, Any]) -> None:
         raise ProjectError("Could not create project manifest.") from exc
 
 
-def read_manifest(path: Path) -> dict[str, Any]:
+def read_manifest(path: Path, max_bytes: int = 50 * 1024 * 1024, max_files: int = 10000) -> dict[str, Any]:
     if path.is_symlink() or not path.is_file():
         raise ProjectError("Project manifest must be an existing regular file, not a symlink.")
+    if max_bytes < 0 or max_files < 0:
+        raise ProjectError("Manifest limits must be non-negative; 0 disables each limit.")
     try:
-        if path.stat().st_size > 50 * 1024 * 1024:
-            raise ProjectError("Project manifest exceeds the 50 MB safety limit.")
-        data = json.loads(path.read_text(encoding="utf-8"))
+        if max_bytes and path.stat().st_size > max_bytes:
+            raise ProjectError("Project manifest exceeds the configured byte limit.")
+        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ProjectError("Project manifest is unreadable or invalid JSON.") from exc
     if not isinstance(data, dict) or data.get("schema") != SCHEMA or not isinstance(data.get("files"), list):
         raise ProjectError("Unsupported project manifest schema.")
-    if len(data["files"]) > 10000:
-        raise ProjectError("Project manifest contains too many file records.")
+    if max_files and len(data["files"]) > max_files:
+        raise ProjectError("Project manifest contains more records than the configured file limit.")
     required = {"source_path", "source_name", "source_sha256", "status", "attempts"}
     allowed_status = {"pending", "running", "success", "partial", "failed", "interrupted", "stale_input", "missing_input"}
     for item in data["files"]:
@@ -174,6 +191,10 @@ def options_from(args: argparse.Namespace, pipeline_hash: str, model_dir: Path,
             "max_word_gap": args.max_word_gap, "word_timestamps": args.word_timestamps,
             "ffmpeg": args.ffmpeg, "ffprobe": args.ffprobe, "job_timeout": args.job_timeout}
 def run_batch(args: argparse.Namespace) -> dict[str, Any]:
+    if args.max_manifest_bytes < 0 or args.max_files < 0:
+        raise ProjectError("Manifest limits must be non-negative; 0 disables each limit.")
+    if args.max_files and len(args.inputs) > args.max_files:
+        raise ProjectError("Selected batch exceeds the configured file-count limit.")
     script = selected_file(args.pipeline_script, "Pipeline script")
     model = selected_dir(args.model_dir, "Model directory")
     output = selected_dir(args.output_dir, "Output directory")
@@ -195,9 +216,9 @@ def run_batch(args: argparse.Namespace) -> dict[str, Any]:
                     "files": [{"source_path": str(path), "source_name": path.name,
                                "source_sha256": digest_file(path), "status": "pending",
                                "attempts": 0, "last_result": None} for path in paths]}
-        create_manifest(manifest_path, manifest)
+        create_manifest(manifest_path, manifest, args.max_manifest_bytes)
     else:
-        manifest = read_manifest(manifest_path)
+        manifest = read_manifest(manifest_path, args.max_manifest_bytes, args.max_files)
         if manifest.get("options_sha256") != option_hash or manifest.get("options") != options:
             raise ProjectError("Resume options do not match the saved project; use the original model, output and processing settings.")
         selected_inputs = [selected_input_reference(value) for value in args.inputs]
@@ -215,7 +236,7 @@ def run_batch(args: argparse.Namespace) -> dict[str, Any]:
             item["status"] = "missing_input"
             item["last_result"] = {"error": "Recorded input is missing or inaccessible; this item was not processed."}
             manifest["revision"] += 1
-            atomic_json(manifest_path, manifest)
+            atomic_json(manifest_path, manifest, args.max_manifest_bytes)
             continue
         actual_hash = digest_file(source)
         if actual_hash != item.get("source_sha256"):
@@ -283,6 +304,8 @@ def add_pipeline_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--ffmpeg")
     parser.add_argument("--ffprobe")
     parser.add_argument("--job-timeout", type=float, default=0, help="Per-file timeout in seconds; zero disables the outer timeout.")
+    parser.add_argument("--max-manifest-bytes", type=int, default=50 * 1024 * 1024, help="Manifest bytes; 0 disables this safety limit.")
+    parser.add_argument("--max-files", type=int, default=10000, help="Files per batch/resume manifest; 0 disables this safety limit.")
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Explicit-path batch, resume and targeted subtitle processing.")
     commands = root.add_subparsers(dest="action", required=True)
