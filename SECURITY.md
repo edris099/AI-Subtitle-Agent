@@ -54,3 +54,8 @@ Before submission:
 - CLI/JSON reports expose output basenames and generated directory names, not absolute local paths; the agent resolves them only against the exact user-selected output directory.
 - Local FFmpeg/FFprobe processing uses the file protocol allowlist for selected media. Child processes use argument arrays and shell=False. Never treat protocol allowlisting as proof that arbitrary media is safe to decode.
 - Denoising, editing, targeted reprocessing, muxing and burn-in create new outputs; original media/subtitles remain unchanged.
+
+
+## FFmpeg demuxer isolation (0.2.1)
+
+All FFmpeg/FFprobe entrypoints that inspect user media use explicit file-protocol and demuxer allowlists. Mux uses a separate allowlist for subtitle inputs. Burn/preview validates SRT/WebVTT/ASS/SSA and rejects HLS, concat, DASH, remote URLs and nested `file://` references before passing a subtitle to the FFmpeg filter. CI includes an FFmpeg-enabled test job with a playlist pointing at a local file outside the user's selected media path.
