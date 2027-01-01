@@ -112,3 +112,7 @@ The packager test asserts that the primary buyer Skill advertises the zero-incre
 - Speaker-map tests reject third-party provider metadata; the tool only manages human-reviewed mappings against an explicitly selected A24 database.
 - The 21-script packager must run every standalone script's `--help` in an isolated temporary directory. A fresh CI run is required after the latest zero-cost, documentation and capability-ledger changes.
 - No live Agensi-connected Agent test, raw-media ASR inference, or delivered media artifact has yet been verified.
+
+## Optional audio-event and visual-review tests
+
+Mocked TFLite and ONNX Runtime tests validate output-shape checks, file selection, cue-midpoint sampling, frame caps, local provider allowlists, FFmpeg demuxer restrictions and report creation. These tests do not evaluate the real YAMNet/YOLOX weights or measure anime-domain event/detection accuracy. A representative labelled anime test set remains required.
