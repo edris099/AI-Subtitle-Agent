@@ -12,6 +12,9 @@ import tempfile
 from pathlib import Path
 from typing import Any
 SCHEMA = "subtitlecraft.batch.v1"
+MAX_MANIFEST_BYTES = 50 * 1024 * 1024
+MAX_FILES = 10_000
+MAX_DIAGNOSTIC_BYTES = 2 * 1024 * 1024
 class ProjectError(ValueError):
     pass
 
@@ -107,14 +110,14 @@ def read_manifest(path: Path) -> dict[str, Any]:
     if path.is_symlink() or not path.is_file():
         raise ProjectError("Project manifest must be an existing regular file, not a symlink.")
     try:
-        if path.stat().st_size > 50 * 1024 * 1024:
+        if MAX_MANIFEST_BYTES and path.stat().st_size > MAX_MANIFEST_BYTES:
             raise ProjectError("Project manifest exceeds the 50 MB safety limit.")
         data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError, ProjectError) as exc:
         raise ProjectError("Project manifest is unreadable, invalid JSON, or contains duplicate keys.") from exc
     if not isinstance(data, dict) or data.get("schema") != SCHEMA or not isinstance(data.get("files"), list):
         raise ProjectError("Unsupported project manifest schema.")
-    if len(data["files"]) > 10000:
+    if MAX_FILES and len(data["files"]) > MAX_FILES:
         raise ProjectError("Project manifest contains too many file records.")
     required = {"source_path", "source_name", "source_sha256", "status", "attempts"}
     allowed_status = {"pending", "running", "success", "partial", "failed", "interrupted", "stale_input", "missing_input"}
@@ -156,10 +159,10 @@ def run_pipeline(command: list[str], timeout: float) -> tuple[int, dict[str, Any
         with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
             result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
                                     timeout=timeout or None, shell=False, check=False)
-            if out.tell() > 2_000_000 or err.tell() > 2_000_000:
+            if MAX_DIAGNOSTIC_BYTES and (out.tell() > MAX_DIAGNOSTIC_BYTES or err.tell() > MAX_DIAGNOSTIC_BYTES):
                 raise ProjectError("Pipeline output exceeded the 2 MB diagnostic limit.")
-            out.seek(0); stdout = out.read(2_000_001).decode("utf-8", "replace")
-            err.seek(0); stderr = err.read(2_000_001).decode("utf-8", "replace")
+            out.seek(0); stdout = out.read(MAX_DIAGNOSTIC_BYTES + 1 if MAX_DIAGNOSTIC_BYTES else -1).decode("utf-8", "replace")
+            err.seek(0); stderr = err.read(MAX_DIAGNOSTIC_BYTES + 1 if MAX_DIAGNOSTIC_BYTES else -1).decode("utf-8", "replace")
     except subprocess.TimeoutExpired as exc:
         raise ProjectError("Pipeline job exceeded the configured timeout; its partial files were left for review.") from exc
     except OSError as exc:
@@ -180,7 +183,7 @@ def options_from(args: argparse.Namespace, pipeline_hash: str, model_dir: Path,
             "ffmpeg_timeout": args.ffmpeg_timeout, "max_cue_duration": args.max_cue_duration,
             "max_cpl": args.max_cpl, "max_lines": args.max_lines, "max_cps": args.max_cps,
             "max_word_gap": args.max_word_gap, "word_timestamps": args.word_timestamps,
-            "ffmpeg": args.ffmpeg, "ffprobe": args.ffprobe, "job_timeout": args.job_timeout}
+            "ffmpeg": args.ffmpeg, "ffprobe": args.ffprobe, "job_timeout": args.job_timeout, "no_safety_limits": args.no_safety_limits}
 def run_batch(args: argparse.Namespace) -> dict[str, Any]:
     script = selected_file(args.pipeline_script, "Pipeline script")
     model = selected_dir(args.model_dir, "Model directory")
@@ -305,7 +308,9 @@ def parser() -> argparse.ArgumentParser:
     add_pipeline_options(resume)
     return root
 def main(argv: list[str] | None = None) -> int:
+    global MAX_MANIFEST_BYTES, MAX_FILES, MAX_DIAGNOSTIC_BYTES
     args = parser().parse_args(argv)
+    if args.no_safety_limits: MAX_MANIFEST_BYTES = MAX_FILES = MAX_DIAGNOSTIC_BYTES = 0
     try:
         result = run_batch(args)
         print(json.dumps(result, ensure_ascii=False, indent=2))
