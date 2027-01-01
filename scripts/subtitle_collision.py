@@ -397,9 +397,9 @@ def main(argv: list[str] | None = None) -> int:
             raise FileExistsError("Output or report already exists; choose new paths")
         repaired, report = resolve_collisions(doc, args.min_gap, args.min_duration, args.allow_shift)
         rendered = serialize(repaired)
-        report["output"] = str(output_path)
+        report["output"] = output_path.name
         if report_path:
-            report["report_file"] = str(report_path)
+            report["report_file"] = report_path.name
         write_new_output(output_path, rendered)
         if report_path:
             write_new_output(report_path, json.dumps(report, ensure_ascii=False, indent=2) + "\n")
