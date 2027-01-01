@@ -105,7 +105,7 @@ def convert(args: argparse.Namespace) -> dict[str, Any]:
         available = api.list_models(repo)
     except Exception as exc:
         raise SeparationError("Could not inspect the selected local Demucs model repository.") from exc
-    names = set((available.get("single") or {}).keys()) | set((available.get("bag") or {}).keys())
+    names = set(available.get("single") or []) | set(available.get("bag") or [])
     if args.model not in names:
         raise SeparationError("Requested model is not present in the selected local repository; no download was attempted.")
 
