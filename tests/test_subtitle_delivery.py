@@ -180,3 +180,33 @@ def test_delivery_text_outputs_use_private_posix_permissions(tmp_path):
     output = tmp_path / "private-delivery.srt"
     sd.write_new(output, "subtitle text")
     assert output.stat().st_mode & 0o077 == 0
+
+
+def test_mux_uses_separate_format_allowlists(tmp_path, monkeypatch):
+    media=tmp_path/"source.mp4"; media.write_bytes(b"selected")
+    sub=tmp_path/"captions.srt"; sub.write_text("1\n00:00:00,000 --> 00:00:01,000\nx\n")
+    out=tmp_path/"out.mkv"
+    seen={}
+    monkeypatch.setattr(sd.shutil,"which",lambda _: "ffmpeg")
+    def fake(cmd,timeout,redact_paths=(),cwd=None):
+        seen["cmd"]=list(cmd); Path(cmd[-1]).write_bytes(b"mux")
+    monkeypatch.setattr(sd,"run_ffmpeg",fake)
+    sd.media_command(sd.parser().parse_args(["mux",str(media),str(sub),"--out",str(out)]))
+    cmd=seen["cmd"]; positions=[i for i,v in enumerate(cmd) if v=="-i"]
+    assert len(positions)==2
+    assert cmd[positions[0]-2:positions[0]]==["-format_whitelist",sd.MEDIA_FORMATS]
+    assert cmd[positions[1]-2:positions[1]]==["-format_whitelist",sd.SUBTITLE_FORMATS]
+    assert out.read_bytes()==b"mux"
+
+
+@pytest.mark.parametrize("action",["burn","preview"])
+def test_burn_preview_reject_playlist_disguised_as_srt(tmp_path,monkeypatch,action):
+    media=tmp_path/"source.mp4"; media.write_bytes(b"selected")
+    sub=tmp_path/"fake.srt"
+    sub.write_text("#EXTM3U\n#EXTINF:1,\nfile:///private/secret.ts\n\n1\n00:00:00,000 --> 00:00:01,000\nfake cue\n")
+    out=tmp_path/"out.mp4"
+    monkeypatch.setattr(sd.shutil,"which",lambda _: "ffmpeg")
+    monkeypatch.setattr(sd,"run_ffmpeg",lambda *a,**k: pytest.fail("FFmpeg invoked"))
+    with pytest.raises(sd.DeliveryError,match="Nested references"):
+        sd.media_command(sd.parser().parse_args([action,str(media),str(sub),"--out",str(out)]))
+    assert not out.exists()

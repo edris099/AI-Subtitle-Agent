@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Safe, standalone subtitle export, editing and FFmpeg delivery utilities."""
+ 
 from __future__ import annotations
 import argparse
 import csv
@@ -19,12 +19,13 @@ from typing import Any
 TIME = re.compile(r"^(?:(\d+):)?(\d{2}):(\d{2})[,.](\d{1,3})$")
 ARROW = re.compile(r"^\s*(\S+)\s+-->\s+(\S+)(?:\s+(.*))?$")
 MAX_PATCH_BYTES = 5 * 1024 * 1024
+MEDIA_FORMATS = "mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
+SUBTITLE_FORMATS = "srt,webvtt,ass,ssa"
 DEFAULT_MAX_INPUT_BYTES = 100 * 1024 * 1024
 DEFAULT_MAX_CUES = 250_000
 
 class DeliveryError(ValueError):
     pass
-
 
 def unique_object(pairs):
     result = {}
@@ -61,7 +62,7 @@ def parse_time(value: str) -> float:
         raise DeliveryError(f"Invalid subtitle timestamp: {value!r}")
     h, m, s, ms = match.groups()
     if int(m) > 59 or int(s) > 59:
-        raise DeliveryError("Minutes and seconds must be between 00 and 59.")
+        raise DeliveryError("Invalid timestamp component.")
     result = int(h or 0) * 3600 + int(m) * 60 + int(s) + int(ms.ljust(3, "0")) / 1000
     if not math.isfinite(result):
         raise DeliveryError("Timestamp is not finite.")
@@ -79,9 +80,9 @@ def stamp(value: float, separator: str = ",") -> str:
 def parse_subtitles(path: Path, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES,
                     max_cues: int = DEFAULT_MAX_CUES) -> tuple[str, list[dict[str, Any]]]:
     if max_input_bytes < 0 or max_cues < 0:
-        raise DeliveryError("Input and cue limits must be non-negative; 0 disables the selected limit.")
+        raise DeliveryError("Input and cue limits must be non-negative.")
     if max_input_bytes and path.stat().st_size > max_input_bytes:
-        raise DeliveryError(f"Subtitle input exceeds the configured {max_input_bytes}-byte limit.")
+        raise DeliveryError(f"Subtitle input exceeds configured limit.")
     raw = path.read_text(encoding="utf-8-sig")
     fmt = "vtt" if path.suffix.lower() == ".vtt" or raw.lstrip().startswith("WEBVTT") else "srt"
     blocks = re.split(r"\r?\n\s*\r?\n", raw.strip())
@@ -95,29 +96,29 @@ def parse_subtitles(path: Path, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES,
             reserved = re.match(r"^(?:WEBVTT|NOTE|STYLE|REGION)(?:[ \t]|$)", lines[0])
             if fmt == "vtt" and reserved:
                 continue
-            raise DeliveryError("Non-empty subtitle block has no valid cue timing line.")
+            raise DeliveryError("Subtitle block has no timing line.")
         match = ARROW.fullmatch(lines[match_at])
         if not match:
-            raise DeliveryError("Malformed cue timing line.")
+            raise DeliveryError("Invalid cue timing line.")
         start, end = parse_time(match.group(1)), parse_time(match.group(2))
         if end <= start:
-            raise DeliveryError("Cue end must be after cue start.")
+            raise DeliveryError("Invalid cue interval.")
         identifier = lines[match_at - 1].strip() if match_at else ""
         if fmt == "srt" and identifier.isdigit():
             identifier = ""
         text = "\n".join(lines[match_at + 1:]).strip()
         if not text:
-            raise DeliveryError("Empty subtitle cue.")
+            raise DeliveryError("Empty cue.")
         cues.append({"id": identifier, "start": start, "end": end,
                      "text": text, "settings": match.group(3) or ""})
         if max_cues and len(cues) > max_cues:
-            raise DeliveryError(f"Subtitle exceeds the configured {max_cues}-cue limit.")
+            raise DeliveryError(f"Subtitle exceeds cue limit.")
     if not cues:
         raise DeliveryError("No valid subtitle cues were found.")
     previous = -1.0
     for cue in cues:
         if cue["start"] < previous:
-            raise DeliveryError("Cues are not in chronological order.")
+            raise DeliveryError("Cues are not chronological.")
         previous = cue["start"]
     return fmt, cues
 
@@ -271,10 +272,10 @@ def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] =
         process.kill()
         process.wait()
         reader.join()
-        raise DeliveryError("FFmpeg timed out; any partial output is not a valid result.") from exc
+        raise DeliveryError("FFmpeg timeout.") from exc
     reader.join()
     if overflow[0]:
-        raise DeliveryError("FFmpeg error output exceeded the 2 MiB safety limit.")
+        raise DeliveryError("FFmpeg error output too large.")
     if process.returncode:
         detail = re.sub(r"\s+", " ", captured.decode("utf-8", "replace"))
         for path in redact_paths:
@@ -282,14 +283,18 @@ def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] =
         detail = detail[:1800]
         raise DeliveryError(f"FFmpeg failed ({process.returncode}): {detail}")
 
-def ffmpeg_input(path: Path) -> str:
-    return str(path)
-
 def subtitle_filter_path(path: Path) -> str:
-    # Use only a safe, generated basename; the caller runs FFmpeg inside its temp directory.
+ 
     if path.name != path.as_posix() or not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", path.name):
-        raise DeliveryError("Subtitle filter path must be a safe generated relative filename.")
+        raise DeliveryError("Unsafe subtitle filter path.")
     return "subtitles=filename='" + path.name + "'"
+
+def validate_filter_subtitle(p: Path) -> None:
+    if p.stat().st_size>DEFAULT_MAX_INPUT_BYTES: raise DeliveryError("Subtitle exceeds byte limit.")
+    t=p.read_text(encoding="utf-8-sig");e=p.suffix.lower()
+    if re.search(r"(?im)^\s*(?:#extm3u|#ext-x-|#extinf:|ffconcat version|file\s+['\"]|<mpd|(?:file|concat|https?)://)",t): raise DeliveryError("Nested references blocked.")
+    if e in {".srt",".vtt"}: parse_subtitles(p); return
+    if e not in {".ass",".ssa"} or not re.search(r"(?im)^\[events\]$",t) or not re.search(r"(?im)^dialogue\s*:",t): raise DeliveryError("Invalid subtitle.")
 
 def media_command(args: argparse.Namespace) -> None:
     media = selected_file(args.media, "Media input")
@@ -297,44 +302,43 @@ def media_command(args: argparse.Namespace) -> None:
     out = output_path(args.out)
     ffmpeg = shutil.which(args.ffmpeg or "ffmpeg")
     if not ffmpeg:
-        raise DeliveryError("FFmpeg is unavailable; no installation will be attempted.")
+        raise DeliveryError("FFmpeg unavailable.")
     if args.action == "mux":
         cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n",
-               "-protocol_whitelist", "file", "-i", ffmpeg_input(media),
-               "-protocol_whitelist", "file", "-i", ffmpeg_input(sub),
+               "-protocol_whitelist", "file", "-format_whitelist", MEDIA_FORMATS, "-i", str(media),
+               "-protocol_whitelist", "file", "-format_whitelist", SUBTITLE_FORMATS, "-i", str(sub),
                "-map", "0", "-map", "1:0", "-c", "copy", "-c:s", args.subtitle_codec,
                "-metadata:s:s:0", "language=" + args.language, str(out)]
         run_ffmpeg(cmd, args.timeout, (media, sub, out))
     else:
+        validate_filter_subtitle(sub)
         if args.action == "preview":
             if not math.isfinite(args.seek) or not math.isfinite(args.duration) or args.seek < 0 or args.duration <= 0:
                 raise DeliveryError("Preview seek must be non-negative and duration must be positive.")
-        # FFmpeg's filter grammar has nested escaping rules. Never interpolate a user path
-        # into the subtitles filter; stage an exact local copy under a generated basename.
+ 
         with tempfile.TemporaryDirectory(prefix="subtitlecraft-") as temp_name:
             temp_dir = Path(temp_name)
             safe_subtitle = temp_dir / ("subtitle" + (sub.suffix.lower() or ".srt"))
             try:
                 shutil.copyfile(sub, safe_subtitle)
             except OSError as exc:
-                raise DeliveryError("Could not stage the selected subtitle in a temporary directory.") from exc
+                raise DeliveryError("Could not stage subtitle.") from exc
             cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n"]
             if args.action == "preview":
                 cmd += ["-ss", str(args.seek)]
-            cmd += ["-protocol_whitelist", "file", "-i", ffmpeg_input(media)]
+            cmd += ["-protocol_whitelist", "file", "-format_whitelist", MEDIA_FORMATS, "-i", str(media)]
             if args.action == "preview":
                 cmd += ["-t", str(args.duration)]
             cmd += ["-vf", subtitle_filter_path(Path(safe_subtitle.name)), "-c:v", args.video_codec,
                     "-crf", str(args.crf), "-preset", args.preset, "-c:a", args.audio_codec, str(out)]
             run_ffmpeg(cmd, args.timeout, (media, sub, out, temp_dir), cwd=temp_dir)
     if not out.is_file() or out.stat().st_size == 0:
-        raise DeliveryError("FFmpeg did not create a non-empty output file.")
+        raise DeliveryError("FFmpeg made no output.")
     print(json.dumps({"status": "success", "output": out.name, "bytes": out.stat().st_size,
                       "operation": args.action, "source_preserved": True}, ensure_ascii=False))
 
-
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(description="Safe subtitle conversion, editing and media delivery.")
+    root = argparse.ArgumentParser()
     sub = root.add_subparsers(dest="action", required=True)
     for name in ("to-ass", "dubbing-csv", "edit"):
         p = sub.add_parser(name)

@@ -69,7 +69,7 @@ Check, where available:
 7. Whether the agent can return generated files to the user.
 8. Any actual runtime limits on duration, file size, memory, time, or concurrency.
 
-Fetch and run the exact `scripts/agensi_runtime_probe.py` only when a local execution path is being considered. It is read-only and checks local Python/media prerequisites; it does not discover native agent tools or prove ASR inference. Do not run it as a mandatory gate for a native agent route or subtitle-only tasks.
+Fetch and run the exact `scripts/agensi_runtime_probe.py` only when a local execution path is being considered. It is read-only and checks local Python/media prerequisites; it does not discover native agent tools or prove ASR inference. Do not run it as a mandatory gate for a native agent route or subtitle-only tasks. For its selected-media check, `media_probe.status == file_accessible` means only that the path is readable. Require `media_probe.metadata_probe.status == success` before audio extraction or transcription; that nested success means FFprobe recognized the media container and streams. A nonzero or unavailable metadata probe is not evidence of supported media.
 
 Report relevant capabilities as **available**, **unavailable**, or **not tested**. Distinguish discovery from successful import, model load, inference, and delivery. Never require the user's device to match the creator's development environment.
 

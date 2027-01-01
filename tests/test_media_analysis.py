@@ -348,3 +348,16 @@ def test_media_analysis_no_safety_limits_disables_and_restores_caps(monkeypatch)
                     "--no-safety-limits"]) == 0
     assert seen == {"max_output": 0, "max_duration": 0, "max_frames": 0, "max_scenes": 0}
     assert ma.MAX_OUTPUT_BYTES == original
+
+
+def test_run_command_adds_demuxer_allowlist_to_ffmpeg(monkeypatch):
+    captured = {}
+    def fake(args, **kwargs):
+        captured["args"] = list(args)
+        return subprocess.CompletedProcess(args, 0, "", "")
+    monkeypatch.setattr(ma.subprocess, "run", fake)
+    ma.run_command(["ffmpeg", "-nostdin", "-i", "clip.mp4", "-f", "null", "-"], 10)
+    args = captured["args"]
+    pos = args.index("-format_whitelist")
+    assert args[pos + 1] == ma.F
+    assert pos < args.index("-i")

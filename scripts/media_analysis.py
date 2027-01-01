@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline audio preflight, scene-change sampling and optional local OCR."""
+ 
 from __future__ import annotations
 
 import argparse
@@ -13,14 +13,12 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
-
+F="mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
 
 class AnalysisError(RuntimeError):
     pass
 
-
 MAX_OUTPUT_BYTES = 2_000_000
-
 
 @dataclass(frozen=True)
 class MediaInfo:
@@ -33,29 +31,27 @@ class MediaInfo:
     width: int | None
     height: int | None
 
-
 def selected_file(value: str) -> Path:
     path = Path(value).expanduser()
     if path.is_symlink():
-        raise AnalysisError("Input media must not be a symbolic link.")
+        raise AnalysisError("Media symlink rejected.")
     try:
         resolved = path.resolve(strict=True)
     except (OSError, RuntimeError) as exc:
-        raise AnalysisError("Input media is unavailable.") from exc
+        raise AnalysisError("Media unavailable.") from exc
     if not resolved.is_file():
-        raise AnalysisError("Input media must be a regular file.")
+        raise AnalysisError("Media must be a file.")
     try:
         with resolved.open("rb") as handle:
             handle.read(1)
     except OSError as exc:
-        raise AnalysisError("Input media is not readable.") from exc
+        raise AnalysisError("Media unreadable.") from exc
     return resolved
-
 
 def selected_directory(value: str) -> Path:
     path = Path(value).expanduser()
     if path.is_symlink():
-        raise AnalysisError("Output directory must not be a symbolic link.")
+        raise AnalysisError("Output symlink rejected.")
     try:
         resolved = path.resolve(strict=True)
     except (OSError, RuntimeError) as exc:
@@ -64,15 +60,15 @@ def selected_directory(value: str) -> Path:
         raise AnalysisError("Output path must be an existing directory.")
     return resolved
 
-
 def executable(name: str) -> str | None:
     return shutil.which(name)
-
 
 def run_command(args: Sequence[str], timeout: float, output_limit: int | None = None) -> subprocess.CompletedProcess[str]:
     output_limit = MAX_OUTPUT_BYTES if output_limit is None else output_limit
     if not args or any(not isinstance(arg, str) or "\x00" in arg for arg in args):
-        raise AnalysisError("Invalid subprocess arguments.")
+        raise AnalysisError("Invalid arguments.")
+    if Path(args[0]).name.lower().startswith("ffmpeg"):
+        args = list(args); pos = args.index("-i"); args[pos:pos] = ["-format_whitelist", F]
     try:
         with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
             result = subprocess.run(list(args), stdin=subprocess.DEVNULL, stdout=out,
@@ -97,7 +93,7 @@ def run_command(args: Sequence[str], timeout: float, output_limit: int | None = 
     return subprocess.CompletedProcess(args,result.returncode,stdout,stderr)
 
 def probe_media(path: Path, ffprobe: str) -> MediaInfo:
-    args = [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-show_entries",
+    args = [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-format_whitelist", F, "-show_entries",
             "format=duration,format_name:stream=index,codec_type,codec_name,width,height",
             "-of", "json", str(path)]
     try:
@@ -121,8 +117,7 @@ def probe_media(path: Path, ffprobe: str) -> MediaInfo:
     except AnalysisError:
         raise
     except (ValueError, TypeError, KeyError, StopIteration, json.JSONDecodeError) as exc:
-        raise AnalysisError("FFprobe returned invalid media metadata.") from exc
-
+        raise AnalysisError("Invalid FFprobe metadata.") from exc
 
 def audio_preflight(ffmpeg: str, source: Path, media: MediaInfo, duration_limit: float) -> dict[str, Any]:
     if media.audio_stream is None:
@@ -155,7 +150,6 @@ def audio_preflight(ffmpeg: str, source: Path, media: MediaInfo, duration_limit:
         "interpretation": "Signal-level preflight only; it does not identify music, speech or sound effects.",
     }
 
-
 def scene_changes(ffmpeg: str, source: Path, media: MediaInfo,
                   duration_limit: float, threshold: float, max_scenes: int) -> dict[str, Any]:
     if media.video_stream is None:
@@ -180,7 +174,6 @@ def scene_changes(ffmpeg: str, source: Path, media: MediaInfo,
             "truncated": bool(max_scenes and len(unique) > max_scenes),
             "interpretation": "Candidate visual cuts from FFmpeg scene score; not semantic scene understanding."}
 
-
 def extract_frames(ffmpeg: str, source: Path, media: MediaInfo, work: Path,
                    interval: float, duration_limit: float, max_frames: int) -> list[Path]:
     pattern = work / "frame-%03d.jpg"
@@ -192,15 +185,13 @@ def extract_frames(ffmpeg: str, source: Path, media: MediaInfo, work: Path,
     run_command(args, max(60.0, duration_limit * 2), 30_000)
     frames = sorted(work.glob("frame-*.jpg"))
     if max_frames and len(frames) > max_frames:
-        raise AnalysisError("Frame extraction exceeded the configured maximum.")
+        raise AnalysisError("Frame limit exceeded.")
     return frames
-
 
 def tesseract_languages(tesseract: str) -> set[str]:
     result = run_command([tesseract, "--list-langs"], 10, 20_000).stdout
     return {line.strip() for line in result.splitlines()
             if line.strip() and not line.lower().startswith("list of available")}
-
 
 def run_ocr(tesseract: str, frames: list[Path], interval: float,
             languages: str = "eng") -> dict[str, Any]:
@@ -228,7 +219,6 @@ def run_ocr(tesseract: str, frames: list[Path], interval: float,
             "frames_with_ocr_errors": failures, "unique_text_candidates": list(seen.values()),
             "interpretation": "Raw OCR candidates only; an agent must distinguish dialogue subtitles from signs, labels and other on-screen text."}
 
-
 def write_report(work: Path, report: dict[str, Any]) -> Path:
     target = work / "media-analysis.json"
     try:
@@ -239,16 +229,15 @@ def write_report(work: Path, report: dict[str, Any]) -> Path:
         raise AnalysisError("Could not write media-analysis.json.") from exc
     return target
 
-
 def analyze(args: argparse.Namespace) -> dict[str, Any]:
     source = selected_file(args.input)
     output = selected_directory(args.output_dir)
     if not math.isfinite(args.max_duration) or args.max_duration < 0:
-        raise AnalysisError("Maximum duration must be finite and non-negative.")
+        raise AnalysisError("Invalid max duration.")
     if not math.isfinite(args.sample_interval) or args.sample_interval <= 0 or args.max_frames < 0:
         raise AnalysisError("Sample interval and frame count must be positive.")
     if not math.isfinite(args.scene_threshold) or not 0 <= args.scene_threshold <= 1:
-        raise AnalysisError("Scene threshold must be between zero and one.")
+        raise AnalysisError("Invalid scene threshold.")
     if args.max_scenes < 0:
         raise AnalysisError("Maximum scene candidates must be positive.")
     ocr_languages = getattr(args, "ocr_languages", "eng")
@@ -256,7 +245,7 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
         raise AnalysisError("OCR language list contains unsupported characters.")
     ffprobe, ffmpeg = executable("ffprobe"), executable("ffmpeg")
     if not ffprobe:
-        raise AnalysisError("ffprobe is unavailable; media cannot be safely inspected.")
+        raise AnalysisError("FFprobe unavailable.")
     media = probe_media(source, ffprobe)
     duration_limit = min(media.duration, args.max_duration) if args.max_duration else media.duration
     duration_truncated = bool(args.max_duration and media.duration > args.max_duration + 0.001)
@@ -352,7 +341,6 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
     write_report(work, report)
     return report
 
-
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True)
@@ -379,7 +367,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
     finally:
         MAX_OUTPUT_BYTES = previous
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -3,6 +3,7 @@ import argparse,importlib,inspect,json,math,re,shutil,subprocess,sys,tempfile,un
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+F="mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
 @dataclass(frozen=True)
 class Media:
     duration:float
@@ -31,16 +32,16 @@ class PipelineError(RuntimeError):
     pass
 def local_path(value:str,label:str,directory:bool=False)->Path:
     raw=Path(value).expanduser()
-    if raw.is_symlink():raise PipelineError(f"{label} must not be a symbolic link.")
+    if raw.is_symlink():raise PipelineError(f"{label}: symlink rejected.")
     try:path=raw.resolve(strict=True)
-    except(OSError,RuntimeError)as exc:raise PipelineError(f"{label} is unavailable.")from exc
+    except(OSError,RuntimeError)as exc:raise PipelineError(f"{label}: unavailable.")from exc
     if directory:
         if not path.is_dir():raise PipelineError(f"{label} must be a directory.")
     else:
-        if not path.is_file():raise PipelineError(f"{label} must be a regular file.")
+        if not path.is_file():raise PipelineError(f"{label}: not a file.")
         try:
             with path.open("rb")as f:f.read(1)
-        except OSError as exc:raise PipelineError(f"{label} is not readable.")from exc
+        except OSError as exc:raise PipelineError(f"{label}: unreadable.")from exc
     return path
 def executable(value:str|None,name:str)->str:
     found=shutil.which(value or name)
@@ -61,12 +62,12 @@ def command(args,timeout:float,limit:int=2_000_000):
                     candidate=Path(argument)
                     if candidate.is_absolute():
                         detail=detail.replace(argument,candidate.name or "<local-path>")
-                raise PipelineError(f"{Path(args[0]).name} failed ({result.returncode}): {detail}")
-    except subprocess.TimeoutExpired as exc:raise PipelineError(f"{Path(args[0]).name} timed out.")from exc
-    except OSError as exc:raise PipelineError(f"Cannot start {Path(args[0]).name}.")from exc
+                raise PipelineError(f"{Path(args[0]).name}: {detail}")
+    except subprocess.TimeoutExpired as exc:raise PipelineError("Tool timeout.")from exc
+    except OSError as exc:raise PipelineError("Tool start failed.")from exc
     return subprocess.CompletedProcess(args,result.returncode,stdout,"")
 def probe(path:Path,ffprobe:str)->Media:
-    args=[ffprobe,"-v","error","-protocol_whitelist","file","-show_entries","format=duration,format_name:stream=index,codec_type,codec_name","-of","json",str(path)]
+    args=[ffprobe,"-v","error","-protocol_whitelist","file","-format_whitelist",F,"-show_entries","format=duration,format_name:stream=index,codec_type,codec_name","-of","json",str(path)]
     try:
         data=json.loads(command(args,60).stdout)
         duration=float(data["format"]["duration"])
@@ -94,7 +95,7 @@ def load_model(value:str,threads:int,device:str="auto")->Any:
     for name in("config.json","model.bin","tokenizer.json"):
         file=path/name
         if file.is_symlink()or not file.is_file():
-            raise PipelineError(f"Model incomplete: {name} missing.")
+            raise PipelineError(f"Missing model file: {name}.")
     try:
         cls=importlib.import_module("faster_whisper").WhisperModel
         if"local_files_only"not in inspect.signature(cls).parameters:
@@ -105,9 +106,9 @@ def load_model(value:str,threads:int,device:str="auto")->Any:
         raise PipelineError("faster-whisper unavailable.")from exc
     except Exception as exc:raise PipelineError(f"Model load failed ({type(exc).__name__}).")from exc
 def extract(ffmpeg:str,source:Path,stream:int,chunk:Chunk,output:Path,timeout:float)->None:
-    args=[ffmpeg,"-nostdin","-hide_banner","-loglevel","error","-protocol_whitelist","file","-ss",f"{chunk.start:.3f}","-i",str(source),"-t",f"{chunk.end-chunk.start:.3f}","-map",f"0:{stream}","-vn","-sn","-dn","-ac","1","-ar","16000","-c:a","pcm_s16le","-n",str(output)]
+    args=[ffmpeg,"-nostdin","-hide_banner","-loglevel","error","-protocol_whitelist","file","-format_whitelist",F,"-ss",f"{chunk.start:.3f}","-i",str(source),"-t",f"{chunk.end-chunk.start:.3f}","-map",f"0:{stream}","-vn","-sn","-dn","-ac","1","-ar","16000","-c:a","pcm_s16le","-n",str(output)]
     command(args,timeout,12_000)
-    if not output.is_file()or output.stat().st_size<=44:raise PipelineError(f"No audio in chunk {chunk.index}.")
+    if not output.is_file()or output.stat().st_size<=44:raise PipelineError(f"Empty chunk {chunk.index}.")
 def cues_from(segments:Any,chunk:Chunk,duration:float)->list[Cue]:
     result=[]
     for segment in segments:
@@ -290,7 +291,7 @@ def run(args):
  "network_transfer":False,"package_installation":False,"model_download":False},
  "output":{"cue_count":len(final)},
  "cue_confidence":{"source":"Faster-Whisper word.probability","calibrated":False,"scores":scores},
- "limitations":["ASR timeout is Agent-controlled.","FFmpeg timeout 0 disables inner timeout.","Uncalibrated word scores.","Review."]}
+ "limitations":["ASR timeout is Agent-controlled.","FFmpeg 0 disables timeout.","Word scores uncalibrated; review."]}
     if final:
         name="subtitles.srt"if args.format=="srt"else"subtitles.vtt"
         write_new(work/name,render(final,args.format));report["output"]["subtitle_file"]=name
