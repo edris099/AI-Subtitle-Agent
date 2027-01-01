@@ -31,7 +31,7 @@ The Agensi product must preserve the **core video-to-subtitle outcome**, not cop
 
 ## Non-negotiable product principles
 1. **Maximum practical quality:** prioritize reliable results, robust edge-case handling, and useful workflows over superficial feature count.
-2. **Strict zero-incremental-cost boundary:** use only local tools and model weights already available, native Agent capabilities already included without additional per-use charges, or user-supplied transcript/subtitle files. Never invoke paid Agensi tools, paid APIs, hosted ASR, subscriptions or third-party media-transfer services. If no permitted transcription route exists, state the blocker.
+2. **Local-first, consent-aware boundary:** prefer local tools/model weights already available, included native Agent capabilities, and user-supplied transcript/subtitle files. An external or paid provider may be used only when genuinely exposed by the buyer's connected Agent, after provider, destination, purpose, known data handling/retention and exact price are disclosed and explicit approval is obtained. Never transfer media or incur costs silently.
 3. **No quality theater:** do not advertise unimplemented features, untested behavior, or unsupported accuracy claims.
 4. **Local privacy:** keep media on the selected local/native Agent route. Do not transfer media to third-party providers. No hidden telemetry, uploads or external processing.
 5. **Explicit consent:** do not install dependencies, download model weights, contact external services, overwrite user files, or delete user data without clear permission.
@@ -98,18 +98,18 @@ A read-only Agensi Runtime Capability Probe is included in this repository to he
 
 ## Integrated candidate status — 2027-01-01
 
-The release-audit branch is `audit/subtitlecraft-v0.2.1-release`, tracked by draft PR [#11](https://github.com/edris099/AI-Subtitle-Agent/pull/11), based on the reconciled adaptive runtime. It contains 23 standalone scripts across 6 Skills, three shared root text files (README, LIMITS, MODEL_COMPATIBILITY), and a SHA-256 manifest. Tests and development ledgers are not shipped.
+The current reconciliation branch is `release/subtitlecraft-0.2.1-reconciled-final-2027-01-01`, based on the latest `main` commit and preserving its local audio/visual work. It contains 24 standalone scripts across 6 Skills, three shared root text files (README, LIMITS, MODEL_COMPATIBILITY), and a SHA-256 manifest. Tests and development ledgers are not shipped.
 
-**Latest verified head:** `a846a0833f486654fcfd51016804decd05fa1d34`. Both push run [53169251403](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53169251403) and PR run [53169256988](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53169256988) passed on Python 3.11, 3.12 and 3.13: 317 tests, 65 subtests, one FFmpeg-dependent test skipped because FFmpeg was unavailable in CI. The builder independently executed `--help` for all 23 scripts from isolated temporary files. Artifact 18414011430 was independently inspected: 31 entries, 30/30 manifest hashes match, ZIP CRC passes, no symlinks or oversized scripts. Inner ZIP size is 136,296 bytes; SHA-256 `3551599f0c75caf6c9e48343dd4e6bff6c54dddd6bbf4f3a3e47e26b09fe4767`. `media_pipeline.py` is 19,824 bytes against a 19,850-byte internal budget, leaving 26 bytes; `subtitle_delivery.py` is 19,838 bytes, leaving 162 bytes below the 20,000-byte ceiling; `subtitle_batch.py` is 19,737 bytes.
+**Historical verification only:** earlier 23-script audit runs passed Python 3.11–3.13 and produced an independently inspected artifact. Those runs predate the 24-script reconciliation and are not evidence for this candidate. A fresh matrix run, FFmpeg-enabled test, isolated `--help` checks and package/manifest validation are required on the current reconciliation head.
 
 Project-data caps for glossary, character and preference stores, and JSON edit patches now have explicit CLI overrides; use `--max-... 0` only when a legitimate large workload requires it and the selected Agent has sufficient resources. Parser and algorithmic-complexity safeguards remain intentionally bounded.
 
-This is not release approval. PR #11 remains draft and unmerged; the candidate has not been submitted to Agensi or delivered to the user. Agensi currently reports version 0.2.0 as live and security-approved, with no pending update. The 0.2.1 candidate remains unsubmitted and is not live. The capability ledger currently records 51 partial, 3 planned (C03 diarization, A04 audio emotion/delivery cues, and A12 speech/music/effect separation), and 0 complete. No live connected-Agent run, Agensi security scan, zero-cost raw-audio inference test, anime-domain quality benchmark, or target-player rendering validation has been completed. Paid-provider execution is expressly outside the product scope. Do not package for the user or submit a new listing version until those gates are resolved or explicitly accepted as limitations.
+This is not release approval. The reconciliation branch remains separate from `main`; no 0.2.1 update has been submitted or delivered. Agensi currently reports version 0.2.0 as live and security-approved, with no pending update. The current capability ledger records 52 partial, 2 planned and 0 complete. No live connected-Agent run, Agensi security scan, real raw-audio inference test, anime-domain quality benchmark or target-player rendering validation has been completed. Optional provider routes are permitted only when actually available and explicitly approved. Do not package for the user or submit a new listing version until release gates are resolved or explicitly accepted as limitations.
 
 
-## 0.2.1 zero-cost product boundary — 2027-01-01
+## 0.2.1 local-first, consent-aware product boundary — 2027-01-01
 
-The release candidate removes the earlier optional hosted-provider orchestration from the buyer-facing Skill. It permits only already-included native Agent capabilities with no additional per-use charge, local dependencies/model weights already present, and user-supplied transcripts/subtitles. No tool quote/run/poll workflow, paid API, subscription, hosted ASR, or third-party media upload is permitted. This overrides any older research or design note in this context file.
+The release candidate prefers already-included native Agent capabilities, local dependencies/model weights already present, and user-supplied transcripts/subtitles. An external or hosted provider is optional and may be used only if the route is actually exposed by the buyer's connected Agent; provider, destination, purpose, known data handling/retention and exact price must be disclosed and explicitly approved before transfer or use. No upload, installation or paid call is automatic.
 
 
 ## 0.2.1 optional local event and frame review
@@ -120,9 +120,9 @@ The buyer package includes two optional offline tools: generic YAMNet-compatible
 
 The package includes generic TFLite audio-event scoring and YOLOX-s character-presence/cue-frame review. These are opt-in, local only, use pre-existing models and dependencies, and require model provenance/licence checks. Outputs are candidates, not diarization, named identity, separation or sync accuracy.
 
-## Current 23-script package status — 2027-01-01
+## Current 24-script package status — 2027-01-01
 
-The current working branch is `release/subtitlecraft-0.2.1-zero-cost-final`. It contains 23 standalone scripts and six Skills. The final CI and package verification must be rerun after integrating the two new local event/visual tools and their tests. The product remains unsubmitted until controlled zero-cost connected-Agent execution and anime-domain evaluation are complete.
+The current working branch is `release/subtitlecraft-0.2.1-reconciled-final-2027-01-01`. It contains 24 standalone scripts and six Skills, including local audio-event, visual-presence and offline diarization candidates. Fresh CI, FFmpeg-enabled integration, isolated script execution and package-manifest validation must be rerun on this exact head. The product remains unsubmitted until connected-Agent execution and anime-domain evaluation are complete.
 
 ## 0.2.1 offline diarization foundation
 

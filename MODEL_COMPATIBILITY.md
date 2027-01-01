@@ -2,7 +2,7 @@
 
 Last reviewed: 2027-01-01
 
-SubtitleCraft uses zero-cost capability routing. The primary Skill may use an already-included native Agent media model with no additional per-use charge, the optional local CTranslate2 adapter when its dependencies and weights already exist, or a user-supplied timestamped transcript. Third-party ASR providers, paid Agensi tools, paid APIs, hosted inference and external media uploads are outside the product scope. No package or model is auto-installed or silently downloaded. The connected Agent must report whether the exact model assets, accelerator backend, runtime permission and output path are available. A package being importable is not proof that its weights exist or inference works.
+SubtitleCraft uses adaptive, local-first capability routing. The primary Skill prefers an already-included native Agent media model, the optional local CTranslate2 adapter when its dependencies and weights already exist, or a user-supplied timestamped transcript. An external or paid ASR route may be offered only when actually exposed by the buyer's connected Agent; disclose provider, destination, purpose, known data handling/retention and exact price, then obtain explicit approval before transfer or use. No package or model is auto-installed or silently downloaded. The connected Agent must report whether the exact model assets, accelerator backend, runtime permission and output path are available. A package being importable is not proof that its weights exist or inference works.
 
 ## Baseline transcription
 
@@ -24,7 +24,7 @@ SubtitleCraft uses zero-cost capability routing. The primary Skill may use an al
 1. The probe may discover optional packages without importing or initializing them. It never scans unrelated model caches or reads access tokens.
 2. A selected local model path must be explicitly supplied by the user and inspected only at that path. Missing weights mean unavailable; never download automatically.
 3. Before enabling an optional model, verify its licence, model-card terms, redistribution rights, runtime compatibility and exact model checksum. Do not bundle gated weights or credentials.
-4. Third-party providers and separate media-upload services are not supported by the zero-cost product. Do not send media to them. If neither an included native Agent capability nor an already-available local model can transcribe the file, report the limitation and use a user-supplied transcript for downstream subtitle work.
+4. External providers and separate media-upload services are optional, not dependencies. Use them only when genuinely exposed by the buyer's connected Agent, after disclosing destination, purpose, data handling/retention and exact price and obtaining explicit approval. If no route is approved or available, report the limitation and use a user-supplied transcript for downstream subtitle work.
 5. Keep optional processing opt-in and preserve the original audio/video. Where practical, run the enhanced/separated path alongside the original and expose differences for review.
 6. Never infer character identity from generic person/character detection, OCR, voice tone or diarization alone. Identity matching needs episode/series-specific visual evidence and human review.
 7. Report capability status as `available (basic check)`, `unavailable`, or `not tested`. Model quality, runtime fit and accuracy remain unverified until representative tests pass.
@@ -56,7 +56,7 @@ Sources: [Whisper API](https://opennmt.net/CTranslate2/python/ctranslate2.models
 The standalone batch, project-context, job-report, range-reprocessing, human-edit, delivery and normalized-transcript conversion scripts are file workflow utilities, not speech models. They do not change the local ASR model's accuracy or add diarization, sound-event recognition, character identity, or semantic translation. The normalized transcript converter accepts only the internal `subtitlecraft.transcript.v1` schema; provider-specific responses must be mapped from actual returned fields before conversion.
 
 
-## Zero-cost compatibility rule
+## Consent-aware compatibility rule
 
 No hosted ASR, paid provider, paid Agensi tool or external media-upload route is part of the buyer Skill. Use only a native Agent capability already included at no additional per-use fee, or local dependencies and model weights already present. If neither can transcribe raw media, report transcription unavailable and accept a user-supplied timestamped transcript for downstream work.
 

@@ -9,9 +9,9 @@ An Agensi-native adaptation of the original Anime-Subtitle project. Its primary 
 
 ## Product goal
 
-**Zero-cost policy:** use only local processing already available to the connected Agent, native Agent capabilities included without additional per-use charges, or user-supplied transcript/subtitle files. Never call paid tools/APIs or upload media to a third-party provider.
+**Cost and privacy policy:** prefer local/native processing. An external or paid provider may be offered only when a compatible route is actually exposed by the connected Agent. Before any media transfer or paid call, disclose provider, destination, purpose, known data handling/retention, and exact price, then obtain explicit approval. Never upload or incur costs silently. Use local tools or user-supplied transcripts when no approved route is available.
 
-The defining workflow is: accept an anime/video file or existing transcript; discover the connected agent's already-included native and local capabilities; select only a no-extra-charge route that respects the product's zero-cost rule; transcribe speech into timestamped segments; handle long media through bounded chunks and reconcile overlaps; generate SRT or WebVTT; optionally translate/localize while preserving timestamps, cue identity, glossary terms, and protected markup; run QA; return subtitle files and an honest processing report. No creator-specific operating system, hardware, model, locale, or budget is imposed on buyers.
+The defining workflow is: accept an anime/video file or existing transcript; discover the connected agent's already-included native and local capabilities; select a compatible route within the product's privacy, cost-consent and capability rules; transcribe speech into timestamped segments; handle long media through bounded chunks and reconcile overlaps; generate SRT or WebVTT; optionally translate/localize while preserving timestamps, cue identity, glossary terms, and protected markup; run QA; return subtitle files and an honest processing report. No creator-specific operating system, hardware, model, locale, or budget is imposed on buyers.
 
 A user should be able to request this as one coherent job. The primary Skill must orchestrate the workflow; the user should not need to manually combine several unrelated utility Skills.
 
@@ -45,7 +45,7 @@ The original repository is kept separate and unchanged. Its current repository h
 
 ## Where computation runs
 
-Agensi delivers this Skill to the connected AI agent; it does not provide a dedicated SubtitleCraft compute server. The product therefore uses capability routing without assuming a single compute location: already-included native Agent media capabilities, local Python/FFmpeg/ASR already available on the Agent host, or user-supplied transcript/subtitle files. Local processing adapts CTranslate2 to the detected host and does not assume CPU, CUDA, Apple/MPS, a model size, or a fixed device profile. The local runtime probe is optional and only checks the local route. Native agent or subtitle-only workflows do not depend on Python/FFmpeg. External providers and separate media-transfer services are outside the product scope. No paid tool, API, hosted inference, installation or model download is invoked automatically; unavailable capabilities are reported rather than replaced with a chargeable route. File access, runtime limits, and output delivery remain agent-specific and must be verified.
+Agensi delivers this Skill to the connected AI agent; it does not provide a dedicated SubtitleCraft compute server. The product therefore uses capability routing without assuming a single compute location: already-included native Agent media capabilities, local Python/FFmpeg/ASR already available on the Agent host, or user-supplied transcript/subtitle files. Local processing adapts CTranslate2 to the detected host and does not assume CPU, CUDA, Apple/MPS, a model size, or a fixed device profile. The local runtime probe is optional and only checks the local route. Native agent or subtitle-only workflows do not depend on Python/FFmpeg. External-provider routes are optional, never assumed to exist, and used only when actually available to the buyer's connected Agent after explicit approval of the exact transfer and price. No upload, paid call, installation or model download is automatic; unavailable or unapproved capabilities are reported rather than bypassed. File access, runtime limits, and output delivery remain agent-specific and must be verified.
 
 ## Agensi feasibility and privacy
 
@@ -53,10 +53,10 @@ Agensi's actual support for video/audio attachments, filesystem access, subproce
 
 - No packages or model weights are installed/downloaded without explicit user consent.
 - No media is uploaded to an external service without clear disclosure and consent.
-- Paid tools and hosted services are excluded from this product and must never be invoked.
+- Paid or hosted services are not dependencies. They may be used only when actually exposed by the buyer's connected Agent and only after provider, destination, data-handling and exact-price disclosure plus explicit approval.
 - Never claim offline transcription or end-to-end support until a real compatible Agensi agent test proves it.
 
-The 0.2.1 buyer package contains no cloud transcription adapters, API credentials, paid-service integrations or provider-specific media upload flows. Voice-to-character association remains a manually reviewed mapping step, not automated recognition. Its 24 standalone scripts also include optional local TFLite audio-event scoring and YOLOX-s generic visual-presence/cue-frame review; they produce candidate evidence only and do not perform diarization or identify character names.
+The 0.2.1 buyer package contains no cloud transcription adapters, API credentials or provider-specific upload flows. Any optional external route must be exposed by the buyer's Agent and explicitly approved before transfer or use. Voice-to-character association remains a manually reviewed mapping step, not automated recognition. Its 24 standalone scripts also include optional local TFLite audio-event scoring and YOLOX-s generic visual-presence/cue-frame review; they produce candidate evidence only and do not perform diarization or identify character names.
 
 ## Development and validation
 

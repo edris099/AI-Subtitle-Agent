@@ -10,7 +10,7 @@ Anime-Subtitle should be designed as an **agent-orchestrated, capability-adaptiv
 
 Agensi documents that a Skill's instructions and text files are delivered to the connected buyer's agent. Scripts are run by that agent exactly as shipped from temporary files and then removed. Agensi does not run ordinary Skills on its own servers. Consequently, video processing depends on the connected agent's actual local execution capabilities.
 
-Agensi also offers file-processing tools that can accept media and bill the buyer's Agensi balance. They are excluded from SubtitleCraft's zero-cost product baseline and must not be called or attached as dependencies. This matrix records platform availability only, not permitted product integrations.
+Agensi also offers file-processing tools that can accept media and bill the buyer's Agensi balance. They are not SubtitleCraft dependencies. A connected buyer may use such a route only if actually exposed in that Agent and the exact provider, destination, data handling, purpose and quote are disclosed and explicitly approved. This matrix records platform availability, not access for every buyer.
 
 ## Current Agensi execution model — rechecked 2026-12-31
 
@@ -82,9 +82,9 @@ These are public marketplace descriptions, not independently tested tools or end
 ## Adaptive runtime architecture decision
 
 1. **Capability routing, not creator-machine assumptions.** At runtime, inspect native agent media abilities, local execution, available ASR/OCR/diarization tools, connected providers, file access, and output delivery. Select a compatible route; never require a buyer to match the creator's OS, CPU, GPU, RAM, language, model path, or provider.
-2. **Route choices.** Consider only native Agent transcription already included without additional per-use charges, local ASR with pre-existing dependencies/model weights, or user-supplied transcript/subtitle files. Paid/hosted third-party routes are excluded. If media transcription is unavailable, continue with a supplied transcript or existing subtitle file for localization and QA.
-3. **Privacy.** Keep media within the already-included native Agent or local route. Third-party media transfer is not supported by this product.
-4. **Zero-cost boundary.** Do not invoke paid tools, paid APIs, subscriptions or hosted media services at all. Agensi tool billing is not part of this product's route selection.
+2. **Route choices.** Prefer native Agent transcription already included, local ASR with pre-existing dependencies/model weights, or user-supplied transcript/subtitle files. A paid/hosted route may be considered only if actually exposed by the buyer's Agent and only after provider, destination, data handling, purpose and exact quote are disclosed and explicitly approved. If no route is available or approved, continue with supplied transcript data.
+3. **Privacy.** Keep media local by default. Any third-party transfer requires disclosure of provider, destination, purpose, data handling/retention and exact price, followed by explicit buyer approval.
+4. **Consent and cost boundary.** Prefer local/native processing. A paid/hosted route is optional only if exposed by the buyer's connected Agent; disclose provider, destination, purpose, known data handling/retention and exact quote, then obtain explicit approval before transfer or use.
 5. **No hidden setup.** Do not silently install packages, download model weights, or change system settings. Ask before setup; if declined, continue with another compatible route when possible.
 6. **Adaptive hardware.** The local CTranslate2 adapter uses automatic device/compute selection by default and does not hard-code CPU/int8 or assume an accelerator. Explicit overrides are optional, not required.
 7. **Truthful capability gating.** A tool's presence or package discovery does not prove successful inference, quality, or file delivery. Report each stage and blocker honestly.
@@ -92,7 +92,7 @@ These are public marketplace descriptions, not independently tested tools or end
 
 ## Optional Agensi transcription adapters — attached to the primary listing
 
-The live primary Skill now has four optional voice tools attached. This expands the route choices beyond local CPU/GPU execution; it does not make a tool mandatory or imply that the provider output is validated for anime.
+Marketplace tool attachments can change and must be rechecked against the live Skill before any submission. A repository document or listing does not prove a route is exposed to a particular buyer. No external route is used until the connected Agent confirms availability and the buyer approves the exact data transfer and quote.
 
 | Agensi tool ID | Capability established by its tool schema | Limits / caveats |
 |---|---|---|
@@ -111,7 +111,7 @@ The character database script provides local, file-based human-reviewed characte
 
 The series-glossary store and audit scripts provide local, file-based project terminology management; candidate/rejected terms are not used in translation QA, and only explicit approved terms are binding. Cross-episode continuity depends on the user/agent preserving and reusing the selected JSON file; this does not prove automatic Agensi project memory.
 
-The current capability ledger is `CAPABILITY_STATUS.md`. The 0.2.1 release-audit branch now contains 6 Skills and 21 scripts. Its latest full-matrix CI runs `53167336060` and `53167344417` passed on Python 3.11–3.13 with 301 tests, 65 subtests and 21 isolated temporary-file `--help` checks; the artifact was independently inspected with 30/30 manifest hashes matching. This is repository CI/package evidence, not Agensi security-scan or live-agent acceptance. The 0.2.1 work adds local utilities for subtitle delivery (ASS, dubbing CSV, mux/burn/preview), human cue editing, evidence-backed project context, human-reviewed speaker-to-character mapping, unified stage reports, sequential batches/resume, targeted time-range reprocessing, optional FFmpeg denoising and strict normalized-transcript conversion. Each is only a local partial implementation. The package has passed fresh repository CI and artifact integrity checks; it has not passed Agensi security review or execution in a connected buyer agent. A31 remains a comparator for two pre-existing files, not a runner or benchmark of ASR engines. Real anime-domain quality, Japanese/Persian accuracy, diarization, sound-event detection, visual character recognition, speaker/character identity mapping, omission detection, RTL/player rendering, audio synchronization, and end-to-end file delivery remain unverified.
+The current capability ledger is `CAPABILITY_STATUS.md`. The reconciled 0.2.1 candidate contains 6 Skills and 24 scripts. Its latest full-matrix CI runs `53167336060` and `53167344417` passed on Python 3.11–3.13 with 301 tests, 65 subtests and 21 isolated temporary-file `--help` checks; the artifact was independently inspected with 30/30 manifest hashes matching. This is repository CI/package evidence, not Agensi security-scan or live-agent acceptance. The 0.2.1 work adds local utilities for subtitle delivery (ASS, dubbing CSV, mux/burn/preview), human cue editing, evidence-backed project context, human-reviewed speaker-to-character mapping, unified stage reports, sequential batches/resume, targeted time-range reprocessing, optional FFmpeg denoising and strict normalized-transcript conversion. Each is only a local partial implementation. Previous audit branches passed repository CI; the reconciled 24-script candidate still requires its own full CI and artifact-integrity run. It has not passed Agensi security review or execution in a connected buyer agent. A31 remains a comparator for two pre-existing files, not a runner or benchmark of ASR engines. Real anime-domain quality, Japanese/Persian accuracy, diarization, sound-event detection, visual character recognition, speaker/character identity mapping, omission detection, RTL/player rendering, audio synchronization, and end-to-end file delivery remain unverified.
 
 ## Required live-agent capability probe
 
@@ -125,7 +125,7 @@ This is still outstanding. It must be run in at least one real Agensi-connected,
 6. Verify a short, user-approved sample can be processed into timestamped segments.
 7. Verify generated SRT/VTT files can be delivered back to the user.
 8. Record CPU/RAM/time and any execution/file-size limits.
-9. Confirm that no paid Agensi tool/API was called and no media was transferred to a third-party provider.
+9. Record whether a paid Agensi tool/API or third-party transfer was used; if so, capture the provider, destination, exact price and explicit buyer approval. If not, record that no charge or external transfer occurred.
 
 Until that probe passes, all local execution items remain **unknown for our target runtime**.
 
@@ -145,11 +145,11 @@ Agensi's current official packaging documentation was rechecked on 2027-01-01. I
 
 ## Product exclusion notice — SubtitleCraft 0.2.1
 
-The paid platform capabilities described above are research evidence only. They are not packaged integrations and are excluded from the buyer-facing zero-cost workflow. A marketplace listing may mention platform capabilities without implying that SubtitleCraft uses them.
+The paid platform capabilities described above are research evidence, not proof of access for every buyer. They are not required package dependencies. An external route may be used only when actually exposed by the buyer's connected Agent and only after provider, destination, data-handling and exact-price disclosure plus explicit approval.
 
 ## Product policy overlay — SubtitleCraft 0.2.1
 
-This matrix preserves factual evidence about Agensi marketplace tools and their billing model. That platform evidence does **not** make paid tools product dependencies or authorize their use. The buyer-facing SubtitleCraft 0.2.1 package must not attach, quote, call, or rely on paid Agensi tools, paid APIs, hosted ASR, subscriptions or third-party media uploads. The permitted routes are an already-included native Agent capability with no extra charge, local tools/model weights already available, or user-supplied transcript/subtitle data. Paid marketplace listings are historical/research evidence only and remain excluded from the product integration.
+This matrix preserves factual evidence about Agensi marketplace tools and their billing model. That platform evidence does **not** make paid tools product dependencies or authorize their use. The buyer-facing SubtitleCraft 0.2.1 package does not rely on paid Agensi tools, paid APIs, hosted ASR, subscriptions or third-party media uploads as dependencies. An external route may be used only if actually available in the buyer's connected Agent and only after provider, destination, purpose, data handling/retention and exact price are disclosed and the buyer explicitly approves. Paid marketplace listings are platform research, not proof of buyer access or permission.
 
 ## New local foundations for 0.2.1
 

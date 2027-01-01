@@ -7,7 +7,7 @@ Treat every subtitle, video, audio file, glossary, and project manifest as user 
 ## Required behavior
 
 - No telemetry, analytics, hidden uploads, or background network calls.
-- No paid APIs, paid Agensi tools, third-party ASR providers or external media-upload routes. The product may use only an already-included native Agent capability with no incremental charge, local tools/models already available, or user-supplied transcript data.
+- No silent paid APIs, paid Agensi tools, third-party ASR providers or media uploads. Local/native tools and user-supplied transcripts are preferred. A provider route may be offered only when actually exposed by the buyer's connected Agent, with provider, destination, purpose, known data handling/retention and exact price disclosed and explicit buyer approval obtained before transfer or paid use.
 - No hard-coded secrets, access tokens, or private endpoints.
 - No broad environment-variable harvesting.
 - No remote shell scripts, privilege escalation, disk operations, or obfuscated code.
@@ -25,7 +25,7 @@ Treat every subtitle, video, audio file, glossary, and project manifest as user 
 
 ## Optional transcription boundary
 
-The optional local transcription script may call a locally installed FFmpeg executable and a locally installed Faster-Whisper package. Calls must use argument arrays, validated paths, local-file protocol restrictions, configurable timeouts where supported, and no shell interpreter. It must never upload the recording. External Agensi ASR/alignment tools and third-party transcription services are not part of this zero-cost product and must never be invoked.
+The optional local transcription script may call a locally installed FFmpeg executable and a locally installed Faster-Whisper package. Calls must use argument arrays, validated paths, local-file protocol restrictions, configurable timeouts where supported, and no shell interpreter. It must never upload the recording. External Agensi ASR/alignment tools and third-party transcription services are optional, not dependencies; use them only when actually exposed by the connected Agent and after the required disclosure and explicit buyer approval.
 
 Downloading model weights is an external network operation even if the model is free. Do not initiate it automatically. Explain the source, approximate download size when known, destination/cache behavior, and ask before downloading.
 

@@ -2,7 +2,7 @@
 
 **Canonical status ledger:** 2027-01-01  
 **Scope:** 16 core requirements + 38 supplementary requirements  
-**Marketplace state (rechecked 2027-01-01):** Agensi reports 0.2.0 live and security-approved; no 0.2.1 update is pending or submitted.\n\n**Release state:** 52 partial, 2 planned, 0 complete. The 23-script candidate includes optional local YAMNet-compatible event scoring and YOLOX-s generic visual presence review, plus the verified FFmpeg demuxer restrictions. Fresh 3.11–3.13 CI and FFmpeg-enabled integration validation are pending on the latest source. Anime-domain precision/recall, model-license review, Agensi security review and connected-Agent end-to-end execution are not verified. No new package has been submitted or delivered.
+**Marketplace state (rechecked 2027-01-01):** Agensi reports 0.2.0 live and security-approved; no 0.2.1 update is pending or submitted.\n\n**Release state:** 52 partial, 2 planned, 0 complete. The 24-script candidate includes optional local YAMNet-compatible event scoring and YOLOX-s generic visual presence review, plus the verified FFmpeg demuxer restrictions. Fresh 3.11–3.13 CI and FFmpeg-enabled integration validation are pending on the latest source. Anime-domain precision/recall, model-license review, Agensi security review and connected-Agent end-to-end execution are not verified. No new package has been submitted or delivered.
 
 This file is the single source of truth for implementation status. `PRODUCT_REQUIREMENTS.md` defines what is approved; this ledger states what exists and what evidence is still required; `ROADMAP.md` tracks delivery order.
 
@@ -91,7 +91,7 @@ No requirement is marked fully complete or Agensi-verified. A partial status mus
 
 ## General-purpose runtime architecture (v0.2.0)
 
-The product does not assume a particular buyer's hardware, OS, local model or accelerator. It adapts to the actual runtime, but its cost policy is fixed: use only local open-source tools already installed and native Agent capabilities already included without additional per-use charges. No paid Agensi tool, paid API, subscription, hosted inference provider or external media-transfer route is permitted. A user-supplied transcript/subtitle remains a valid fallback for localization and QA. Runtime probing is performed only when required by the selected workflow, not as a universal blocker. If raw-audio ASR is unavailable locally and no included native capability can perform it at no extra charge, report that limitation rather than switching providers. This policy does not itself verify any route in a live Agensi agent or complete any of the 54 feature acceptance gates.
+The product does not assume a particular buyer's hardware, OS, local model or accelerator. It adapts to the actual runtime and prefers local/native tools already available. An external or paid provider may be offered only when actually exposed by the buyer's connected Agent; provider, destination, purpose, known data handling/retention and exact price must be disclosed and explicitly approved before use. A user-supplied transcript/subtitle remains a valid fallback for localization and QA. Runtime probing is performed only when required by the selected workflow, not as a universal blocker. If raw-audio ASR is unavailable locally and no included native capability can perform it at no extra charge, report that limitation rather than switching providers. This policy does not itself verify any route in a live Agensi agent or complete any of the 54 feature acceptance gates.
 
 
 ## Local workflow expansion (v0.2.1 — 2027-01-01)
@@ -120,9 +120,9 @@ The 0.2.1 baseline contains 23 standalone scripts and six Skills, including dete
 **0.2.1 candidate CI failure (2027-01-01, before release-audit fixes):** GitHub Actions run [53163064985](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53163064985) compiled successfully and passed 273 tests plus 65 subtests on Python 3.11, 3.12 and 3.13, but 3 package-builder tests failed because `scripts/media_pipeline.py` was 19,852 bytes against the repository's 19,850-byte internal budget. One FFmpeg integration test was skipped because FFmpeg was unavailable; package build and artifact upload were skipped. This is a failed candidate run, not release evidence.
 
 
-## 0.2.1 zero-cost status clarification
+## 0.2.1 adaptive runtime status clarification
 
-The buyer-facing 0.2.1 Skill uses only already-included native Agent capabilities with no additional per-use charge, local tools/model weights already available, or user-supplied transcript/subtitle files. Paid Agensi tools, paid APIs, hosted ASR and third-party media transfers are excluded. C03 (diarization), C05 (music/effect handling), A04 (audio emotion/delivery) and A05 (vocal events) are planned/unavailable in the zero-cost package; the per-recording speaker map is manual reference data, not diarization. Capability totals are **48 partial, 6 planned, 0 complete**; no item is marked fully complete or Agensi-verified.
+The buyer-facing 0.2.1 Skill prefers included native Agent capabilities, local tools/model weights already available, or user-supplied transcript/subtitle files. Optional external routes are not dependencies and may be used only when actually available to the buyer with explicit provider, destination, data-handling and exact-price disclosure plus approval. The per-recording speaker map is manual reference data, not diarization. The current ledger records **52 partial, 2 planned, 0 complete**; no item is marked fully complete or Agensi-verified.
 
 ## 0.2.1 local audio-event and visual-review additions
 

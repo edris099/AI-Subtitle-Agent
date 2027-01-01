@@ -343,6 +343,7 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
     return report
 
 def main(argv: Sequence[str] | None = None) -> int:
+    global MAX_DIAGNOSTIC_BYTES
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True)
     parser.add_argument("--output-dir", required=True)
@@ -356,7 +357,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--max-scenes", type=int, default=500, help="Scene cap; 0 off.")
     parser.add_argument("--max-diagnostic-bytes", type=int, default=MAX_DIAGNOSTIC_BYTES, help="Diag cap; 0 off.")
     args = parser.parse_args(argv)
-    global MAX_DIAGNOSTIC_BYTES
     previous_limit=MAX_DIAGNOSTIC_BYTES
     try:
         if args.max_diagnostic_bytes < 0: raise AnalysisError("Invalid diagnostic byte cap.")

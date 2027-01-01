@@ -1,4 +1,4 @@
-## 2027-01-01 — SubtitleCraft 0.2.1 zero-cost product boundary
+## 2027-01-01 — SubtitleCraft 0.2.1 local-first, consent-aware boundary
 
 - Restricted buyer-facing processing to no-extra-charge native Agent capabilities, local tools/model weights already available, or user-supplied transcript/subtitle files.
 - Removed paid/hosted transcription adapter instructions, provider-specific upload routes and quote/run/poll tool workflows from the primary Skill.
@@ -15,14 +15,14 @@
 - Verified the 21-script, 6-Skill candidate on Python 3.11–3.13: 301 tests + 65 subtests per job, one FFmpeg integration skip. The 31-entry CI artifact passed ZIP CRC and all 30 manifest hashes.
 - Repository verification is not Agensi security review, live connected-Agent acceptance or anime-domain quality validation. Capability status remains 52 partial, 2 planned and 0 complete; the candidate has not been submitted or delivered.
 
-## 2027-01-01 — Zero-cost buyer workflow correction
+## 2027-01-01 — Initial no-incremental-cost draft (superseded)
 
 - Reworked the primary Anime-Subtitle workflow to use only no-extra-charge native Agent capabilities, local tools/models already available, or user-supplied transcripts.
 - Removed creator-specific assumptions about operating system, hardware, model, language, agent, and budget. The local runtime probe is now optional and does not block native-agent or subtitle-only workflows.
 - Removed paid/hosted provider adapters and quote/run/poll instructions from the buyer-facing Skill. Third-party media transfer, paid processing and additional per-use charges are excluded, not consent-gated options.
 - Made the local CTranslate2 path explicitly optional and hardware-adaptive; CPU, CUDA, and experimental MPS are not imposed on buyers.
 - Aligned all six Skill frontmatter versions to 0.2.1 and updated product requirements, decisions, runtime evidence, capability status, and roadmap.
-- The zero-cost rule does not make unavailable transcription possible: if neither included native Agent media processing nor an already-available local ASR route exists, the Skill must stop transcription and use a user-supplied transcript for downstream tasks. Live Agensi execution, anime-domain accuracy and output delivery still require real-agent validation.
+- The initial strict no-incremental-cost draft did not make unavailable transcription possible. The current policy instead prefers local/native processing and permits an external route only when actually exposed by the buyer's Agent after exact privacy/cost disclosure and explicit approval; if no route is approved or available, use a user-supplied transcript. Live Agensi execution, anime-domain accuracy and output delivery still require real-agent validation.
 
 ## 2026-12-31 — Hardware-adaptive transcription and full-window OCR
 

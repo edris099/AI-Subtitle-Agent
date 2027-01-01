@@ -20,7 +20,7 @@ For these commands, the listed `--max-...` value can be set to `0` to disable th
 | Script | Default cap | Override |
 |---|---:|---|
 | `media_pipeline.py` | 6-hour media duration; 1,000 chunks | `--max-duration 0 --max-chunks 0` |
-| `media_analysis.py` | 6-hour duration; 300 frames; 500 scenes | `--max-duration 0 --max-frames 0 --max-scenes 0` |
+| `media_analysis.py` | 30-minute duration; 2 MiB combined command output; 30 frames; 500 scenes | `--max-duration 0 --max-frames 0 --max-scenes 0 --max-diagnostic-bytes 0` |
 | `media_event_detect.py` | 6-hour audio; 10,000 event windows | `--max-duration 0 --max-windows 0` |
 | `media_visual_review.py` | 30-minute video; 30 frames | `--max-duration 0 --max-frames 0`
 | `subtitle_reprocess.py` | 6-hour range; 1,000 chunks | `--max-duration 0 --max-chunks 0` |

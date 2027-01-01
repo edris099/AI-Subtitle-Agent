@@ -1,7 +1,7 @@
 ---
 name: Anime-Subtitle
 description: Create, translate, and quality-check timestamped subtitles for anime and video using the best compatible capabilities available in the user's agent environment.
-summary: A zero-cost subtitle workflow using included native Agent capabilities, local tools already available, or user-supplied transcript files.
+summary: A privacy-first subtitle workflow preferring native/local processing, with optional external routes only after explicit buyer approval.
 version: 0.2.1
 tags:
   - anime
@@ -29,13 +29,13 @@ use_cases:
 
 Deliver one coherent job from selected media or an existing subtitle file to usable SRT/WebVTT output, optional localization, deterministic QA, and an honest processing report. The user should not need to understand or manually coordinate the internal tools.
 
-This is a general-purpose zero-cost product. Never assume the creator's operating system, hardware, language, model, Agent or file layout applies to another user. Discover the current user's actual environment. Choose only between no-extra-charge native Agent capabilities, already-installed local tools, and user-supplied transcript/subtitle files.
+This is a general-purpose adaptive product. Never assume the creator's operating system, hardware, language, model, Agent or file layout applies to another user. Discover the current user's actual environment. Prefer native Agent capabilities and already-installed local tools, with user-supplied transcript/subtitle files as a supported fallback. An external route may be offered only when actually exposed by the buyer's connected Agent and explicitly approved after disclosure.
 
 ## Product principles
 
 - **Adaptive, not device-specific:** use the strongest permitted route available in the current environment, within actual resource limits. CPU, CUDA, experimental MPS and included native Agent capabilities are optional alternatives; no specific device is assumed.
-- **Zero additional cost and privacy:** never use paid tools, paid APIs, subscriptions, hosted ASR providers or third-party media transfers. Do not incur per-use charges. Keep local media local. Use a native Agent capability only when it is already included and does not add a charge.
-- **No hidden setup:** do not install software, download model weights, use third-party services or change system settings. Obtain explicit consent before any optional setup, and never proceed with a chargeable operation. A missing dependency or model is a blocker; offer only an already-available permitted route or user-supplied transcript workflow.
+- **Cost and privacy:** prefer local/native processing. Never incur a cost or transfer media silently. An external/paid route requires a real connected-Agent capability, disclosed provider/destination/purpose/data handling and exact price, plus explicit buyer approval before use.
+- **No hidden setup:** do not install software, download model weights, call third-party services or change system settings silently. Explain source, size, destination, data handling and costs, then obtain explicit consent before any optional setup, upload or charge. Missing dependencies are blockers unless the buyer approves an optional route.
 - **Capability-based routing:** inspect actual agent tools, native media abilities, file access, execution permissions, local dependencies, model availability, and output delivery. A language model's ability to discuss audio is not proof it can transcribe media with reliable timestamps.
 - **Preserve user data:** never overwrite source media, source subtitles, or project references. Create new outputs. Access only user-provided attachments, explicitly selected files, and exact project files needed for the task.
 - **Truthful results:** never fabricate dialogue, identity, language, timestamps, confidence, completed stages, model names, or file delivery. Mark uncertainty and partial completion.
@@ -73,17 +73,17 @@ Fetch and run the exact `scripts/agensi_runtime_probe.py` only when a local exec
 
 Report relevant capabilities as **available**, **unavailable**, or **not tested**. Distinguish discovery from successful import, model load, inference, and delivery. Never require the user's device to match the creator's development environment.
 
-## 3. Select a permitted zero-cost route
+## 3. Select a compatible route
 
-The product has a strict zero-incremental-cost boundary. Never invoke paid Agensi tools, paid APIs, subscriptions, hosted ASR services or any third-party media-transfer service. Do not upload media to a separate provider. Do not request a price quote or call a tool that can create a charge.
+Prefer a no-extra-charge native Agent capability or local processing. An external/paid route is not a dependency and may be considered only if that exact capability is exposed in the buyer's connected Agent. Before any media transfer or paid call, disclose provider, destination, purpose, known data handling/retention and exact price; obtain explicit approval. Never call or upload before consent.
 
 Use only these routes:
 
-1. **Included native Agent capability:** use an audio/video-capable capability only when it is already included in the buyer's current Agent access, does not incur an additional per-use charge, processes the supplied media within that same Agent service, and returns evidence-based timestamps. Do not call separate paid Agensi media tools.
+1. **Included native Agent capability:** use a compatible audio/video capability already included in the buyer's Agent access when suitable. Optional paid/provider tools may be used only if actually connected and only after exact disclosure and approval; no provider call may happen before that approval.
 2. **Local processing:** use the included local pipeline only when its exact runtime, dependencies and model weights are already available. Keep media and model inference local. Never install software or download model weights automatically.
 3. **User-supplied transcript/subtitle:** if neither free route is available, continue with translation, localization, QA, conversion or editing from a transcript/SRT/WebVTT the user supplies.
 
-Do not select a paid or third-party fallback, even after another route fails. If no permitted speech-to-text route is available, report transcription as unavailable and explain the exact capability gap. Do not fabricate a transcript, return an empty subtitle as success, or suggest a chargeable substitute.
+Do not assume an external route exists or pressure the buyer to pay. If no suitable approved speech-to-text route is available, report transcription as unavailable and explain the exact capability gap. Do not fabricate a transcript or return an empty subtitle as success; offer the user-supplied transcript path.
 
 ### Speaker turns, vocal events and overlapping dialogue
 
@@ -213,7 +213,7 @@ The report must include, where known:
 - translation target, cue count, and protected-token checks;
 - QA checks run, thresholds used, findings, and unresolved issues;
 - uncertainty and human-review flags;
-- confirmation that no paid tool/API, third-party transfer or additional charge was used;
+- the actual route used, whether data was transferred, provider and destination when applicable, approval obtained, and exact charge; if none occurred, say so.
 - output format and exact delivered files;
 - stages skipped, unavailable, partial, or failed.
 
@@ -245,7 +245,7 @@ Other scripts expose per-cap `--max-... 0` options documented in `LIMITS.md`. Di
 - `scripts/subtitle_job_report.py`: combine only explicitly selected stage reports and output files into one hash-bearing status report. Stages not run must be listed as not run; never treat missing reports as successful.
 - `scripts/subtitle_delivery.py`: optional ASS export, dubbing worksheet CSV, explicit cue patches, FFmpeg subtitle-track mux, hard-burn and short preview. Rendering depends on the selected FFmpeg build, codecs and target player; inspect the result.
 
-All utilities are optional. Each script is executed independently from a temporary file and cannot assume sibling package files are present. Run the selected script with `--help` before use and pass only explicit user-selected paths. For `subtitle_batch.py` and `subtitle_reprocess.py`, first materialize the exact `scripts/media_pipeline.py` source as a separate temporary script and pass that path with `--pipeline-script`; never assume it is beside the orchestrator or save package scripts into the user project/skill folder. Batch mode repeats `--input` for every selected file; resume requires the exact same inputs in the original order and the same options. Its manifest stores local paths and hashes, so keep it private. Range reprocessing uses explicit `--start`/`--end` seconds and produces a separate result, not an automatic merge. Script reports expose output filenames rather than absolute paths; resolve them only against the exact output directory selected for that run. These utilities do not download models, install packages, search folders, overwrite selected source files, or transfer media to a network service. A missing dependency is a blocker for that local operation, not permission to install or switch to a paid route. Preserve actual reports and disclose unsupported stages.
+All utilities are optional. Each script is executed independently from a temporary file and cannot assume sibling package files are present. Run the selected script with `--help` before use and pass only explicit user-selected paths. For `subtitle_batch.py` and `subtitle_reprocess.py`, first materialize the exact `scripts/media_pipeline.py` source as a separate temporary script and pass that path with `--pipeline-script`; never assume it is beside the orchestrator or save package scripts into the user project/skill folder. Batch mode repeats `--input` for every selected file; resume requires the exact same inputs in the original order and the same options. Its manifest stores local paths and hashes, so keep it private. Range reprocessing uses explicit `--start`/`--end` seconds and produces a separate result, not an automatic merge. Script reports expose output filenames rather than absolute paths; resolve them only against the exact output directory selected for that run. These utilities do not download models, install packages, search folders, overwrite selected source files, or transfer media to a network service. A missing dependency is a blocker for that local operation, not permission to install, upload or switch providers without consent. Preserve actual reports and disclose unsupported stages.
 
 ## Current implementation boundary
 
