@@ -59,3 +59,9 @@ The standalone batch, project-context, job-report, range-reprocessing, human-edi
 ## Zero-cost compatibility rule
 
 No hosted ASR, paid provider, paid Agensi tool or external media-upload route is part of the buyer Skill. Use only a native Agent capability already included at no additional per-use fee, or local dependencies and model weights already present. If neither can transcribe raw media, report transcription unavailable and accept a user-supplied timestamped transcript for downstream work.
+
+## Optional local model-assisted review (0.2.1)
+
+- `media_event_detect.py` accepts an explicitly selected local YAMNet-compatible TFLite model and its matching AudioSet class-map CSV. TFLite Runtime/TensorFlow Lite, NumPy and FFmpeg must already exist. It produces uncalibrated window-level class scores only; not speech transcription, source separation, diarization or anime-specific event truth.
+- `media_visual_review.py` accepts an explicitly selected local single-class YOLOX-s ONNX model. ONNX Runtime, OpenCV/NumPy, FFmpeg and FFprobe must already exist. It returns generic character-presence boxes and cue-midpoint frame references, not character identities, facial recognition, speaker recognition or lip-sync metrics. Only local ONNX Runtime providers are allowed; remote/Azure providers are rejected.
+- These model files and dependencies are not bundled or downloaded. Verify model provenance, license and compatibility before use. If any prerequisite is absent, report the stage unavailable; do not install or fetch a replacement.
