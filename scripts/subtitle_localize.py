@@ -352,6 +352,7 @@ def compare_versions(source_path: Path, version_a_path: Path, version_b_path: Pa
                            "Timing is compared to source; details are limited."]}
 
 def main(argv: list[str] | None = None) -> int:
+    global MAX_INPUT_BYTES, MAX_CUES
     parser = argparse.ArgumentParser(description="Translate.")
     parser.add_argument("--no-safety-limits", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
