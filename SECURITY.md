@@ -80,3 +80,8 @@ The optional TFLite/ONNX analysis scripts use only exact user-selected local mod
 ## Offline audio-emotion model boundary
 
 `media_emotion_detect.py` requires a selected local model directory and rejects symbolic links and missing weight/config files. It uses `local_files_only=True`, disables remote code, enables Hugging Face/Transformers offline flags, and points cache variables at a new empty temporary directory. The script supplies no token, does not inspect the user's shared cache, and makes no model download or remote call. Model files are not bundled. All model scores are uncalibrated candidates, not factual emotion labels.
+
+
+## Private output files
+
+Project-context revisions, speaker-map revisions, edited subtitle files, delivered subtitle outputs and dubbing worksheets are created with exclusive file creation and POSIX mode `0600` where supported. Existing paths are not overwritten. This reduces accidental cross-user disclosure on shared local systems; the outer Agent may still control file visibility and delivery permissions.
