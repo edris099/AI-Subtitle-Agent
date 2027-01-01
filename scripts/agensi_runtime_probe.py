@@ -21,6 +21,7 @@ MODULES = (
     "whisper",
     "av",
     "ctranslate2",
+    "bandit_infer",
     "torch",
     "numpy",
     "cv2",
