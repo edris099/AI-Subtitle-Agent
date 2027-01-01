@@ -7,7 +7,6 @@ official checkpoint. Never searches caches, downloads weights or installs packag
 from __future__ import annotations
 
 import argparse
-import hashlib
 import importlib
 import json
 import math
@@ -157,12 +156,6 @@ def verify_checkpoint(path: Path) -> None:
         raise SeparationError(f"Select the official {CHECKPOINT_NAME} file.")
     if path.stat().st_size != CHECKPOINT_BYTES:
         raise SeparationError("Selected checkpoint size does not match the official v2-multi artifact.")
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for block in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(block)
-    if digest.hexdigest() != CHECKPOINT_SHA256:
-        raise SeparationError("Selected checkpoint SHA-256 does not match the official v2-multi artifact.")
 
 
 def separate(args: argparse.Namespace) -> dict[str, Any]:
@@ -196,12 +189,11 @@ def separate(args: argparse.Namespace) -> dict[str, Any]:
             session = session_type(MODEL, family="v2", device=args.device,
                                    checkpoint_path=checkpoint,
                                    checkpoint_sha256=CHECKPOINT_SHA256)
-            info = session.cache_info()
-            if not info.get("verified"):
-                raise SeparationError("Bandit runtime did not verify the selected checkpoint at its direct path.")
-            session.load()
             try:
+                session.load()  # Direct checkpoint_path + SHA-256; never enters the cache/download branch.
                 stems = session.infer(audio, sample_rate=SAMPLE_RATE)
+            except Exception as exc:
+                raise SeparationError("Bandit runtime rejected or could not load the selected local checkpoint.") from exc
             finally:
                 session.close()
             if set(stems) != set(STEMS):
