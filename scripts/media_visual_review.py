@@ -128,7 +128,7 @@ def ffprobe_duration(source, ffprobe, timeout):
         result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.DEVNULL, shell=False, timeout=timeout or None)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        raise VisualError("FFprobe could not inspect the selected video.") from exc
+        raise VisualError("FFprobe failed.") from exc
     if result.returncode or len(result.stdout) > 4096:
         raise VisualError("FFprobe failed or returned excessive metadata.")
     try:
@@ -153,9 +153,9 @@ def extract_frame(source, timestamp, ffmpeg, timeout):
         result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.DEVNULL, shell=False, timeout=timeout or None)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        raise VisualError("FFmpeg could not extract the selected frame.") from exc
+        raise VisualError("Frame extraction failed.") from exc
     if result.returncode or not result.stdout or len(result.stdout) > 12 * 1024 * 1024:
-        raise VisualError("FFmpeg frame extraction failed or exceeded its output limit.")
+        raise VisualError("Frame extraction failed or too large.")
     image = cv2.imdecode(np.frombuffer(result.stdout, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None or image.ndim != 3 or image.shape[2] != 3:
         raise VisualError("Frame decode failed.")
@@ -175,7 +175,7 @@ def create_session(model, providers=None):
             raise VisualError("Local provider unavailable.")
         session = ort.InferenceSession(str(model), providers=selected)
     except Exception as exc:
-        raise VisualError("Selected local ONNX model could not be loaded.") from exc
+        raise VisualError("ONNX model load failed.") from exc
     inputs = session.get_inputs()
     if len(inputs) != 1:
         raise VisualError("Bad model input.")
