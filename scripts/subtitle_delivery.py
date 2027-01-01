@@ -237,8 +237,8 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
     return result
 
 def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] = (), cwd: Path | None = None) -> None:
-    if not math.isfinite(timeout) or timeout <= 0:
-        raise DeliveryError("FFmpeg timeout must be finite and positive.")
+    if not math.isfinite(timeout) or timeout < 0:
+        raise DeliveryError("FFmpeg timeout must be finite and non-negative; zero disables the timeout.")
     try:
         process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                    stderr=subprocess.PIPE, shell=False, cwd=str(cwd) if cwd else None)
@@ -267,7 +267,7 @@ def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] =
     reader = threading.Thread(target=drain, daemon=True)
     reader.start()
     try:
-        process.wait(timeout=timeout)
+        process.wait(timeout=timeout or None)
     except subprocess.TimeoutExpired as exc:
         process.kill()
         process.wait()
