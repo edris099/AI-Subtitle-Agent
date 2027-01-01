@@ -65,10 +65,10 @@ def split_blocks(text: str) -> list[str]:
 def read_text(path: Path) -> str:
     if path.is_symlink() or not path.is_file():
         raise ValueError("Input must be an existing regular file, not a symbolic link")
-    if path.stat().st_size > MAX_INPUT_BYTES:
+    if MAX_INPUT_BYTES and path.stat().st_size > MAX_INPUT_BYTES:
         raise ValueError(f"Input exceeds the {MAX_INPUT_BYTES // (1024 * 1024)} MB safety limit")
     raw = path.read_bytes()
-    if len(raw) > MAX_INPUT_BYTES:
+    if MAX_INPUT_BYTES and len(raw) > MAX_INPUT_BYTES:
         raise ValueError(f"Input exceeds the {MAX_INPUT_BYTES // (1024 * 1024)} MB safety limit")
     for encoding in ("utf-8-sig", "utf-16"):
         try:
@@ -99,7 +99,7 @@ def parse_srt(text: str) -> Document:
         cues.append(Cue(start, end, "\n".join(lines[pos + 1:]).strip(), identifier, match.group(3) or ""))
     if not cues:
         raise ValueError("No subtitle cues found")
-    if len(cues) > MAX_CUES:
+    if MAX_CUES and len(cues) > MAX_CUES:
         raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     return Document("srt", cues, [], list(cues), warnings)
 
@@ -139,7 +139,7 @@ def parse_vtt(text: str) -> Document:
         blocks.append(cue)
     if not cues:
         raise ValueError("No WebVTT cues found")
-    if len(cues) > MAX_CUES:
+    if MAX_CUES and len(cues) > MAX_CUES:
         raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     return Document("vtt", cues, header, blocks, warnings)
 
@@ -183,7 +183,7 @@ def _conflicts(cues: list[Cue], gap_ms: int) -> list[dict]:
         threshold = cue.start_ms - gap_ms
         active = [(prior_index, prior) for prior_index, prior in active
                   if prior.end_ms > threshold]
-        if len(active) > MAX_ACTIVE_CUES:
+        if MAX_ACTIVE_CUES and len(active) > MAX_ACTIVE_CUES:
             raise ValueError(f"More than {MAX_ACTIVE_CUES} simultaneously active cues; refusing unbounded repair")
         if active:
             latest_end = max(prior.end_ms for _, prior in active)
@@ -248,7 +248,7 @@ def resolve_collisions(doc: Document, min_gap: float = 0.08, min_duration: float
     for index, cue in enumerate(clones):
         threshold = cue.start_ms - gap_ms
         active = [(prior_index, prior) for prior_index, prior in active if prior.end_ms > threshold]
-        if len(active) > MAX_ACTIVE_CUES:
+        if MAX_ACTIVE_CUES and len(active) > MAX_ACTIVE_CUES:
             raise ValueError(f"More than {MAX_ACTIVE_CUES} simultaneously active cues; refusing unbounded repair")
 
         if allow_shift:
@@ -347,7 +347,8 @@ def write_new_output(destination: Path, content: str) -> Path:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Audit and conservatively resolve SRT/WebVTT timing collisions.")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--no-safety-limits", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
     audit = sub.add_parser("audit", help="Report timing conflicts without changing subtitle files")
     audit.add_argument("input", type=Path)
@@ -365,7 +366,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    global MAX_INPUT_BYTES, MAX_CUES, MAX_ACTIVE_CUES
     args = build_parser().parse_args(argv)
+    previous_limits = (MAX_INPUT_BYTES, MAX_CUES, MAX_ACTIVE_CUES)
+    if args.no_safety_limits: MAX_INPUT_BYTES = MAX_CUES = MAX_ACTIVE_CUES = 0
     try:
         doc = load_document(args.input)
         if args.command == "audit":
@@ -408,6 +412,8 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+    finally:
+        MAX_INPUT_BYTES, MAX_CUES, MAX_ACTIVE_CUES = previous_limits
 
 
 if __name__ == "__main__":
