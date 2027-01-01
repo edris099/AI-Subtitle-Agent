@@ -1,3 +1,12 @@
+## 2027-01-01 — Full-audit multimodal foundations
+
+- Added an opt-in YAMNet-compatible TFLite event-scoring adapter using explicitly selected local model and class-map files. It validates contiguous output indices and score bounds, reports timestamped generic AudioSet candidates, and never downloads models or packages.
+- Added an opt-in YOLOX-s ONNX visual-review adapter for generic character-presence boxes and subtitle cue-midpoint frame evidence. It validates the exact 1x3x640x640 input layout and never identifies character names, speakers or lip-sync.
+- Added both scripts to the 23-script package inventory and standalone checks; declared NumPy only in the test extra while model frameworks remain optional runtime dependencies.
+- Hardened both new FFmpeg paths with demuxer allowlists and extended the FFmpeg-enabled HLS regression to cover nested local-file playlist attempts.
+- A11 is now partial generic sound-event scoring, not confirmed background-music isolation. A12 source separation remains planned. A14/A34 are partial generic presence/cue-frame evidence, not named-character identification or automated synchronization.
+- Product completion still requires exact model licence/provenance review, representative anime-domain evaluation, real connected-Agent tests, RTL/player rendering and output-delivery acceptance.
+
 ## 2027-01-01 — Release audit and safety-cap controls
 
 - Added explicit per-command resource-cap overrides and documented global `--no-safety-limits` opt-outs; batch manifests record the mode and preserve compatibility with legacy manifests.
