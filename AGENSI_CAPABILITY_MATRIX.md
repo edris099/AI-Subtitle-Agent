@@ -90,6 +90,19 @@ These are public marketplace descriptions, not independently tested tools or end
 7. **Truthful capability gating.** A tool's presence or package discovery does not prove successful inference, quality, or file delivery. Report each stage and blocker honestly.
 8. **Deterministic tools remain portable.** Keep subtitle parsing, timing, glossary validation, and QA scripts standalone and independent of sibling imports.
 
+## Optional Agensi transcription adapters — attached to the primary listing
+
+The live primary Skill now has four optional voice tools attached. This expands the route choices beyond local CPU/GPU execution; it does not make a tool mandatory or imply that the provider output is validated for anime.
+
+| Agensi tool ID | Capability established by its tool schema | Limits / caveats |
+|---|---|---|
+| `elevenlabs:v1.speech-to-text` | Scribe v2/v1 transcription, word timestamps, optional speaker diarization and audio-event tags; Scribe v2 lists 90+ languages. | HTTPS audio/video URL, up to 2 GB. Entity detection and keyterms are priced add-ons. |
+| `fishaudio:speech-to-text` | Transcript with detected language, optional word-level segments, speaker turns, emotion and vocal-event cues. | HTTPS URL, up to 20 MB and 60 minutes. Tool marked new; language/domain quality needs validation. |
+| `opusclip:speech-to-text` | Transcript, word timestamps, speaker IDs, and SRT/VTT outputs. | HTTPS URL, up to 100 MB and 10 hours; explicit language required from its 11-language list; diarization up to 15 minutes. |
+| `elevenlabs:v1.forced-alignment` | Word-level timing alignment for an existing transcript. | HTTPS audio URL, up to 20 MB; does not perform speech recognition. |
+
+All four are paid-per-use tools. Quote the exact request and disclose media routing before execution. The account may be configured for ask-first or automatic execution; the Skill must respect the returned quote state and the buyer's explicit instructions. If a file must be uploaded to obtain an HTTPS URL, disclose the temporary Agensi upload and provider relay before upload. These tool schemas and published features are evidence of availability, not a quality benchmark. Test Japanese, English, Persian, mixed-language anime, music-over-dialogue, proper names, timestamps, diarization and file delivery before making accuracy claims.
+
 ## Runtime probe utility
 
 The repository includes an offline diagnostic Skill, `skills/agensi-runtime-probe/SKILL.md`, and standalone script, `scripts/agensi_runtime_probe.py`. It can inspect OS/Python, subprocess support, temporary-directory writes, FFmpeg/FFprobe and selected Python module discovery. With an explicitly selected local file it can request container/stream metadata through FFprobe. With an explicitly selected model directory it checks only required CTranslate2 model filenames and sizes; it does not load weights or search caches. It does not install, download, upload, invoke paid tools, read environment values, or alter media.
