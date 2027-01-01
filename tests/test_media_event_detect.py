@@ -136,3 +136,10 @@ def test_event_model_files_are_explicit_and_class_map_is_not_silently_downloaded
     labels.write_text("index,display_name\n0,Music\n", encoding="utf-8")
     assert module.selected_file(str(model), "model") == model.resolve()
     assert module.class_names(labels) == ["Music"]
+
+
+
+def test_yamnet_fixed_and_dynamic_windows_use_official_480ms_hop():
+    assert module.hop_samples(15360) == 7680
+    assert module.hop_samples(15600) == 7680
+    assert module.hop_samples(4000) == 4000
