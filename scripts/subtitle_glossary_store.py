@@ -223,6 +223,7 @@ def set_status(source: Path, output: Path, entry_id: str, status: str) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
+    global MAX_BYTES, MAX_ENTRIES, MAX_ALIASES
     parser = argparse.ArgumentParser(description="Maintain a series subtitle glossary.")
     parser.add_argument("--no-safety-limits", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
