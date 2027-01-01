@@ -46,7 +46,7 @@ def test_model_output_validation_accepts_only_generic_one_class_yolox_layout():
     raw = np.zeros((1, 8400, 6), dtype=np.float32)
     detections = module.decode_yolox(raw, 1.0, (640, 640, 3), 0.3, 0.45, np)
     assert detections == []
-    with pytest.raises(module.VisualError, match="one generic"):
+    with pytest.raises(module.VisualError, match="single-class"):
         module.decode_yolox(np.zeros((1, 8400, 7), dtype=np.float32), 1.0,
                             (640, 640, 3), 0.3, 0.45, np)
 
