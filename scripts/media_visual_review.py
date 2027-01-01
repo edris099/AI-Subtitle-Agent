@@ -187,8 +187,9 @@ def create_session(model: Path, providers: list[str] | None):
     if len(inputs) != 1:
         raise VisualError("Character detector must expose exactly one image input.")
     input_shape = inputs[0].shape
-    if len(input_shape) != 4 or input_shape[1] not in (3, "3"):
-        raise VisualError("Selected ONNX model has an incompatible image input.")
+    if (len(input_shape) != 4 or input_shape[0] not in (1, "1", None, "None")
+            or tuple(map(str, input_shape[1:])) != ("3", "640", "640")):
+        raise VisualError("YOLOX-s input must be 1x3x640x640.")
     return session, inputs[0].name, ort, np, cv2
 
 
