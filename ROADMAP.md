@@ -151,7 +151,7 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [x] Add opt-in FFmpeg FFT denoising that writes a new audio copy and is explicitly not marketed as AI separation.
 - [x] Add strict `subtitlecraft.transcript.v1` to SRT/WebVTT conversion with duplicate-key, timestamp, cue-ID and word-bound checks.
 - [x] Add optional read-only CTranslate2 compute-backend discovery to the local runtime probe.
-- [ ] Run fresh complete CI on Python 3.11, 3.12 and 3.13 and independently inspect the generated package artifact.
+- [x] Run fresh complete CI on Python 3.11, 3.12 and 3.13 and independently inspect the generated package artifact. Head `d3556744bddafe18ce0a07e1c8d0c754e8caa357`, runs [53167336060](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53167336060) and [53167344417](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53167344417): 301 tests + 65 subtests per matrix job, 1 FFmpeg skip; artifact 18411844502 independently passed ZIP CRC and all 30 manifest hashes.
 - [ ] Complete a controlled connected-Agent capability probe, including script execution, selected-file access, native/optional route availability and actual output attachment delivery.
 - [ ] Verify quality on user-permitted anime audio/video with Japanese dialogue and Persian localization/RTL review; do not substitute English audiobook benchmark results.
 - [ ] Test audio/video timing and rendered subtitles on representative target players/codecs and resource-constrained runtimes.
