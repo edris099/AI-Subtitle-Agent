@@ -156,6 +156,15 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Resolve all remaining capability acceptance gates before calling the product complete or updating the live Agensi Skill.
 
 
-## 0.2.0 candidate integrated work
+## 0.2.1 candidate integrated work
 
-The 15-script PR #6 foundation is preserved and extended by four standalone scripts. Local implementation coverage now includes sequential batch/resume, selected-range re-transcription, optional FFmpeg FFT denoising, and hash-locked human cue editing. The package builder/test suite now targets 19 scripts. This does not close the final release gate: one real compatible Agensi-connected Agent must pass the runtime probe, a short user-approved ASR inference, actual subtitle/report delivery and resource/privacy checks. Trusted Japanese/English/Persian anime evaluation and RTL/player rendering also remain required.
+The 15-script PR #6 foundation is preserved and extended by four standalone scripts. Local implementation coverage now includes sequential batch/resume, selected-range re-transcription, optional FFmpeg FFT denoising, and hash-locked human cue editing. The package builder/test suite now targets 20 scripts. This does not close the final release gate: one real compatible Agensi-connected Agent must pass the runtime probe, a short user-approved ASR inference, actual subtitle/report delivery and resource/privacy checks. Trusted Japanese/English/Persian anime evaluation and RTL/player rendering also remain required.
+
+
+## Phase 8 — Integrated zero-cost SubtitleCraft 0.2.1 candidate
+
+- [x] Add normalized timestamped-transcript conversion to SRT/WebVTT without inventing timing.
+- [x] Integrate duplicate-JSON-key rejection, path privacy in reports, rollback of partial outputs, and cue/speaker validation.
+- [x] Expose explicit local resource-cap overrides while preserving path, schema and source-protection checks.
+- [ ] Run fresh CI on the final integrated branch across Python 3.11, 3.12 and 3.13.
+- [ ] Verify the exact Agensi Skill update with a controlled, zero-cost connected-Agent run; keep 0.1.1 live until approval.
