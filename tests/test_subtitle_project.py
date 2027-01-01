@@ -184,3 +184,12 @@ def test_project_rejects_duplicate_json_keys(tmp_path):
     )
     with pytest.raises(sp.ProjectError, match="Duplicate"):
         sp.read_json(str(path))
+
+def test_project_rejects_duplicate_character_database_keys(tmp_path):
+    path = tmp_path / "characters.json"
+    path.write_text(
+        '{"schema":"subtitlecraft.character-database.v1","schema":"other"}',
+        encoding="utf-8",
+    )
+    with pytest.raises(sp.ProjectError, match="duplicate keys"):
+        sp.approved_character_ids(str(path))
