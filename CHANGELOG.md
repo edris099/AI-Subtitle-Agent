@@ -1,3 +1,12 @@
+## 2027-01-02 — exact-head PyTorch/Demucs safety verification
+
+- Documented the PyTorch checkpoint trust boundary: upstream Demucs calls `torch.load`; PyTorch warns against untrusted checkpoints. The `weights_only=True` default from PyTorch 2.6 may reject some legacy serialized checkpoints; do not weaken protections for unknown files.
+- Model repositories now have hard limits of 512 entries and 256 KiB per YAML bag. Checksummed local `.th` filenames require a non-empty lowercase hexadecimal SHA-256 prefix (1–64 characters).
+- Diarization output and CLI summary report `partial` when the six-hour duration cap truncates the recording; timeout controls cover FFprobe/FFmpeg only.
+- Exact-head CI run [53206062994](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53206062994) passed: 382 tests + 65 subtests on each of Python 3.11/3.12/3.13 (four FFmpeg-dependent skips per matrix job), and 386 tests + 65 subtests in the FFmpeg-enabled job.
+- Artifact `18427303998` was independently inspected: 37 ZIP entries, CRC and all 36 manifest hashes passed, six Skills at 0.2.1, 27 scripts compile and pass isolated `--help`, no symlinks/forbidden binaries, maximum script 19,844 bytes. Inner ZIP: 168,730 bytes; SHA-256 `31d22a163474ac5f21d912759cdc3ba24106ea33c29b7cff31be8e46b33c9d14`.
+- All 54 approved capabilities remain partial; live connected-Agent workflow, anime-domain quality/RTL evaluation and Agensi submission remain outstanding.
+
 ## 2027-01-02 — Demucs checkpoint hardening and exact-head package verification
 
 - Bounded Demucs model-repository scans to 512 entries and each YAML bag to 256 KiB; both are hard limits. Checksummed `.th` filenames now require a non-empty lowercase hexadecimal SHA-256 prefix (1–64 characters).
