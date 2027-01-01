@@ -322,6 +322,7 @@ def parser() -> argparse.ArgumentParser:
     add_pipeline_options(resume)
     return root
 def main(argv: list[str] | None = None) -> int:
+    global MAX_MANIFEST_BYTES, MAX_FILES, MAX_DIAGNOSTIC_BYTES
     args = parser().parse_args(argv)
     if args.no_safety_limits:
         MAX_MANIFEST_BYTES = MAX_FILES = MAX_DIAGNOSTIC_BYTES = 0
