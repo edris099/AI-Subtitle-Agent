@@ -38,7 +38,7 @@ def test_temporal_coverage_flags_only_segments_below_threshold(tmp_path):
 def test_webvtt_short_timestamps_are_accepted(tmp_path):
     target = tmp_path / "short.vtt"
     target.write_text(
-        "WEBVTT\\n\\n00:01.000 --> 00:02.000\\nHello\\n", encoding="utf-8"
+        "WEBVTT\n\n00:01.000 --> 00:02.000\nHello\n", encoding="utf-8"
     )
     cues = module.read_subtitles(target, 0, 0)
     assert cues == [{"index": 1, "start": 1.0, "end": 2.0, "text": "Hello"}]
