@@ -286,8 +286,13 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
         "network_transfer": False,
         "model_download": False,
     }
+    fd = None
+    created = False
     try:
-        with output.open("x", encoding="utf-8", newline="\n") as handle:
+        fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        created = True
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            fd = None
             json.dump(report, handle, ensure_ascii=False, indent=2)
             handle.write("\n")
             handle.flush()
@@ -295,8 +300,11 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
     except FileExistsError as exc:
         raise EventError("Refusing to overwrite an existing report.") from exc
     except OSError as exc:
-        output.unlink(missing_ok=True)
-        raise EventError("Could not write event report.") from exc
+        if fd is not None:
+            os.close(fd)
+        if created:
+            output.unlink(missing_ok=True)
+        raise EventError("Could not write private event report.") from exc
     return report
 
 
