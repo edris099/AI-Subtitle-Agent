@@ -1,6 +1,6 @@
 # Agensi Capability Matrix — Anime-Subtitle
 
-**Review date:** 2026-12-31  
+**Review date:** 2027-01-01  
 **Review type:** Public Agensi documentation and marketplace evidence review  
 **Status:** Selected current Agensi skill-loading and security documentation rechecked 2027-01-01. The broader runtime capability matrix remains preliminary; this is not a real-agent execution test.
 
@@ -171,3 +171,6 @@ These are optional model-assisted and human-review foundations. No weights are p
 - `subtitle_coverage_audit.py` measures temporal cue coverage against an independently generated timestamped transcript; low coverage is a review flag, not proof of missing dialogue.
 
 These additions support partial evidence for A05, A06, A11, A14, A15, A33 and A34. No model weights are bundled or downloaded; no model-based result is described as complete or anime-validated. The capability ledger now records 54 partial entries and zero complete entries.
+
+
+**Current requirement ledger:** 54 approved requirements, 54 partial evidence states, 0 complete. The multimodal local review additions are candidate evidence collectors only; all anime-domain, connected-agent and output-delivery validation gates remain open.
