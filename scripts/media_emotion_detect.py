@@ -99,7 +99,7 @@ def file_digest(path: Path) -> str:
 
 def model_manifest(root: Path) -> list[dict]:
     files = sorted(p for p in root.rglob("*") if p.is_file())
-    return [{"path": str(p.relative_to(root)), "sha256": file_digest(p)} for p in files]
+    return [{"path": str(p.relative_to(root)), "bytes": p.stat().st_size} for p in files]
 
 
 def load_classifier(model_dir: Path, cache_dir: Path):
@@ -268,8 +268,8 @@ def analyze(args: argparse.Namespace) -> dict:
         "status": "success",
         "input": {"filename": media.name, "sha256": file_digest(media),
                   "duration_seconds": round(duration, 3)},
-        "model": {"directory": model_dir.name, "files": model_manifest(model_dir),
-                  "sample_rate": sample_rate, "labels": labels},
+        "model": {"directory": model_dir.name, "config_sha256": file_digest(model_dir / "config.json"),
+                  "files": model_manifest(model_dir), "sample_rate": sample_rate, "labels": labels},
         "processed_duration_seconds": round(processed, 3),
         "window_seconds": args.window_seconds,
         "hop_seconds": args.hop_seconds,
