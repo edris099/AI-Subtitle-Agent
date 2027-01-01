@@ -77,6 +77,15 @@ Official references:
 
 ## SubtitleCraft 0.2.1 package layout and validation
 
-The planned buyer package contains six Skills, twenty standalone Python scripts, and three shared root text files (`README.md`, `LIMITS.md`, and `MODEL_COMPATIBILITY.md`), plus `MANIFEST.sha256`. Tests, development ledgers, CI workflows and repository-only architecture/security documents are not shipped. The expected archive therefore contains 30 ZIP entries (29 source files plus the manifest). The builder checks that every script is independently executable from a temporary file, each remains below Agensi's 20 KB guideline with an internal reserve, all package paths are portable and non-symlinked, ZIP CRC is valid, every source file matches the SHA-256 manifest, and the archive stays below 50 MB. The final count/hash/size are not considered verified until the newly generated CI artifact is independently inspected.
+The planned buyer package contains six Skills, twenty-one standalone Python scripts, and three shared root text files (`README.md`, `LIMITS.md`, and `MODEL_COMPATIBILITY.md`), plus `MANIFEST.sha256`. Tests, development ledgers, CI workflows and repository-only architecture/security documents are not shipped. The expected archive therefore contains 31 ZIP entries (30 source files plus the manifest). The builder checks that every script is independently executable from a temporary file, each remains below Agensi's 20 KB guideline with an internal reserve, all package paths are portable and non-symlinked, ZIP CRC is valid, every source file matches the SHA-256 manifest, and the archive stays below 50 MB. The final count/hash/size are not considered verified until the newly generated CI artifact is independently inspected.
 
 A package upload does not make an update live immediately. The current live version continues serving buyers until Agensi approves the submitted higher version; if rejected, the live version remains. Never withdraw or replace the live listing just to force an update. The upload/update should happen only after repo CI and local package validation pass. The current 0.2.1 candidate is not live until Agensi reports approval.
+
+
+## Zero-cost release rule
+
+The 0.2.1 baseline may use local open-source tools already installed and native Agent capabilities already included in the user's current access. It must not call paid Agensi tools or external paid APIs. If raw-audio ASR is unavailable locally and no included native capability can perform it without extra charge, report that limitation instead of switching providers. The normalized transcript converter handles already-timestamped JSON and is not an ASR engine.
+
+## Release gate status
+
+The earlier 0.2.1 audit revision passed CI on Python 3.11, 3.12 and 3.13 and built a 20-script/6-Skill archive. That run predates the latest security/privacy commits and the zero-cost cap overrides. The final candidate remains withheld until a fresh CI run and a controlled zero-cost Agensi runtime test pass.
