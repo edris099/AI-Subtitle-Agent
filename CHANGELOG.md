@@ -1,11 +1,28 @@
-## 2027-01-01 — Adaptive runtime and general-purpose buyer support
+## 2027-01-01 — SubtitleCraft 0.2.1 zero-cost product boundary
 
-- Reworked the primary Anime-Subtitle workflow to route across native agent media capabilities, optional local processing, and connected external providers when available.
+- Restricted buyer-facing processing to no-extra-charge native Agent capabilities, local tools/model weights already available, or user-supplied transcript/subtitle files.
+- Removed paid/hosted transcription adapter instructions, provider-specific upload routes and quote/run/poll tool workflows from the primary Skill.
+- Added 23 standalone scripts, including transcript-to-subtitle conversion and a manual, evidence-backed per-recording speaker map. Speaker mapping does not perform diarization or automatic character recognition.
+- Kept diarization and audio-emotion planned; local generic vocal-event scoring and background-music window candidates are partial and uncalibrated. Visual presence and cue-frame review are generic candidates, not character identity or lip-sync.
+- Preserved all 54 approved requirements without claiming they are complete. The product remains pending fresh CI and controlled no-extra-charge connected-Agent validation.
+
+## 2027-01-01 — Release audit and safety-cap controls
+
+- Added explicit per-command resource-cap overrides and documented global `--no-safety-limits` opt-outs; batch manifests record the mode and preserve compatibility with legacy manifests.
+- Hardened private batch and speaker-map file creation, required human approval against an explicit character database, and rejected duplicate JSON keys in batch, delivery and reprocessing reports.
+- Added per-recording speaker-to-character mapping candidates with evidence references; no automatic voice/visual identity claim is made.
+- Corrected the media pipeline report version and CLI documentation; compute type remains backend-selected and is not exposed as a CLI override.
+- Verified the 21-script, 6-Skill candidate on Python 3.11–3.13: 301 tests + 65 subtests per job, one FFmpeg integration skip. The 31-entry CI artifact passed ZIP CRC and all 30 manifest hashes.
+- Repository verification is not Agensi security review, live connected-Agent acceptance or anime-domain quality validation. Capability status remains 52 partial, 2 planned and 0 complete; the candidate has not been submitted or delivered.
+
+## 2027-01-01 — Zero-cost buyer workflow correction
+
+- Reworked the primary Anime-Subtitle workflow to use only no-extra-charge native Agent capabilities, local tools/models already available, or user-supplied transcripts.
 - Removed creator-specific assumptions about operating system, hardware, model, language, agent, and budget. The local runtime probe is now optional and does not block native-agent or subtitle-only workflows.
-- Added buyer-directed privacy and cost handling: external media transfer and paid processing require provider/destination/data-handling disclosure and explicit approval; no silent setup, transfer, or charges.
+- Removed paid/hosted provider adapters and quote/run/poll instructions from the buyer-facing Skill. Third-party media transfer, paid processing and additional per-use charges are excluded, not consent-gated options.
 - Made the local CTranslate2 path explicitly optional and hardware-adaptive; CPU, CUDA, and experimental MPS are not imposed on buyers.
-- Aligned all six Skill frontmatter versions to 0.2.0 and updated product requirements, decisions, runtime evidence, capability status, and roadmap.
-- This release changes orchestration and product policy, not the underlying ASR model or the 54 capability implementations. Live Agensi execution, provider availability, anime-domain accuracy, and output delivery still require real-agent validation.
+- Aligned all six Skill frontmatter versions to 0.2.1 and updated product requirements, decisions, runtime evidence, capability status, and roadmap.
+- The zero-cost rule does not make unavailable transcription possible: if neither included native Agent media processing nor an already-available local ASR route exists, the Skill must stop transcription and use a user-supplied transcript for downstream tasks. Live Agensi execution, anime-domain accuracy and output delivery still require real-agent validation.
 
 ## 2026-12-31 — Hardware-adaptive transcription and full-window OCR
 
@@ -236,3 +253,41 @@ All entries describe changes that have been committed and inspected. Test status
 - Added durable project context, product scope, roadmap, architecture, competitor snapshot, Agensi packaging rules, security requirements, and decision register.
 - Confirmed the repository is separate from Anime-Subtitle.
 - No application code existed at this point; no runtime test suite was run.
+
+
+## 2027-01-01 — Paid-provider route removal and manual speaker map
+
+- Removed all paid/hosted ASR adapters, tool quote/run/poll instructions and third-party media-transfer workflows from the buyer-facing Skill.
+- Kept Agensi marketplace tool descriptions only as platform research; the buyer package does not attach or call them.
+- Added a standalone manual per-recording speaker-to-character mapping file workflow, requiring cue/frame evidence and explicit human approval against an approved A24 character record. It does not diarize audio or identify characters automatically.
+- Reclassified diarization, audio emotion/delivery and vocal-event detection as planned/unavailable in the zero-cost package.
+
+
+## 2027-01-01 — FFmpeg demuxer isolation and nested-playlist hardening
+
+- Added explicit media/subtitle demuxer allowlists to FFprobe and all FFmpeg media-input commands.
+- Validated burn/preview subtitle files and blocked nested HLS/concat/DASH, remote and `file://` references from the subtitle filter.
+- Added integration coverage for an HLS playlist that points to an unselected local media file and a dedicated CI job with FFmpeg installed.
+- Made project character-database byte/record caps explicitly disableable without disabling schema, path, symlink or relationship-approval validation.
+
+## 2027-01-01 — Optional offline audio-event and visual presence review
+
+- Added a local YAMNet-compatible TFLite audio-event scorer for candidate music/speech/singing and vocal-event windows. The model and class map must already exist locally; output scores are uncalibrated and not anime-domain validated.
+- Added a local single-class YOLOX-s ONNX generic character-presence and cue-midpoint frame review tool. Only local ONNX providers are allowed; it does not identify character names, perform diarization or measure lip sync.
+- Applied FFmpeg/FFprobe file-protocol and demuxer allowlists; frame/audio extraction keeps media local and bounded by explicit caps.
+- Expanded the package from 21 to 23 standalone scripts and added model-mocked tests. These features remain partial local foundations pending anime-domain evaluation and live Agent validation.
+
+
+## 2027-01-01 — Generic local audio events and visual presence
+
+- Added `media_event_detect.py` using a selected local YAMNet-compatible TFLite model and matching class map to score generic AudioSet event windows.
+- Added `media_visual_review.py` using a selected local single-class YOLOX-s ONNX model to propose generic character-presence boxes and cue-midpoint frame evidence.
+- Restricted ONNX execution providers to local providers and FFmpeg/FFprobe media inputs to approved demuxers; added sampling/memory and extraction-duration safeguards.
+- The models/weights are not bundled, installed, downloaded or uploaded. These outputs are uncalibrated candidates and not anime-domain accuracy, diarization, identity recognition, source separation or lip-sync claims.
+
+## 2027-01-01 — Offline local speaker diarization foundation
+
+- Added `media_diarize.py`, an opt-in runner for an explicitly selected local pyannote pipeline directory.
+- Enabled Hugging Face/Transformers offline flags before import; no token, model download, package installation or hosted inference is used.
+- Preserved overlapping speaker turns, normalized recording-local IDs and added duration/symlink/output safety checks.
+- Added mocked tests for local-only behavior and diarization interval handling. Anime-domain diarization accuracy remains unvalidated.

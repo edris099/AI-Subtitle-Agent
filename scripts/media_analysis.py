@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Offline audio preflight, scene-change sampling and optional local OCR."""
 from __future__ import annotations
 
 import argparse
@@ -14,6 +13,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
 
+
+F="mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
 
 class AnalysisError(RuntimeError):
     pass
@@ -69,6 +70,10 @@ def executable(name: str) -> str | None:
 def run_command(args: Sequence[str], timeout: float, output_limit: int = 2_000_000) -> subprocess.CompletedProcess[str]:
     if not args or any(not isinstance(arg, str) or "\x00" in arg for arg in args):
         raise AnalysisError("Invalid subprocess arguments.")
+    args = list(args)
+    if Path(args[0]).name.lower().startswith("ffmpeg") and "-i" in args:
+        args.insert(args.index("-i"), "-format_whitelist")
+        args.insert(args.index("-i"), F)
     try:
         with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
             result = subprocess.run(list(args), stdin=subprocess.DEVNULL, stdout=out,
@@ -93,7 +98,7 @@ def run_command(args: Sequence[str], timeout: float, output_limit: int = 2_000_0
     return subprocess.CompletedProcess(args,result.returncode,stdout,stderr)
 
 def probe_media(path: Path, ffprobe: str) -> MediaInfo:
-    args = [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-show_entries",
+    args = [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-format_whitelist", F, "-show_entries",
             "format=duration,format_name:stream=index,codec_type,codec_name,width,height",
             "-of", "json", str(path)]
     try:
@@ -172,8 +177,8 @@ def scene_changes(ffmpeg: str, source: Path, media: MediaInfo,
     return {"status": "success", "threshold": threshold,
             "assessment_limit_seconds": round(min(media.duration, duration_limit), 3),
             "scene_change_count": len(unique),
-            "timestamps_seconds": [round(x, 3) for x in unique[:max_scenes]],
-            "truncated": len(unique) > max_scenes,
+            "timestamps_seconds": [round(x, 3) for x in (unique[:max_scenes] if max_scenes else unique)],
+            "truncated": bool(max_scenes and len(unique) > max_scenes),
             "interpretation": "Candidate visual cuts from FFmpeg scene score; not semantic scene understanding."}
 
 
@@ -182,11 +187,12 @@ def extract_frames(ffmpeg: str, source: Path, media: MediaInfo, work: Path,
     pattern = work / "frame-%03d.jpg"
     args = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-protocol_whitelist", "file",
             "-i", str(source), "-map", f"0:{media.video_stream}", "-t", f"{duration_limit:.3f}",
-            "-vf", f"fps=1/{interval:.3f},scale=1280:-2", "-frames:v", str(max_frames),
+            "-vf", f"fps=1/{interval:.3f},scale=1280:-2",
             "-q:v", "4", "-f", "image2", "-start_number", "0", str(pattern)]
+    if max_frames: args[args.index("-q:v"):args.index("-q:v")] = ["-frames:v", str(max_frames)]
     run_command(args, max(60.0, duration_limit * 2), 30_000)
     frames = sorted(work.glob("frame-*.jpg"))
-    if len(frames) > max_frames:
+    if max_frames and len(frames) > max_frames:
         raise AnalysisError("Frame extraction exceeded the configured maximum.")
     return frames
 
@@ -240,11 +246,11 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
     output = selected_directory(args.output_dir)
     if not math.isfinite(args.max_duration) or args.max_duration < 0:
         raise AnalysisError("Maximum duration must be finite and non-negative.")
-    if not math.isfinite(args.sample_interval) or args.sample_interval <= 0 or args.max_frames < 1:
+    if not math.isfinite(args.sample_interval) or args.sample_interval <= 0 or args.max_frames < 0:
         raise AnalysisError("Sample interval and frame count must be positive.")
     if not math.isfinite(args.scene_threshold) or not 0 <= args.scene_threshold <= 1:
         raise AnalysisError("Scene threshold must be between zero and one.")
-    if args.max_scenes < 1:
+    if args.max_scenes < 0:
         raise AnalysisError("Maximum scene candidates must be positive.")
     ocr_languages = getattr(args, "ocr_languages", "eng")
     if not re.fullmatch(r"[A-Za-z0-9_+-]{2,80}", ocr_languages):
@@ -310,7 +316,7 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
                 frame_workspace = work / "frames" if args.keep_frames else work
                 if args.keep_frames:
                     frame_workspace.mkdir()
-                effective_interval = max(args.sample_interval, duration_limit / args.max_frames)
+                effective_interval = max(args.sample_interval, duration_limit / args.max_frames) if args.max_frames else args.sample_interval
                 frames = extract_frames(ffmpeg, source, media, frame_workspace, effective_interval,
                                         duration_limit, args.max_frames)
                 report["analysis"]["ocr"] = run_ocr(tesseract, frames, effective_interval, ocr_languages)
@@ -350,16 +356,16 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Offline audio/video preflight, scene candidates and optional OCR.")
-    parser.add_argument("--input", required=True, help="Exact user-selected local media file.")
-    parser.add_argument("--output-dir", required=True, help="Existing user-selected output directory.")
+    parser.add_argument("--input", required=True)
+    parser.add_argument("--output-dir", required=True)
     parser.add_argument("--ocr", action="store_true", help="Run local Tesseract OCR when already installed.")
-    parser.add_argument("--ocr-languages", default="eng", help="Installed Tesseract languages, e.g. eng+jpn+fas.")
-    parser.add_argument("--keep-frames", action="store_true", help="Retain sampled frames for explicitly requested visual review.")
+    parser.add_argument("--ocr-languages", default="eng")
+    parser.add_argument("--keep-frames", action="store_true")
     parser.add_argument("--sample-interval", type=float, default=10)
-    parser.add_argument("--max-frames", type=int, default=30, help="Maximum OCR frames; sampling is spread across the analysis window.")
+    parser.add_argument("--max-frames", type=int, default=30, help="OCR frames; 0 off.")
     parser.add_argument("--max-duration", type=float, default=1800, help="Max duration in seconds; 0 analyzes the full media.")
     parser.add_argument("--scene-threshold", type=float, default=0.35)
-    parser.add_argument("--max-scenes", type=int, default=500)
+    parser.add_argument("--max-scenes", type=int, default=500, help="Maximum scene candidates; 0 disables the cap.")
     args = parser.parse_args(argv)
     try:
         result = analyze(args)

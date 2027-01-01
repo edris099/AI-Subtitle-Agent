@@ -120,7 +120,7 @@ class SeriesGlossaryStoreTests(unittest.TestCase):
         previous = store.MAX_BYTES
         store.MAX_BYTES = 1
         try:
-            with self.assertRaisesRegex(ValueError, "2 MB safety limit"):
+            with self.assertRaisesRegex(ValueError, "configured file-size limit"):
                 store.write_new(self.root / "oversized.json", self.base)
         finally:
             store.MAX_BYTES = previous
@@ -136,6 +136,29 @@ class SeriesGlossaryStoreTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate JSON key"):
             store.add_entry(self.source, self.root / "duplicate-entry.json",
                             '{"id":"term-a","id":"term-b"}')
+
+
+    def test_entry_and_alias_limits_can_be_disabled_from_cli(self):
+        payload = dict(self.base)
+        payload["entries"] = [
+            self.entry(id=f"term-{i}", source=f"source-{i}", aliases=[],
+                       target=f"target-{i}", target_aliases=[])
+            for i in range(501)
+        ]
+        source = self.root / "large-glossary.json"
+        source.write_text(json.dumps(payload), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "at most 500"):
+            store.validate_payload(payload)
+        self.assertEqual(store.main(["validate", str(source), "--max-entries", "0"]), 0)
+        self.assertEqual(store.main(["--no-safety-limits", "validate", str(source)]), 0)
+
+        aliases = dict(self.base)
+        aliases["entries"] = [self.entry(aliases=[f"alias-{i}" for i in range(21)])]
+        alias_source = self.root / "many-aliases.json"
+        alias_source.write_text(json.dumps(aliases), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "at most 20"):
+            store.validate_payload(aliases)
+        self.assertEqual(store.main(["validate", str(alias_source), "--max-aliases", "0"]), 0)
 
 if __name__ == "__main__":
     unittest.main()

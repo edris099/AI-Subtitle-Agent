@@ -36,7 +36,7 @@ def test_sampling_cap_uniformly_selects_cue_midpoints(tmp_path):
 def test_timestamp_selection_rejects_out_of_range_and_bad_interval():
     with pytest.raises(module.VisualError, match="outside"):
         module.sample_points(10, start=-1, end=5, interval=1, max_frames=0)
-    with pytest.raises(module.VisualError, match="positive"):
+    with pytest.raises(module.VisualError, match="Bad frame interval"):
         module.sample_points(10, start=0, end=5, interval=0, max_frames=0)
 
 
@@ -64,3 +64,38 @@ def test_existing_output_directory_and_symlinked_model_are_rejected(tmp_path):
         pytest.skip("Symlink creation unavailable.")
     with pytest.raises(module.VisualError, match="symbolic link"):
         module.selected_file(str(link), "ONNX model")
+
+
+def test_non_cue_sampling_cap_does_not_materialize_every_timestamp():
+    points = module.sample_points(6 * 3600, start=0, end=6 * 3600,
+                                  interval=0.001, max_frames=7)
+    assert len(points) == 7
+    assert points[0]["timestamp"] == 0
+    assert points[-1]["timestamp"] == 6 * 3600
+
+
+def test_ffprobe_uses_media_demuxer_allowlist(tmp_path, monkeypatch):
+    source = tmp_path / "video.mp4"
+    source.write_bytes(b"selected")
+    seen = {}
+    def fake_run(command, **kwargs):
+        seen["command"] = command
+        return type("Result", (), {"returncode": 0, "stdout": b"12.5"})()
+    monkeypatch.setattr(module.subprocess, "run", fake_run)
+    assert module.ffprobe_duration(source, "ffprobe", 5) == 12.5
+    command = seen["command"]
+    assert command[command.index("-protocol_whitelist") + 1] == "file"
+    assert command[command.index("-format_whitelist") + 1] == module.MEDIA_FORMATS
+
+
+def test_onnx_provider_selection_excludes_remote_execution_provider(tmp_path, monkeypatch):
+    import sys
+    import types
+    model = tmp_path / "character.onnx"
+    model.write_bytes(b"model")
+    ort = types.SimpleNamespace(get_available_providers=lambda: ["AzureExecutionProvider", "CPUExecutionProvider"])
+    monkeypatch.setitem(sys.modules, "onnxruntime", ort)
+    monkeypatch.setitem(sys.modules, "cv2", types.SimpleNamespace())
+    monkeypatch.setitem(sys.modules, "numpy", __import__("numpy"))
+    with pytest.raises(module.VisualError, match="ONNX model load failed"):
+        module.create_session(model, ["AzureExecutionProvider"])
