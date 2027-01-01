@@ -13,9 +13,10 @@ spec.loader.exec_module(module)
 def test_candidate_visibility_does_not_resolve_until_human_approval(tmp_path):
     chars = tmp_path / "characters.json"
     chars.write_text(json.dumps({"schema": module.CHAR_SCHEMA, "version": 1,
-        "characters": [{"id":"hero","status":"approved"}]}), encoding="utf-8")
+        "series": {"id":"demo","name":"Demo","source_language":"ja","target_language":"fa"},
+        "characters": [{"id":"hero","status":"approved","names":{"ja":{"canonical":"Hero","aliases":[]}}}]}), encoding="utf-8")
     speaker = tmp_path / "speakers.json"
-    speaker.write_text(json.dumps({"schema":module.SPEAKER_SCHEMA,"recording_id":"episode-1","mappings":[
+    speaker.write_text(json.dumps({"schema":module.SPEAKER_SCHEMA,"recording_id":"episode-1","series_name":"Demo","mappings":[
         {"id":"sp-map","speaker_id":"speaker_1","character_id":"hero","status":"approved"}]}),encoding="utf-8")
     source = tmp_path / "vis.json"
     data = {"schema":module.SCHEMA,"revision":1,"recording_id":"episode-1",
@@ -50,3 +51,16 @@ def test_private_output_refuses_overwrite(tmp_path):
         module.write_new(None,str(existing),{"schema":module.SCHEMA,"revision":0,
             "recording_id":"episode-1","observations":[]},0)
     assert existing.read_text()=="keep"
+
+
+def test_visibility_rejects_speaker_map_from_another_recording_or_series(tmp_path):
+    speaker = tmp_path / "speakers.json"
+    speaker.write_text(json.dumps({
+        "schema": module.SPEAKER_SCHEMA, "recording_id": "episode-2", "series_name": "Demo",
+        "mappings": [{"id": "sp-map", "speaker_id": "speaker_1", "character_id": "hero",
+                      "status": "approved"}]
+    }), encoding="utf-8")
+    with pytest.raises(module.VisibilityError, match="this recording"):
+        module.approved_speaker_mapping(str(speaker), 0, "speaker_1", "hero", "episode-1", "Demo")
+    with pytest.raises(module.VisibilityError, match="this recording"):
+        module.approved_speaker_mapping(str(speaker), 0, "speaker_1", "hero", "episode-2", "Another")
