@@ -141,3 +141,8 @@ A fresh CI run is required after the final audio-event/visual-review integration
 ## Local audio-emotion tests
 
 `test_media_emotion_detect.py` uses fake Transformers/PyTorch models and synthetic audio. It verifies local-files-only model loading, isolated empty cache, known-label validation, score ordering, WAV windowing, report output, and symlink/no-overwrite behavior. The FFmpeg-enabled playlist test verifies that the media probe rejects nested HLS inputs. CI does not test a real model's accuracy or claim calibrated emotion detection.
+
+
+## Output privacy and relationship-edit gates
+
+POSIX-only tests assert that project, subtitle-edit and subtitle-delivery output files do not grant group/other permissions. Project relationship edits require the current approved A24 database and return to candidate review status; no edit preserves approval automatically. These tests complement the existing no-overwrite and source-preservation tests.
