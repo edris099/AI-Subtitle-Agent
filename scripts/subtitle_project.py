@@ -141,13 +141,17 @@ def approved_character_ids(path_text: str, max_file_bytes: int = MAX_CHARACTER_F
 def require_approved_relationship_characters(item: dict[str, Any], path_text: str | None,
                                             max_file_bytes: int = MAX_CHARACTER_FILE_BYTES,
                                             max_characters: int = MAX_CHARACTERS) -> None:
-    if not path_text:
-        raise ProjectError("Select A24 character database.")
+    if not path_text: raise ProjectError("Select A24 character database.")
     approved = approved_character_ids(path_text, max_file_bytes, max_characters)
-    missing = [key for key in ("from_character_id", "to_character_id")
-               if not isinstance(item.get(key), str) or item[key] not in approved]
-    if missing:
+    if any(not isinstance(item.get(k), str) or item[k] not in approved
+           for k in ("from_character_id", "to_character_id")):
         raise ProjectError("Both endpoints must be approved A24 IDs.")
+
+
+def check_relationship(args: argparse.Namespace, item: dict[str, Any]) -> None:
+    require_approved_relationship_characters(item, getattr(args, "characters", None),
+        getattr(args, "max_character_file_bytes", MAX_CHARACTER_FILE_BYTES),
+        getattr(args, "max_characters", MAX_CHARACTERS))
 
 
 def write_new(source_text: str | None, output_text: str, data: dict[str, Any],
@@ -202,8 +206,7 @@ def add_item(args: argparse.Namespace, kind: str) -> None:
         raise ProjectError("New facts and relationships always start as candidates.")
     item["kind"] = kind
     if kind == "relationship":
-        require_approved_relationship_characters(item, getattr(args, "characters", None),
-            getattr(args, "max_character_file_bytes", MAX_CHARACTER_FILE_BYTES), getattr(args, "max_characters", MAX_CHARACTERS))
+        check_relationship(args, item)
     item["status"] = "candidate"
     data["items"].append(item)
     validate(data)
@@ -216,8 +219,7 @@ def review_item(args: argparse.Namespace) -> None:
     if item is None:
         raise ProjectError("Project item was not found.")
     if args.status == "approved" and item["kind"] == "relationship":
-        require_approved_relationship_characters(item, getattr(args, "characters", None),
-            getattr(args, "max_character_file_bytes", MAX_CHARACTER_FILE_BYTES), getattr(args, "max_characters", MAX_CHARACTERS))
+        check_relationship(args, item)
     item["status"] = args.status
     write_new(args.input, args.out, data, args.max_file_bytes)
     print(json.dumps({"status": "updated", "id": item["id"], "review_state": item["status"],
@@ -239,8 +241,7 @@ def update_item(args: argparse.Namespace) -> None:
     if not isinstance(item.get("kind"), str) or item["kind"] not in KINDS:
         raise ProjectError("Updated item kind is missing or invalid.")
     if item["kind"] == "relationship":
-        require_approved_relationship_characters(item, getattr(args, "characters", None),
-            getattr(args, "max_character_file_bytes", MAX_CHARACTER_FILE_BYTES), getattr(args, "max_characters", MAX_CHARACTERS))
+        check_relationship(args, item)
     item["status"] = "candidate"
     data["items"][index] = item
     validate(data)
