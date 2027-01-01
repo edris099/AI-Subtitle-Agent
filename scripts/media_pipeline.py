@@ -31,7 +31,7 @@ class PipelineError(RuntimeError):
     pass
 def local_path(value:str,label:str,directory:bool=False)->Path:
     raw=Path(value).expanduser()
-    if raw.is_symlink():raise PipelineError(f"{label} must not be a symlink.")
+    if raw.is_symlink():raise PipelineError(f"{label} must not be a symbolic link.")
     try:path=raw.resolve(strict=True)
     except(OSError,RuntimeError)as exc:raise PipelineError(f"{label} is unavailable.")from exc
     if directory:
@@ -63,7 +63,7 @@ def command(args,timeout:float,limit:int=2_000_000):
                         detail=detail.replace(argument,candidate.name or "<local-path>")
                 raise PipelineError(f"{Path(args[0]).name} failed ({result.returncode}): {detail}")
     except subprocess.TimeoutExpired as exc:raise PipelineError(f"{Path(args[0]).name} timed out.")from exc
-    except OSError as exc:raise PipelineError(f"Could not start {Path(args[0]).name}.")from exc
+    except OSError as exc:raise PipelineError(f"Cannot start {Path(args[0]).name}.")from exc
     return subprocess.CompletedProcess(args,result.returncode,stdout,"")
 def probe(path:Path,ffprobe:str)->Media:
     args=[ffprobe,"-v","error","-protocol_whitelist","file","-show_entries","format=duration,format_name:stream=index,codec_type,codec_name","-of","json",str(path)]
