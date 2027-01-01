@@ -98,7 +98,7 @@ def test_hls_cannot_read_unselected_local_segment(media_files,tmp_path):
             ["burn",str(hls),str(media_files.subtitle),"--out",str(bad_burn),"--timeout","20"]))
     assert not bad_burn.exists()
     malicious=media_files.selected/"malicious.srt"
-    malicious.write_text("#EXTM3U\\n#EXT-X-KEY:URI=\\"file:///private/secret.key\\"\\n",encoding="utf-8")
+    malicious.write_text("#EXTM3U\\n#EXT-X-KEY:URI=file:///private/secret.key\\n", encoding="utf-8")
     with pytest.raises(delivery.DeliveryError):
         delivery.validate_filter_subtitle(malicious)
 
