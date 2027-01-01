@@ -15,6 +15,14 @@ from pathlib import Path
 class ReprocessError(ValueError):
     pass
 
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ReprocessError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
 
 def file_path(value: str, label: str) -> Path:
     raw = Path(value).expanduser()
@@ -125,8 +133,8 @@ def run_pipeline(command: list[str], timeout: float) -> tuple[int, dict | None, 
     except OSError as exc:
         raise ReprocessError("Pipeline process could not be started.") from exc
     try:
-        report = json.loads(stdout) if stdout.strip() else None
-    except json.JSONDecodeError:
+        report = json.loads(stdout, object_pairs_hook=unique_object) if stdout.strip() else None
+    except (json.JSONDecodeError, ReprocessError):
         report = None
     return result.returncode, report if isinstance(report, dict) else None, (stderr or stdout).strip()[:3000]
 
@@ -259,7 +267,7 @@ def run(args: argparse.Namespace) -> dict:
     atomic_report(report_path, report)
     return {"status": report.get("status", "failed"), "source": source.name,
             "range_seconds": [args.start, args.end], "return_code": code,
-            "subtitle": str(subtitle) if subtitle else None, "report": str(report_path),
+            "subtitle": subtitle.name if subtitle else None, "report": report_path.name,
             "detail": None if code == 0 else detail[:1000],
             "limitations": ["Only the selected interval is regenerated; existing full-video cues are not merged or changed.",
                             "ASR accuracy still depends on the selected model and runtime; this tool does not add diarization or semantic correction."]}
