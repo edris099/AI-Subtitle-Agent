@@ -1,6 +1,4 @@
-#!/usr/bin/env python3
 """Prepare translation batches and safely apply agent translations to SRT/WebVTT."""
-from __future__ import annotations
 
 import argparse
 import hashlib
@@ -348,12 +346,12 @@ def compare_versions(source_path: Path, version_a_path: Path, version_b_path: Pa
             "labels":{"a":label_a.strip(),"b":label_b.strip()},"time_tolerance_seconds":float(time_tolerance),
             "source":{"file":source_path.name,"sha256":hs},"version_a":{"file":version_a_path.name,"format":a.fmt,"sha256":ha},
             "version_b":{"file":version_b_path.name,"format":b.fmt,"sha256":hb},"summary":counts,"differences":details,
-            "limitations":["Position alignment can drift after insertions/deletions; text comparison is literal, not semantic.",
-                           "Timing is compared with source; details cap at 1,000 and previews at 200 characters."]}
+            "limitations":["Alignment is positional; text comparison is literal, not semantic.",
+                           "Details cap at 1,000; previews at 200 characters."]}
 
 def main(argv: list[str] | None = None) -> int:
     global MAX_INPUT_BYTES, MAX_CUES
-    parser = argparse.ArgumentParser(description="Prepare and apply subtitle translations.")
+    parser = argparse.ArgumentParser(description="Prepare and apply translations.")
     parser.add_argument("--no-safety-limits", action="store_true", help="Disable size and cue caps.")
     sub = parser.add_subparsers(dest="command", required=True)
     exp = sub.add_parser("prepare", help="Export stable-ID translation batches")
@@ -362,12 +360,12 @@ def main(argv: list[str] | None = None) -> int:
     exp.add_argument("--batch-size", type=int, default=40)
     exp.add_argument("--context", type=int, default=1)
     exp.add_argument("--target-language", default="")
-    imp = sub.add_parser("apply", help="Apply a complete translation JSON to the unchanged source file")
+    imp = sub.add_parser("apply", help="Apply a complete translation JSON to the source")
     imp.add_argument("source", type=Path)
     imp.add_argument("translations", type=Path)
     imp.add_argument("--out", type=Path, required=True)
     imp.add_argument("--force", action="store_true")
-    cmp = sub.add_parser("compare", help="Compare translations")
+    cmp = sub.add_parser("compare", help="Compare two translations")
     for name in ("source", "version_a", "version_b"): cmp.add_argument(name, type=Path)
     cmp.add_argument("--out", type=Path, required=True)
     cmp.add_argument("--label-a", default="A")
