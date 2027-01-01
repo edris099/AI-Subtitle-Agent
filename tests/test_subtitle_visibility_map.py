@@ -26,17 +26,12 @@ def test_candidate_visibility_does_not_resolve_until_human_approval(tmp_path):
     source.write_text(json.dumps(data),encoding="utf-8")
     args = module.parser().parse_args(["resolve",str(source),"--speaker-id","speaker_1",
         "--cue-ref","cue:12","--speaker-map",str(speaker),"--characters",str(chars)])
-    # Candidate decisions remain unresolved.
-    monkeypatch = pytest.MonkeyPatch()
-    monkeypatch.setattr(module, "read_json", lambda value, limit=module.MAX_BYTES: json.loads(Path(value).read_text()))
-    monkeypatch.setattr(module, "approved_characters", lambda *a, **k: {"hero"})
-    monkeypatch.setattr(module, "approved_speaker_mapping", lambda *a, **k: "sp-map")
-    # Capture the JSON result without changing the underlying workflow.
-    module.resolve(args)
-    monkeypatch.undo()
+    result = module.resolve(args)
+    assert result["observation"] is None
     data["observations"][0]["status"] = "approved"
     source.write_text(json.dumps(data),encoding="utf-8")
-    module.resolve(args)
+    result = module.resolve(args)
+    assert result["observation"]["visibility"] == "offscreen"
 
 
 def test_visibility_validation_requires_frame_evidence_and_rejects_paths():
