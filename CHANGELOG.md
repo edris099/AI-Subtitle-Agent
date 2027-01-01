@@ -269,3 +269,10 @@ All entries describe changes that have been committed and inspected. Test status
 - Validated burn/preview subtitle files and blocked nested HLS/concat/DASH, remote and `file://` references from the subtitle filter.
 - Added integration coverage for an HLS playlist that points to an unselected local media file and a dedicated CI job with FFmpeg installed.
 - Made project character-database byte/record caps explicitly disableable without disabling schema, path, symlink or relationship-approval validation.
+
+## 2027-01-01 — Optional offline audio-event and visual presence review
+
+- Added a local YAMNet-compatible TFLite audio-event scorer for candidate music/speech/singing and vocal-event windows. The model and class map must already exist locally; output scores are uncalibrated and not anime-domain validated.
+- Added a local single-class YOLOX-s ONNX generic character-presence and cue-midpoint frame review tool. Only local ONNX providers are allowed; it does not identify character names, perform diarization or measure lip sync.
+- Applied FFmpeg/FFprobe file-protocol and demuxer allowlists; frame/audio extraction keeps media local and bounded by explicit caps.
+- Expanded the package from 21 to 23 standalone scripts and added model-mocked tests. These features remain partial local foundations pending anime-domain evaluation and live Agent validation.
