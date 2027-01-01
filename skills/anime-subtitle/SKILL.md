@@ -250,6 +250,13 @@ Use these optional standalone utilities only when the user's selected workflow n
 - `scripts/subtitle_project.py`: versioned, evidence-backed project notes and continuity facts. New entries remain candidates until a human approves them. It is explicit file-based continuity, not automatic agent memory.
 - `scripts/subtitle_speaker_map.py`: per-recording speaker-to-character mapping candidates against an explicitly selected A24 character database. New mappings require evidence and remain candidates until a human approves them; speaker IDs are never treated as character identities automatically.
 - The glossary, character, preference and speaker-map stores expose explicit `--max-... 0` overrides for their data-size/count caps. Keep conservative defaults unless a legitimate workload exceeds them and the buyer explicitly accepts the additional memory/disk cost; parsing and algorithmic-complexity safeguards remain separate.
+
+### Large trusted inputs and safety-cap overrides
+
+For a legitimate large workload, the buyer may explicitly opt out of script-level resource caps. The scripts `subtitle_localize.py`, `subtitle_qc.py`, `subtitle_collision.py`, `subtitle_glossary.py`, `subtitle_style.py`, `subtitle_engine_compare.py`, `subtitle_batch.py`, `agensi_runtime_probe.py`, `subtitle_glossary_store.py`, `subtitle_character_store.py` and `subtitle_preferences.py` accept `--no-safety-limits` before the subcommand. Batch manifests record this choice; resume with the same flag.
+
+Other scripts expose per-cap `--max-... 0` options documented in `LIMITS.md`. Disable only the cap that blocks the workload where possible. Explain the potential memory, CPU, disk and runtime impact before using unlimited mode. These flags do not override the host Agent's own quotas, provider limits, path checks, source-hash checks, human-review gates or no-overwrite rules.
+
 - `scripts/subtitle_job_report.py`: combine only explicitly selected stage reports and output files into one hash-bearing status report. Stages not run must be listed as not run; never treat missing reports as successful.
 - `scripts/subtitle_delivery.py`: optional ASS export, dubbing worksheet CSV, explicit cue patches, FFmpeg subtitle-track mux, hard-burn and short preview. Rendering depends on the selected FFmpeg build, codecs and target player; inspect the result.
 
