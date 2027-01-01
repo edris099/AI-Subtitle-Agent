@@ -187,7 +187,7 @@ def options_from(args: argparse.Namespace, pipeline_hash: str, model_dir: Path,
             "max_cpl": args.max_cpl, "max_lines": args.max_lines, "max_cps": args.max_cps,
             "max_word_gap": args.max_word_gap, "word_timestamps": args.word_timestamps,
             "max_manifest_bytes": args.max_manifest_bytes, "max_files": args.max_files,
-            "max_diagnostic_bytes": args.max_diagnostic_bytes, "no_safety_limits": args.no_safety_limits,
+            "max_diagnostic_bytes": args.max_diagnostic_bytes, "no_safety_limits": getattr(args, "no_safety_limits", False),
             "ffmpeg": args.ffmpeg, "ffprobe": args.ffprobe, "job_timeout": args.job_timeout}
 def run_batch(args: argparse.Namespace) -> dict[str, Any]:
     script = selected_file(args.pipeline_script, "Pipeline script")
