@@ -6,6 +6,7 @@ import csv
 import html
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
@@ -138,7 +139,8 @@ def render_subtitles(cues: list[dict[str, Any]], fmt: str) -> str:
 
 def write_new(path: Path, content: str) -> None:
     try:
-        with path.open("x", encoding="utf-8", newline="\n") as handle:
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600),
+                       "w", encoding="utf-8", newline="\n") as handle:
             handle.write(content)
     except FileExistsError as exc:
         raise DeliveryError("Refusing to overwrite an existing file.") from exc
