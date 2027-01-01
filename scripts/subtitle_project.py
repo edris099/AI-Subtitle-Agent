@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Portable, human-reviewed, file-based continuity store for subtitle projects."""
+"""Portable project continuity store."""
 from __future__ import annotations
 import argparse
 import json
@@ -32,21 +32,21 @@ def unique_object(pairs):
 def read_json(path_text: str, max_file_bytes: int = MAX_FILE_BYTES) -> dict[str, Any]:
     raw = Path(path_text).expanduser()
     if raw.is_symlink():
-        raise ProjectError("Project file must not be a symbolic link.")
+        raise ProjectError("Project file is a symlink.")
     try:
         path = raw.resolve(strict=True)
     except OSError as exc:
         raise ProjectError("Project file is unavailable.") from exc
     if not path.is_file():
-        raise ProjectError("Project path must be a regular file.")
+        raise ProjectError("Project path is not a file.")
     if max_file_bytes < 0:
-        raise ProjectError("File-size limit must be non-negative; 0 disables it.")
+        raise ProjectError("File-size limit must be >= 0; 0 disables.")
     if max_file_bytes and path.stat().st_size > max_file_bytes:
         raise ProjectError(f"Project file exceeds the configured {max_file_bytes}-byte limit.")
     try:
         data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        raise ProjectError("Project file is not valid readable JSON.") from exc
+        raise ProjectError("Project file is not valid JSON.") from exc
     validate(data)
     return data
 
@@ -69,7 +69,7 @@ def validate(data: Any) -> None:
             raise ProjectError("Each project item must be an object.")
         ident = item.get("id")
         if not isinstance(ident, str) or not ITEM_ID.fullmatch(ident) or ident in seen:
-            raise ProjectError("Project item IDs must be unique lowercase identifiers.")
+            raise ProjectError("Project IDs must be unique lowercase IDs.")
         seen.add(ident)
         if (not isinstance(item.get("kind"), str) or item["kind"] not in KINDS
                 or not isinstance(item.get("status"), str) or item["status"] not in STATES):
@@ -145,7 +145,7 @@ def require_approved_relationship_characters(item: dict[str, Any], path_text: st
     approved = approved_character_ids(path_text, max_file_bytes, max_characters)
     if any(not isinstance(item.get(k), str) or item[k] not in approved
            for k in ("from_character_id", "to_character_id")):
-        raise ProjectError("Both endpoints must be approved character records (A24 IDs).")
+        raise ProjectError("Both endpoints need approved character records.")
 
 
 def check_relationship(args: argparse.Namespace, item: dict[str, Any]) -> None:
@@ -278,7 +278,7 @@ def resolve_items(args: argparse.Namespace) -> None:
                 relationships_excluded = True
                 continue
             if item.get("from_character_id") not in approved_ids or item.get("to_character_id") not in approved_ids:
-                raise ProjectError("Relationship references unapproved A24 character.")
+                raise ProjectError("Relationship references an unapproved character.")
         haystack = unicodedata.normalize("NFKC", " ".join(
             [item["text"], *item["evidence"], str(item.get("relation", "")),
              str(item.get("from_character_id", "")), str(item.get("to_character_id", ""))]
