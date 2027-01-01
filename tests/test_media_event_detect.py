@@ -49,8 +49,9 @@ def test_load_model_matches_score_output_to_local_label_count(tmp_path, monkeypa
     pytest.importorskip("numpy")
     model = tmp_path / "yamnet.tflite"
     model.write_bytes(b"local model")
-    fake_module = types.SimpleNamespace(Interpreter=FakeInterpreter)
-    monkeypatch.setitem(sys.modules, "tflite_runtime.interpreter", fake_module)
+    pytest.importorskip("numpy")
+    monkeypatch.setattr(module, "create_interpreter",
+                        lambda path: (FakeInterpreter(str(path)), "fake"))
     interpreter, runtime, input_detail, output_detail, samples = module.load_model(model, 3, 15360)
     assert runtime == "tflite_runtime"
     assert samples == 15360
@@ -83,6 +84,7 @@ def test_analyze_uses_only_selected_local_files_and_writes_report(tmp_path, monk
     saved = json.loads(out.read_text(encoding="utf-8"))
     assert result["audio"]["windows_analyzed"] >= 2
     assert saved["event_segments"][0]["label"] == "Music"
+    assert saved["event_segments"][0]["segments"][0]["window_count"] >= 1
     assert saved["input"]["filename"] == "episode.mp4"
     assert saved["network_transfer"] is False
 
