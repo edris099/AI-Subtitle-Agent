@@ -31,7 +31,9 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 - Series glossary lifecycle: create/validate, add candidate terms, explicit approval/rejection states, stable IDs, ambiguity/alias checks, field limits, serialized-size caps, explicit `--max-file-bytes 0`/`--max-entries 0`/`--max-aliases 0` overrides, safe versioned output, no-overwrite behavior, and symlink protection.
 - Character database lifecycle: create/validate, multilingual names and aliases, candidate-only insertion, explicit approval/rejection, missing legacy status defaults, record updates that preserve review state, exact Unicode-normalized resolution, candidate review flags, approved-name ambiguity rejection, serialized-size caps, explicit `--max-file-bytes 0`/`--max-characters 0`/`--max-aliases 0`/`--max-languages 0` overrides, safe versioned output, no-overwrite behavior, and symlink protection.
 - Safety-cap opt-outs: global `--no-safety-limits` and per-cap `--max-... 0` handling for subtitle parsing, batch manifests, glossary/character/preference stores, comparison reports, runtime-probe output and edit patches; module defaults are restored after each invocation, and batch resume metadata records the selected mode.
-- Speaker-map lifecycle: per-recording speaker IDs, A24 approved-character validation, candidate/approved/rejected states, cue/frame evidence references, path privacy, duplicate JSON rejection, optional uncalibrated confidence fields are not accepted and explicit file-size override.
+- Speaker-map lifecycle: per-recording speaker IDs, A24 approved-character validation, candidate/approved/rejected states, cue/frame evidence references, path privacy, duplicate JSON rejection, uncalibrated provider confidence and explicit file-size override.
+- Local diarization: forced-offline pyannote loading, model-directory containment/symlink checks, overlap-preserving turns, timestamp/duration validation, no-overwrite/private output permissions and FFmpeg allowlists.
+- Temporal omission audit and visibility map: reference schema/duplicate-key validation, interval union for overlapping cues, coverage thresholds, owner-only report mode, speaker/character map isolation, frame-evidence validation and explicit human approval.
 - Offline Agensi runtime probe: module discovery without package imports, subprocess invocation with shell disabled, timeout handling, temp-directory checks, media path access and one-call ffprobe metadata parsing, privacy/cost flags, and JSON CLI output.
 - Media subprocess execution uses disk-backed temporary files for stdout/stderr capture. This bounds in-memory buffering; the combined output-size limit is checked after each child exits, not enforced as a real-time disk quota. Subprocess timeouts are enforced. Faster-Whisper model inference itself still has no internal hard timeout.
 - Media analysis: stream metadata, invalid media, safe path and subprocess rules, volume/silence parsing, scene timestamp de-duplication, bounded frame extraction, uniform full-window OCR sampling, effective-interval/coverage reporting, positive caller-selected frame/sample/scene parameters, short-media and unlimited-duration options, OCR grouping, installed-language checks, explicit frame retention, and report privacy flags.
@@ -43,13 +45,11 @@ A repeatable local integration smoke test generated a 5-second synthetic MP4 wit
 A bounded real-model smoke benchmark used 20 public LibriSpeech test-clean clips (164.5 seconds, 441 reference words) with `Systran/faster-whisper-tiny`, CPU/int8, and word timestamps. Direct inference measured 5.22% corpus WER and 1.88% CER; the exact repository pipeline on the same samples produced 3.85% WER when processed as one chunk. A concatenated 173.985-second reference recording exposed overlapping-chunk duplicate words: 30-second chunks measured 13.61% WER before the fix. After assigning each overlap word/segment to the chunk whose core window contains its midpoint, 30/60/90-second chunk runs measured 6.58%/4.99%/4.76% WER; one-chunk output remained 3.85%. A 349-second repeated reference recording processed with the 300-second default measured 5.44% WER after the fix. These are English audiobook smoke tests, not anime-domain quality evidence, and do not establish Japanese/Persian accuracy or dialogue/noise robustness. The confidence values remain uncalibrated. The segment-level-only fallback path was separately regression-tested; it was less accurate than word timestamps on this sample.
 
 
-## Latest verified code and documentation CI
+## Historical 0.1.1 baseline CI
 
-The current test commit `ce405e3b7774602547061803f8beac321759420a` passed GitHub Actions run [**52796822472**](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52796822472) on Python 3.11, 3.12 and 3.13. Every job completed compilation, **205 tests plus 62 subtests per job**, and Agensi package validation successfully.
+The 0.1.1 baseline commit `ce405e3b7774602547061803f8beac321759420a` passed GitHub Actions run [**52796822472**](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/52796822472) on Python 3.11–3.13 with 205 tests + 62 subtests. Its 20-entry ZIP contained 6 Skills and 12 scripts. This is historical baseline evidence, not validation of the 0.2.1 candidate.
 
-The CI artifact is **18261050297** (83,808 bytes; wrapper SHA-256 `cc145076ad2ee75457032e6532d847d0e75761c67302d164afd04fe9adcf37b0`; expires 2027-01-06 16:56:35 UTC). Its inner `subtitlecraft-suite.zip` is **84,896 bytes**, SHA-256 `d5c52801c66d1abfbc10dce34034ca202d347ead0291a4364de7b915707d3595`. Independent verification passed: 20 ZIP entries, 19 manifest entries, valid CRCs and no SHA-256 mismatches; 6 Skills are version 0.1.1 and all 12 scripts are below 20,000 bytes. `media_pipeline.py` is **19,809 bytes**, leaving **191 bytes**; the builder enforces at least 150 bytes for this script and 100 bytes for the others.
-
-The ZIP verifies source and packaging only; it is not an Agensi runtime or anime-quality acceptance test.
+The old baseline wrapper and inner-ZIP hashes are retained in repository history. Current 0.2.1 evidence is recorded below.
 
 ## Not covered yet
 
@@ -63,7 +63,7 @@ The ZIP verifies source and packaging only; it is not an Agensi runtime or anime
 - Synchronization impact of repaired timecodes against representative source audio.
 - Windows/macOS execution; CI currently targets Ubuntu 24.04 with Python 3.11, 3.12, and 3.13.
 - Agensi production execution and marketplace security review.
-- Anime-domain speech accuracy, Japanese/Persian recognition, code-switching, speaker diarization, semantic sound-event classification, and synchronization against representative anime audio/video.
+- Anime-domain speech accuracy, Japanese/Persian recognition, code-switching, speaker-diarization accuracy, semantic sound-event classification, semantic omission recall, and synchronization against representative anime audio/video.
 - Output-file delivery, command permissions, file size, memory, or time limits in a real Agensi-connected agent.
 
 See `AGENSI_CAPABILITY_MATRIX.md` for the documented/unknown capability split. The local pipeline and A19 segmentation are implemented and CI-verified; real-model inference and Agensi runtime verification are still pending.
@@ -96,38 +96,15 @@ The pipeline's FFmpeg and Faster-Whisper integration is mocked in unit tests. A 
 
 ## 0.2.1 release-audit verification — 2027-01-01
 
-Draft PR #11, head `a846a0833f486654fcfd51016804decd05fa1d34`, passed both push run [**53169251403**](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53169251403) and pull-request run [**53169256988**](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53169256988) on Python 3.11, 3.12 and 3.13. Every matrix job passed compilation, **317 tests, 65 subtests**, and the package build; one FFmpeg-dependent integration test was skipped because FFmpeg was unavailable in the hosted runner. The builder independently copied and executed all **23 scripts** from isolated temporary files with no sibling package files or repository `PYTHONPATH`; all `--help` checks passed.
+Draft PR #11, head `a7a17647628396d3a1fad153e67d2dd51a861347`, passed push run [**53170971344**](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53170971344) on Python 3.11, 3.12 and 3.13. Every matrix job passed compilation, **324 tests + 65 subtests**, and package build; one FFmpeg-dependent integration test was skipped because FFmpeg was unavailable. The builder independently copied and executed all **21 scripts** from isolated temporary files with no sibling package files or repository `PYTHONPATH`; all `--help` checks passed.
 
-The CI artifact was independently inspected: inner ZIP has 31 entries (23 scripts, 6 Skills, 3 shared root documents and `MANIFEST.sha256`), all 30 manifest entries match the packaged files, ZIP CRC passed, no symlinks or oversized scripts were found. Artifact **18414011430** outer wrapper: 134,561 bytes, SHA-256 `c889007c23862d3b01b59b32d5bab05786b4142d754068df05609ee3ab2f604b`; inner ZIP: **136,296 bytes**, SHA-256 `3551599f0c75caf6c9e48343dd4e6bff6c54dddd6bbf4f3a3e47e26b09fe4767`. `media_pipeline.py` is 19,824 bytes against the repository's 19,850-byte internal budget (26 bytes remaining); `subtitle_delivery.py` is 19,838 bytes (162 bytes below the 20,000-byte ceiling); `subtitle_batch.py` is 19,737 bytes. This is repository CI and package-integrity evidence only; no Agensi security scan, live buyer-agent execution, paid-provider call, anime-domain benchmark, or FFmpeg integration run was performed.
+The CI artifact was independently inspected: inner ZIP has 31 entries (21 scripts, 6 Skills, 3 shared root documents and `MANIFEST.sha256`), all 30 manifest entries match, ZIP CRC passed, no symlinks or oversized scripts were found. Artifact **18414133615** outer wrapper: 134,744 bytes, SHA-256 `14d319682fec22ba1a54cc545f053bf293e1c94fbea5db3a63cb310232b89d06`; inner ZIP: **136,486 bytes**, SHA-256 `ce7c771cc2fdeb82ad2bbbd595b4926081da4db0603f324487fc5e56d6df69ae`. This is repository CI and package-integrity evidence only; no Agensi security scan, live buyer-agent execution, anime-domain benchmark, RTL/player validation or end-to-end file-delivery acceptance was performed.
 
+ 
+## FFmpeg demuxer security regression — 2027-01-01
 
-## Zero-cost scope regression checks
+GitHub Actions run [53172439150](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53172439150) passed on the security follow-up commit. It includes Python 3.11/3.12/3.13 matrix jobs plus a dedicated Ubuntu job with FFmpeg installed. The dedicated job compiles the repository, runs the full suite with FFmpeg available (so the HLS integration regression is not skipped), and rebuilds the Agensi ZIP.
 
-The packager test asserts that the primary buyer Skill advertises the zero-incremental-cost boundary, contains the permitted route set, and does not include paid provider names or quote-tool instructions. Speaker-map tests verify candidate/approval lifecycle against the selected A24 database and reject third-party provider metadata. No live paid call or external media transfer is part of tests or CI.
+The regression fixture creates an HLS playlist pointing via `file://` to an MPEG-TS segment outside the user-selected media directory. It verifies that the media probe, local ASR pipeline, media analysis, range reprocessing, audio enhancement and subtitle mux reject the playlist. Burn/preview separately reject playlist content disguised as an SRT subtitle. A normal MP4 with SRT remains supported.
 
-
-## 0.2.1 zero-cost scope verification
-
-- Primary Skill package test asserts the strict zero-incremental-cost policy and rejects paid-provider adapter names and quote-tool instructions.
-- Speaker-map tests reject third-party provider metadata; the tool only manages human-reviewed mappings against an explicitly selected A24 database.
-- The 23-script packager must run every standalone script's `--help` in an isolated temporary directory. A fresh CI run is required after the latest zero-cost, documentation and capability-ledger changes.
-- No live Agensi-connected Agent test, raw-media ASR inference, or delivered media artifact has yet been verified.
-
-## Optional audio-event and visual-review tests
-
-Mocked TFLite and ONNX Runtime tests validate output-shape checks, file selection, cue-midpoint sampling, frame caps, local provider allowlists, FFmpeg demuxer restrictions and report creation. These tests do not evaluate the real YAMNet/YOLOX weights or measure anime-domain event/detection accuracy. A representative labelled anime test set remains required.
-
-The 0.2.1 optional local-model test coverage also checks TFLite class-map shape/labels, FFmpeg duration-limited extraction and demuxer allowlists, YOLOX one-class output shape, cue-midpoint sampling, large-interval frame caps, local-only ONNX provider selection, and generic frame/evidence report generation. The test suite mocks inference; it does not validate real YAMNet/YOLOX weights or anime-domain accuracy.
-
-## Latest 23-script verification
-
-A fresh CI run is required after the final audio-event/visual-review integration, documentation updates, and expanded FFmpeg nested-playlist tests. The dedicated FFmpeg job must exercise the same HLS fixture against both newly added scripts.
-
-## Local diarization tests
-
-`test_media_diarize.py` uses a fake pyannote pipeline and synthetic interval annotations. It verifies offline environment flags, local-only pipeline selection, recording-local speaker ID normalization, concurrent interval preservation, duration truncation, symlink rejection, malformed timestamp rejection and output no-overwrite. It does not claim real model accuracy; representative anime/dub evaluation remains a release acceptance task.
-
-
-## Local diarization tests
-
-`test_media_diarize.py` uses a fake pyannote pipeline and synthetic interval annotations. It verifies offline environment flags, local-only pipeline selection, recording-local speaker ID normalization, concurrent interval preservation, duration truncation, symlink rejection, malformed timestamp rejection and output no-overwrite. It does not claim real model accuracy; representative anime/dub evaluation remains a release acceptance task.
+The exact CI artifact was independently checked: 6 Skills, 21 standalone scripts, 31 ZIP entries and 30 SHA-256 manifest entries; outer/inner ZIP CRC checks passed and every manifest hash matched. The inner Skill ZIP is 137,067 bytes. This is code, packaging and FFmpeg-security evidence only. It does not verify execution in a real Agensi-connected buyer agent, model inference there, anime-domain transcription accuracy, or target-player RTL rendering and synchronization.
