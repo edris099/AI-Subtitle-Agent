@@ -351,7 +351,7 @@ def compare_versions(source_path: Path, version_a_path: Path, version_b_path: Pa
 
 def main(argv: list[str] | None = None) -> int:
     global MAX_INPUT_BYTES, MAX_CUES
-    parser = argparse.ArgumentParser(description="Prepare and apply translations.")
+    parser = argparse.ArgumentParser(description="Subtitle translations.")
     parser.add_argument("--no-safety-limits", action="store_true", help="Disable size and cue caps.")
     sub = parser.add_subparsers(dest="command", required=True)
     exp = sub.add_parser("prepare", help="Export stable-ID translation batches")
