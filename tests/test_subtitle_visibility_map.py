@@ -106,3 +106,18 @@ def test_review_approval_requires_same_recording_and_series_evidence(tmp_path):
     ])
     with pytest.raises(module.VisibilityError, match="this recording"):
         module.review(args2)
+
+
+def test_visibility_evidence_must_use_generated_frame_reference_format():
+    valid = {"schema":module.SCHEMA,"revision":1,"recording_id":"episode-1",
+             "series_name":"Demo","observations":[{"id":"obs-1","speaker_id":"speaker_1",
+             "character_id":"hero","mapping_id":"sp-map","cue_ref":"cue:12",
+             "visibility":"visible","evidence":["frame:frame_0001.jpg@12.400"],
+             "notes":"reviewed","status":"candidate"}]}
+    module.validate(valid)
+    valid["observations"][0]["evidence"] = ["frame:/private/frame.jpg@12.4"]
+    with pytest.raises(module.VisibilityError, match="frame:"):
+        module.validate(valid)
+    valid["observations"][0]["evidence"] = ["frame:frame.jpg"]
+    with pytest.raises(module.VisibilityError, match="frame:"):
+        module.validate(valid)
