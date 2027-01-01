@@ -121,3 +121,23 @@ def test_visibility_evidence_must_use_generated_frame_reference_format():
     valid["observations"][0]["evidence"] = ["frame:frame.jpg"]
     with pytest.raises(module.VisibilityError, match="frame:"):
         module.validate(valid)
+
+
+def test_visibility_rejects_character_database_from_another_series(tmp_path):
+    chars = tmp_path / "characters.json"
+    chars.write_text(json.dumps({
+        "schema": module.CHAR_SCHEMA, "version": 1,
+        "series": {"id":"other","name":"Another Series","source_language":"ja","target_language":"fa"},
+        "characters": [{"id":"hero","status":"approved","names":{"ja":{"canonical":"Hero","aliases":[]}}}]
+    }), encoding="utf-8")
+    with pytest.raises(module.VisibilityError, match="different series"):
+        module.approved_characters(str(chars), 0, 0, "Expected Series")
+
+
+def test_visibility_map_rejects_malformed_cue_reference():
+    data = {"schema":module.SCHEMA,"revision":1,"recording_id":"episode-1","series_name":"Demo",
+        "observations":[{"id":"obs-1","speaker_id":"speaker_1","character_id":"hero",
+        "mapping_id":"map-1","cue_ref":"cue:../../private","visibility":"visible",
+        "evidence":["frame:frame_0001.jpg@1.0"],"notes":"Human reviewed","status":"candidate"}]}
+    with pytest.raises(module.VisibilityError, match="Cue reference"):
+        module.validate(data)
