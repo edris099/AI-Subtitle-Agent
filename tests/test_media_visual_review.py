@@ -99,3 +99,13 @@ def test_onnx_provider_selection_excludes_remote_execution_provider(tmp_path, mo
     monkeypatch.setitem(sys.modules, "numpy", __import__("numpy"))
     with pytest.raises(module.VisualError, match="ONNX model load failed"):
         module.create_session(model, ["AzureExecutionProvider"])
+
+
+def test_webvtt_optional_hour_timestamp_and_srt_forms(tmp_path):
+    assert module.parse_timestamp("00:01.250") == 1.25
+    assert module.parse_timestamp("01:02:03.004") == 3723.004
+    source = tmp_path / "short.vtt"
+    source.write_text("WEBVTT\n\ncue-a\n00:01.000 --> 00:02.500\nHello\n", encoding="utf-8")
+    cues = module.parse_subtitle_midpoints(source)
+    assert cues[0]["cue_id"] == "cue-a"
+    assert cues[0]["midpoint"] == 1.75

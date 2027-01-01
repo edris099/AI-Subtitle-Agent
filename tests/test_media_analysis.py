@@ -332,3 +332,21 @@ def test_zero_frame_and_scene_caps_are_explicitly_unbounded(tmp_path, monkeypatc
     assert scenes["scene_change_count"] == 2
     assert scenes["timestamps_seconds"] == [1.0, 2.0]
     assert scenes["truncated"] is False
+
+
+def test_runner_zero_output_cap_is_an_explicit_unlimited_override():
+    result = ma.run_command([sys.executable, "-c", "print('x' * 40000)"], 10, 0)
+    assert len(result.stdout.strip()) == 40000
+
+
+def test_cli_sets_and_restores_diagnostic_output_cap(monkeypatch):
+    seen = {}
+    def fake_analyze(args):
+        seen["limit"] = ma.MAX_DIAGNOSTIC_BYTES
+        return {"status": "success"}
+    monkeypatch.setattr(ma, "analyze", fake_analyze)
+    old = ma.MAX_DIAGNOSTIC_BYTES
+    assert ma.main(["--input", "unused", "--output-dir", "unused",
+                    "--max-diagnostic-bytes", "0"]) == 0
+    assert seen["limit"] == 0
+    assert ma.MAX_DIAGNOSTIC_BYTES == old

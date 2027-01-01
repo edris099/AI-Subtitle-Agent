@@ -159,3 +159,14 @@ def test_webvtt_comparison_rejects_invalid_signature(tmp_path):
                       "WEBVTTgarbage\n\n00:00:01.000 --> 00:00:02.000\nSpeech\n")
     with pytest.raises(ValueError, match="WEBVTT"):
         ec.parse_subtitles(malformed, malformed.read_bytes())
+
+
+def test_no_safety_limits_late_binds_input_byte_limit(tmp_path, monkeypatch):
+    large = tmp_path / "large.srt"
+    large.write_bytes(b"1\n")
+    with large.open("r+b") as handle:
+        handle.truncate(20 * 1024 * 1024 + 1)
+    monkeypatch.setattr(ec, "MAX_INPUT_BYTES", 0)
+    path, raw = ec.input_file(large)
+    assert path == large
+    assert len(raw) == 20 * 1024 * 1024 + 1

@@ -114,3 +114,44 @@ def test_ordinary_mp4_and_text_subtitles_still_work(clips, tmp_path):
     delivery.media_command(delivery.parser().parse_args(
         ["mux", str(clips.mp4), str(clips.subtitle), "--out", str(muxed), "--timeout", "30"]))
     assert muxed.is_file() and muxed.stat().st_size > 0
+
+
+def test_reprocess_range_extraction_rejects_hls_and_burn_preview_controls(clips, tmp_path, monkeypatch):
+    pipeline_script = tmp_path / "pipeline.py"
+    pipeline_script.write_text("pass\n", encoding="utf-8")
+    model_dir, output_dir = tmp_path / "model", tmp_path / "range-output"
+    model_dir.mkdir(); output_dir.mkdir()
+    monkeypatch.setattr(reprocess, "media_duration", lambda *args, **kwargs: 1.0)
+    args = reprocess.parser().parse_args([
+        str(clips.playlist), "--start", "0", "--end", "0.8",
+        "--pipeline-script", str(pipeline_script),
+        "--model-dir", str(model_dir), "--output-dir", str(output_dir),
+        "--ffmpeg", clips.ffmpeg, "--ffmpeg-timeout", "20",
+    ])
+    with pytest.raises(reprocess.ReprocessError, match="failed"):
+        reprocess.run(args)
+    assert not list(output_dir.iterdir())
+
+    for action in ("burn", "preview"):
+        blocked = tmp_path / f"blocked-{action}.mp4"
+        bad_args = delivery.parser().parse_args([
+            action, str(clips.playlist), str(clips.subtitle),
+            "--out", str(blocked), "--timeout", "20",
+        ])
+        with pytest.raises(delivery.DeliveryError, match="failed"):
+            delivery.media_command(bad_args)
+        assert not blocked.exists()
+
+    burned = tmp_path / "burned.mp4"
+    delivery.media_command(delivery.parser().parse_args([
+        "burn", str(clips.mp4), str(clips.subtitle),
+        "--out", str(burned), "--timeout", "30",
+    ]))
+    assert burned.is_file() and burned.stat().st_size > 0
+
+    previewed = tmp_path / "preview.mp4"
+    delivery.media_command(delivery.parser().parse_args([
+        "preview", str(clips.mp4), str(clips.subtitle),
+        "--out", str(previewed), "--seek", "0", "--duration", "0.8", "--timeout", "30",
+    ]))
+    assert previewed.is_file() and previewed.stat().st_size > 0

@@ -22,8 +22,8 @@ LOCAL_PROVIDERS = {"CPUExecutionProvider", "CUDAExecutionProvider", "CoreMLExecu
                    "TensorrtExecutionProvider", "MIGraphXExecutionProvider", "NnapiExecutionProvider",
                    "ACLExecutionProvider", "ArmNNExecutionProvider", "XNNPACKExecutionProvider"}
 TIMING = re.compile(
-    r"(?P<start>\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})\s*-->\s*"
-    r"(?P<end>\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})"
+    r"(?P<start>(?:\d{1,2}:)?\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*"
+    r"(?P<end>(?:\d{1,2}:)?\d{1,2}:\d{2}[,.]\d{1,3})"
 )
 
 def selected_file(value, label):
@@ -58,11 +58,13 @@ def digest(path):
     return h.hexdigest()
 
 def parse_timestamp(value):
-    h, m, rest = value.replace(",", ".").split(":")
-    sec, millis = rest.split(".")
-    if int(m) >= 60 or int(sec) >= 60:
-        raise VisualError("Invalid subtitle time.")
-    return int(h) * 3600 + int(m) * 60 + int(sec) + int(millis.ljust(3, "0")) / 1000
+    parts=value.replace(",", ".").split(":")
+    if len(parts)==2: h,m,rest=0,*parts
+    elif len(parts)==3: h,m,rest=parts
+    else: raise VisualError("Invalid subtitle time.")
+    sec,millis=rest.split(".")
+    if int(m)>=60 or int(sec)>=60: raise VisualError("Invalid subtitle time.")
+    return int(h)*3600+int(m)*60+int(sec)+int(millis.ljust(3,"0"))/1000
 
 def parse_subtitle_midpoints(path):
     if path.suffix.lower() not in {".srt", ".vtt"}:
