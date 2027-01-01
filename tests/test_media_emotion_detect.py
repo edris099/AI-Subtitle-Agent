@@ -80,6 +80,13 @@ class FakeTorch:
         return Probabilities((exp / exp.sum(axis=dim, keepdims=True)).tolist())
 
 
+def clear_hf_environment(monkeypatch):
+    for key in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_HUB_DISABLE_TELEMETRY",
+                "HF_HUB_DISABLE_IMPLICIT_TOKEN", "HF_HOME", "HF_HUB_CACHE",
+                "TRANSFORMERS_CACHE", "HF_ASSETS_CACHE"):
+        monkeypatch.delenv(key, raising=False)
+
+
 def install_fake_transformers(monkeypatch):
     transformers = types.ModuleType("transformers")
     transformers.AutoFeatureExtractor = FakeFeatureExtractor
@@ -118,6 +125,7 @@ def test_local_model_requires_config_and_weight_files(tmp_path):
 
 
 def test_local_emotion_classifier_requires_multiple_known_labels(tmp_path, monkeypatch):
+    clear_hf_environment(monkeypatch)
     media, model = setup_inputs(tmp_path)
     install_fake_transformers(monkeypatch)
     cache = tmp_path / "empty-cache"
@@ -145,6 +153,7 @@ def test_model_directory_rejects_symlinked_assets(tmp_path):
 
 
 def test_classify_window_outputs_uncalibrated_emotion_candidates(tmp_path, monkeypatch):
+    clear_hf_environment(monkeypatch)
     media, model = setup_inputs(tmp_path)
     install_fake_transformers(monkeypatch)
     cache = tmp_path / "empty-cache"
@@ -158,6 +167,7 @@ def test_classify_window_outputs_uncalibrated_emotion_candidates(tmp_path, monke
 
 
 def test_analyze_runs_offline_uses_temp_cache_and_writes_report(tmp_path, monkeypatch):
+    clear_hf_environment(monkeypatch)
     media, model = setup_inputs(tmp_path)
     install_fake_transformers(monkeypatch)
     monkeypatch.setattr(module.shutil, "which", lambda _: "/usr/bin/ffmpeg")
