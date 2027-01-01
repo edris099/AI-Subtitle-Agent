@@ -198,7 +198,7 @@ Update or remove a project item into a new version. Content edits require reappr
 
 Resolve only approved context:
 
-    python scripts/subtitle_project.py resolve series.project.v4.json --query "artifact" --characters characters.v2.json --characters characters.v2.json
+    python scripts/subtitle_project.py resolve series.project.v4.json --query "artifact" --characters characters.v2.json
     python scripts/subtitle_project.py list series.project.v4.json --status candidate
 
 New items always start as candidates and require non-empty evidence references. Relationship endpoints are checked against the explicitly selected A24 database and must both be approved; resolve excludes relationships unless --characters is supplied. Project JSON defaults to 10 MiB; use --max-file-bytes 0 to disable this safety bound when the Agent can handle the larger file. The store does not infer plot facts or relationships. It is a user-managed JSON file, not an Agensi memory service; explicitly retain/reuse it across episodes and sessions. Every mutation writes a new file, increments the revision, refuses overwrite, and keeps the original unchanged.
