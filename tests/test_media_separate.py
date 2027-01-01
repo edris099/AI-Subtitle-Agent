@@ -1,4 +1,5 @@
 import importlib.util
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -27,6 +28,24 @@ def args_for(audio, repo, out, *extra):
     ])
 
 
+class FakeProcess:
+    def __init__(self, returncode=0, stdout=b"ok", stderr=b""):
+        self.returncode = returncode
+        self.stdout = io.BytesIO(stdout)
+        self.stderr = io.BytesIO(stderr)
+        self.killed = False
+
+    def poll(self):
+        return self.returncode
+
+    def wait(self, timeout=None):
+        return self.returncode
+
+    def kill(self):
+        self.killed = True
+        self.returncode = -9
+
+
 def fake_demucs(command, **kwargs):
     command = list(command)
     output = Path(command[command.index("--out") + 1])
@@ -34,8 +53,7 @@ def fake_demucs(command, **kwargs):
     track.mkdir(parents=True, exist_ok=True)
     for name in ("vocals.wav", "drums.wav", "bass.wav", "other.wav"):
         (track / name).write_bytes(b"RIFF")
-    kwargs["stdout"].write(b"ok")
-    return type("Result", (), {"returncode": 0})()
+    return FakeProcess()
 
 
 def test_run_uses_explicit_local_repo_and_forces_offline_mode(tmp_path, monkeypatch):
@@ -47,10 +65,11 @@ def test_run_uses_explicit_local_repo_and_forces_offline_mode(tmp_path, monkeypa
         seen["command"] = command
         seen["env"] = kwargs["env"]
         seen["shell"] = kwargs["shell"]
-        seen["timeout"] = kwargs["timeout"]
+        seen["stdout_pipe"] = kwargs["stdout"]
+        seen["stderr_pipe"] = kwargs["stderr"]
         return fake_demucs(command, **kwargs)
 
-    monkeypatch.setattr(module.subprocess, "run", run)
+    monkeypatch.setattr(module.subprocess, "Popen", run)
     result = module.separate(args_for(audio, repo, output))
     saved = json.loads((output / "separation-report.json").read_text(encoding="utf-8"))
     assert result == saved
@@ -63,7 +82,11 @@ def test_run_uses_explicit_local_repo_and_forces_offline_mode(tmp_path, monkeypa
     assert seen["env"]["TRANSFORMERS_OFFLINE"] == "1"
     assert seen["env"]["WANDB_MODE"] == "offline"
     assert seen["shell"] is False
-    assert seen["timeout"] == module.DEFAULT_TIMEOUT
+    assert seen["stdout_pipe"] == module.subprocess.PIPE
+    assert seen["stderr_pipe"] == module.subprocess.PIPE
+    assert "--device" not in seen["command"]
+    assert result["options"]["timeout_seconds"] == module.DEFAULT_TIMEOUT
+    assert result["diagnostic_bytes_seen"] == 2
     assert result["network_transfer"] is False
     assert result["model_download"] is False
     assert result["source_modified"] is False
@@ -78,7 +101,7 @@ def test_vocals_mode_and_segment_option_are_passed_exactly(tmp_path, monkeypatch
         seen["command"] = command
         return fake_demucs(command, **kwargs)
 
-    monkeypatch.setattr(module.subprocess, "run", run)
+    monkeypatch.setattr(module.subprocess, "Popen", run)
     result = module.separate(args_for(
         audio, repo, output, "--mode", "vocals-vs-rest", "--segment", "7",
         "--device", "cpu",
@@ -133,11 +156,10 @@ def test_existing_output_directory_is_never_overwritten(tmp_path):
 def test_timeout_is_reported_without_claiming_stems(tmp_path, monkeypatch):
     audio, repo = setup_inputs(tmp_path)
     output = tmp_path / "stems"
-
-    def run(*args, **kwargs):
-        raise subprocess.TimeoutExpired(args[0], kwargs["timeout"])
-
-    monkeypatch.setattr(module.subprocess, "run", run)
+    process = FakeProcess(returncode=None)
+    monkeypatch.setattr(module.subprocess, "Popen", lambda *a, **k: process)
+    moments = iter([0.0, 2.0])
+    monkeypatch.setattr(module.time, "monotonic", lambda: next(moments))
     result = module.separate(args_for(audio, repo, output, "--timeout", "1"))
     saved = json.loads((output / "separation-report.json").read_text(encoding="utf-8"))
     assert result == saved
@@ -149,7 +171,7 @@ def test_timeout_is_reported_without_claiming_stems(tmp_path, monkeypatch):
 def test_nonzero_demucs_exit_is_reported_without_success(tmp_path, monkeypatch):
     audio, repo = setup_inputs(tmp_path)
     output = tmp_path / "stems"
-    monkeypatch.setattr(module.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 7})())
+    monkeypatch.setattr(module.subprocess, "Popen", lambda *a, **k: FakeProcess(returncode=7))
     result = module.separate(args_for(audio, repo, output))
     assert result["status"] == "failed"
     assert "status 7" in result["error"]
@@ -159,6 +181,34 @@ def test_nonzero_demucs_exit_is_reported_without_success(tmp_path, monkeypatch):
 def test_missing_output_stems_are_not_reported_as_success(tmp_path, monkeypatch):
     audio, repo = setup_inputs(tmp_path)
     output = tmp_path / "stems"
-    monkeypatch.setattr(module.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 0})())
+    monkeypatch.setattr(module.subprocess, "Popen", lambda *a, **k: FakeProcess(returncode=0))
     with pytest.raises(module.SeparationError, match="without producing"):
         module.separate(args_for(audio, repo, output))
+
+
+def test_checksum_suffixed_demucs_weights_match_the_signature(tmp_path):
+    repo = tmp_path / "checksummed-models"
+    repo.mkdir()
+    (repo / "955717e8-deadbeef.th").write_bytes(b"trusted model")
+    assert module.selected_model_repo(str(repo), "955717e8") == repo.resolve()
+
+
+def test_duplicate_checksummed_model_signatures_are_rejected(tmp_path):
+    repo = tmp_path / "duplicate-models"
+    repo.mkdir()
+    (repo / "955717e8-deadbeef.th").write_bytes(b"model one")
+    (repo / "955717e8-cafebabe.th").write_bytes(b"model two")
+    with pytest.raises(module.SeparationError, match="duplicate weights"):
+        module.selected_model_repo(str(repo), "955717e8")
+
+
+def test_diagnostic_output_cap_terminates_and_reports_child(tmp_path, monkeypatch):
+    audio, repo = setup_inputs(tmp_path)
+    output = tmp_path / "stems"
+    process = FakeProcess(returncode=0, stdout=b"x" * 100)
+    monkeypatch.setattr(module.subprocess, "Popen", lambda *a, **k: process)
+    result = module.separate(args_for(audio, repo, output, "--max-diagnostic-bytes", "10"))
+    assert result["status"] == "failed"
+    assert "output cap" in result["error"]
+    assert result["diagnostic_bytes_seen"] == 100
+    assert result["network_transfer"] is False
