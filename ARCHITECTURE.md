@@ -42,7 +42,7 @@ The primary Anime-Subtitle Skill interprets ordinary-language requests, checks m
 Use only verified media tools. Inspect duration/streams, extract audio, and split long audio into bounded overlapping chunks. Use safe argument arrays, timeouts/cancellation where available, isolated temporary paths, and no-overwrite output behavior. Preserve source media.
 
 ### 3. Speech-to-text engine
-Select the best compatible route among native agent media models, optional local ASR such as Faster-Whisper, and connected external providers. Discover actual runtime capabilities instead of assuming one host or model. Local processing is a privacy option, not a universal requirement. Any installation, model download, external media transfer, or paid provider call requires clear disclosure and the relevant user consent. Quote paid tools before execution and respect the buyer's configured approval mode.
+Prefer a zero-paid-cost local/offline engine such as Faster-Whisper only if the actual Agensi runtime supports it. Probe prerequisites before use; never auto-install packages or download model weights without explicit consent. Any optional online engine must disclose provider, privacy, and potential billing implications and require consent before media transfer.
 
 ### 4. Segment reconciliation and subtitle generation
 Normalize timestamped segments and word alignments, validate finite/non-negative ranges and non-empty text, segment cues at sentence/pause boundaries within configurable readability limits, reconcile overlapping chunk outputs, and report fallback/failed chunks. Generate SRT/WebVTT without silently replacing existing files.
@@ -52,22 +52,6 @@ Use the agent's available model to translate when requested. Preserve cue IDs, t
 
 ### 6. Deterministic support scripts
 Existing standalone scripts provide SRT/WebVTT parsing and conversion, time operations, translation batch integrity, glossary checks, and QA. They are supporting components in the main workflow, not a substitute for video ingestion and speech recognition.
-
-
-### 7. Expanded standalone workflow utilities (v0.2.1)
-
-Twenty standalone scripts are included in the package. The additional local workflow layer provides:
-
-- `subtitle_batch.py`: sequential selected-input batch jobs, SHA-256 manifest, per-file checkpoint and explicit resume after reselecting the same inputs in order.
-- `subtitle_reprocess.py`: selected time-range re-transcription with timestamps restored to the original source timeline; output remains separate for review.
-- `media_enhance.py`: opt-in FFmpeg `afftdn` FFT denoising to a new WAV copy; not neural enhancement or speech/music separation.
-- `subtitle_edit.py`: human cue editing through a source-hash-locked JSON patch; writes a new subtitle file and is not a GUI editor.
-- `subtitle_project.py`: revisioned evidence-backed project facts/relationships. New facts are candidates until explicit human approval; this is portable file state, not implicit Agent memory.
-- `subtitle_job_report.py`: combines explicitly selected JSON stage reports and output hashes; missing/unrun stages are not success.
-- `subtitle_delivery.py`: basic ASS export, dubbing worksheet CSV, selected subtitle-track mux, hard-burn and short preview. Rendering depends on FFmpeg build, codecs, fonts and player.
-- `transcript_to_subtitle.py`: strict conversion from canonical `subtitlecraft.transcript.v1` into SRT/WebVTT. It validates actual segment/word times and never estimates missing timestamps or accepts provider-specific raw formats without explicit mapping.
-
-These tools are optional workflow components. Their presence in the ZIP does not prove that the connected agent can execute local scripts, access media or deliver outputs. They do not implement or validate the remaining semantic/audio-visual ML capabilities.
 
 ## Explicit user-managed preferences (A30)
 
@@ -90,13 +74,13 @@ The original repository remains unchanged. Its current repository has no detecte
 A compatible Agensi agent must accept a user-provided anime/video file and return a timestamped SRT or WebVTT plus a truthful QA report. Every prerequisite, permission, failure, uncertainty, and external transfer must be handled transparently. Until this complete test passes, end-to-end transcription remains unverified.
 
 ## Additional approved capability groups
-The owner has additionally approved 38 capabilities documented in `PRODUCT_REQUIREMENTS.md`; bilingual subtitle output and SDH subtitle output are excluded. The Skill must orchestrate these using only existing models, tools, and services actually available and permitted in Agensi; this project does not build or train an AI model. The additions cover story/character continuity and dialogue nuance; audio preflight, noise reduction, music/effect and visual/frame analysis; ASS and dubbing-script outputs, cue segmentation/collision handling, Persian RTL and styling; project glossary/character records, supported memory, version comparison, targeted reprocessing, recovery and batch workflows; and confidence/omission review, preview/editing, hard-subtitle rendering, and embedded tracks. Each capability is independently gated by runtime support, quality tests, buyer-directed privacy/cost consent, and truthful reporting. Unsupported stages must be reported as unavailable rather than simulated.
+The owner has additionally approved 38 capabilities documented in `PRODUCT_REQUIREMENTS.md`; bilingual subtitle output and SDH subtitle output are excluded. The Skill must orchestrate these using only existing models, tools, and services actually available and permitted in Agensi; this project does not build or train an AI model. The additions cover story/character continuity and dialogue nuance; audio preflight, noise reduction, music/effect and visual/frame analysis; ASS and dubbing-script outputs, cue segmentation/collision handling, Persian RTL and styling; project glossary/character records, supported memory, version comparison, targeted reprocessing, recovery and batch workflows; and confidence/omission review, preview/editing, hard-subtitle rendering, and embedded tracks. Each capability is independently gated by runtime support, quality tests, privacy, consent, zero-paid-cost constraints, and truthful reporting. Unsupported stages must be reported as unavailable rather than simulated.
 
 
 ## Agensi runtime capability gate — public documentation findings
 The product capability status ledger and acceptance gates are maintained in `CAPABILITY_STATUS.md`; Agensi runtime evidence and source links are maintained in `AGENSI_CAPABILITY_MATRIX.md`. Current official documentation establishes that Skill scripts run unchanged from temporary files in the buyer's agent session, are removed afterward, and cannot rely on bundled dependencies or persistent package directories. Agensi package delivery is text-focused and each script should remain below 20 KB. This is compatible with independent support scripts but does not prove shell, Python, FFmpeg, file-path, frame, or output-attachment support in every connected agent.
 
-**Adaptive runtime architecture:** use the buyer's connected agent and available capabilities rather than imposing the creator's device, OS, model, language, or budget. Consider native agent media models, optional local processing, and explicitly approved connected providers. Agensi tools are optional paid routes; disclose destination, data handling, and exact quoted price, and respect ask-first/automatic approval settings. If media transcription is unavailable, continue with an existing transcript or subtitle for localization and QA. No model or capability is assumed to be universally available.
+**Zero-cost baseline:** local processing only, in a command-capable agent after a live preflight probe. Agensi's hosted tools are paid per use and must not be required or invoked by this project's baseline. Media must not be uploaded to hosted providers. The connected agent's existing model performs orchestration and language reasoning; this project does not build/train an AI model.
 
 A public Agensi marketplace Skill, Video Transcriber, documents a local FFmpeg + Whisper workflow, which is useful evidence that a local path exists for at least one command-capable setup. It is not proof of compatibility for our target agent and its code must not be copied. A real-agent probe remains mandatory before implementation claims.
 
