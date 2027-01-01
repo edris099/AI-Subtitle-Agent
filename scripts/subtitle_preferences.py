@@ -65,7 +65,7 @@ def validate_profile(data: dict) -> None:
         raise ValueError("Unsupported preference profile schema/version")
     validate_settings(data["defaults"])
     projects = data["projects"]
-    if not isinstance(projects, dict) or len(projects) > MAX_PROJECTS:
+    if not isinstance(projects, dict) or (MAX_PROJECTS and len(projects) > MAX_PROJECTS):
         raise ValueError("projects must be an object with no more than 500 entries")
     for project_id, settings in projects.items():
         validate_project_id(project_id)
@@ -91,10 +91,10 @@ def load_profile(path: Path) -> dict:
         raise ValueError("Input must not be a symbolic link")
     if not path.is_file():
         raise ValueError("Input must be a regular profile file")
-    if path.stat().st_size > MAX_BYTES:
-        raise ValueError("Preference profile exceeds the 1 MB safety limit")
+    if MAX_BYTES and path.stat().st_size > MAX_BYTES:
+        raise ValueError("Preference profile exceeds the configured file-size limit")
     raw = path.read_bytes()
-    if len(raw) > MAX_BYTES:
+    if MAX_BYTES and len(raw) > MAX_BYTES:
         raise ValueError("Preference profile exceeds the 1 MB safety limit")
     try:
         data = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_json_object)
@@ -182,28 +182,44 @@ def reset_profile(source: Path, output: Path, project_id: str | None = None) -> 
     return {"status": "reset", "output": path.name, "scope": scope, "project_id": project_id, "revision": data["revision"]}
 
 
+def add_limit_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--max-file-bytes", type=int, default=MAX_BYTES,
+                        help="Maximum profile JSON bytes; 0 disables this safety limit.")
+    parser.add_argument("--max-projects", type=int, default=MAX_PROJECTS,
+                        help="Maximum project overrides; 0 disables this count limit.")
+
+
 def main(argv: list[str] | None = None) -> int:
+    global MAX_BYTES, MAX_PROJECTS
     parser = argparse.ArgumentParser(description="Manage explicitly selected subtitle preference profiles.")
     sub = parser.add_subparsers(dest="command", required=True)
     init = sub.add_parser("init")
+    add_limit_options(init)
     init.add_argument("--out", type=Path, required=True)
     val = sub.add_parser("validate")
+    add_limit_options(val)
     val.add_argument("profile", type=Path)
     resolve = sub.add_parser("resolve")
+    add_limit_options(resolve)
     resolve.add_argument("profile", type=Path)
     resolve.add_argument("--project-id")
     update = sub.add_parser("set")
+    add_limit_options(update)
     update.add_argument("profile", type=Path)
     update.add_argument("--key", required=True)
     update.add_argument("--value-json", required=True)
     update.add_argument("--project-id")
     update.add_argument("--out", type=Path, required=True)
     reset = sub.add_parser("reset")
+    add_limit_options(reset)
     reset.add_argument("profile", type=Path)
     reset.add_argument("--project-id")
     reset.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
+        if min(args.max_file_bytes, args.max_projects) < 0:
+            raise ValueError("Configured limits must be non-negative; 0 disables the corresponding cap")
+        MAX_BYTES, MAX_PROJECTS = args.max_file_bytes, args.max_projects
         if args.command == "init":
             result = {"status": "created", "output": write_new(args.out, initial_profile()).name}
         elif args.command == "validate":
