@@ -1,3 +1,10 @@
+## 2027-01-01 — Optional offline speaker diarization and FFmpeg regressions (0.2.1 candidate)
+
+- Added standalone `media_diarize.py` for explicitly selected, already-installed local pyannote pipelines. It forces offline model loading, preserves overlapping speaker turns, labels speakers per recording and does not infer character names or transcribe dialogue.
+- Diarization reports are created with owner-only POSIX permissions; new tests cover offline routing, local model/path validation, overlap retention, timestamp validation, no-overwrite behavior and private output mode.
+- Extended FFmpeg integration regressions to cover diarization probing/extraction, actual range-extraction HLS rejection after duration preflight, HLS and playlist-disguised subtitle rejection in burn/preview, and normal MP4/SRT burn/preview paths.
+- Added the optional tool to the standalone package builder and aligned capability, model-compatibility, script and resource-limit documentation. Anime-domain diarization accuracy and connected-Agent model/runtime compatibility remain unvalidated.
+
 ## 2027-01-01 — Release audit and safety-cap controls
 
 - Added explicit per-command resource-cap overrides and documented global `--no-safety-limits` opt-outs; batch manifests record the mode and preserve compatibility with legacy manifests.
