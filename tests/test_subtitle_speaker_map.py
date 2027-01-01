@@ -49,6 +49,7 @@ def test_add_mapping_starts_as_candidate_and_resolve_excludes_it(tmp_path, capsy
     source = make_map(tmp_path / "map.json")
     chars = character_database(tmp_path / "characters.json")
     sm.add_mapping(add_args(source, tmp_path / "candidate.json", chars))
+    capsys.readouterr()
     candidate = json.loads((tmp_path / "candidate.json").read_text(encoding="utf-8"))
     assert candidate["revision"] == 2
     assert candidate["mappings"][0]["status"] == "candidate"
@@ -71,6 +72,7 @@ def test_approval_requires_current_approved_character_and_resolves(tmp_path, cap
         "characters": str(chars), "max_file_bytes": sm.MAX_FILE_BYTES,
     })()
     sm.review_mapping(review)
+    capsys.readouterr()
     approved = tmp_path / "approved.json"
     sm.resolve_mapping(type("Args", (), {
         "input": str(approved), "speaker_id": "speaker-1",
