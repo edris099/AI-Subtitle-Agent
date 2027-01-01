@@ -98,7 +98,7 @@ A read-only Agensi Runtime Capability Probe is included in this repository to he
 
 ## Integrated candidate status — 2027-01-01
 
-The release-audit branch is `audit/subtitlecraft-v0.2.1-release`, tracked by draft PR [#11](https://github.com/edris099/AI-Subtitle-Agent/pull/11), based on the reconciled adaptive runtime. It contains 21 standalone scripts across 6 Skills, three shared root text files (README, LIMITS, MODEL_COMPATIBILITY), and a SHA-256 manifest. Tests and development ledgers are not shipped.
+The release-audit branch is `audit/subtitlecraft-v0.2.1-release`, tracked by draft PR [#11](https://github.com/edris099/AI-Subtitle-Agent/pull/11), based on the reconciled adaptive runtime. It contains 23 standalone scripts across 6 Skills, three shared root text files (README, LIMITS, MODEL_COMPATIBILITY), and a SHA-256 manifest. Tests and development ledgers are not shipped.
 
 **Latest verified head:** `a846a0833f486654fcfd51016804decd05fa1d34`. Both push run [53169251403](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53169251403) and PR run [53169256988](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53169256988) passed on Python 3.11, 3.12 and 3.13: 317 tests, 65 subtests, one FFmpeg-dependent test skipped because FFmpeg was unavailable in CI. The builder independently executed `--help` for all 21 scripts from isolated temporary files. Artifact 18414011430 was independently inspected: 31 entries, 30/30 manifest hashes match, ZIP CRC passes, no symlinks or oversized scripts. Inner ZIP size is 136,296 bytes; SHA-256 `3551599f0c75caf6c9e48343dd4e6bff6c54dddd6bbf4f3a3e47e26b09fe4767`. `media_pipeline.py` is 19,824 bytes against a 19,850-byte internal budget, leaving 26 bytes; `subtitle_delivery.py` is 19,838 bytes, leaving 162 bytes below the 20,000-byte ceiling; `subtitle_batch.py` is 19,737 bytes.
 
@@ -110,3 +110,8 @@ This is not release approval. PR #11 remains draft and unmerged; the candidate h
 ## 0.2.1 zero-cost product boundary — 2027-01-01
 
 The release candidate removes the earlier optional hosted-provider orchestration from the buyer-facing Skill. It permits only already-included native Agent capabilities with no additional per-use charge, local dependencies/model weights already present, and user-supplied transcripts/subtitles. No tool quote/run/poll workflow, paid API, subscription, hosted ASR, or third-party media upload is permitted. This overrides any older research or design note in this context file.
+
+
+## 0.2.1 optional local event and frame review
+
+The buyer package includes two optional offline tools: generic YAMNet-compatible audio-event scoring and generic YOLOX-s frame presence review. Both require exact user-selected local model assets and preinstalled dependencies; there are no downloads. Their output is candidate evidence only. They do not implement diarization, named-character recognition, speech/music separation or lip-sync measurement.
