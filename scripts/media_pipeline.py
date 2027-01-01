@@ -104,7 +104,7 @@ def load_model(value:str,threads:int,device:str="auto")->Any:
     except PipelineError:raise
     except(ImportError,AttributeError)as exc:
         raise PipelineError("faster-whisper unavailable.")from exc
-    except Exception as exc:raise PipelineError(f"Model load failed ({type(exc).__name__}).")from exc
+    except Exception as exc:raise PipelineError("Model load failed.")from exc
 def extract(ffmpeg:str,source:Path,stream:int,chunk:Chunk,output:Path,timeout:float)->None:
     args=[ffmpeg,"-nostdin","-hide_banner","-loglevel","error","-protocol_whitelist","file","-ss",f"{chunk.start:.3f}","-i",str(source),"-t",f"{chunk.end-chunk.start:.3f}","-map",f"0:{stream}","-vn","-sn","-dn","-ac","1","-ar","16000","-c:a","pcm_s16le","-n",str(output)]
     command(args,timeout,12_000)
