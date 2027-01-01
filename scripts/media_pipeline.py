@@ -67,7 +67,7 @@ def command(args,timeout:float,limit:int=2_000_000):
     except OSError as exc:raise PipelineError("Start failed.")from exc
     return subprocess.CompletedProcess(args,result.returncode,stdout,"")
 def probe(path:Path,ffprobe:str)->Media:
-    args=[ffprobe,"-v","error","-protocol_whitelist","file","-show_entries","format=duration,format_name:stream=index,codec_type,codec_name","-of","json",str(path)]
+    args=[ffprobe,"-v","error","-protocol_whitelist","file","-format_whitelist",F,"-show_entries","format=duration,format_name:stream=index,codec_type,codec_name","-of","json",str(path)]
     try:
         data=json.loads(command(args,60).stdout)
         duration=float(data["format"]["duration"])
@@ -106,7 +106,7 @@ def load_model(value:str,threads:int,device:str="auto")->Any:
         raise PipelineError("faster-whisper unavailable.")from exc
     except Exception as exc:raise PipelineError("Model load failed.")from exc
 def extract(ffmpeg:str,source:Path,stream:int,chunk:Chunk,output:Path,timeout:float)->None:
-    args=[ffmpeg,"-nostdin","-hide_banner","-loglevel","error","-protocol_whitelist","file","-ss",f"{chunk.start:.3f}","-i",str(source),"-t",f"{chunk.end-chunk.start:.3f}","-map",f"0:{stream}","-vn","-sn","-dn","-ac","1","-ar","16000","-c:a","pcm_s16le","-n",str(output)]
+    args=[ffmpeg,"-nostdin","-hide_banner","-loglevel","error","-protocol_whitelist","file","-format_whitelist",F,"-ss",f"{chunk.start:.3f}","-i",str(source),"-t",f"{chunk.end-chunk.start:.3f}","-map",f"0:{stream}","-vn","-sn","-dn","-ac","1","-ar","16000","-c:a","pcm_s16le","-n",str(output)]
     command(args,timeout,12_000)
     if not output.is_file()or output.stat().st_size<=44:raise PipelineError(f"No audio in chunk {chunk.index}.")
 def cues_from(segments:Any,chunk:Chunk,duration:float)->list[Cue]:
@@ -223,15 +223,15 @@ def render(cues:list[Cue],fmt:str)->str:
 def write_new(path:Path,content:str)->None:
     try:
         with path.open("x",encoding="utf-8",newline="\n")as f:f.write(content)
-    except FileExistsError as exc:raise PipelineError("Output exists.")from exc
+    except FileExistsError as exc:raise PipelineError("Refuse overwrite.")from exc
     except OSError as exc:raise PipelineError(f"Could not write {path.name}.")from exc
 def run(args):
     source=local_path(args.input,"Input media");out=local_path(args.output_dir,"Output directory",True)
-    if not math.isfinite(args.max_duration)or args.max_duration<0:raise PipelineError("Bad duration limit.")
-    if not math.isfinite(args.ffmpeg_timeout)or args.ffmpeg_timeout<0:raise PipelineError("Bad FFmpeg timeout.")
+    if not math.isfinite(args.max_duration)or args.max_duration<0:raise PipelineError("Bad duration.")
+    if not math.isfinite(args.ffmpeg_timeout)or args.ffmpeg_timeout<0:raise PipelineError("Bad timeout.")
     ffprobe,ffmpeg=executable(args.ffprobe,"ffprobe"),executable(args.ffmpeg,"ffmpeg")
     media=probe(source,ffprobe)
-    if args.max_duration and media.duration>args.max_duration:raise PipelineError("Media exceeds duration limit.")
+    if args.max_duration and media.duration>args.max_duration:raise PipelineError("Media too long.")
     chunks=chunks_for(media.duration,args.chunk_seconds,args.overlap_seconds,getattr(args,"max_chunks",1000))
     max_cue_duration=getattr(args,"max_cue_duration",6.0)
     max_cpl=getattr(args,"max_cpl",42)
