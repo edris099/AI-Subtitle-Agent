@@ -4,9 +4,11 @@
 **Scope:** 16 core requirements + 38 supplementary requirements  
 **Marketplace state (rechecked 2027-01-01):** Agensi reports 0.2.0 live and security-approved; no 0.2.1 update is pending or submitted.
 
-**Latest verified 0.2.1 candidate (2027-01-01):** PR #11 head `a7a17647628396d3a1fad153e67d2dd51a861347` passed push run [53170971344](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53170971344) on Python 3.11–3.13. Each job passed **324 tests + 65 subtests**; one FFmpeg-dependent integration test was skipped because FFmpeg was unavailable. The 6-Skill/21-script package has 31 ZIP entries and 30 manifest entries. Artifact 18414133615 was independently inspected: CRC passed, all 30 hashes matched, no symlinks or oversized scripts. Outer wrapper: 134,744 bytes, SHA-256 `14d319682fec22ba1a54cc545f053bf293e1c94fbea5db3a63cb310232b89d06`; inner ZIP: 136,486 bytes, SHA-256 `ce7c771cc2fdeb82ad2bbbd595b4926081da4db0603f324487fc5e56d6df69ae`. This verifies repository tests and package integrity only; it does not verify Agensi security review, connected-Agent execution, anime-domain accuracy, RTL/player rendering or end-to-end file delivery.
+**Historical package verification (2027-01-01):** the earlier 6-Skill/21-script candidate passed push run [53170971344](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53170971344) on Python 3.11–3.13. That 31-entry archive was independently inspected and its 30 manifest hashes matched. It predates the current generic audio/visual adapters, offline diarization, temporal coverage audit, visibility map and expanded FFmpeg regression tests; it is not evidence for this integration candidate.
 
-**Release state:** 53 partial, 1 planned, 0 complete. PR #11 remains draft and unmerged; no new package has been submitted or delivered.
+**Current integration candidate:** branch `integration/subtitlecraft-0.2.1-complete-audit-2027-01-01`, based on the latest full-audit branch, contains six Skills, twenty-six standalone scripts, three shared documents and a manifest (36 expected ZIP entries). Its exact-head CI and new ZIP have not yet passed final verification; no package has been handed over or submitted.
+
+**Release state:** 53 partial, 1 planned, 0 complete. Agensi 0.2.0 remains the only live version; no 0.2.1 update has been submitted or approved.
 
 This file is the single source of truth for implementation status. `PRODUCT_REQUIREMENTS.md` defines what is approved; this ledger states what exists and what evidence is still required; `ROADMAP.md` tracks delivery order.
 
