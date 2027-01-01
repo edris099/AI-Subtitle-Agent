@@ -341,7 +341,7 @@ def test_batch_manifest_has_private_permissions_on_posix(tmp_path):
 
 def test_edit_patch_size_limit_can_be_disabled(tmp_path):
     source = tmp_path / "source.srt"
-    source.write_text("1\\n00:00:01,000 --> 00:00:02,000\\nHello\\n", encoding="utf-8")
+    source.write_text("1\n00:00:01,000 --> 00:00:02,000\nHello\n", encoding="utf-8")
     review = tmp_path / "review.json"
     edit.prepare(edit.parser().parse_args(["prepare", str(source), "--out", str(review)]))
     patch = json.loads(review.read_text(encoding="utf-8"))

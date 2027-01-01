@@ -151,7 +151,7 @@ def test_delivery_rejects_duplicate_patch_json_keys(tmp_path):
 
 
 def test_delivery_patch_size_limit_can_be_disabled(tmp_path):
-    source = write(tmp_path / "in.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nHello\\n")
+    source = write(tmp_path / "in.srt", "1\n00:00:01,000 --> 00:00:02,000\nHello\n")
     patch = write(tmp_path / "patch.json", json.dumps({
         "operations": [{"op": "replace", "cue": 1, "text": "Edited"}]
     }))

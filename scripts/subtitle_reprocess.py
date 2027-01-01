@@ -16,6 +16,15 @@ class ReprocessError(ValueError):
     pass
 
 
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ReprocessError("Duplicate JSON key.")
+        result[key] = value
+    return result
+
+
 def file_path(value: str, label: str) -> Path:
     raw = Path(value).expanduser()
     if raw.is_symlink():
@@ -125,8 +134,8 @@ def run_pipeline(command: list[str], timeout: float) -> tuple[int, dict | None, 
     except OSError as exc:
         raise ReprocessError("Pipeline process could not be started.") from exc
     try:
-        report = json.loads(stdout) if stdout.strip() else None
-    except json.JSONDecodeError:
+        report = json.loads(stdout, object_pairs_hook=unique_object) if stdout.strip() else None
+    except (json.JSONDecodeError, ReprocessError):
         report = None
     return result.returncode, report if isinstance(report, dict) else None, (stderr or stdout).strip()[:3000]
 
