@@ -141,6 +141,14 @@ def test_burn_handles_subtitle_path_with_filter_special_characters(tmp_path):
     assert output.exists() and output.stat().st_size > 0
     assert media.exists() and subtitle.exists()
 
+def test_delivery_edit_patch_limit_can_be_disabled():
+    args = sd.parser().parse_args([
+        "edit", "input.srt", "--patch", "patch.json", "--out", "output.srt",
+        "--max-patch-bytes", "0",
+    ])
+    assert args.max_patch_bytes == 0
+
+
 def test_delivery_rejects_duplicate_patch_json_keys(tmp_path):
     source = write(tmp_path / "input.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nHello\\n")
     patch = write(tmp_path / "patch.json", '{"schema":"subtitlecraft.edit.v1","schema":"other"}')
