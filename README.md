@@ -56,7 +56,7 @@ Agensi's actual support for video/audio attachments, filesystem access, subproce
 - Paid tools and hosted services are excluded from this product and must never be invoked.
 - Never claim offline transcription or end-to-end support until a real compatible Agensi agent test proves it.
 
-The 0.2.1 buyer package contains no cloud transcription adapters, API credentials, paid-service integrations or provider-specific media upload flows. Voice-to-character association remains a manually reviewed mapping step, not automated recognition. Its 25 standalone scripts also include optional local TFLite audio-event scoring and YOLOX-s generic visual-presence/cue-frame review; they produce candidate evidence only and do not perform diarization or identify character names.
+The 0.2.1 buyer package contains no cloud transcription adapters, API credentials, paid-service integrations or provider-specific media upload flows. Voice-to-character association remains a manually reviewed mapping step, not automated recognition. Its 25 standalone scripts include optional local TFLite audio-event scoring, YOLOX-s generic visual-presence review, offline pyannote speaker-turn estimation, and Demucs music-stem separation. None identifies character names or separates anime dialogue from music/effects.
 
 ## Development and validation
 
