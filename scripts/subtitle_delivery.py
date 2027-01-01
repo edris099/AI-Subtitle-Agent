@@ -179,6 +179,17 @@ def to_ass(cues: list[dict[str, Any]], font: str, size: float) -> str:
         lines.append(f"Dialogue: 0,{ass_time(cue['start'])},{ass_time(cue['end'])},Default,,0,0,0,,{ass_text(cue['text'])}")
     return "\n".join(lines) + "\n"
 
+def validate_cue_text(value: object, label: str) -> str:
+    if not isinstance(value, str):
+        raise DeliveryError(f"{label} text must be a string.")
+    normalized = value.replace("\r\n", "\n").replace("\r", "\n")
+    if not normalized.strip() or any(not line.strip() for line in normalized.split("\n")) or "\x00" in normalized:
+        raise DeliveryError(f"{label} text must be non-empty and cannot contain blank lines or NUL characters.")
+    if any(ord(char) < 32 and char not in "\n\t" for char in normalized):
+        raise DeliveryError(f"{label} text contains unsupported control characters.")
+    return normalized.strip()
+
+
 def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[str, Any]]:
     operations = patch.get("operations") if isinstance(patch, dict) else None
     if not isinstance(operations, list) or not operations:
@@ -193,11 +204,11 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
             if not isinstance(after, int) or isinstance(after, bool) or not 0 <= after <= len(result):
                 raise DeliveryError("Insert 'after' must be a cue position from 0 to the current cue count.")
             start, end = parse_time(str(op["start"])), parse_time(str(op["end"]))
-            text = op.get("text")
-            if not isinstance(text, str) or not text.strip() or end <= start:
+            text = validate_cue_text(op.get("text"), "Inserted cue")
+            if end <= start:
                 raise DeliveryError("Inserted cues need non-empty text and valid timing.")
             item = {"id": str(op.get("id", "")), "start": start, "end": end,
-                    "text": text.strip(), "settings": ""}
+                    "text": text, "settings": ""}
             result.insert(after, item)
             continue
         index = op.get("cue")
@@ -205,9 +216,7 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
             raise DeliveryError("Patch cue must be a 1-based position in the current cue list.")
         item = result[index - 1]
         if kind == "replace":
-            if not isinstance(op.get("text"), str) or not op["text"].strip():
-                raise DeliveryError("Replacement text must be non-empty.")
-            item["text"] = op["text"].strip()
+            item["text"] = validate_cue_text(op.get("text"), "Replacement cue")
         elif kind == "set_time":
             start, end = parse_time(str(op["start"])), parse_time(str(op["end"]))
             if end <= start:
@@ -218,15 +227,16 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
         else:
             raise DeliveryError(f"Unknown patch operation: {kind!r}")
     for cue in result:
-        if cue["end"] <= cue["start"] or not cue["text"].strip():
+        if cue["end"] <= cue["start"]:
             raise DeliveryError("Patch produced an invalid cue.")
+        cue["text"] = validate_cue_text(cue.get("text"), "Patched cue")
     if any(result[i]["start"] < result[i - 1]["start"] for i in range(1, len(result))):
         raise DeliveryError("Patch must leave cues in chronological order.")
     return result
 
 def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] = (), cwd: Path | None = None) -> None:
-    if not math.isfinite(timeout) or timeout <= 0:
-        raise DeliveryError("FFmpeg timeout must be finite and positive.")
+    if not math.isfinite(timeout) or timeout < 0:
+        raise DeliveryError("FFmpeg timeout must be finite and non-negative; zero disables the inner timeout.")
     try:
         process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                    stderr=subprocess.PIPE, shell=False, cwd=str(cwd) if cwd else None)
@@ -255,7 +265,7 @@ def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] =
     reader = threading.Thread(target=drain, daemon=True)
     reader.start()
     try:
-        process.wait(timeout=timeout)
+        process.wait(timeout=timeout or None)
     except subprocess.TimeoutExpired as exc:
         process.kill()
         process.wait()
@@ -336,6 +346,8 @@ def parser() -> argparse.ArgumentParser:
             p.add_argument("--font-size", type=float, default=48)
         elif name == "edit":
             p.add_argument("--patch", required=True)
+            p.add_argument("--max-patch-bytes", type=int, default=MAX_PATCH_BYTES,
+                           help="Maximum edit-patch JSON bytes; 0 disables this safety limit.")
     for name in ("mux", "burn", "preview"):
         p = sub.add_parser(name)
         p.add_argument("media")
@@ -375,8 +387,10 @@ def main(argv: list[str] | None = None) -> int:
                                          "delivery": "", "source_text": cue["text"], "translated_text": ""})
             else:
                 patch_path = selected_file(args.patch, "Patch file")
-                if patch_path.stat().st_size > MAX_PATCH_BYTES:
-                    raise DeliveryError("Patch file exceeds the 5 MiB safety limit.")
+                if args.max_patch_bytes < 0:
+                    raise DeliveryError("Patch-size limit must be non-negative; 0 disables it.")
+                if args.max_patch_bytes and patch_path.stat().st_size > args.max_patch_bytes:
+                    raise DeliveryError(f"Patch file exceeds the configured {args.max_patch_bytes}-byte safety limit.")
                 patch = json.loads(patch_path.read_text(encoding="utf-8"))
                 write_new(out, render_subtitles(patch_cues(cues, patch), fmt))
             print(json.dumps({"status": "success", "operation": args.action, "input_format": fmt,
