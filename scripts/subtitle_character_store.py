@@ -202,7 +202,7 @@ def init_database(output: Path, series_id: str, series_name: str,
         "characters": [],
     }
     report = validate_payload(payload)
-    report["output"] = str(write_new(output, payload))
+    report["output"] = write_new(output, payload).name
     report["status"] = "created"
     return report
 
@@ -220,7 +220,7 @@ def add_character(source: Path, output: Path, record_json: str) -> dict:
     record["status"] = "candidate"
     payload["characters"].append(record)
     report = validate_payload(payload)
-    report["output"] = str(write_new(output, payload, source))
+    report["output"] = write_new(output, payload, source).name
     report["status"] = "character-added"
     report["character_id"] = record.get("id")
     return report
@@ -232,8 +232,8 @@ def update_character(source: Path, output: Path, character_id: str, record_json:
     if len(matches) != 1:
         raise ValueError(f"Character id not found: {character_id}")
     try:
-        record = json.loads(record_json)
-    except json.JSONDecodeError as exc:
+        record = json.loads(record_json, object_pairs_hook=_unique_json_object)
+    except ValueError as exc:
         raise ValueError(f"Character JSON is invalid: {exc}") from exc
     if not isinstance(record, dict) or record.get("id") != character_id:
         raise ValueError("Updated record must be an object with the same character id")
@@ -245,7 +245,7 @@ def update_character(source: Path, output: Path, character_id: str, record_json:
         record if item["id"] == character_id else item for item in payload["characters"]
     ]
     report = validate_payload(payload)
-    report["output"] = str(write_new(output, payload, source))
+    report["output"] = write_new(output, payload, source).name
     report["status"] = "character-updated"
     report["character_id"] = character_id
     return report
@@ -260,7 +260,7 @@ def set_status(source: Path, output: Path, character_id: str, status: str) -> di
         raise ValueError(f"Character id not found: {character_id}")
     matches[0]["status"] = status
     report = validate_payload(payload)
-    report["output"] = str(write_new(output, payload, source))
+    report["output"] = write_new(output, payload, source).name
     report["status"] = "status-updated"
     report["character_id"] = character_id
     report["new_character_status"] = status
