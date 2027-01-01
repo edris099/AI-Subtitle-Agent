@@ -227,5 +227,15 @@ class CharacterStoreTests(unittest.TestCase):
             store.add_character(self.source, self.root / "duplicate-record.json",
                                 '{"id":"character-a","id":"character-b"}')
 
+
+    def test_character_update_rejects_duplicate_json_keys(self):
+        added = self.root / "added.json"
+        store.add_character(self.source, added, json.dumps(self.record()))
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON key"):
+            store.update_character(
+                added, self.root / "updated.json", "character-naruto",
+                '{"id":"character-naruto","id":"other"}',
+            )
+
 if __name__ == "__main__":
     unittest.main()
