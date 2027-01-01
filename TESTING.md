@@ -104,3 +104,11 @@ The CI artifact was independently inspected: inner ZIP has 31 entries (21 script
 ## Zero-cost scope regression checks
 
 The packager test asserts that the primary buyer Skill advertises the zero-incremental-cost boundary, contains the permitted route set, and does not include paid provider names or quote-tool instructions. Speaker-map tests verify candidate/approval lifecycle against the selected A24 database and reject third-party provider metadata. No live paid call or external media transfer is part of tests or CI.
+
+
+## 0.2.1 zero-cost scope verification
+
+- Primary Skill package test asserts the strict zero-incremental-cost policy and rejects paid-provider adapter names and quote-tool instructions.
+- Speaker-map tests reject third-party provider metadata; the tool only manages human-reviewed mappings against an explicitly selected A24 database.
+- The 21-script packager must run every standalone script's `--help` in an isolated temporary directory. A fresh CI run is required after the latest zero-cost, documentation and capability-ledger changes.
+- No live Agensi-connected Agent test, raw-media ASR inference, or delivered media artifact has yet been verified.
