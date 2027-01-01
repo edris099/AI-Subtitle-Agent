@@ -48,6 +48,14 @@ The CI artifact is **18261050297** (83,808 bytes; wrapper SHA-256 `cc145076ad2ee
 
 The ZIP verifies source and packaging only; it is not an Agensi runtime or anime-quality acceptance test.
 
+## 2027-01-01 — 0.2.1 integrated candidate
+
+The new candidate adds regression suites for batch/resume, range reprocessing, optional noise reduction, hash-locked edits, project context, stage-report aggregation, subtitle delivery and normalized transcript conversion. It also expands the builder's expected package to 6 Skills, 20 standalone scripts, 3 shared root documents and a SHA-256 manifest (30 ZIP entries total).
+
+The first branch CI run **failed**, not passed: 277 tests and 65 subtests passed, 1 skipped; 4 failures were identified (three repeated package-source size failures due to the media pipeline being 2 bytes above the internal 19,850-byte budget, plus one changed character-validation error string). These were corrected in the candidate, and the archive test's manifest initialization order was also fixed before the next run. The updated run is pending verification; do not treat this note as a green CI result.
+
+The 0.2.1 package is not yet validated as a distributable artifact. After the next full CI run, inspect each Python version (3.11/3.12/3.13), compile and test results, builder output, archive CRC, manifest hashes, exact file counts, script-size headroom, and independent script --help checks. No Agensi-connected runtime execution, anime-domain ASR accuracy, provider benchmark, Persian/RTL rendering or actual buyer output attachment has been verified in this candidate.
+
 ## Not covered yet
 
 - Comparative semantic translation accuracy.
