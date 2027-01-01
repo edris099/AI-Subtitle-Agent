@@ -80,7 +80,7 @@ def test_missing_model_fails_without_calling_separator_or_downloading(tmp_path, 
     calls = {}
     install_fake_demucs(monkeypatch, repo, calls)
     api = sys.modules["demucs.api"]
-    api.list_models = lambda path: {"single": {}, "bag": {}}
+    api.list_models = lambda path: {"single": [], "bag": []}
     with pytest.raises(module.SeparationError, match="no download"):
         module.convert(module.parser().parse_args([
             str(source), "--model-repo", str(repo), "--out-dir", str(out)
