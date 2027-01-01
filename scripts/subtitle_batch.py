@@ -174,8 +174,8 @@ def run_pipeline(command: list[str], timeout: float) -> tuple[int, dict[str, Any
     except OSError as exc:
         raise ProjectError("Pipeline process could not be started.") from exc
     try:
-        report = json.loads(stdout) if stdout.strip() else None
-    except json.JSONDecodeError:
+        report = json.loads(stdout, object_pairs_hook=unique_object) if stdout.strip() else None
+    except (json.JSONDecodeError, ProjectError):
         report = None
     detail = stderr.strip()[:3000] or stdout.strip()[:3000]
     return result.returncode, report if isinstance(report, dict) else None, detail
