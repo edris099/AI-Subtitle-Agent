@@ -96,3 +96,39 @@ def test_engine_compare_no_safety_limits_disables_all_local_caps(tmp_path, monke
     assert engine_compare.MAX_PAIR_CHECKS == 1
     assert engine_compare.MAX_DETAILS == 1
     assert engine_compare.MAX_REPORT_BYTES == 1
+
+
+def test_glossary_entry_alias_and_term_caps_can_be_disabled(tmp_path):
+    source = write(tmp_path / "source.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nTerm0000\\n")
+    translated = write(tmp_path / "translated.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nTerm0000\\n")
+    entries = []
+    for index in range(501):
+        item = {
+            "source": f"Term{index:04}",
+            "target": f"Term{index:04}",
+            "whole_word": True,
+            "required": False,
+        }
+        if index == 0:
+            item["aliases"] = [f"Alias{n:02}" for n in range(21)]
+            item["target_aliases"] = [f"Alias{n:02}" for n in range(21)]
+            item["source"] = "Term0000" + (" extended" * 20)
+            item["target"] = item["source"]
+        entries.append(item)
+    glossary_file = tmp_path / "large-glossary.json"
+    glossary_file.write_text(json.dumps({
+        "schema": "subtitlecraft.glossary.v1",
+        "target_language": "English",
+        "entries": entries,
+    }), encoding="utf-8")
+    assert glossary.main([
+        str(source), str(translated), "--glossary", str(glossary_file),
+        "--target-language", "English",
+    ]) == 2
+    assert glossary.main([
+        "--no-safety-limits", str(source), str(translated),
+        "--glossary", str(glossary_file), "--target-language", "English",
+    ]) == 0
+    assert glossary.MAX_ENTRIES == 500
+    assert glossary.MAX_ALIASES == 20
+    assert glossary.MAX_TERM_CHARS == 200
