@@ -53,6 +53,8 @@ Before submission:
 - Batch manifests, pipeline reports, stage reports, delivery patches and character updates reject duplicate JSON keys. Batch resume requires explicit re-selection of exact inputs and hashes to detect changed/missing media. Manifests contain local paths and must be treated as private.
 - CLI/JSON reports expose output basenames and generated directory names, not absolute local paths; the agent resolves them only against the exact user-selected output directory.
 - Local FFmpeg/FFprobe processing uses the file protocol allowlist for selected media. Child processes use argument arrays and shell=False. Never treat protocol allowlisting as proof that arbitrary media is safe to decode.
+- Optional `media_event_detect.py` and `media_visual_review.py` read only the exact local model and label paths explicitly selected for that run. They do not search caches, fetch weights/labels, install packages or perform network inference. Never package a model or class map unless its exact licence and redistribution rights have been reviewed.
+- Validate model/task compatibility before inference: audio label indices must be contiguous and align to model output columns; the visual YOLOX adapter accepts only the documented 1x3x640x640 input and its matching single-class output layout. Treat all model scores/detections as uncalibrated candidates, not proof of semantic truth.
 - Denoising, editing, targeted reprocessing, muxing and burn-in create new outputs; original media/subtitles remain unchanged.
 
  
