@@ -55,7 +55,7 @@ For each local capability, report **available (basic check passed)**, **unavaila
 
 Compare local findings with already-included native Agent capabilities. Choose only a route with no additional per-use charge. Do not call paid tools/APIs or upload media to a third-party service. If local execution and an included native route are unavailable, use a transcript supplied by the user.
 
-If a local dependency or model is missing, do not treat that as a global blocker. Explain the local route's gap and continue evaluating other routes. Installation or model download requires explicit informed user consent. External media transfer or paid processing requires disclosure of provider, destination, data handling, known retention terms, and exact cost, followed by explicit consent.
+If a local dependency or model is missing, explain the local route's gap and continue only with an already-included native Agent capability that adds no charge, or a user-supplied transcript/subtitle. Do not install packages, download model weights, use paid tools/APIs, invoke hosted inference, or transfer media to a third-party service.
 
 
 ## Optional compute-backend discovery
