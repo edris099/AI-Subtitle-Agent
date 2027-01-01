@@ -110,6 +110,20 @@ def test_input_symlink_and_malformed_cues_are_rejected(tmp_path):
         ec.compare_files(malformed,b)
 
 
+def test_cli_no_safety_limits_is_reported_and_restored(tmp_path, monkeypatch):
+    a = write(tmp_path / "a.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nHello\\n")
+    b = write(tmp_path / "b.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nHello\\n")
+    out = tmp_path / "report.json"
+    for name in ("MAX_INPUT_BYTES", "MAX_METADATA_BYTES", "MAX_CUES",
+                 "MAX_PAIR_CHECKS", "MAX_DETAILS", "MAX_REPORT_BYTES"):
+        monkeypatch.setattr(ec, name, 1)
+    assert ec.main(["--no-safety-limits", str(a), str(b), "--out", str(out)]) == 0
+    assert json.loads(out.read_text(encoding="utf-8"))["safety_limits_disabled"] is True
+    for name in ("MAX_INPUT_BYTES", "MAX_METADATA_BYTES", "MAX_CUES",
+                 "MAX_PAIR_CHECKS", "MAX_DETAILS", "MAX_REPORT_BYTES"):
+        assert getattr(ec, name) == 1
+
+
 def test_candidate_pair_limit_blocks_dense_alignment(tmp_path):
     a_text="".join(f"{i+1}\n00:00:01,000 --> 00:00:04,000\nA{i}\n\n" for i in range(502))
     b_text="".join(f"{i+1}\n00:00:01,000 --> 00:00:04,000\nB{i}\n\n" for i in range(502))
