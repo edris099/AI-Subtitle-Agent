@@ -131,7 +131,8 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [x] Review current public documentation for Skill loading, script execution, package rules, media tools, file limits, and tool billing.
 - [x] Record findings and source URLs in AGENSI_CAPABILITY_MATRIX.md.
 - [x] Confirm the published local Video Transcriber Skill is evidence of a local FFmpeg/Whisper workflow in at least one command-capable setup, not a universal runtime guarantee.
-- [x] Establish the initial local-first prototype; this is no longer a universal buyer constraint.\n- [x] Generalize the product architecture to adaptive native-agent/local/connected-provider routing, with buyer-directed privacy and cost consent and no creator-device assumptions.
+- [x] Establish the initial local-first prototype; this is no longer a universal buyer constraint.
+- [x] Generalize the product architecture to adaptive native-agent/local/connected-provider routing, with buyer-directed privacy and cost consent and no creator-device assumptions.
 - [x] Add an offline runtime-probe Skill and standalone diagnostic script, with tests and package inclusion.
 - [ ] Execute the runtime-probe Skill in the actual Agensi-connected agent; record its output and test blockers.
 - [ ] Verify file access, Python, subprocess permissions, FFmpeg/FFprobe, ASR prerequisites, output delivery, and runtime limits using a small user-approved sample.
