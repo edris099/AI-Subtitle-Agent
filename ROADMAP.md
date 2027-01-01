@@ -6,7 +6,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Keep the Windows desktop repository separate and unchanged.
 - [x] Identify the original product's actual workflow and engine capabilities from its README and architecture.
 - [x] Correct this repository's mission: build the Agensi-native version of Anime-Subtitle, not a generic subtitle utility pack.
-- [ ] Verify at least one real connected agent's native media route, local execution route, provider availability, file access, output delivery, and time/memory/file limits. The local runtime probe is optional and must not block routes that do not need Python/FFmpeg.
+- [ ] Verify at least one real connected agent's no-extra-charge native media route or local execution route, file access, output delivery, and time/memory/file limits. The local runtime probe is optional and must not block routes that do not need Python/FFmpeg.
 - [x] Record the public-documentation capability matrix; keep live-agent execution and runtime-specific architecture selection pending.
 - [ ] Confirm source-code licensing before copying any original implementation. Until then, use documented behavior as requirements and implement independently.
 
@@ -41,7 +41,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Test malformed media, missing codecs/tools, oversized inputs, path edge cases, and interrupted jobs.
 
 ## Phase 4 — Local speech-to-text engine (Agensi and real-model verification pending)
-- [x] Implement a local Faster-Whisper adapter requiring existing CTranslate2 model files, automatic device/compute selection, optional CPU/CUDA/MPS overrides (MPS experimental), library-managed CPU threads, and offline-only loading.\n- [x] Make local ASR an optional route rather than a mandatory buyer environment; native agent and explicitly approved connected-provider routes are supported by the orchestration design.
+- [x] Implement a local Faster-Whisper adapter requiring existing CTranslate2 model files, automatic device/compute selection, optional CPU/CUDA/MPS overrides (MPS experimental), library-managed CPU threads, and offline-only loading.\n- [x] Make local ASR adaptive to the buyer environment; only already-included native Agent media capabilities with no additional charge are supported as a non-local alternative. Paid/hosted provider routes are excluded.
 - [x] Replace the hardcoded CPU/INT8 default with CTranslate2 `device=auto`/`compute_type=auto`; expose explicit device override and library-managed CPU threading. Real CUDA/MPS/Agensi execution remains unverified.
 - [x] Spread OCR frame samples across the selected analysis window and record actual sample coverage; allow a zero duration cap for explicit full-window analysis.
 - [x] Expose the 6-hour transcription duration and 1,000-chunk safeguards as independent CLI options; explicit zero disables either cap and the processing report records the selected limits.
@@ -132,7 +132,7 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [x] Record findings and source URLs in AGENSI_CAPABILITY_MATRIX.md.
 - [x] Confirm the published local Video Transcriber Skill is evidence of a local FFmpeg/Whisper workflow in at least one command-capable setup, not a universal runtime guarantee.
 - [x] Establish the initial local-first prototype; this is no longer a universal buyer constraint.
-- [x] Generalize the product architecture to adaptive native-agent/local/connected-provider routing, with buyer-directed privacy and cost consent and no creator-device assumptions.
+- [x] Generalize the product architecture to adaptive included-native/local/user-supplied-transcript routing, with a strict zero-incremental-cost rule and no creator-device assumptions.
 - [x] Add an offline runtime-probe Skill and standalone diagnostic script, with tests and package inclusion.
 - [ ] Execute the runtime-probe Skill in the actual Agensi-connected agent; record its output and test blockers.
 - [ ] Verify file access, Python, subprocess permissions, FFmpeg/FFprobe, ASR prerequisites, output delivery, and runtime limits using a small user-approved sample.
@@ -157,3 +157,10 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Test audio/video timing and rendered subtitles on representative target players/codecs and resource-constrained runtimes.
 - [ ] Confirm remaining 54-capability acceptance gates; do not announce full product completion while any required capability remains planned or unverified.
 - [ ] Submit the 0.2.1 Agensi update only after repo CI/package/security review; keep the currently live 0.2.0 version serving buyers until Agensi approves 0.2.1.
+
+
+## Zero-cost acceptance gate — 0.2.1
+
+- [x] Remove paid/hosted transcription adapters and all quote/run/poll instructions from the buyer-facing primary Skill.
+- [x] Restrict the local, native-included and user-supplied transcript routes; never transfer media to third-party providers.
+- [ ] Verify the no-extra-charge native Agent or pre-existing local ASR route in a real connected Agent; otherwise document raw-audio transcription as unavailable in that environment.
