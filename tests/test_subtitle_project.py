@@ -201,7 +201,9 @@ def test_character_database_limits_are_configurable(tmp_path):
         sp.approved_character_ids(str(chars), max_file_bytes=1)
     with pytest.raises(sp.ProjectError, match="invalid character list"):
         sp.approved_character_ids(str(chars), max_file_bytes=0, max_characters=1)
-    assert len(sp.approved_character_ids(str(chars), max_file_bytes=0, max_characters=0)) == 1
+    assert sp.approved_character_ids(str(chars), max_file_bytes=0, max_characters=0) == {
+        "character-a", "character-b"
+    }
 
 
 def test_update_relationship_requires_current_character_database(tmp_path):
