@@ -350,6 +350,7 @@ def main(argv: list[str] | None = None) -> int:
     resolve.add_argument("--language", required=True)
     resolve.add_argument("--name", required=True)
     args = parser.parse_args(argv)
+    original_limits = (MAX_BYTES, MAX_CHARACTERS, MAX_ALIASES, MAX_LANGUAGES)
     try:
         if min(args.max_file_bytes, args.max_characters, args.max_aliases, args.max_languages) < 0:
             raise ValueError("Configured limits must be non-negative; 0 disables the corresponding cap")
@@ -373,6 +374,8 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+    finally:
+        MAX_BYTES, MAX_CHARACTERS, MAX_ALIASES, MAX_LANGUAGES = original_limits
 
 
 if __name__ == "__main__":
