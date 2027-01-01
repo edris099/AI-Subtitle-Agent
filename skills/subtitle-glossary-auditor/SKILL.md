@@ -78,6 +78,9 @@ Exit status 0 means no findings, 1 means findings were reported, and 2 means inv
 The checker uses text matching. For Latin-like scripts, `whole_word` uses Unicode regex word boundaries; for Japanese/Chinese and other detected CJK terms, it uses exact substring matching, not linguistic word segmentation. It cannot determine semantic equivalence, grammatical inflection, contextual appropriateness, or whether the target term makes the translation sound natural. A missing target string is a review finding, not proof that the translation is wrong. The checker performs no network access, installs no packages, and never modifies subtitle inputs.
 
 
-## Project continuity context
+## Optional cross-episode context
 
-For additional episode-level facts, summaries, and relationship notes, the optional `scripts/subtitle_project.py` store writes a new revisioned JSON file. Every new or edited item requires explicit evidence and starts in `candidate`; only human-approved items are returned by `resolve`. Ask the user to select the exact project file, do not scan for one, and do not describe this as automatic long-term memory.
+When the user explicitly selects a project file, use \`scripts/subtitle_project.py\` to resolve approved terms and evidence-linked story facts/character relationships for the selected episode. Candidate entries are review-only; rejected records are excluded. This does not infer a fact from a glossary match or identify a speaker/visible character.
+
+
+Use the root-level `--no-safety-limits` flag only when explicitly requested to remove local input/cue caps; validation and source protections remain active.
