@@ -344,7 +344,7 @@ def parser() -> argparse.ArgumentParser:
             p.add_argument("--font", default="Arial")
             p.add_argument("--font-size", type=float, default=48)
         elif name == "edit":
-            p.add_argument("--patch", required=True)\n            p.add_argument("--max-patch-bytes", type=int, default=MAX_PATCH_BYTES, help="Maximum JSON patch bytes; 0 disables this safety limit.")
+            p.add_argument("--patch", required=True)\n            p.add_argument("--max-patch-bytes", type=int, default=MAX_PATCH_BYTES, help="Patch JSON byte cap; 0 disables.")
     for name in ("mux", "burn", "preview"):
         p = sub.add_parser(name)
         p.add_argument("media")
