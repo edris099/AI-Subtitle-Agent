@@ -75,7 +75,9 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Verify the media-analysis script, frame access, OCR languages, and generated-report delivery in a real Agensi agent.
 - [ ] Add semantic visual-text classification and visual synchronization only when the agent can inspect retained sampled frames.
 - [x] Add an opt-in offline pyannote speaker-diarization runner that requires a user-selected local pipeline and preserves overlaps.
-- [ ] Validate speaker diarization on labelled anime/dub audio; keep emotion recognition and source separation planned until free local implementations are available.
+- [ ] Validate speaker diarization on labelled anime/dub audio.
+- [x] Add a local Demucs music-stem separation runner that uses an explicitly selected checkpoint repository; it does not satisfy dialogue/music/effect separation.
+- [ ] Evaluate a free local dialogue/music/effect separator and audio emotion model before marking those requirements beyond partial/planned.
 - [ ] Add story-context-aware localization without inventing unavailable plot facts.
 - [x] Add explicit file-based project context with evidence-linked facts, episode summaries, character facts, terms and human-approved relationships; cross-episode reuse and conflict behavior remain to be validated.
 - [x] Add a local WebVTT style inspector and three allowlisted presentation profiles; preserve existing custom style blocks and cue settings.
@@ -178,5 +180,5 @@ A phase is not complete because files or Skill instructions exist. It is complet
 
 - [x] Add opt-in local YAMNet-compatible audio-event window scoring with explicit model/label inputs, no downloads, and FFmpeg demuxer allowlist.
 - [x] Add opt-in local YOLOX-s generic character-presence review with cue-midpoint sampling, local-only ONNX providers and bounded frame sampling.
-- [x] Keep model outputs as uncalibrated candidates; no speech transcription, diarization, named-character recognition, source separation or lip-sync claims.
+- [x] Keep model outputs as uncalibrated candidates; no word transcription from diarization, named-character recognition, dialogue/effect separation or lip-sync claims; Demucs output is music stems only.
 - [ ] Validate event precision/recall and generic character detection on labelled anime clips; verify model licences, dependencies, resource fit and false positives.
