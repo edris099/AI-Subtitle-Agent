@@ -172,3 +172,10 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [x] Restrict processing to already-included no-extra-charge native Agent capabilities, local tools/model weights already available, or user-supplied transcript/subtitle files.
 - [ ] Verify the allowed native Agent or pre-existing local ASR route in a real connected Agent. If neither exists, raw-media transcription remains unavailable in that environment.
 - [ ] Verify actual delivered subtitle/report files, anime-domain accuracy, RTL/player rendering and media synchronization before submission.
+
+## 0.2.1 local audio/visual review extensions
+
+- [x] Add opt-in local YAMNet-compatible audio-event window scoring with explicit model/label inputs, no downloads, and FFmpeg demuxer allowlist.
+- [x] Add opt-in local YOLOX-s generic character-presence review with cue-midpoint sampling, local-only ONNX providers and bounded frame sampling.
+- [x] Keep model outputs as uncalibrated candidates; no speech transcription, diarization, named-character recognition, source separation or lip-sync claims.
+- [ ] Validate event precision/recall and generic character detection on labelled anime clips; verify model licences, dependencies, resource fit and false positives.
