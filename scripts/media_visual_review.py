@@ -162,12 +162,12 @@ def extract_frame(source: Path, timestamp: float, ffmpeg: str, timeout: float):
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise VisualError("FFmpeg could not extract the selected frame.") from exc
     if result.returncode or not result.stdout or len(result.stdout) > 12 * 1024 * 1024:
-        raise VisualError("FFmpeg frame extraction failed or exceeded its output limit.")
+        raise VisualError("Frame extraction failed or output too large.")
     try:
         cv2 = __import__("cv2")
         np = __import__("numpy")
     except Exception as exc:
-        raise VisualError("OpenCV and NumPy must already be installed for local image decoding.") from exc
+        raise VisualError("OpenCV and NumPy are required for frame decoding.") from exc
     image = cv2.imdecode(np.frombuffer(result.stdout, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None or image.ndim != 3 or image.shape[2] != 3:
         raise VisualError("Extracted frame could not be decoded.")
@@ -180,7 +180,7 @@ def create_session(model: Path, providers: list[str] | None):
         np = __import__("numpy")
         cv2 = __import__("cv2")
     except Exception as exc:
-        raise VisualError("ONNX Runtime, NumPy and OpenCV must already be installed; no packages were installed.") from exc
+        raise VisualError("Preinstalled ONNX Runtime, NumPy and OpenCV are required.") from exc
     try:
         session = ort.InferenceSession(str(model), providers=providers or ort.get_available_providers())
     except Exception as exc:
