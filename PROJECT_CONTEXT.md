@@ -31,9 +31,9 @@ The Agensi product must preserve the **core video-to-subtitle outcome**, not cop
 
 ## Non-negotiable product principles
 1. **Maximum practical quality:** prioritize reliable results, robust edge-case handling, and useful workflows over superficial feature count.
-2. **Buyer-directed cost:** do not silently incur charges. Free/local routes may be preferred when suitable, but do not impose the creator's budget on buyers. Disclose provider and exact price and obtain explicit approval before paid processing.
+2. **Strict zero-incremental-cost boundary:** use only local tools and model weights already available, native Agent capabilities already included without additional per-use charges, or user-supplied transcript/subtitle files. Never invoke paid Agensi tools, paid APIs, hosted ASR, subscriptions or third-party media-transfer services. If no permitted transcription route exists, state the blocker.
 3. **No quality theater:** do not advertise unimplemented features, untested behavior, or unsupported accuracy claims.
-4. **User-directed privacy:** explain local and external routes accurately. Do not impose local-only processing; any external media transfer requires clear disclosure and explicit user consent. No hidden telemetry or transfers.
+4. **Local privacy:** keep media on the selected local/native Agent route. Do not transfer media to third-party providers. No hidden telemetry, uploads or external processing.
 5. **Explicit consent:** do not install dependencies, download model weights, contact external services, overwrite user files, or delete user data without clear permission.
 6. **Agensi-native design:** design for actual Skill instructions, temporary script execution, available agent tools, file handling, runtime limits, and security review. Do not assume desktop GUI, persistent package folders, arbitrary shell access, installed FFmpeg, or installed ML libraries.
 7. **Separate repositories:** keep this implementation independent. Do not modify the original Anime-Subtitle repository without explicit permission.
@@ -104,4 +104,9 @@ The release-audit branch is `audit/subtitlecraft-v0.2.1-release`, tracked by dra
 
 Project-data caps for glossary, character and preference stores, and JSON edit patches now have explicit CLI overrides; use `--max-... 0` only when a legitimate large workload requires it and the selected Agent has sufficient resources. Parser and algorithmic-complexity safeguards remain intentionally bounded.
 
-This is not release approval. PR #11 remains draft and unmerged; the candidate has not been submitted to Agensi or delivered to the user. Agensi currently reports version 0.2.0 as live and security-approved, with no pending update. The 0.2.1 candidate remains unsubmitted and is not live. The capability ledger currently records 52 partial, 2 planned (A11 background-music detection and A12 speech/music/effect separation), and 0 complete. No live connected-Agent run, Agensi security scan, paid-provider execution, anime-domain quality benchmark, or target-player rendering validation has been completed. Do not package for the user or submit a new listing version until those gates are resolved or explicitly accepted as limitations.
+This is not release approval. PR #11 remains draft and unmerged; the candidate has not been submitted to Agensi or delivered to the user. Agensi currently reports version 0.2.0 as live and security-approved, with no pending update. The 0.2.1 candidate remains unsubmitted and is not live. The capability ledger currently records 52 partial, 2 planned (A11 background-music detection and A12 speech/music/effect separation), and 0 complete. No live connected-Agent run, Agensi security scan, zero-cost raw-audio inference test, anime-domain quality benchmark, or target-player rendering validation has been completed. Paid-provider execution is expressly outside the product scope. Do not package for the user or submit a new listing version until those gates are resolved or explicitly accepted as limitations.
+
+
+## 0.2.1 zero-cost product boundary — 2027-01-01
+
+The release candidate removes the earlier optional hosted-provider orchestration from the buyer-facing Skill. It permits only already-included native Agent capabilities with no additional per-use charge, local dependencies/model weights already present, and user-supplied transcripts/subtitles. No tool quote/run/poll workflow, paid API, subscription, hosted ASR, or third-party media upload is permitted. This overrides any older research or design note in this context file.
