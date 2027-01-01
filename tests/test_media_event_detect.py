@@ -65,7 +65,7 @@ def test_analyze_uses_only_selected_local_files_and_writes_report(tmp_path, monk
     model = tmp_path / "yamnet.tflite"
     model.write_bytes(b"local model")
     labels = tmp_path / "labels.csv"
-    labels.write_text("index,display_name\n0,Music\n1,Speech\n2,Singing\n", encoding="utf-8")
+    labels.write_text("index,display_name\n2,Singing\n0,Music\n1,Speech\n", encoding="utf-8")
     monkeypatch.setattr(module, "load_model", lambda model, count, samples: (
         FakeInterpreter(str(model)), "mock", {"index": 0, "shape": [15360], "shape_signature": [-1],
         "dtype": __import__("numpy").float32, "quantization": (0.0, 0)},
@@ -91,10 +91,12 @@ def test_analyze_uses_only_selected_local_files_and_writes_report(tmp_path, monk
         assert out.stat().st_mode & 0o077 == 0
 
 
-def test_class_map_requires_unique_display_names(tmp_path):
+def test_class_map_sorts_by_index_and_rejects_non_contiguous_indices(tmp_path):
     labels = tmp_path / "labels.csv"
-    labels.write_text("index,display_name\n0,Music\n1,Music\n", encoding="utf-8")
-    with pytest.raises(module.EventError, match="unique"):
+    labels.write_text("index,display_name\n2,Singing\n0,Music\n1,Speech\n", encoding="utf-8")
+    assert module.class_names(labels) == ["Music", "Speech", "Singing"]
+    labels.write_text("index,display_name\n0,Music\n2,Singing\n", encoding="utf-8")
+    with pytest.raises(module.EventError, match="contiguous"):
         module.class_names(labels)
 
 
