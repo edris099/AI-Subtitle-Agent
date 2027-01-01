@@ -351,11 +351,11 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Offline audio/video preflight, scene candidates and optional OCR.")
-    parser.add_argument("--input", required=True, help="Exact user-selected local media file.")
-    parser.add_argument("--output-dir", required=True, help="Existing user-selected output directory.")
+    parser.add_argument("--input", required=True)
+    parser.add_argument("--output-dir", required=True)
     parser.add_argument("--ocr", action="store_true", help="Run local Tesseract OCR when already installed.")
-    parser.add_argument("--ocr-languages", default="eng", help="Installed Tesseract languages, e.g. eng+jpn+fas.")
-    parser.add_argument("--keep-frames", action="store_true", help="Retain sampled frames for explicitly requested visual review.")
+    parser.add_argument("--ocr-languages", default="eng")
+    parser.add_argument("--keep-frames", action="store_true")
     parser.add_argument("--sample-interval", type=float, default=10)
     parser.add_argument("--max-frames", type=int, default=30, help="Maximum OCR frames; 0 disables the cap.")
     parser.add_argument("--max-duration", type=float, default=1800, help="Max duration in seconds; 0 analyzes the full media.")
