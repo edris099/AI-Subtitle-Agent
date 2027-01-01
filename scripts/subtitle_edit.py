@@ -214,7 +214,11 @@ def apply(args: argparse.Namespace) -> dict:
         raise EditError("Subtitle and report outputs must be different files.")
     write_new(destination, "\n\n".join(blocks).rstrip() + "\n")
     if report_path is not None:
-        write_new(report_path, json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        try:
+            write_new(report_path, json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        except Exception:
+            destination.unlink(missing_ok=True)
+            raise
     return report
 
 
