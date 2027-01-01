@@ -106,3 +106,8 @@ The 0.2.1 buyer ZIP includes the standalone `media_diarize.py` script only. It d
 ## Local Demucs integration scope
 
 The 0.2.1 package includes the standalone `media_source_separate.py` script only. It does not bundle Demucs, PyTorch or model checkpoints. Buyers need an existing local Demucs installation and explicitly selected local `.th` or `.yaml` model repository. The runner passes `--repo` to Demucs and never uses its remote model repository. This provides optional music-stem separation only; dialogue/music/effect separation and anime-specific quality remain unverified.
+
+
+## Offline emotion-model packaging
+
+The 0.2.1 package includes the standalone `media_emotion_detect.py` script only. It does not bundle Transformers, PyTorch, model weights or class files. The buyer must already have an audio-classification model saved locally with its feature extractor and recognized emotion labels. The script uses `local_files_only=True`, offline mode and a temporary empty cache; it never searches/downloads remote models. Model quality, label semantics and anime/dub calibration remain unverified.
