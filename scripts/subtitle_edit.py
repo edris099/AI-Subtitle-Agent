@@ -181,14 +181,14 @@ def apply(args: argparse.Namespace) -> dict:
         end = new.get("end_seconds")
         if not isinstance(text, str) or not text.strip() or "\x00" in text:
             raise EditError(f"Cue {old['id']} needs non-empty text without NUL characters.")
-        normalized_text = text.replace("\\r\\n", "\\n").replace("\\r", "\\n")
-        if any(not line.strip() for line in normalized_text.split("\\n")):
+        normalized_text = text.replace("\r\n", "\n").replace("\r", "\n")
+        if any(not line.strip() for line in normalized_text.split("\n")):
             raise EditError(f"Cue {old['id']} cannot contain blank lines.")
         if not isinstance(start, (int, float)) or isinstance(start, bool) or not math.isfinite(start):
             raise EditError(f"Cue {old['id']} has an invalid start time.")
         if not isinstance(end, (int, float)) or isinstance(end, bool) or not math.isfinite(end) or end <= start:
             raise EditError(f"Cue {old['id']} has an invalid end time.")
-        if any(ord(ch) < 32 and ch not in "\n\t" for ch in text):
+        if any(ord(ch) < 32 and ch not in "\n\t" for ch in normalized_text):
             raise EditError(f"Cue {old['id']} contains unsupported control characters.")
         lines = blocks[old["block_index"]].split("\n")
         time_line = lines[old["timing_index"]]
@@ -197,10 +197,10 @@ def apply(args: argparse.Namespace) -> dict:
                 f"{format_like(float(start), old['start_token'])} --> "
                 f"{format_like(float(end), old['end_token'])}{old['timing_extra']}"
             )
-        if text != old["text"]:
-            lines = lines[:old["timing_index"] + 1] + text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+        if normalized_text != old["text"]:
+            lines = lines[:old["timing_index"] + 1] + normalized_text.split("\n")
         blocks[old["block_index"]] = "\n".join(lines)
-        if text != old["text"] or start != old["start_seconds"] or end != old["end_seconds"]:
+        if normalized_text != old["text"] or start != old["start_seconds"] or end != old["end_seconds"]:
             changed += 1
     report = {"status": "success", "source": source.name, "output": destination.name,
               "cue_count": len(original), "changed_cues": changed,
