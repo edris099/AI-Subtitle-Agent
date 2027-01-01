@@ -44,7 +44,7 @@ class PackageBuilderTests(unittest.TestCase):
         self.assertIn("scripts/media_source_separate.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_coverage_audit.py", report["script_sizes"])
         self.assertIn("scripts/media_diarize.py", report["script_sizes"])
-        self.assertGreaterEqual(len(pack.SCRIPT_PATHS), 27)
+        self.assertEqual(len(pack.SCRIPT_PATHS), 27)
         self.assertEqual(len(pack.SCRIPT_PATHS), len(set(pack.SCRIPT_PATHS)))
         self.assertEqual(len(report["script_sizes"]), len(pack.SCRIPT_PATHS))
         self.assertTrue(all(size < pack.MAX_SCRIPT_BYTES for size in report["script_sizes"].values()))
