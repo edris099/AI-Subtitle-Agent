@@ -52,7 +52,7 @@ def approved_characters(value: str, max_bytes: int, max_count: int) -> set[str]:
     if max_count < 0:
         raise VisibilityError("Character-count limit must be non-negative.")
     data = read_json(value, max_bytes)
-    if data.get("schema") != CHAR_SCHEMA or data.get("version") != 1:
+    if data.get("schema") != CHAR_SCHEMA or isinstance(data.get("version"), bool) or data.get("version") != 1:
         raise VisibilityError("Selected file is not a supported A24 character database.")
     chars = data.get("characters")
     if not isinstance(chars, list) or (max_count and len(chars) > max_count):
@@ -218,22 +218,33 @@ def resolve(args) -> None:
     if len(items) > 1:
         raise VisibilityError("Conflicting visibility observations.")
     if items:
-        approved_speaker_mapping(args.speaker_map, args.max_file_bytes,
-                                 args.speaker_id, items[0]["character_id"])
+        current_mapping = approved_speaker_mapping(args.speaker_map, args.max_file_bytes,
+                                                  args.speaker_id, items[0]["character_id"])
+        if current_mapping != items[0]["mapping_id"]:
+            raise VisibilityError("Speaker-to-character mapping changed; re-review visibility evidence.")
     result = {"recording_id": data["recording_id"], "speaker_id": args.speaker_id,
               "cue_ref": args.cue_ref, "observation": items[0] if items else None}
     print(json.dumps(result, ensure_ascii=False))
     return result
 
 
+def add_limits(p, characters=False):
+    p.add_argument("--max-file-bytes", type=int, default=MAX_BYTES)
+    if characters:
+        p.add_argument("--max-character-file-bytes", type=int, default=MAX_BYTES)
+        p.add_argument("--max-characters", type=int, default=MAX_CHARACTERS)
+
+
 def parser():
-    root = argparse.ArgumentParser(description="Human-review per-cue visible/offscreen context.")
+    root = argparse.ArgumentParser(description="Human-reviewed per-cue visual context.")
     sub = root.add_subparsers(dest="command", required=True)
     p = sub.add_parser("init")
+    add_limits(p)
     p.add_argument("--out", required=True)
     p.add_argument("--recording-id", required=True)
     p.add_argument("--series-name", required=True)
     p = sub.add_parser("add")
+    add_limits(p, True)
     p.add_argument("input")
     p.add_argument("--out", required=True)
     p.add_argument("--observation-id", required=True)
@@ -246,6 +257,7 @@ def parser():
     p.add_argument("--evidence", action="append", required=True)
     p.add_argument("--notes", required=True)
     p = sub.add_parser("review")
+    add_limits(p, True)
     p.add_argument("input")
     p.add_argument("--out", required=True)
     p.add_argument("--observation-id", required=True)
@@ -255,6 +267,7 @@ def parser():
     p.add_argument("--max-character-file-bytes", type=int, default=MAX_BYTES)
     p.add_argument("--max-characters", type=int, default=MAX_CHARACTERS)
     p = sub.add_parser("resolve")
+    add_limits(p, True)
     p.add_argument("input")
     p.add_argument("--speaker-id", required=True)
     p.add_argument("--cue-ref", required=True)
