@@ -1,4 +1,13 @@
-## 2027-01-01 — Demucs/YAMNet hardening and current 27-script package verification
+## 2027-01-01 — subtitle input hardening and current 27-script package verification
+
+- Fixed subtitle validation order so subtitle_delivery.py checks its 100 MiB input cap before reading burn/preview subtitle content.
+- Added a 32 MiB hard size cap to media_visual_review.py subtitle-reference input; oversize files are rejected by stat() before read_text.
+- Added regression tests proving both oversized subtitle paths reject before file contents are read.
+- Exact-head CI run [53198043743](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53198043743) passed: 378 tests + 65 subtests on each of Python 3.11/3.12/3.13 (four FFmpeg-dependent skips per matrix job), and 382 tests + 65 subtests in the FFmpeg-enabled job.
+- Artifact 18423604268 was independently inspected: 37 ZIP entries, CRC and all 36 manifest hashes passed, six Skills at 0.2.1, 27 scripts compile and pass isolated --help, no symlinks/forbidden binaries, maximum script 19,899 bytes. Inner ZIP: 167,277 bytes; SHA-256 42eaec6bb6821b882a63bfa9aae35b02a0039c95f77d4eafd1f2c5676a2a49a8.
+- The product remains a partial prototype: all 54 capabilities remain partial, no live connected-Agent workflow or anime-domain quality/RTL evaluation has been accepted, and 0.2.1 has not been submitted.
+
+## 2027-01-01 — Demucs/YAMNet hardening and 27-script package verification (previous)
 
 - Fixed Demucs local model selection to accept the official `signature-checksum.th` filename form, while rejecting duplicate signatures and malformed filenames.
 - Changed Demucs diagnostics to be drained and capped while the process runs; added a default 4 GiB combined stem-output cap monitored during execution. Explicit `--max-diagnostic-bytes 0`, `--max-output-bytes 0`, and `--timeout 0` disable their local caps.
