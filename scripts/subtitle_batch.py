@@ -109,18 +109,18 @@ def create_manifest(path: Path, payload: dict[str, Any]) -> None:
         raise ProjectError("Could not create private project manifest.") from exc
 
 
-def read_manifest(path: Path) -> dict[str, Any]:
+def read_manifest(path: Path, max_bytes: int = 50 * 1024 * 1024, max_files: int = 10000) -> dict[str, Any]:
     if path.is_symlink() or not path.is_file():
         raise ProjectError("Project manifest must be an existing regular file, not a symlink.")
     try:
-        if path.stat().st_size > 50 * 1024 * 1024:
-            raise ProjectError("Project manifest exceeds the 50 MB safety limit.")
+        if max_bytes and path.stat().st_size > max_bytes:
+            raise ProjectError("Project manifest exceeds the configured byte limit.")
         data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError, ProjectError) as exc:
         raise ProjectError("Project manifest is unreadable, invalid JSON, or contains duplicate keys.") from exc
     if not isinstance(data, dict) or data.get("schema") != SCHEMA or not isinstance(data.get("files"), list):
         raise ProjectError("Unsupported project manifest schema.")
-    if len(data["files"]) > 10000:
+    if max_files and len(data["files"]) > max_files:
         raise ProjectError("Project manifest contains too many file records.")
     required = {"source_path", "source_name", "source_sha256", "status", "attempts"}
     allowed_status = {"pending", "running", "success", "partial", "failed", "interrupted", "stale_input", "missing_input"}
@@ -155,17 +155,17 @@ def script_command(args: argparse.Namespace, source: Path, output_dir: Path,
         command.extend(["--ffprobe", args.ffprobe])
     command.append("--word-timestamps" if args.word_timestamps else "--no-word-timestamps")
     return command
-def run_pipeline(command: list[str], timeout: float) -> tuple[int, dict[str, Any] | None, str]:
+def run_pipeline(command: list[str], timeout: float, max_diagnostic_bytes: int = 2_000_000) -> tuple[int, dict[str, Any] | None, str]:
     if not math.isfinite(timeout) or timeout < 0:
         raise ProjectError("Job timeout must be finite and non-negative; zero disables it.")
     try:
         with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
             result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
                                     timeout=timeout or None, shell=False, check=False)
-            if out.tell() > 2_000_000 or err.tell() > 2_000_000:
-                raise ProjectError("Pipeline output exceeded the 2 MB diagnostic limit.")
-            out.seek(0); stdout = out.read(2_000_001).decode("utf-8", "replace")
-            err.seek(0); stderr = err.read(2_000_001).decode("utf-8", "replace")
+            if max_diagnostic_bytes and (out.tell() > max_diagnostic_bytes or err.tell() > max_diagnostic_bytes):
+                raise ProjectError("Pipeline output exceeded the configured diagnostic limit.")
+            out.seek(0); stdout = out.read(max_diagnostic_bytes + 1 if max_diagnostic_bytes else -1).decode("utf-8", "replace")
+            err.seek(0); stderr = err.read(max_diagnostic_bytes + 1 if max_diagnostic_bytes else -1).decode("utf-8", "replace")
     except subprocess.TimeoutExpired as exc:
         raise ProjectError("Pipeline job exceeded the configured timeout; its partial files were left for review.") from exc
     except OSError as exc:
@@ -186,6 +186,8 @@ def options_from(args: argparse.Namespace, pipeline_hash: str, model_dir: Path,
             "ffmpeg_timeout": args.ffmpeg_timeout, "max_cue_duration": args.max_cue_duration,
             "max_cpl": args.max_cpl, "max_lines": args.max_lines, "max_cps": args.max_cps,
             "max_word_gap": args.max_word_gap, "word_timestamps": args.word_timestamps,
+            "max_manifest_bytes": args.max_manifest_bytes, "max_files": args.max_files,
+            "max_diagnostic_bytes": args.max_diagnostic_bytes,
             "ffmpeg": args.ffmpeg, "ffprobe": args.ffprobe, "job_timeout": args.job_timeout}
 def run_batch(args: argparse.Namespace) -> dict[str, Any]:
     script = selected_file(args.pipeline_script, "Pipeline script")
@@ -196,12 +198,16 @@ def run_batch(args: argparse.Namespace) -> dict[str, Any]:
         raise ProjectError("Project manifest must not be a symbolic link.")
     manifest_path = manifest_raw.parent.resolve(strict=True) / manifest_raw.name
     pipeline_hash = digest_file(script)
+    if min(args.max_manifest_bytes, args.max_files, args.max_diagnostic_bytes) < 0:
+        raise ProjectError("Manifest, file and diagnostic limits must be non-negative; 0 disables them.")
     options = options_from(args, pipeline_hash, model, output)
     option_hash = hashlib.sha256(json.dumps(options, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     if args.action == "batch":
         if manifest_path.exists():
             raise ProjectError("Manifest already exists; choose a new path or use resume.")
         paths = [selected_file(value, "Batch input") for value in args.inputs]
+        if args.max_files and len(paths) > args.max_files:
+            raise ProjectError("Batch input count exceeds the configured file limit.")
         if len({str(path) for path in paths}) != len(paths):
             raise ProjectError("Duplicate input paths are not allowed in one batch.")
         manifest = {"schema": SCHEMA, "revision": 0, "options": options,
@@ -211,7 +217,7 @@ def run_batch(args: argparse.Namespace) -> dict[str, Any]:
                                "attempts": 0, "last_result": None} for path in paths]}
         create_manifest(manifest_path, manifest)
     else:
-        manifest = read_manifest(manifest_path)
+        manifest = read_manifest(manifest_path, args.max_manifest_bytes, args.max_files)
         if manifest.get("options_sha256") != option_hash or manifest.get("options") != options:
             raise ProjectError("Resume options do not match the saved project; use the original model, output and processing settings.")
         selected_inputs = [selected_input_reference(value) for value in args.inputs]
@@ -246,7 +252,7 @@ def run_batch(args: argparse.Namespace) -> dict[str, Any]:
         atomic_json(manifest_path, manifest)
         command = script_command(args, source, output, model, script)
         try:
-            code, report, detail = run_pipeline(command, args.job_timeout)
+            code, report, detail = run_pipeline(command, args.job_timeout, args.max_diagnostic_bytes)
             result_status = str((report or {}).get("status", "failed"))
             if code == 0 and result_status == "success":
                 item["status"] = "success"
@@ -297,6 +303,9 @@ def add_pipeline_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--ffmpeg")
     parser.add_argument("--ffprobe")
     parser.add_argument("--job-timeout", type=float, default=0, help="Per-file timeout in seconds; zero disables the outer timeout.")
+    parser.add_argument("--max-manifest-bytes", type=int, default=50 * 1024 * 1024)
+    parser.add_argument("--max-files", type=int, default=10000)
+    parser.add_argument("--max-diagnostic-bytes", type=int, default=2_000_000)
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Explicit-path batch, resume and targeted subtitle processing.")
     commands = root.add_subparsers(dest="action", required=True)
