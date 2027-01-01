@@ -122,7 +122,7 @@ The package includes generic TFLite audio-event scoring and YOLOX-s character-pr
 
 ## Current 25-script package status — 2027-01-01
 
-The current working branch is `release/subtitlecraft-0.2.1-zero-cost-final`. It contains 23 standalone scripts and six Skills. The final CI and package verification must be rerun after integrating the two new local event/visual tools and their tests. The product remains unsubmitted until controlled zero-cost connected-Agent execution and anime-domain evaluation are complete.
+The current working branch is `release/subtitlecraft-0.2.1-zero-cost-final`. It contains 25 standalone scripts and six Skills. Latest CI run 53176394769 passed on Python 3.11, 3.12 and 3.13 and the FFmpeg-enabled security job; the resulting ZIP passed the builder's script-size, manifest and CRC checks. A fresh run is still required after any further source/doc changes. The product remains unsubmitted pending controlled zero-cost connected-Agent execution, anime-domain evaluation and Agensi security review.
 
 ## 0.2.1 offline diarization foundation
 
