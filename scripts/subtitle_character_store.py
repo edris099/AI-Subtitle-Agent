@@ -202,7 +202,7 @@ def init_database(output: Path, series_id: str, series_name: str,
         "characters": [],
     }
     report = validate_payload(payload)
-    report["output"] = str(write_new(output, payload))
+    report["output"] = write_new(output, payload).name
     report["status"] = "created"
     return report
 
@@ -220,7 +220,7 @@ def add_character(source: Path, output: Path, record_json: str) -> dict:
     record["status"] = "candidate"
     payload["characters"].append(record)
     report = validate_payload(payload)
-    report["output"] = str(write_new(output, payload, source))
+    report["output"] = write_new(output, payload, source).name
     report["status"] = "character-added"
     report["character_id"] = record.get("id")
     return report
