@@ -1,3 +1,12 @@
+## 2027-01-01 — SubtitleCraft 0.2.1 zero-cost integration
+
+- Added `transcript_to_subtitle.py` for validated conversion of existing timestamped transcript JSON to SRT/WebVTT; it does not transcribe raw audio or invent timing.
+- Integrated duplicate JSON-key rejection, safer path handling, output-name privacy, and cleanup of partial outputs.
+- Hardened WebVTT/SRT reserved-block parsing, cue IDs, blank-line handling, human-edit rollback, project relationship approval and report integrity.
+- Added explicit local resource-cap overrides; source, path, schema and no-overwrite protections remain active.
+- Kept all paid Agensi tools, paid APIs, subscriptions and hosted processing outside the product baseline.
+- Release remains blocked pending fresh CI and a controlled zero-cost Agensi runtime test.
+
 ## 2026-12-31 — Configurable project-context size and resource transparency
 
 - Made the project-context JSON file-size guard configurable on every subcommand; the default is 10 MiB and --max-file-bytes 0 disables it explicitly.
@@ -248,13 +257,13 @@ All entries describe changes that have been committed and inspected. Test status
 - No application code existed at this point; no runtime test suite was run.
 
 
-## 2026-12-31 — SubtitleCraft 0.2.0 integrated candidate
+## 2026-12-31 — SubtitleCraft 0.2.1 integrated candidate
 
 - Preserved PR #6's richer project-context store, ASS/dubbing/video delivery operations, unified job report, hardware/backend runtime probe, adaptive CTranslate2 ASR, and their tests.
 - Integrated four additional standalone tools from the separate feature branch: sequential batch/checkpoint/resume, targeted time-range reprocessing, opt-in FFmpeg afftdn noise cleanup, and source-hash-locked cue editing.
 - Renamed the batch runner to subtitle_batch.py to avoid overwriting the richer subtitle_project.py project-memory/context store. Kept the richer versioned context implementation and discarded the redundant simpler context prototype.
 - Added input/cue safeguards to the cue-edit helper with independent zero-means-unlimited overrides.
-- Updated the six Skills and product docs for version 0.2.0; package builder and tests target 19 scripts.
+- Updated the six Skills and product docs for version 0.2.1; package builder and tests target 20 scripts.
 - These local changes are a candidate only. Real Agensi-connected Agent execution, model inference on the buyer's runtime, file delivery, broad anime-language accuracy, and player-specific rendering remain release gates.
 
-- The 0.2.0 candidate allows `--ffmpeg-timeout 0` to disable the inner timeout; Agent-host execution limits remain authoritative.
+- The 0.2.1 candidate allows `--ffmpeg-timeout 0` to disable the inner timeout; Agent-host execution limits remain authoritative.
