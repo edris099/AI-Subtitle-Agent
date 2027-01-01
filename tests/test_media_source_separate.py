@@ -104,6 +104,9 @@ def test_separate_uses_exact_direct_checkpoint_and_returns_three_float_wavs(tmp_
         assert int.from_bytes(data[22:24], "little") == 2
         assert int.from_bytes(data[24:28], "little") == 48000
     assert json.loads((output / "separation-report.json").read_text())["model_weights_license"] == "CC BY-SA 4.0"
+    report = json.loads((output / "separation-report.json").read_text())
+    assert "Watcharasupat" in report["model_attribution"]
+    assert report["model_weight_record"].endswith("12701995")
 
 
 def test_duration_cap_reports_partial_and_zero_timeout_is_unbounded(tmp_path, monkeypatch):
