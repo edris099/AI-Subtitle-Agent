@@ -156,4 +156,4 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Verify quality on user-permitted anime audio/video with Japanese dialogue and Persian localization/RTL review; do not substitute English audiobook benchmark results.
 - [ ] Test audio/video timing and rendered subtitles on representative target players/codecs and resource-constrained runtimes.
 - [ ] Confirm remaining 54-capability acceptance gates; do not announce full product completion while any required capability remains planned or unverified.
-- [ ] Submit the 0.2.1 Agensi update only after repo CI/package/security review; keep 0.1.1 live until Agensi approval.
+- [ ] Submit the 0.2.1 Agensi update only after repo CI/package/security review; keep the currently live 0.2.0 version serving buyers until Agensi approves 0.2.1.
