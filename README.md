@@ -84,3 +84,8 @@ Three additional opt-in local scripts use only model assets and dependencies alr
 ### Optional offline local speaker diarization
 
 `media_diarize.py` accepts an explicitly selected pyannote pipeline directory already present on the user's machine. It enables Hugging Face/Transformers offline mode before importing pyannote, requires no access token, and rejects symlinks inside the model directory. It preserves overlapping turns and uses recording-local speaker IDs. The package does not include model weights, install pyannote, or fetch a model. The user must separately ensure the selected model's license/terms permit their use. Anime/dubbing accuracy remains unbenchmarked and speaker turns need human review.
+
+
+### Optional offline local speaker diarization
+
+`media_diarize.py` accepts an explicitly selected pyannote pipeline directory already present on the user's machine. It enables Hugging Face/Transformers offline mode before importing pyannote, requires no access token, and rejects symlinks inside the model directory. It preserves overlapping turns and uses recording-local speaker IDs. The package does not include model weights, install pyannote, or fetch a model. The user must separately ensure the selected model's license/terms permit their use. Anime/dub accuracy remains unbenchmarked and speaker turns need human review.
