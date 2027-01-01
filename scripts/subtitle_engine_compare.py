@@ -21,6 +21,7 @@ MAX_CUES = 20000
 MAX_PAIR_CHECKS = 250000
 MAX_DETAILS = 1000
 MAX_REPORT_BYTES = 10 * 1024 * 1024
+MAX_PREVIEW = 300
 METADATA_KEYS = {"engine", "model", "language", "device", "elapsed_seconds", "peak_memory_mb", "cpu_seconds", "cpu_percent"}
 
 
@@ -214,7 +215,7 @@ def compare_cues(a: list[Cue], b: list[Cue], tolerance: float,
     details = []
 
     def preview(value: str) -> str:
-        return value[:300] + ("…" if len(value) > 300 else "")
+        return value[:MAX_PREVIEW] + ("…" if MAX_PREVIEW and len(value) > MAX_PREVIEW else "")
 
     for cues_a, cues_b in ordered:
         if cues_a and not cues_b:
