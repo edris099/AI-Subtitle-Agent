@@ -70,6 +70,11 @@ Available profiles are `standard`, `high-contrast`, and `compact`. The tool pres
 Run Subtitle QA Inspector on the output. Report operation, input/output format, cue count, and conversion warnings. Never claim an offset is acoustically correct unless verified against actual audio/video.
 
 
-## Delivery formats and preview
+## Optional video delivery and selected-range repair
 
-For advanced ASS export, use `scripts/subtitle_delivery.py to-ass INPUT.srt --out OUTPUT.ass`. A human-completable dubbing worksheet is available with `dubbing-csv`; FFmpeg operations include subtitle-track muxing (`mux`), hard-burn (`burn`) and short preview (`preview`). Use an explicit new output path. A preview is a generated file, not proof of rendering on every player. Use `scripts/subtitle_edit.py` for source-hash-locked human cue review, then rerun timing and structure QA. The tools do not overwrite source media or subtitles.
+For requested ASS styling, dubbing worksheets, subtitle-track mux, hard-burn or short preview, fetch \`scripts/subtitle_delivery.py\` and follow its exact CLI. Output is always a new media file; burn-in requires FFmpeg libass and installed fonts and re-encodes video.
+
+For a requested audio/time segment retry, fetch \`scripts/subtitle_reprocess.py\` together with \`scripts/media_pipeline.py\`. Use the explicitly selected start/end times and output directory. The tool writes a separate subtitle with timestamps rebased to the original source timeline; do not merge it into the full subtitle without review.
+
+
+For delivery, `subtitle_delivery.py` exposes `--max-patch-bytes 0` and `--max-diagnostic-bytes 0` for explicit user-requested removal of local patch/diagnostic caps; `--timeout 0` disables its inner FFmpeg timeout.
