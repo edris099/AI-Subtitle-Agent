@@ -267,7 +267,7 @@ def apply(source: Path, translations_path: Path, output: Path, force: bool) -> d
     if not isinstance(payload, dict) or payload.get("schema") != "subtitlecraft.translations.v1":
         raise ValueError("Unexpected translation JSON schema")
     if payload.get("source_sha256") != digest:
-        raise ValueError("Source fingerprint mismatch; the source subtitle changed after batch preparation")
+        raise ValueError("Source changed since batch preparation")
     entries = payload.get("translations")
     if not isinstance(entries, list):
         raise ValueError("translations must be a JSON array")
@@ -348,11 +348,12 @@ def compare_versions(source_path: Path, version_a_path: Path, version_b_path: Pa
             "labels":{"a":label_a.strip(),"b":label_b.strip()},"time_tolerance_seconds":float(time_tolerance),
             "source":{"file":source_path.name,"sha256":hs},"version_a":{"file":version_a_path.name,"format":a.fmt,"sha256":ha},
             "version_b":{"file":version_b_path.name,"format":b.fmt,"sha256":hb},"summary":counts,"differences":details,
-            "limitations":["Position alignment can drift after insertions/deletions; text comparison is literal, not semantic.",
-                           "Timing is compared with source; details cap at 1,000 and previews at 200 characters."]}
+            "limitations":["Alignment is positional; results may drift.",
+                           "Timing is compared to source; details are limited."]}
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Create subtitle translation batches and safely apply translations.")
+    parser = argparse.ArgumentParser(description="Translate subtitles.")
+    parser.add_argument("--no-safety-limits", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
     exp = sub.add_parser("prepare", help="Export stable-ID translation batches")
     exp.add_argument("source", type=Path)
@@ -379,7 +380,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.out.expanduser().resolve() in {p.expanduser().resolve() for p in (args.source,args.version_a,args.version_b)}:
                 raise ValueError("Report output must differ from inputs")
             rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
-            if len(rendered.encode("utf-8")) > MAX_INPUT_BYTES: raise ValueError("Report exceeds the 20 MB limit")
+            if MAX_INPUT_BYTES and len(rendered.encode("utf-8")) > MAX_INPUT_BYTES: raise ValueError("Report too large")
             path = safe_write(args.source, args.out, rendered, False)
             print(json.dumps({"status":"written","output":path.name,"summary":report["summary"]},ensure_ascii=False,indent=2))
         elif args.command == "prepare":
