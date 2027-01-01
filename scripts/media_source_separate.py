@@ -186,9 +186,12 @@ def separate(args: argparse.Namespace) -> dict[str, Any]:
             mix_path = work / "selected-audio-48k.wav"
             extract_audio(source, mix_path, ffmpeg, channels, processed, args.timeout)
             audio = read_audio(mix_path, channels)
-            session = session_type(MODEL, family="v2", device=args.device,
-                                   checkpoint_path=checkpoint,
-                                   checkpoint_sha256=CHECKPOINT_SHA256)
+            try:
+                session = session_type(MODEL, family="v2", device=args.device,
+                                       checkpoint_path=checkpoint,
+                                       checkpoint_sha256=CHECKPOINT_SHA256)
+            except Exception as exc:
+                raise SeparationError("Installed bandit-infer does not support the required direct-checkpoint API.") from exc
             try:
                 session.load()  # Direct checkpoint_path + SHA-256; never enters the cache/download branch.
                 stems = session.infer(audio, sample_rate=SAMPLE_RATE)
@@ -208,6 +211,7 @@ def separate(args: argparse.Namespace) -> dict[str, Any]:
                 "model": MODEL,
                 "checkpoint_file": CHECKPOINT_NAME,
                 "checkpoint_sha256": CHECKPOINT_SHA256,
+                "checkpoint_sha256_verified": True,
                 "model_weights_license": MODEL_LICENSE,
                 "sample_rate": SAMPLE_RATE,
                 "channels": channels,
