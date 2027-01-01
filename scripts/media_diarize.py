@@ -122,12 +122,16 @@ def extract_audio(source: Path, output: Path, ffmpeg: str,
         raise DiarizeError("Could not prepare the selected audio segment.")
 
 
-def load_pipeline(model_dir: Path):
+def load_pipeline(model_dir: Path, cache_dir: Path):
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
     os.environ["PYANNOTE_METRICS_ENABLED"] = "0"
     os.environ["HF_HUB_DISABLE_IMPLICIT_TOKEN"] = "1"
+    os.environ["HF_HOME"] = str(cache_dir)
+    os.environ["HF_HUB_CACHE"] = str(cache_dir / "hub")
+    os.environ["TRANSFORMERS_CACHE"] = str(cache_dir / "transformers")
+    os.environ["HF_ASSETS_CACHE"] = str(cache_dir / "assets")
     try:
         module = importlib.import_module("pyannote.audio")
         pipeline = module.Pipeline.from_pretrained(str(model_dir))
@@ -180,16 +184,28 @@ def analyze(args: argparse.Namespace) -> dict:
         raise DiarizeError("FFmpeg and FFprobe must already be available; installation is disabled.")
     duration = probe_audio(audio, ffprobe, args.timeout)
     processed = min(duration, args.max_duration) if args.max_duration else duration
-    pipeline = load_pipeline(model)
     with tempfile.TemporaryDirectory(prefix="subtitlecraft-diarize-") as td:
+        root = Path(td)
         source = audio
         if processed < duration:
-            source = Path(td) / "audio-limited.wav"
+            source = root / "audio-limited.wav"
             extract_audio(audio, source, ffmpeg, processed, args.timeout)
+        cache = root / "empty-hf-cache"
+        cache.mkdir()
+        keys = ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_HUB_DISABLE_TELEMETRY",
+                "PYANNOTE_METRICS_ENABLED", "HF_HUB_DISABLE_IMPLICIT_TOKEN", "HF_HOME",
+                "HF_HUB_CACHE", "TRANSFORMERS_CACHE", "HF_ASSETS_CACHE")
+        previous = {key: os.environ.get(key) for key in keys}
         try:
+            pipeline = load_pipeline(model, cache)
             result = pipeline(str(source))
         except Exception as exc:
+            if isinstance(exc, DiarizeError): raise
             raise DiarizeError("Local speaker diarization failed.") from exc
+        finally:
+            for key, value in previous.items():
+                if value is None: os.environ.pop(key, None)
+                else: os.environ[key] = value
         turns = collect_turns(result, processed)
     config = model / "config.yaml"
     report = {
