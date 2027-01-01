@@ -1,6 +1,4 @@
-#!/usr/bin/env python3
 """Portable, human-reviewed, file-based continuity store for subtitle projects."""
-from __future__ import annotations
 import argparse
 import json
 import re
