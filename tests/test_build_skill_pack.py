@@ -37,9 +37,10 @@ class PackageBuilderTests(unittest.TestCase):
         self.assertIn("scripts/subtitle_reprocess.py", report["script_sizes"])
         self.assertIn("scripts/media_enhance.py", report["script_sizes"])
         self.assertIn("scripts/media_separate.py", report["script_sizes"])
+        self.assertIn("scripts/subtitle_speaker_map.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_edit.py", report["script_sizes"])
         self.assertIn("scripts/transcript_to_subtitle.py", report["script_sizes"])
-        self.assertEqual(len(report["script_sizes"]), 21)
+        self.assertEqual(len(report["script_sizes"]), 22)
         self.assertTrue(all(size < pack.MAX_SCRIPT_BYTES for size in report["script_sizes"].values()))
         self.assertTrue(all(value >= pack.MIN_SCRIPT_HEADROOM_BYTES
                             for value in report["script_headroom_bytes"].values()))
@@ -82,6 +83,7 @@ class PackageBuilderTests(unittest.TestCase):
                 for path in ("scripts/subtitle_delivery.py", "scripts/subtitle_project.py",
                              "scripts/subtitle_job_report.py", "scripts/subtitle_batch.py",
                              "scripts/subtitle_reprocess.py", "scripts/media_enhance.py", "scripts/media_separate.py",
+                             "scripts/subtitle_speaker_map.py",
                              "scripts/subtitle_edit.py", "scripts/transcript_to_subtitle.py"):
                     self.assertIn(path, names)
                     self.assertIn(path, manifest)
