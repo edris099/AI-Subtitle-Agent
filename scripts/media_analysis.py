@@ -362,7 +362,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--ocr-languages", default="eng")
     parser.add_argument("--keep-frames", action="store_true")
     parser.add_argument("--sample-interval", type=float, default=10)
-    parser.add_argument("--max-frames", type=int, default=30, help="Maximum OCR frames; 0 disables the cap.")
+    parser.add_argument("--max-frames", type=int, default=30, help="OCR frames; 0 off.")
     parser.add_argument("--max-duration", type=float, default=1800, help="Max duration in seconds; 0 analyzes the full media.")
     parser.add_argument("--scene-threshold", type=float, default=0.35)
     parser.add_argument("--max-scenes", type=int, default=500, help="Maximum scene candidates; 0 disables the cap.")
