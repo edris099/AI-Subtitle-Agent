@@ -219,3 +219,34 @@ def test_project_cli_no_safety_limits_disables_character_db_caps(tmp_path):
                     "--item-id", "friendship", "--status", "approved",
                     "--characters", str(chars), "--out", str(output)]) == 0
     assert json.loads(output.read_text(encoding="utf-8"))["items"][0]["status"] == "approved"
+
+
+def test_update_relationship_requires_current_character_database(tmp_path):
+    data = make_project()
+    item = relationship_item()
+    data["items"] = [item]
+    source = tmp_path / "project.json"
+    source.write_text(json.dumps(data), encoding="utf-8")
+    updated = {**item, "text": "A and B support each other"}
+    args = type("Args", (), {
+        "input": str(source), "item_id": "friendship",
+        "item_json": json.dumps(updated), "out": str(tmp_path / "updated.json"),
+        "max_file_bytes": sp.MAX_FILE_BYTES,
+    })()
+    with pytest.raises(sp.ProjectError, match="Select the A24"):
+        sp.update_item(args)
+    chars = character_database(tmp_path / "characters.json")
+    args.characters = str(chars)
+    sp.update_item(args)
+    result = json.loads((tmp_path / "updated.json").read_text(encoding="utf-8"))
+    assert result["items"][0]["status"] == "candidate"
+    assert result["items"][0]["text"] == "A and B support each other"
+
+
+def test_project_revision_files_use_private_posix_permissions(tmp_path):
+    import os
+    if os.name != "posix":
+        pytest.skip("POSIX permissions are not available.")
+    output = tmp_path / "private-project.json"
+    sp.write_new(None, str(output), make_project())
+    assert output.stat().st_mode & 0o077 == 0
