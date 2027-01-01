@@ -90,8 +90,13 @@ def atomic_json(path: Path, payload: dict[str, Any]) -> None:
             temp.unlink(missing_ok=True)
         raise ProjectError("Could not save project checkpoint.") from exc
 def create_manifest(path: Path, payload: dict[str, Any]) -> None:
+    fd = None
+    created = False
     try:
-        with path.open("x", encoding="utf-8", newline="\n") as handle:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        created = True
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            fd = None
             json.dump(payload, handle, ensure_ascii=False, indent=2)
             handle.write("\n")
             handle.flush()
@@ -99,8 +104,9 @@ def create_manifest(path: Path, payload: dict[str, Any]) -> None:
     except FileExistsError as exc:
         raise ProjectError("Manifest already exists; choose a new path or use resume.") from exc
     except OSError as exc:
-        path.unlink(missing_ok=True)
-        raise ProjectError("Could not create project manifest.") from exc
+        if fd is not None: os.close(fd)
+        if created: path.unlink(missing_ok=True)
+        raise ProjectError("Could not create private project manifest.") from exc
 
 
 def read_manifest(path: Path) -> dict[str, Any]:
