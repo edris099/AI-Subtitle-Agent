@@ -309,8 +309,8 @@ def media_command(args: argparse.Namespace) -> None:
     validate_filter_subtitle(sub)
     if args.action == "mux":
         cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n",
-               "-protocol_whitelist", "file", "-i", ffmpeg_input(media),
-               "-protocol_whitelist", "file", "-i", ffmpeg_input(sub),
+               "-protocol_whitelist", "file", "-format_whitelist", MEDIA_FORMATS, "-i", ffmpeg_input(media),
+               "-protocol_whitelist", "file", "-format_whitelist", SUBTITLE_FORMATS, "-i", ffmpeg_input(sub),
                "-map", "0", "-map", "1:0", "-c", "copy", "-c:s", args.subtitle_codec,
                "-metadata:s:s:0", "language=" + args.language, str(out)]
         run_ffmpeg(cmd, args.timeout, (media, sub, out))
