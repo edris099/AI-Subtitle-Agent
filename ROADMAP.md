@@ -163,3 +163,10 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Test audio/video timing and rendered subtitles on representative target players/codecs and resource-constrained runtimes.
 - [ ] Confirm remaining 54-capability acceptance gates; do not announce full product completion while any required capability remains planned or unverified.
 - [ ] Submit the 0.2.1 Agensi update only after repo CI/package/security review; keep the currently live 0.2.0 version serving buyers until Agensi approves 0.2.1.
+
+
+## A12 — optional local source-separation foundation
+
+- [x] Add an offline-only Demucs adapter requiring the exact pre-installed package and explicitly selected local `.th`/`.yaml` repository; prohibit download/install/network fallback and keep output separate.
+- [x] Add unit coverage for local repository routing, symlinks, no-overwrite, timeout and failure behavior.
+- [ ] Evaluate stem leakage, speech preservation and transcription impact on licensed human-labelled anime clips. Generic Demucs stems are not a validated dialogue/music/effect separator.
