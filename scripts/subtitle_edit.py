@@ -95,7 +95,7 @@ def parse_document(path: Path, max_input_bytes: int, max_cues: int) -> tuple[str
         timing_index = next((i for i, line in enumerate(lines) if "-->" in line), None)
         if timing_index is None:
             marker = lines[0].strip()
-            if re.fullmatch(r"(?:WEBVTT(?:[ \\t].*)?|NOTE(?:[ \\t].*)?|STYLE|REGION)", marker):
+            if re.fullmatch(r"(?:WEBVTT(?:[ \t].*)?|NOTE(?:[ \t].*)?|STYLE|REGION)", marker):
                 continue
             raise EditError("Non-empty subtitle block has no valid cue timing line.")
         match = TIMING.fullmatch(lines[timing_index])
