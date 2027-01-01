@@ -90,10 +90,12 @@ def approved_character_ids(path_text: str) -> set[str]:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ProjectError("Selected character database is not valid UTF-8 JSON.") from exc
-    if not isinstance(payload, dict) or payload.get("schema") != "subtitlecraft.character-database.v1" or payload.get("version") != 1:
+    version = payload.get("version") if isinstance(payload, dict) else None
+    if not isinstance(payload, dict) or payload.get("schema") != "subtitlecraft.character-database.v1" or isinstance(version, bool) or version != 1:
         raise ProjectError("Selected file is not a supported SubtitleCraft character database.")
     series = payload.get("series")
-    if not isinstance(series, dict) or not isinstance(series.get("source_language"), str):
+    if (not isinstance(series, dict) or not isinstance(series.get("source_language"), str)
+            or not series["source_language"].strip()):
         raise ProjectError("Character database has invalid series metadata.")
     source_language = series["source_language"]
     characters = payload.get("characters")
@@ -109,10 +111,13 @@ def approved_character_ids(path_text: str) -> set[str]:
         names = record.get("names")
         if not isinstance(ident, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", ident) or ident in seen:
             raise ProjectError("Character database contains an invalid or duplicate character ID.")
-        if status not in {"candidate", "approved", "rejected"}:
+        if not isinstance(status, str) or status not in {"candidate", "approved", "rejected"}:
             raise ProjectError(f"Character {ident} has an invalid review state.")
-        if not isinstance(names, dict) or source_language not in names:
-            raise ProjectError(f"Character {ident} has no source-language name record.")
+        if (not isinstance(names, dict) or source_language not in names
+                or not isinstance(names.get(source_language), dict)
+                or not isinstance(names[source_language].get("canonical"), str)
+                or not names[source_language]["canonical"].strip()):
+            raise ProjectError(f"Character {ident} has no valid source-language name record.")
         seen.add(ident)
         if status == "approved":
             approved.add(ident)
@@ -123,7 +128,8 @@ def require_approved_relationship_characters(item: dict[str, Any], path_text: st
     if not path_text:
         raise ProjectError("Select the A24 character database to validate relationship endpoints.")
     approved = approved_character_ids(path_text)
-    missing = [key for key in ("from_character_id", "to_character_id") if item.get(key) not in approved]
+    missing = [key for key in ("from_character_id", "to_character_id")
+               if not isinstance(item.get(key), str) or item[key] not in approved]
     if missing:
         raise ProjectError("Relationship endpoints must both reference approved character records in the selected A24 database.")
 
