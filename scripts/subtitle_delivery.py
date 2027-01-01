@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Safe, standalone subtitle export, editing and FFmpeg delivery utilities."""
+"""Subtitle delivery tools."""
 from __future__ import annotations
 import argparse
 import csv
@@ -50,7 +50,7 @@ def output_path(value: str) -> Path:
         raise DeliveryError("Output already exists or is a symbolic link; choose a new path.")
     parent = raw.parent.resolve(strict=True)
     if not parent.is_dir():
-        raise DeliveryError("Output parent must be an existing directory.")
+        raise DeliveryError("Missing output directory.")
     return parent / raw.name
 
 def parse_time(value: str) -> float:
@@ -59,15 +59,15 @@ def parse_time(value: str) -> float:
         raise DeliveryError(f"Invalid subtitle timestamp: {value!r}")
     h, m, s, ms = match.groups()
     if int(m) > 59 or int(s) > 59:
-        raise DeliveryError("Minutes and seconds must be between 00 and 59.")
+        raise DeliveryError("Invalid minute/second.")
     result = int(h or 0) * 3600 + int(m) * 60 + int(s) + int(ms.ljust(3, "0")) / 1000
     if not math.isfinite(result):
-        raise DeliveryError("Timestamp is not finite.")
+        raise DeliveryError("Non-finite timestamp.")
     return result
 
 def stamp(value: float, separator: str = ",") -> str:
     if not math.isfinite(value) or value < 0:
-        raise DeliveryError("Cue time must be finite and non-negative.")
+        raise DeliveryError("Invalid cue time.")
     total = round(value * 1000)
     h, total = divmod(total, 3_600_000)
     m, total = divmod(total, 60_000)
@@ -115,7 +115,7 @@ def parse_subtitles(path: Path, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES,
     previous = -1.0
     for cue in cues:
         if cue["start"] < previous:
-            raise DeliveryError("Cues are not in chronological order.")
+            raise DeliveryError("Cues not chronological.")
         previous = cue["start"]
     return fmt, cues
 
