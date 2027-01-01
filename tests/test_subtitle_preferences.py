@@ -124,6 +124,7 @@ class PreferenceProfileTests(unittest.TestCase):
         large = self.root / "many-projects.json"
         large.write_text(json.dumps(data), encoding="utf-8")
         self.assertEqual(prefs.main(["validate", str(large), "--max-projects", "0"]), 0)
+        self.assertEqual(prefs.main(["--no-safety-limits", "validate", str(large)]), 0)
 
         self.assertEqual(prefs.main(["validate", str(self.profile), "--max-file-bytes", "0"]), 0)
         self.assertEqual(prefs.main(["validate", str(self.profile), "--max-file-bytes", "1"]), 2)
