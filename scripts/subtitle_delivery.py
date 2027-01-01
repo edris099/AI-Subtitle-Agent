@@ -179,13 +179,13 @@ def to_ass(cues: list[dict[str, Any]], font: str, size: float) -> str:
         lines.append(f"Dialogue: 0,{ass_time(cue['start'])},{ass_time(cue['end'])},Default,,0,0,0,,{ass_text(cue['text'])}")
     return "\n".join(lines) + "\n"
 
-def validate_cue_text(value: object, label: str) -> str:
+def validate_cue_text(value: object) -> str:
     if not isinstance(value, str):
-        raise DeliveryError(f"{label} text must be a string.")
+        raise DeliveryError("Cue text must be a string.")
     value = value.replace("\r\n", "\n").replace("\r", "\n")
     if (not value.strip() or any(not line.strip() for line in value.split("\n"))
             or "\x00" in value or any(ord(ch) < 32 and ch not in "\n\t" for ch in value)):
-        raise DeliveryError(f"{label} text is invalid or contains blank lines.")
+        raise DeliveryError("Cue text is invalid or contains blank lines.")
     return value.strip()
 
 
@@ -202,12 +202,14 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
             after = op.get("after", len(result))
             if not isinstance(after, int) or isinstance(after, bool) or not 0 <= after <= len(result):
                 raise DeliveryError("Insert 'after' must be a cue position from 0 to the current cue count.")
-            start, end = parse_time(str(op["start"])), parse_time(str(op["end"]))
-            text = validate_cue_text(op.get("text"), "Inserted cue")
+            start, end = parse_time(str(op.get("start", ""))), parse_time(str(op.get("end", "")))
+            text = validate_cue_text(op.get("text"))
             if end <= start:
                 raise DeliveryError("Inserted cues need non-empty text and valid timing.")
-            item = {"id": str(op.get("id", "")), "start": start, "end": end,
-                    "text": text, "settings": ""}
+            ident = op.get("id", "")
+            if not isinstance(ident, str) or "-->" in ident or any(ord(ch) < 32 for ch in ident):
+                raise DeliveryError("Inserted cue has an invalid WebVTT identifier.")
+            item = {"id": ident.strip(), "start": start, "end": end, "text": text, "settings": ""}
             result.insert(after, item)
             continue
         index = op.get("cue")
@@ -215,9 +217,9 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
             raise DeliveryError("Patch cue must be a 1-based position in the current cue list.")
         item = result[index - 1]
         if kind == "replace":
-            item["text"] = validate_cue_text(op.get("text"), "Replacement cue")
+            item["text"] = validate_cue_text(op.get("text"))
         elif kind == "set_time":
-            start, end = parse_time(str(op["start"])), parse_time(str(op["end"]))
+            start, end = parse_time(str(op.get("start", ""))), parse_time(str(op.get("end", "")))
             if end <= start:
                 raise DeliveryError("Cue end must be after cue start.")
             item["start"], item["end"] = start, end
@@ -228,7 +230,7 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
     for cue in result:
         if cue["end"] <= cue["start"]:
             raise DeliveryError("Patch produced an invalid cue.")
-        cue["text"] = validate_cue_text(cue.get("text"), "Patched cue")
+        cue["text"] = validate_cue_text(cue.get("text"))
     if any(result[i]["start"] < result[i - 1]["start"] for i in range(1, len(result))):
         raise DeliveryError("Patch must leave cues in chronological order.")
     return result
