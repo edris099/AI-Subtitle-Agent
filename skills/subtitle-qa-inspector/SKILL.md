@@ -89,6 +89,9 @@ Show cue number/ID, severity, measured value, and suggested action. Do not modif
 A structural pass does not prove linguistic correctness, synchronization to actual audio, accessibility, or full broadcaster compliance. Semantic review requires the source dialogue and a competent reviewer.
 
 
-## Unified processing report
+## Optional source-locked human cue review
 
-When a workflow has multiple JSON stage reports, use `scripts/subtitle_job_report.py` with exact `--stage name=report.json` arguments and optional explicit input/output files. Use `--not-run stage` for known stages that did not execute. The unified report hashes selected files, carries stage reports and reports partial/failed/unreported states; it does not perform processing or turn missing evidence into success.
+For user-requested cue edits, fetch \`scripts/subtitle_edit.py\`. First run \`prepare INPUT.srt --out review.json\`, then let the user review/edit that JSON. Apply via \`apply INPUT.srt review.json --out reviewed.srt\`. The edit file is bound to the exact source SHA-256 and all cue IDs/order; stale or structurally changed input is rejected. Run the QA audit again on the newly created subtitle. This is a file-based workflow, not a GUI editor.
+
+
+The root-level `--no-safety-limits` flag disables local input/cue/active-cue caps when explicitly requested; it does not bypass validation or path protections.
