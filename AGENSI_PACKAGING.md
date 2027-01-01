@@ -101,3 +101,8 @@ The audio-event and visual-review scripts are optional local-only tools. Their m
 ## Offline diarization packaging
 
 The 0.2.1 buyer ZIP includes the standalone `media_diarize.py` script only. It does not bundle pyannote, model weights or third-party packages. Buyers must already have pyannote.audio and a complete local pipeline directory; the script loads it offline without a token or download. Model use remains subject to the selected model's license/terms, and anime-domain accuracy requires separate validation.
+
+
+## Local Demucs integration scope
+
+The 0.2.1 package includes the standalone `media_source_separate.py` script only. It does not bundle Demucs, PyTorch or model checkpoints. Buyers need an existing local Demucs installation and explicitly selected local `.th` or `.yaml` model repository. The runner passes `--repo` to Demucs and never uses its remote model repository. This provides optional music-stem separation only; dialogue/music/effect separation and anime-specific quality remain unverified.
