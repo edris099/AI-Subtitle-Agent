@@ -343,3 +343,11 @@ def test_batch_rejects_duplicate_manifest_json_keys(tmp_path):
     )
     with pytest.raises(batch.ProjectError, match="Duplicate"):
         batch.read_manifest(manifest, max_bytes=0, max_files=0)
+
+
+def test_batch_manifest_is_created_with_private_posix_permissions(tmp_path):
+    if os.name != "posix":
+        pytest.skip("POSIX file-mode assertion")
+    manifest = tmp_path / "private-manifest.json"
+    batch.create_manifest(manifest, {"schema": batch.SCHEMA, "files": []})
+    assert manifest.stat().st_mode & 0o077 == 0
