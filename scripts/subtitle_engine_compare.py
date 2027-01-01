@@ -375,6 +375,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--metadata-a", type=Path)
     parser.add_argument("--metadata-b", type=Path)
     args = parser.parse_args(argv)
+    previous_limits = (MAX_INPUT_BYTES, MAX_METADATA_BYTES, MAX_CUES, MAX_PAIR_CHECKS, MAX_DETAILS, MAX_REPORT_BYTES, MAX_PREVIEW)
     if args.no_safety_limits: MAX_INPUT_BYTES = MAX_METADATA_BYTES = MAX_CUES = MAX_PAIR_CHECKS = MAX_DETAILS = MAX_REPORT_BYTES = MAX_PREVIEW = 0
     try:
         report = compare_files(args.engine_a, args.engine_b, args.label_a, args.label_b,
@@ -388,6 +389,9 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+
+    finally:
+        MAX_INPUT_BYTES, MAX_METADATA_BYTES, MAX_CUES, MAX_PAIR_CHECKS, MAX_DETAILS, MAX_REPORT_BYTES, MAX_PREVIEW = previous_limits
 
 
 if __name__ == "__main__":
