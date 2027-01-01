@@ -73,12 +73,13 @@ def run_command(args: Sequence[str], timeout: float, output_limit: int | None = 
     output_limit = MAX_OUTPUT_BYTES if output_limit is None else output_limit
     if not args or any(not isinstance(arg, str) or "\x00" in arg for arg in args):
         raise AnalysisError("Invalid subprocess arguments.")
+    if Path(args[0]).name in ("ffmpeg","ffprobe"): args=list(args);i=args.index("-i") if "-i" in args else -1;args[i:i]=["-format_whitelist","mov,matroska,avi,mpegts,webm,mp3,wav,flac,ogg"]
     try:
         with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
             result = subprocess.run(list(args), stdin=subprocess.DEVNULL, stdout=out,
                                     stderr=err, timeout=timeout, shell=False, check=False)
             if output_limit and out.tell() + err.tell() > output_limit:
-                raise AnalysisError("Media-tool output safety limit exceeded.")
+                raise AnalysisError("Media-tool output limit exceeded.")
             out.seek(0); stdout = out.read(output_limit + 1 if output_limit else -1).decode("utf-8", "replace")
             err.seek(0); stderr = err.read(output_limit + 1 if output_limit else -1).decode("utf-8", "replace")
     except FileNotFoundError as exc:
@@ -121,7 +122,7 @@ def probe_media(path: Path, ffprobe: str) -> MediaInfo:
     except AnalysisError:
         raise
     except (ValueError, TypeError, KeyError, StopIteration, json.JSONDecodeError) as exc:
-        raise AnalysisError("FFprobe returned invalid media metadata.") from exc
+        raise AnalysisError("Invalid FFprobe metadata.") from exc
 
 
 def audio_preflight(ffmpeg: str, source: Path, media: MediaInfo, duration_limit: float) -> dict[str, Any]:
@@ -152,7 +153,7 @@ def audio_preflight(ffmpeg: str, source: Path, media: MediaInfo, duration_limit:
         "minimum_silence_seconds": 0.5,
         "silence_regions": silence_spans,
         "assessment_limit_seconds": round(min(media.duration, duration_limit), 3),
-        "interpretation": "Signal-level preflight only; it does not identify music, speech or sound effects.",
+        "interpretation": "Signal-only preflight; no music/speech/SFX detection.",
     }
 
 
@@ -178,7 +179,7 @@ def scene_changes(ffmpeg: str, source: Path, media: MediaInfo,
             "scene_change_count": len(unique),
             "timestamps_seconds": [round(x, 3) for x in (unique[:max_scenes] if max_scenes else unique)],
             "truncated": bool(max_scenes and len(unique) > max_scenes),
-            "interpretation": "Candidate visual cuts from FFmpeg scene score; not semantic scene understanding."}
+            "interpretation": "Candidate cuts from FFmpeg score; not semantic scene understanding."}
 
 
 def extract_frames(ffmpeg: str, source: Path, media: MediaInfo, work: Path,
@@ -226,7 +227,7 @@ def run_ocr(tesseract: str, frames: list[Path], interval: float,
                          "last_seen_seconds": moment, "occurrences": 1}
     return {"status": "partial" if failures else "success", "sampled_frames": len(frames),
             "frames_with_ocr_errors": failures, "unique_text_candidates": list(seen.values()),
-            "interpretation": "Raw OCR candidates only; an agent must distinguish dialogue subtitles from signs, labels and other on-screen text."}
+            "interpretation": "Raw OCR candidates; agent must distinguish subtitles from signs and labels."}
 
 
 def write_report(work: Path, report: dict[str, Any]) -> Path:
@@ -244,9 +245,9 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
     source = selected_file(args.input)
     output = selected_directory(args.output_dir)
     if not math.isfinite(args.max_duration) or args.max_duration < 0:
-        raise AnalysisError("Maximum duration must be finite and non-negative.")
+        raise AnalysisError("Duration must be finite and >=0.")
     if not math.isfinite(args.sample_interval) or args.sample_interval <= 0 or args.max_frames < 0:
-        raise AnalysisError("Sample interval and frame count must be positive.")
+        raise AnalysisError("Interval and frame count must be positive.")
     if not math.isfinite(args.scene_threshold) or not 0 <= args.scene_threshold <= 1:
         raise AnalysisError("Scene threshold must be between zero and one.")
     if args.max_scenes < 0:
@@ -283,7 +284,7 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
         "limitations": ["Audio level/silence statistics do not classify speech, music or effects.",
                         "Scene scores are cut candidates, not story or character recognition.",
                         "OCR text must be reviewed; it may include burned-in dialogue subtitles.",
-                        "Speaker diarization, voice-character matching and visual character recognition are not performed by this script."],
+                        "No diarization or character/voice matching is performed."],
     }
     if ffmpeg:
         report["analysis"]["audio_preflight"] = audio_preflight(ffmpeg, source, media, duration_limit)
@@ -341,7 +342,7 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
     stage_statuses = [item.get("status") for item in report["analysis"].values()]
     if duration_truncated:
         report["limitations"].append(
-            "Analysis was truncated at the configured duration limit; the unprocessed tail of the media was not inspected."
+            "Analysis was truncated at its duration cap; remaining media was not inspected."
         )
     if duration_truncated or any(status in ("failed", "partial") for status in stage_statuses):
         report["status"] = "partial"

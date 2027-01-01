@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Safe, standalone subtitle export, editing and FFmpeg delivery utilities."""
+"""Subtitle and media delivery tools."""
 from __future__ import annotations
 import argparse
 import csv
@@ -49,7 +49,7 @@ def selected_file(value: str, label: str) -> Path:
 def output_path(value: str) -> Path:
     raw = Path(value).expanduser()
     if raw.is_symlink() or raw.exists():
-        raise DeliveryError("Output already exists or is a symbolic link; choose a new path.")
+        raise DeliveryError("Output exists or is a symlink.")
     parent = raw.parent.resolve(strict=True)
     if not parent.is_dir():
         raise DeliveryError("Output parent must be an existing directory.")
@@ -61,7 +61,7 @@ def parse_time(value: str) -> float:
         raise DeliveryError(f"Invalid subtitle timestamp: {value!r}")
     h, m, s, ms = match.groups()
     if int(m) > 59 or int(s) > 59:
-        raise DeliveryError("Minutes and seconds must be between 00 and 59.")
+        raise DeliveryError("Minutes/seconds must be 00–59.")
     result = int(h or 0) * 3600 + int(m) * 60 + int(s) + int(ms.ljust(3, "0")) / 1000
     if not math.isfinite(result):
         raise DeliveryError("Timestamp is not finite.")
@@ -95,7 +95,7 @@ def parse_subtitles(path: Path, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES,
             reserved = re.match(r"^(?:WEBVTT|NOTE|STYLE|REGION)(?:[ \t]|$)", lines[0])
             if fmt == "vtt" and reserved:
                 continue
-            raise DeliveryError("Non-empty subtitle block has no valid cue timing line.")
+            raise DeliveryError("Subtitle block has no valid timing line.")
         match = ARROW.fullmatch(lines[match_at])
         if not match:
             raise DeliveryError("Malformed cue timing line.")
@@ -175,7 +175,7 @@ def ass_text(value: str) -> str:
 
 def to_ass(cues: list[dict[str, Any]], font: str, size: float) -> str:
     if not font.strip() or any(c in font for c in ",\r\n"):
-        raise DeliveryError("ASS font name must be non-empty and cannot contain commas or newlines.")
+        raise DeliveryError("ASS font cannot contain commas or newlines.")
     if not math.isfinite(size) or size <= 0:
         raise DeliveryError("ASS font size must be finite and positive.")
     lines = [
@@ -193,7 +193,7 @@ def to_ass(cues: list[dict[str, Any]], font: str, size: float) -> str:
 def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[str, Any]]:
     operations = patch.get("operations") if isinstance(patch, dict) else None
     if not isinstance(operations, list) or not operations:
-        raise DeliveryError("Patch must contain a non-empty operations array.")
+        raise DeliveryError("Patch needs a non-empty operations array.")
     result = [dict(cue) for cue in cues]
     for op in operations:
         if not isinstance(op, dict):
@@ -202,18 +202,18 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
         if kind == "insert":
             after = op.get("after", len(result))
             if not isinstance(after, int) or isinstance(after, bool) or not 0 <= after <= len(result):
-                raise DeliveryError("Insert 'after' must be a cue position from 0 to the current cue count.")
+                raise DeliveryError("Insert 'after' must be 0 through current cue count.")
             start, end = parse_time(str(op["start"])), parse_time(str(op["end"]))
             text = op.get("text")
             if not isinstance(text, str) or not text.strip() or end <= start:
-                raise DeliveryError("Inserted cues need non-empty text and valid timing.")
+                raise DeliveryError("Inserted cues need text and valid timing.")
             item = {"id": str(op.get("id", "")), "start": start, "end": end,
                     "text": text.strip(), "settings": ""}
             result.insert(after, item)
             continue
         index = op.get("cue")
         if not isinstance(index, int) or isinstance(index, bool) or not 1 <= index <= len(result):
-            raise DeliveryError("Patch cue must be a 1-based position in the current cue list.")
+            raise DeliveryError("Patch cue must be a current 1-based cue index.")
         item = result[index - 1]
         if kind == "replace":
             if not isinstance(op.get("text"), str) or not op["text"].strip():
@@ -232,12 +232,14 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
         if cue["end"] <= cue["start"] or not cue["text"].strip():
             raise DeliveryError("Patch produced an invalid cue.")
     if any(result[i]["start"] < result[i - 1]["start"] for i in range(1, len(result))):
-        raise DeliveryError("Patch must leave cues in chronological order.")
+        raise DeliveryError("Patch must keep cues chronological.")
     return result
 
 def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] = (), cwd: Path | None = None) -> None:
     if not math.isfinite(timeout) or timeout <= 0:
         raise DeliveryError("FFmpeg timeout must be finite and positive.")
+    inputs=[i for i,x in enumerate(args) if x=="-i"]
+    for n,i in reversed(list(enumerate(inputs))):args[i:i]=["-format_whitelist","mov,matroska,avi,mpegts,webm,mp3,wav,flac,ogg" if n==0 else "srt,webvtt,ass,ssa"]
     try:
         process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                    stderr=subprocess.PIPE, shell=False, cwd=str(cwd) if cwd else None)
@@ -271,10 +273,10 @@ def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] =
         process.kill()
         process.wait()
         reader.join()
-        raise DeliveryError("FFmpeg timed out; any partial output is not a valid result.") from exc
+        raise DeliveryError("FFmpeg timed out; partial output is invalid.") from exc
     reader.join()
     if overflow[0]:
-        raise DeliveryError("FFmpeg error output exceeded the 2 MiB safety limit.")
+        raise DeliveryError("FFmpeg error output exceeded 2 MiB.")
     if process.returncode:
         detail = re.sub(r"\s+", " ", captured.decode("utf-8", "replace"))
         for path in redact_paths:
@@ -297,7 +299,7 @@ def media_command(args: argparse.Namespace) -> None:
     out = output_path(args.out)
     ffmpeg = shutil.which(args.ffmpeg or "ffmpeg")
     if not ffmpeg:
-        raise DeliveryError("FFmpeg is unavailable; no installation will be attempted.")
+        raise DeliveryError("FFmpeg unavailable; no install.")
     if args.action == "mux":
         cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n",
                "-protocol_whitelist", "file", "-i", ffmpeg_input(media),
@@ -308,7 +310,7 @@ def media_command(args: argparse.Namespace) -> None:
     else:
         if args.action == "preview":
             if not math.isfinite(args.seek) or not math.isfinite(args.duration) or args.seek < 0 or args.duration <= 0:
-                raise DeliveryError("Preview seek must be non-negative and duration must be positive.")
+                raise DeliveryError("Preview seek must be >=0; duration must be positive.")
         # FFmpeg's filter grammar has nested escaping rules. Never interpolate a user path
         # into the subtitles filter; stage an exact local copy under a generated basename.
         with tempfile.TemporaryDirectory(prefix="subtitlecraft-") as temp_name:
@@ -317,7 +319,7 @@ def media_command(args: argparse.Namespace) -> None:
             try:
                 shutil.copyfile(sub, safe_subtitle)
             except OSError as exc:
-                raise DeliveryError("Could not stage the selected subtitle in a temporary directory.") from exc
+                raise DeliveryError("Subtitle staging failed.") from exc
             cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n"]
             if args.action == "preview":
                 cmd += ["-ss", str(args.seek)]
@@ -328,7 +330,7 @@ def media_command(args: argparse.Namespace) -> None:
                     "-crf", str(args.crf), "-preset", args.preset, "-c:a", args.audio_codec, str(out)]
             run_ffmpeg(cmd, args.timeout, (media, sub, out, temp_dir), cwd=temp_dir)
     if not out.is_file() or out.stat().st_size == 0:
-        raise DeliveryError("FFmpeg did not create a non-empty output file.")
+        raise DeliveryError("FFmpeg produced no output file.")
     print(json.dumps({"status": "success", "output": out.name, "bytes": out.stat().st_size,
                       "operation": args.action, "source_preserved": True}, ensure_ascii=False))
 
