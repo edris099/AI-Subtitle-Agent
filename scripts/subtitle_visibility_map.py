@@ -89,7 +89,7 @@ def approved_speaker_mapping(value: str, max_bytes: int, speaker_id: str,
     data = read_json(value, max_bytes)
     if (data.get("schema") != SPEAKER_SCHEMA or data.get("recording_id") != recording_id
             or data.get("series_name") != series_name or not isinstance(data.get("mappings"), list)):
-        raise VisibilityError("Selected file is not a supported speaker map.")
+        raise VisibilityError("Speaker map must match this recording and series.")
     items = [x for x in data["mappings"] if isinstance(x, dict)
              and x.get("speaker_id") == speaker_id and x.get("character_id") == character_id
              and x.get("status") == "approved"]
@@ -281,8 +281,6 @@ def parser():
     p.add_argument("--status", choices=["approved", "rejected"], required=True)
     p.add_argument("--speaker-map")
     p.add_argument("--characters")
-    p.add_argument("--max-character-file-bytes", type=int, default=MAX_BYTES)
-    p.add_argument("--max-characters", type=int, default=MAX_CHARACTERS)
     p = sub.add_parser("resolve")
     add_limits(p, True)
     p.add_argument("input")
