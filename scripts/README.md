@@ -277,3 +277,30 @@ All four utilities are standalone and must be fetched/executed exactly as shippe
 ## transcript_to_subtitle.py
 
 Validate the normalized `subtitlecraft.transcript.v1` JSON format and deterministically render SRT or WebVTT using the supplied segment timestamps. The converter rejects duplicate JSON keys, invalid/non-finite times, unsorted segment starts, duplicate cue IDs, missing text, and word timings outside their parent cue. It does not guess timestamps or create cue boundaries from raw provider-specific output. Use `--report report.json` for input/output SHA-256, language, speakers, word-timestamp coverage and limitations. Speaker labels are metadata by default; `--include-speakers` explicitly prefixes them in cue text. Input bytes and segment count can be configured, with `0` disabling each local cap.
+
+
+## media_diarize.py (C03/A08 — optional local speaker turns)
+
+Run only when the connected Agent already has `pyannote.audio`, FFmpeg/FFprobe, and a complete local pyannote pipeline directory selected by the user:
+
+    python scripts/media_diarize.py /exact/selected/episode.mp4 --pipeline /exact/local/pyannote-pipeline --out speaker-turns.json
+
+The pipeline directory must already contain a regular `config.yaml` and all model files; the script rejects symlinks and paths escaping that directory. It sets Hugging Face/Transformers offline flags and performs no model/package download, remote call, token lookup, or media upload. Output speaker IDs are local to the recording and simultaneous intervals are preserved; the tool does not transcribe words or identify characters. Anime-domain accuracy is not benchmarked. The default six-hour cap can be disabled with `--max-duration 0`; child-command timeouts can be disabled with `--timeout 0`, but outer Agent quotas still apply. Reports are created with owner-only POSIX permissions where supported and are never overwritten.
+
+## subtitle_coverage_audit.py (A33 — partial temporal coverage audit)
+
+Compare a separately produced `subtitlecraft.transcript.v1` reference with a target SRT/WebVTT:
+
+    python scripts/subtitle_coverage_audit.py --reference reference.json --subtitles target.srt --out coverage-report.json --min-coverage 0.5
+
+The report flags reference segments with low overlapping subtitle-time coverage. It does not compare wording or meaning, listen to source audio, verify that the reference transcript is complete, or generate missing lines. Treat every flag as a human-review candidate, not proof of omission. Both input files must be explicitly selected; the reference transcript's source and provenance should be stated. Default per-file byte/segment caps can be disabled with `--max-bytes 0 --max-segments 0`; host Agent quotas still apply. The report is created privately and is never overwritten.
+
+## subtitle_visibility_map.py (A34 — human-reviewed visual-context map)
+
+Initialize a per-recording map, add a candidate observation only with a user-selected approved character database, approved speaker map, cue reference and retained-frame reference, then explicitly review/approve or reject it:
+
+    python scripts/subtitle_visibility_map.py init --recording-id episode-01 --series-name "Series" --out visibility.json
+    python scripts/subtitle_visibility_map.py add visibility.json --out visibility-candidate.json --observation-id obs-01 --speaker-id speaker_1 --character-id character_01 --speaker-map approved-speakers.json --characters approved-characters.json --cue-ref cue:12 --visibility offscreen --evidence frame:frame_001.jpg@12.4 --notes "Human-reviewed frame"
+    python scripts/subtitle_visibility_map.py review visibility-candidate.json --out visibility-reviewed.json --observation-id obs-01 --status approved --speaker-map approved-speakers.json --characters approved-characters.json
+
+Only already-approved character and speaker mappings can be used for approval; each record is recording/series-specific and evidence must be a generated-frame reference rather than a filesystem path. Output revisions are private, write-once files. This is a human review ledger, not automatic character recognition, lip-sync measurement or subtitle timing correction.
