@@ -74,7 +74,7 @@ def _read_text(path: Path) -> str:
     if not path.is_file():
         raise ValueError(f"Input is not a regular file: {path}")
     size = path.stat().st_size
-    if size > MAX_INPUT_BYTES:
+    if MAX_INPUT_BYTES and size > MAX_INPUT_BYTES:
         raise ValueError(f"Input exceeds the {MAX_INPUT_BYTES // (1024 * 1024)} MB safety limit")
     raw = path.read_bytes()
     for encoding in ("utf-8-sig", "utf-16"):
@@ -112,7 +112,7 @@ def parse_srt(text: str) -> Document:
             warnings.append(f"Block {block_no}: extra text before timing line")
         cue_text = "\n".join(lines[pos + 1:]).strip()
         cues.append(Cue(start, end, cue_text, identifier, settings))
-        if len(cues) > MAX_CUES:
+        if MAX_CUES and len(cues) > MAX_CUES:
             raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     if not cues:
         raise ValueError("No subtitle cues found")
@@ -152,7 +152,7 @@ def parse_vtt(text: str) -> Document:
         cue = Cue(start, end, cue_text, identifier, settings)
         cues.append(cue)
         blocks.append(cue)
-        if len(cues) > MAX_CUES:
+        if MAX_CUES and len(cues) > MAX_CUES:
             raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     if not cues:
         raise ValueError("No WebVTT cues found")
@@ -360,6 +360,7 @@ def _output_arg(args, suffix: str) -> Path:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Inspect, validate, convert, and retime SRT/WebVTT subtitles.")
+    parser.add_argument("--no-safety-limits", action="store_true", help="Disable local caps.")
     sub = parser.add_subparsers(dest="command", required=True)
     qa = sub.add_parser("audit", help="Run structural and optional reading-layout checks")
     qa.add_argument("input", type=Path)
@@ -388,7 +389,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    global MAX_INPUT_BYTES, MAX_CUES
     args = build_parser().parse_args(argv)
+    if args.no_safety_limits: MAX_INPUT_BYTES = MAX_CUES = 0
     try:
         doc = load_document(args.input, getattr(args, "format", None))
         if args.command == "audit":
