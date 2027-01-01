@@ -82,7 +82,7 @@ def _read_text(path: Path) -> str:
             return raw.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")
         except UnicodeDecodeError:
             pass
-    raise ValueError("Unsupported text encoding; save the subtitle as UTF-8 or UTF-16")
+    raise ValueError("Unsupported encoding")
 
 
 def _parse_timing(line: str, line_number: int) -> tuple[float, float, str]:
@@ -359,8 +359,8 @@ def _output_arg(args, suffix: str) -> Path:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Inspect, validate, convert, and retime SRT/WebVTT subtitles.")
-    parser.add_argument("--no-safety-limits", action="store_true", help="Disable input and cue caps.")
+    parser = argparse.ArgumentParser(description="Inspect and edit SRT/WebVTT subtitles.")
+    parser.add_argument("--no-safety-limits", action="store_true", help="Disable size and cue caps.")
     sub = parser.add_subparsers(dest="command", required=True)
     qa = sub.add_parser("audit", help="Run structural and optional reading-layout checks")
     qa.add_argument("input", type=Path)
