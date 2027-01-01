@@ -2,7 +2,7 @@
 
 - Restricted buyer-facing processing to no-extra-charge native Agent capabilities, local tools/model weights already available, or user-supplied transcript/subtitle files.
 - Removed paid/hosted transcription adapter instructions, provider-specific upload routes and quote/run/poll tool workflows from the primary Skill.
-- Added 21 standalone scripts, including transcript-to-subtitle conversion and a manual, evidence-backed per-recording speaker map. Speaker mapping does not perform diarization or automatic character recognition.
+- Added 23 standalone scripts, including transcript-to-subtitle conversion and a manual, evidence-backed per-recording speaker map. Speaker mapping does not perform diarization or automatic character recognition.
 - Reclassified diarization, audio-emotion and vocal-event classification as planned/unavailable in the zero-cost package; paid research listings are not product dependencies.
 - Preserved all 54 approved requirements without claiming they are complete. The product remains pending fresh CI and controlled no-extra-charge connected-Agent validation.
 
@@ -276,3 +276,11 @@ All entries describe changes that have been committed and inspected. Test status
 - Added a local single-class YOLOX-s ONNX generic character-presence and cue-midpoint frame review tool. Only local ONNX providers are allowed; it does not identify character names, perform diarization or measure lip sync.
 - Applied FFmpeg/FFprobe file-protocol and demuxer allowlists; frame/audio extraction keeps media local and bounded by explicit caps.
 - Expanded the package from 21 to 23 standalone scripts and added model-mocked tests. These features remain partial local foundations pending anime-domain evaluation and live Agent validation.
+
+
+## 2027-01-01 — Generic local audio events and visual presence
+
+- Added `media_event_detect.py` using a selected local YAMNet-compatible TFLite model and matching class map to score generic AudioSet event windows.
+- Added `media_visual_review.py` using a selected local single-class YOLOX-s ONNX model to propose generic character-presence boxes and cue-midpoint frame evidence.
+- Restricted ONNX execution providers to local providers and FFmpeg/FFprobe media inputs to approved demuxers; added sampling/memory and extraction-duration safeguards.
+- The models/weights are not bundled, installed, downloaded or uploaded. These outputs are uncalibrated candidates and not anime-domain accuracy, diarization, identity recognition, source separation or lip-sync claims.
