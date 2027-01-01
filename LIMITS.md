@@ -1,6 +1,6 @@
 # Resource and input limits
 
-Last reviewed: 2026-12-31
+Last reviewed: 2027-01-01
 
 ## Hardware selection is not tied to the creator's computer
 
@@ -22,6 +22,8 @@ A Skill cannot override limits imposed by the connected Agent host: execution ti
 | media_analysis.py scene candidate count | 500 | --max-scenes |
 | subtitle_delivery.py subtitle input | 100 MiB | --max-input-bytes 0 disables the byte cap |
 | subtitle_delivery.py cue count | 250,000 | --max-cues 0 disables the cue cap |
+| subtitle_delivery.py JSON patch | 5 MiB | --max-patch-bytes 0 disables the patch-size cap |
+| subtitle_delivery.py FFmpeg timeout | 3,600 seconds | --timeout 0 disables the inner timeout; the outer Agent may still stop the job |
 | subtitle_project.py project JSON | 10 MiB | --max-file-bytes 0 disables the file cap |
 | subtitle_job_report.py each stage report | 20 MiB | --max-stage-bytes 0 disables the per-report cap |
 
@@ -42,7 +44,6 @@ These bounds are not hardware profiles and are not silently adjusted by the crea
 | subtitle_glossary_store.py | 2 MiB file; 500 terms; 20 aliases per term |
 | subtitle_character_store.py | 2 MiB file; 300 character records; 20 aliases per record; 12 language-name entries per character |
 | subtitle_preferences.py | 1 MiB file; 500 project profiles |
-| subtitle_delivery.py JSON patch | 5 MiB |
 | agensi_runtime_probe.py | 1 MiB combined subprocess diagnostic output |
 
 When a fixed bound blocks a legitimate workload, the agent must name the exact bound and stop; it must not silently truncate or fabricate completion. Raising/removing these bounds is a future implementation task that must preserve complexity and memory protections and add boundary tests.
