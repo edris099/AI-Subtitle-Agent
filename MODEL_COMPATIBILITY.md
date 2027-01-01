@@ -58,7 +58,7 @@ The standalone batch, project-context, job-report, range-reprocessing, human-edi
 
 ## Consent-aware compatibility rule
 
-No hosted ASR, paid provider, paid Agensi tool or external media-upload route is part of the buyer Skill. Use only a native Agent capability already included at no additional per-use fee, or local dependencies and model weights already present. If neither can transcribe raw media, report transcription unavailable and accept a user-supplied timestamped transcript for downstream work.
+The package does not bundle or require hosted ASR, paid providers, paid Agensi tools or third-party media-upload services. Prefer an already-included native Agent capability, local dependencies and model weights already present, or user-supplied transcript data. An external or paid route may be offered only when actually exposed by the buyer's connected Agent; disclose provider, destination, purpose, known data handling/retention and exact price, then obtain explicit approval before transfer or use. If no route is available or approved, report transcription unavailable and accept a user-supplied timestamped transcript for downstream work.
 
 ## Optional local model-assisted review (0.2.1)
 
@@ -72,14 +72,6 @@ No hosted ASR, paid provider, paid Agensi tool or external media-upload route is
 `media_diarize.py` expects an existing local pyannote pipeline directory with `config.yaml` and all referenced model assets already present. The current pyannote documentation describes loading a pipeline from a local directory for offline use. The script enables `HF_HUB_OFFLINE`, `TRANSFORMERS_OFFLINE`, disables telemetry flags, provides no token, and performs no download or installation. See the [official pyannote community diarization pipeline](https://huggingface.co/pyannote/speaker-diarization-community-1) and its model terms before selecting assets. The repository does not redistribute the model. Pyannote's current documentation notes that local pipelines can be stored with their internal models and loaded from disk without internet access. <https://github.com/pyannote/pyannote-audio/blob/main/CHANGELOG.md>
 
 The speaker IDs emitted by this utility are local to one recording. Concurrent turns remain concurrent; the output is not speech transcription, emotion recognition or character identification. Accuracy on anime/dubbed audio is unvalidated.
-
-
-## Offline pyannote diarization
-
-`media_diarize.py` expects an existing local pyannote pipeline directory with `config.yaml` and all referenced model assets already present. Current pyannote documentation describes loading a pipeline from a local directory for offline use. The script enables `HF_HUB_OFFLINE`, `TRANSFORMERS_OFFLINE`, disables telemetry flags, provides no token, and performs no download or installation. See the [official pyannote community diarization pipeline](https://huggingface.co/pyannote/speaker-diarization-community-1) and its model terms before selecting assets. The repository does not redistribute the model.
-
-Speaker IDs are local to one recording. Concurrent turns remain concurrent; output is not speech transcription, emotion recognition or character identification. Accuracy on anime/dubbed audio is unvalidated.
-
 
 ## Optional local source separation (A12 — partial)
 
