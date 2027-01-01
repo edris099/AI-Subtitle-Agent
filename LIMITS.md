@@ -26,6 +26,7 @@ A Skill cannot override limits imposed by the connected Agent host: execution ti
 | subtitle_edit.py JSON review patch | 5 MiB | Fixed safety cap; no CLI override currently |
 | subtitle_delivery.py FFmpeg timeout | 3,600 seconds | --timeout 0 disables the inner timeout; the outer Agent may still stop the job |
 | subtitle_project.py project JSON | 10 MiB | --max-file-bytes 0 disables the file cap |
+| subtitle_speaker_map.py JSON | 2 MiB | --max-file-bytes 0 disables the file-size cap |
 | subtitle_job_report.py each stage report | 20 MiB | --max-stage-bytes 0 disables the per-report cap |
 | transcript_to_subtitle.py normalized JSON | 50 MiB | --max-input-bytes 0 disables the byte cap |
 | transcript_to_subtitle.py segment count | 250,000 | --max-segments 0 disables the count cap |
