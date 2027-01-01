@@ -206,6 +206,11 @@ class PackageBuilderTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "ZIP symlinks are forbidden"):
                     pack.verify_manifest(archive)
 
+    def test_every_script_runs_alone_from_a_temporary_file(self):
+        checks = pack.validate_standalone_scripts()
+        self.assertEqual(set(checks), set(pack.SCRIPT_PATHS))
+        self.assertTrue(all(item["exit_code"] == 0 for item in checks.values()))
+
     def test_root_readme_local_links_resolve_inside_package(self):
         import re
         report = pack.validate_sources()
