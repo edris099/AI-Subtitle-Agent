@@ -90,8 +90,8 @@ def parse_document(path: Path, max_input_bytes: int, max_cues: int) -> tuple[str
     cues = []
     for block_index, block in enumerate(blocks):
         lines = block.split("\n")
-        if lines[0].strip().startswith(("WEBVTT", "NOTE", "STYLE", "REGION")):
-            continue
+        # Cue identifiers may begin with NOTE, STYLE, REGION or WEBVTT.
+        # A block is metadata only when it has no cue timing line.
         timing_index = next((i for i, line in enumerate(lines) if "-->" in line), None)
         if timing_index is None:
             continue
@@ -181,6 +181,9 @@ def apply(args: argparse.Namespace) -> dict:
         end = new.get("end_seconds")
         if not isinstance(text, str) or not text.strip() or "\x00" in text:
             raise EditError(f"Cue {old['id']} needs non-empty text without NUL characters.")
+        normalized_text = text.replace("\\r\\n", "\\n").replace("\\r", "\\n")
+        if any(not line.strip() for line in normalized_text.split("\\n")):
+            raise EditError(f"Cue {old['id']} cannot contain blank lines.")
         if not isinstance(start, (int, float)) or isinstance(start, bool) or not math.isfinite(start):
             raise EditError(f"Cue {old['id']} has an invalid start time.")
         if not isinstance(end, (int, float)) or isinstance(end, bool) or not math.isfinite(end) or end <= start:
