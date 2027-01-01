@@ -179,7 +179,7 @@ def reset_profile(source: Path, output: Path, project_id: str | None = None) -> 
         data["revision"] = revision
         scope = "project"
     path = write_new(output, data, source)
-    return {"status": "reset", "output": str(path), "scope": scope, "project_id": project_id, "revision": data["revision"]}
+    return {"status": "reset", "output": path.name, "scope": scope, "project_id": project_id, "revision": data["revision"]}
 
 
 def main(argv: list[str] | None = None) -> int:
