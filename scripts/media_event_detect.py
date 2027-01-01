@@ -22,6 +22,7 @@ DEFAULT_WINDOW_SECONDS = 0.96
 DEFAULT_HOP_SECONDS = 0.48
 DEFAULT_MAX_WINDOWS = 10_000
 DEFAULT_MAX_DURATION = 6 * 60 * 60
+MEDIA_FORMATS = "mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
 
 
 class EventError(ValueError):
