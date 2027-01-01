@@ -297,3 +297,34 @@ def test_edit_rejects_non_vtt_note_metadata_and_preserves_original(tmp_path):
     source.write_text("NOTE preserve this\n", encoding="utf-8")
     with pytest.raises(edit.EditError, match="no valid cue timing"):
         edit.parse_document(source, 0, 0)
+
+def test_batch_manifest_rejects_duplicate_json_keys(tmp_path):
+    manifest = tmp_path / "duplicate.json"
+    manifest.write_text(
+        '{"schema":"subtitlecraft.batch.v1","schema":"other","files":[]}',
+        encoding="utf-8",
+    )
+    with pytest.raises(batch.ProjectError, match="duplicate keys"):
+        batch.read_manifest(manifest)
+
+
+def test_batch_pipeline_rejects_duplicate_json_keys(monkeypatch):
+    def fake(command, **kwargs):
+        kwargs["stdout"].write(b'{"status":"success","status":"failed"}')
+        return batch.subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(batch.subprocess, "run", fake)
+    code, report, _ = batch.run_pipeline(["python", "pipeline.py"], 1)
+    assert code == 0
+    assert report is None
+
+
+def test_reprocess_pipeline_rejects_duplicate_json_keys(monkeypatch):
+    def fake(command, **kwargs):
+        kwargs["stdout"].write(b'{"status":"success","status":"failed"}')
+        return reprocess.subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(reprocess.subprocess, "run", fake)
+    code, report, _ = reprocess.run_pipeline(["python", "pipeline.py"], 1)
+    assert code == 0
+    assert report is None
