@@ -168,3 +168,8 @@ The buyer package includes an optional Demucs wrapper for an already-installed l
 ## Offline audio-emotion model note — 0.2.1
 
 The buyer package includes a local-only optional Transformers audio-emotion scorer. It requires a user-selected pre-existing local model folder and loads with `local_files_only=True`; no Agensi paid tool, API or hosted model is called. Scores are generic and uncalibrated and must not be marketed as reliable character-emotion inference. A04 is partial pending anime/dub evaluation.
+
+
+## Offline audio-emotion candidate note — 0.2.1
+
+`media_emotion_detect.py` is an optional local Transformers audio-classification runner. It requires an explicitly selected local model directory and uses `local_files_only=True`, offline flags and an empty temporary cache. It does not invoke paid Agensi tools or remote models. Outputs are uncalibrated generic emotion candidates and do not prove character emotion or acting delivery; A04 remains partial pending evaluation on labelled anime/dub data.
