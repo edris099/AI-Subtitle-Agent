@@ -6,7 +6,7 @@ SubtitleCraft uses adaptive capability routing. The primary Skill can use a nati
 
 ## Baseline transcription
 
-**Faster-Whisper + CTranslate2** is the implemented local ASR path. The pipeline defaults to `device=auto` and `compute_type=auto`, with explicit CPU/CUDA/MPS and compute-type overrides where the installed CTranslate2 build supports them. CPU thread sizing is delegated to the runtime by default. Model loading is local-only; the chosen model directory must already contain the required assets. A live model-load and reference-audio inference test is still a separate release gate.
+**Faster-Whisper + CTranslate2** is the implemented local ASR path. The pipeline defaults to `device=auto` and `compute_type=auto`, with explicit CPU/CUDA/MPS device overrides where the installed CTranslate2 build supports them. The script does not expose a compute-type CLI override; CTranslate2 selects `compute_type=auto` internally. CPU thread sizing is delegated to the runtime by default. Model loading is local-only; the chosen model directory must already contain the required assets. A live model-load and reference-audio inference test is still a separate release gate.
 
 ## Optional capabilities
 
@@ -61,3 +61,8 @@ The standalone batch, project-context, job-report, range-reprocessing, human-edi
 The buyer package includes `scripts/media_separate.py`. It requires an already installed Demucs/PyTorch runtime and a user-selected local model repository containing trusted `.th` or `.yaml` files. The wrapper calls Demucs `list_models(repo)` and `Separator(repo=repo)` using that exact local repository; if the requested model is absent, the operation fails before constructing a separator. It does not use a remote model repository or download weights. `--mode vocals` writes a vocals stem and the sum of the remaining stems as accompaniment; `--mode all` exports every model stem.
 
 This is music source separation, not reliable anime dialogue extraction, sound-effect separation, speaker diarization or character identification. The vocals stem can include singing, dialogue leakage and artifacts. PyTorch checkpoints are executable model artifacts; only use trusted local weights. CUDA/CPU memory and processing time depend on the selected model and host; no universal runtime or quality guarantee is made. Upstream technical references: [Demucs README](https://github.com/facebookresearch/demucs) and [Demucs API](https://github.com/facebookresearch/demucs/blob/main/demucs/api.py).
+
+
+## Speaker-to-character association is not a model
+
+`subtitle_speaker_map.py` is a human-review data workflow. It accepts speaker labels from a diarization-capable route (local or connected provider) and records candidate associations with approved A24 character IDs and explicit cue/frame evidence. A human approves or rejects each mapping. It does not recognize voices, identify faces, infer characters or improve diarization accuracy. Provider confidence scores remain uncalibrated and are not compared between providers.
