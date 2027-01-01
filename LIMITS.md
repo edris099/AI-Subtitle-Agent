@@ -27,6 +27,14 @@ A Skill cannot override limits imposed by the connected Agent host: execution ti
 | subtitle_delivery.py FFmpeg timeout | 3,600 seconds | `--timeout 0` disables the inner timeout; the outer Agent may still stop the job |
 | subtitle_project.py project JSON | 10 MiB | `--max-file-bytes 0` disables the file cap |
 | subtitle_job_report.py each stage report | 20 MiB | --max-stage-bytes 0 disables the per-report cap |
+| media_event_detect.py audio window count | 10,000 windows | `--max-windows 0` disables the local window cap; Agent quotas still apply |
+| media_event_detect.py duration | 21,600 seconds | `--max-duration 0` analyzes the full prepared audio |
+| media_visual_review.py duration | 1,800 seconds | `--max-duration 0` selects through video end |
+| media_visual_review.py frame count | 30 | `--max-frames 0` removes the script frame cap; use caution with long videos |
+| media_visual_review.py FFmpeg/FFprobe timeout | 900 seconds per command | `--ffmpeg-timeout 0` disables the inner timeout |
+| subtitle_visibility_map.py JSON | 2 MiB per map and selected A24/speaker map | `--max-file-bytes 0` disables the map limit; `--max-character-file-bytes 0` disables the character/speaker-map file cap |
+| subtitle_coverage_audit.py input JSON/SRT/VTT | 50 MiB per input | `--max-bytes 0` disables the byte cap |
+| subtitle_coverage_audit.py cue/segment count | 250,000 | `--max-segments 0` disables the count cap |
 | transcript_to_subtitle.py normalized JSON | 50 MiB | `--max-input-bytes 0` disables the byte cap |
 | transcript_to_subtitle.py segment count | 250,000 | `--max-segments 0` disables the count cap |
 
@@ -99,3 +107,8 @@ The following tools accept `--no-safety-limits` before their subcommand: `subtit
 `media_separate.py` has no script-level audio duration, source-byte, or stem-count cap. It requires the user-selected local Demucs repository to already contain the requested model; the wrapper has no remote fallback and does not download weights. Processing time and memory are determined by the model, selected CPU/CUDA device, segment length, shifts, overlap, and the connected Agent's host quotas. For memory-constrained devices, choose CPU or a shorter `--segment` where supported, reduce `--shifts`, or do not run the operation. These settings affect output quality; compare artifacts against the original. This tool does not guarantee speech/effect isolation.
 
 The speaker map stores per-recording diarization labels and human-approved character associations. Its evidence field must use subtitle cue/frame references, not absolute local media paths. Keep the file private: it is created with mode 0600 on POSIX systems; Windows access follows the host's user/ACL policy. Batch manifests also use owner-only POSIX mode 0600 because they contain absolute selected paths.
+
+
+## 26-script multimodal review limits
+
+`media_event_detect.py` uses fixed 16 kHz mono preparation and model-defined window length/hop. Its event score is a generic model output, not calibrated probability or anime-specific classification. `media_visual_review.py` samples at selected intervals or subtitle cue midpoints; its generic character model only proposes bounding boxes. Output directories are created with owner-only POSIX mode 0700; Windows access follows the host's user/ACL policy. Audio-event and transcript-coverage JSON reports use owner-only POSIX mode 0600. `subtitle_visibility_map.py` stores cue/frame review decisions in owner-only files and requires speaker-map recording/series equality. These controls protect user data; they do not imply model quality or guarantee an Agent host will accept an arbitrarily large job.
