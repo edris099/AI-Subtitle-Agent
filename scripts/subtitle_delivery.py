@@ -301,8 +301,9 @@ MEDIA_FORMATS = "mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,a
 SUBTITLE_FORMATS = "srt,webvtt,ass,ssa"
 
 def validate_filter_subtitle(p):
+    if p.stat().st_size > DEFAULT_MAX_INPUT_BYTES: raise DeliveryError("Nested/large subtitle.")
     t=p.read_text(encoding="utf-8-sig");e=p.suffix.lower()
-    if p.stat().st_size>DEFAULT_MAX_INPUT_BYTES or re.search(r"(?im)^\s*(?:#extm3u|#ext-x-|#extinf:|ffconcat version|file\s+['\"]|<mpd|(?:file|concat|https?)://)",t): raise DeliveryError("Nested/large subtitle.")
+    if re.search(r"(?im)^\s*(?:#extm3u|#ext-x-|#extinf:|ffconcat version|file\s+['\"]|<mpd|(?:file|concat|https?)://)",t): raise DeliveryError("Nested/large subtitle.")
     if e in {".srt",".vtt"}: parse_subtitles(p); return
     if e not in {".ass",".ssa"} or not re.search(r"(?im)^\[events\]$",t) or not re.search(r"(?im)^dialogue\s*:",t): raise DeliveryError("Invalid subtitle.")
 
