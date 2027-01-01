@@ -153,6 +153,11 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [x] Add optional read-only CTranslate2 compute-backend discovery to the local runtime probe.
 - [x] Add optional Demucs music-stem separation using a buyer-selected local model repository with no download/remote fallback.
 - [x] Add per-recording speaker-to-character mapping with approved A24 IDs, cue/frame evidence and mandatory human approval; no automatic voice identity claim.
+- [x] Add local TFLite/YAMNet-compatible generic audio-event scoring with explicit model and class-map selection; no model download or anime-quality claim.
+- [x] Add local YOLOX-s generic character-presence frame review at selected times or subtitle cue midpoints; no named identity or voice matching.
+- [x] Add per-cue human-reviewed visible/offscreen observations tied to the same recording/series speaker map and current approved A24 record.
+- [x] Add an independent timed-transcript temporal coverage audit for possible subtitle time gaps; no semantic omission guarantee.
+- [x] Protect sampled frame directories and potentially sensitive event/coverage reports with owner-only POSIX permissions.
 - [ ] Run fresh complete CI on Python 3.11, 3.12 and 3.13 and independently inspect the generated package artifact.
 - [ ] Complete a controlled connected-Agent capability probe, including script execution, selected-file access, native/optional route availability and actual output attachment delivery.
 - [ ] Verify quality on user-permitted anime audio/video with Japanese dialogue and Persian localization/RTL review; do not substitute English audiobook benchmark results.
@@ -163,3 +168,6 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Validate Demucs vocals/music leakage and artifacts on licensed anime audio; do not claim dialogue/effect separation from music-stem models.
 
 - [ ] Validate the speaker-map review workflow with real provider diarization labels and human reviewers; no automatic identity inference is claimed.
+
+- [ ] Run fresh complete CI on the 26-script candidate and inspect its 36-entry artifact after the multimodal-review changes.
+- [ ] Run real TFLite/ONNX smoke tests only with trusted local models and user-approved media; test anime-specific quality separately.
