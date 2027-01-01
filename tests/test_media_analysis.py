@@ -117,7 +117,7 @@ def test_frame_extraction_is_local_bounded_and_shell_free(monkeypatch, tmp_path)
     work.mkdir()
     media = ma.MediaInfo(80, "mp4", None, 0, None, "h264", 640, 360)
     captured = {}
-    def fake(args, timeout, output_limit):
+    def fake(args, timeout, output_limit=None):
         captured["args"] = args
         (work / "frame-000.jpg").write_bytes(b"img")
         return subprocess.CompletedProcess(args, 0, "", "")
