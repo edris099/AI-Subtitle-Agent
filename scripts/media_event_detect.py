@@ -20,6 +20,7 @@ from typing import Any
 DEFAULT_SAMPLE_RATE = 16_000
 DEFAULT_WINDOW_SECONDS = 0.96
 DEFAULT_HOP_SECONDS = 0.48
+DEFAULT_HOP_SECONDS = 0.48
 DEFAULT_MAX_WINDOWS = 10_000
 DEFAULT_MAX_DURATION = 6 * 60 * 60
 MEDIA_FORMATS = "mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
@@ -168,6 +169,12 @@ def extract_audio(source: Path, output: Path, ffmpeg: str, timeout: float, max_d
         raise EventError(f"FFmpeg audio preparation failed ({result.returncode}).")
 
 
+def hop_samples(window_samples: int) -> int:
+    if window_samples <= 0:
+        raise EventError("Model window length must be positive.")
+    return max(1, min(window_samples, int(round(DEFAULT_HOP_SECONDS * DEFAULT_SAMPLE_RATE))))
+
+
 def model_scores(interpreter, input_detail, output_detail, samples):
     np = importlib.import_module("numpy")
     values = np.asarray(samples, dtype=np.float32)
@@ -215,7 +222,7 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
                 if args.max_duration and duration > args.max_duration:
                     duration = args.max_duration
                     total_samples = min(total_samples, int(duration * DEFAULT_SAMPLE_RATE))
-                hop = max(1, window // 2)
+                hop = hop_samples(window)
                 window_count = (total_samples + hop - 1) // hop
                 if args.max_windows and window_count > args.max_windows:
                     raise EventError(f"Audio requires {window_count} windows; configured cap is {args.max_windows}.")
