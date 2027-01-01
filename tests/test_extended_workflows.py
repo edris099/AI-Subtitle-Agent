@@ -316,3 +316,30 @@ def test_edit_patch_byte_limit_is_configurable(tmp_path):
         "apply", str(source), str(patch_path), "--out", str(tmp_path / "unlimited.srt"),
         "--max-patch-bytes", "0"
     ]).max_patch_bytes == 0
+
+
+def test_batch_manifest_byte_and_file_limits_are_configurable(tmp_path):
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({
+        "schema": batch.SCHEMA,
+        "files": [],
+    }), encoding="utf-8")
+    with pytest.raises(batch.ProjectError, match="configured byte limit"):
+        batch.read_manifest(manifest, max_bytes=1, max_files=0)
+    assert batch.read_manifest(manifest, max_bytes=0, max_files=0)["files"] == []
+    args = batch.parser().parse_args([
+        "batch", "--input", "episode.mp4", "--manifest", "manifest.json",
+        "--pipeline-script", "pipeline.py", "--model-dir", "model",
+        "--output-dir", "out", "--max-manifest-bytes", "0", "--max-files", "0"
+    ])
+    assert args.max_manifest_bytes == 0 and args.max_files == 0
+
+
+def test_batch_rejects_duplicate_manifest_json_keys(tmp_path):
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        '{"schema":"subtitlecraft.batch.v1","schema":"other","files":[]}',
+        encoding="utf-8",
+    )
+    with pytest.raises(batch.ProjectError, match="Duplicate"):
+        batch.read_manifest(manifest, max_bytes=0, max_files=0)
