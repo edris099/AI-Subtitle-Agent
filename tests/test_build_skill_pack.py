@@ -29,6 +29,7 @@ class PackageBuilderTests(unittest.TestCase):
         self.assertIn("scripts/media_analysis.py", report["script_sizes"])
         self.assertIn("scripts/media_event_detect.py", report["script_sizes"])
         self.assertIn("scripts/media_visual_review.py", report["script_sizes"])
+        self.assertIn("scripts/media_diarize.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_collision.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_style.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_glossary_store.py", report["script_sizes"])
@@ -44,7 +45,7 @@ class PackageBuilderTests(unittest.TestCase):
         self.assertIn("scripts/subtitle_edit.py", report["script_sizes"])
         self.assertIn("scripts/transcript_to_subtitle.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_speaker_map.py", report["script_sizes"])
-        self.assertEqual(len(report["script_sizes"]), 23)
+        self.assertEqual(len(report["script_sizes"]), 24)
         self.assertTrue(all(size < pack.MAX_SCRIPT_BYTES for size in report["script_sizes"].values()))
         self.assertTrue(all(value >= pack.MIN_SCRIPT_HEADROOM_BYTES
                             for value in report["script_headroom_bytes"].values()))
