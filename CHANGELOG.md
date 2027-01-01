@@ -1,11 +1,11 @@
-## 2027-01-01 — Demucs and YAMNet hardening; exact 27-script release verification
+## 2027-01-01 — Demucs/YAMNet hardening and current 27-script package verification
 
 - Fixed Demucs local model selection to accept the official `signature-checksum.th` filename form, while rejecting duplicate signatures and malformed filenames.
 - Changed Demucs diagnostics to be drained and capped while the process runs; added a default 4 GiB combined stem-output cap monitored during execution. Explicit `--max-diagnostic-bytes 0`, `--max-output-bytes 0`, and `--timeout 0` disable their local caps.
 - Added regression tests for checksummed model weights, YAML bags, duplicate signatures, live process termination on timeout/output caps, and output-cap opt-out.
 - Corrected YAMNet event scoring to use a 0.48-second hop for its sliding-window inference and added regression tests.
-- Exact-head CI run [53192629883](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53192629883) passed: 376 tests + 65 subtests on each of Python 3.11/3.12/3.13 (four FFmpeg-dependent skips per matrix job), and 380 tests + 65 subtests in the FFmpeg-enabled job.
-- Artifact `18423341186` was independently inspected: 37 ZIP entries, CRC and all 36 manifest hashes passed, six Skills at 0.2.1, 27 scripts compile and pass isolated `--help`, no symlinks/forbidden binaries, maximum script 19,899 bytes. Inner ZIP: 166,751 bytes; SHA-256 `ef5409f315b2adaa2e5499d03ef742b3a0727df3289e2694ca74721f4226d0ee`.
+- Exact-head CI run [53193272306](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53193272306) passed: 376 tests + 65 subtests on each of Python 3.11/3.12/3.13 (four FFmpeg-dependent skips per matrix job), and 380 tests + 65 subtests in the FFmpeg-enabled job.
+- Artifact `18422499742` was independently inspected: 37 ZIP entries, CRC and all 36 manifest hashes passed, six Skills at 0.2.1, 27 scripts compile and pass isolated `--help`, no symlinks/forbidden binaries, maximum script 19,899 bytes. The updated buyer ZIP (including the model-compatibility guide and README) is 167,104 bytes; SHA-256 `82bc0fabaae2a1543c246cd1450e66e20a59fa1e700353f3635b23ed1baef5bb`.
 - This remains a partial local prototype. The 54 capabilities remain 54 partial, 0 planned, 0 complete. No live Agensi buyer-Agent test, anime-domain Japanese ASR/Persian RTL benchmark, or Agensi review has been completed.
 
 ## 2027-01-01 — A12 local source-separation foundation (0.2.1 candidate)
