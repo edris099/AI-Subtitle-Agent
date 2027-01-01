@@ -140,7 +140,7 @@ def require_approved_relationship_characters(item: dict[str, Any], path_text: st
     missing = [key for key in ("from_character_id", "to_character_id")
                if not isinstance(item.get(key), str) or item[key] not in approved]
     if missing:
-        raise ProjectError("Relationship endpoints must both reference approved character records in the selected A24 database.")
+        raise ProjectError("Relationship endpoints must be approved in the selected character database.")
 
 
 def write_new(source_text: str | None, output_text: str, data: dict[str, Any],
