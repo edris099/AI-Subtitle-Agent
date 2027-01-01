@@ -332,3 +332,19 @@ def test_zero_frame_and_scene_caps_are_explicitly_unbounded(tmp_path, monkeypatc
     assert scenes["scene_change_count"] == 2
     assert scenes["timestamps_seconds"] == [1.0, 2.0]
     assert scenes["truncated"] is False
+
+
+def test_media_analysis_no_safety_limits_disables_and_restores_caps(monkeypatch):
+    original = ma.MAX_OUTPUT_BYTES
+    seen = {}
+    def fake_analyze(args):
+        seen["max_output"] = ma.MAX_OUTPUT_BYTES
+        seen["max_duration"] = args.max_duration
+        seen["max_frames"] = args.max_frames
+        seen["max_scenes"] = args.max_scenes
+        return {"status": "success"}
+    monkeypatch.setattr(ma, "analyze", fake_analyze)
+    assert ma.main(["--input", "unused.mp4", "--output-dir", "unused",
+                    "--no-safety-limits"]) == 0
+    assert seen == {"max_output": 0, "max_duration": 0, "max_frames": 0, "max_scenes": 0}
+    assert ma.MAX_OUTPUT_BYTES == original
