@@ -13,7 +13,7 @@
 - Added per-recording speaker-to-character mapping candidates with evidence references; no automatic voice/visual identity claim is made.
 - Corrected the media pipeline report version and CLI documentation; compute type remains backend-selected and is not exposed as a CLI override.
 - Verified the 21-script, 6-Skill candidate on Python 3.11–3.13: 301 tests + 65 subtests per job, one FFmpeg integration skip. The 31-entry CI artifact passed ZIP CRC and all 30 manifest hashes.
-- Repository verification is not Agensi security review, live connected-Agent acceptance or anime-domain quality validation. Capability status remains 52 partial, 2 planned and 0 complete; the candidate has not been submitted or delivered.
+- Repository verification is not Agensi security review, live connected-Agent acceptance or anime-domain quality validation. Capability status remains 53 partial, 1 planned and 0 complete; the candidate has not been submitted or delivered.
 
 ## 2027-01-01 — Zero-cost buyer workflow correction
 
