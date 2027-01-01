@@ -52,7 +52,7 @@ def test_glossary_no_safety_limits_disables_input_and_cue_caps(tmp_path, monkeyp
     glossary_file.write_text(json.dumps({
         "schema": "subtitlecraft.glossary.v1",
         "target_language": "English",
-        "entries": [],
+        "entries": [{"source": "First", "target": "First", "whole_word": True}],
     }), encoding="utf-8")
     monkeypatch.setattr(glossary, "MAX_INPUT_BYTES", 1)
     monkeypatch.setattr(glossary, "MAX_CUES", 1)
