@@ -11,7 +11,6 @@ import hashlib
 import importlib
 import json
 import math
-import math
 import os
 import re
 import shutil
@@ -169,7 +168,7 @@ def verify_checkpoint(path: Path) -> None:
 def separate(args: argparse.Namespace) -> dict[str, Any]:
     source = selected_file(args.input, "Input media")
     checkpoint = selected_file(args.checkpoint, "Bandit checkpoint")
-    parent, destination = output_location(args.out_dir)
+    _, destination = output_location(args.out_dir)
     if (not math.isfinite(args.max_duration) or not math.isfinite(args.timeout)
             or args.max_duration < 0 or args.timeout < 0):
         raise SeparationError("Duration and timeout limits must be finite and non-negative; 0 disables the local subprocess cap.")
@@ -187,7 +186,6 @@ def separate(args: argparse.Namespace) -> dict[str, Any]:
         session_type = getattr(bandit, "BanditSession")
     except Exception as exc:
         raise SeparationError("The bandit-infer package and its Torch dependencies must already be installed; no installation was attempted.") from exc
-    work_path = None
     final_created = False
     try:
         with tempfile.TemporaryDirectory(prefix="subtitlecraft-bandit-") as temp:
