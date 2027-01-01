@@ -35,6 +35,9 @@ An optional local Demucs wrapper can also separate music stems using an explicit
 
 The integrated workflow suite adds sequential batch processing with explicit SHA-256 checkpoint/resume, targeted interval re-transcription on the source timeline, opt-in FFmpeg afftdn noise reduction, hash-locked human subtitle editing, a revisioned evidence-backed project context store, unified processing reports, ASS export, dubbing CSV, subtitle mux/burn/preview, and a deterministic subtitlecraft.transcript.v1 to SRT/WebVTT converter. These are local file utilities, not new trained ML models. The primary Skill routes to them only when the selected agent runtime can execute them and the user requests or accepts the operation. See [LIMITS.md](LIMITS.md) and [MODEL_COMPATIBILITY.md](MODEL_COMPATIBILITY.md).
 
+
+Optional paid dubbing routes are also documented for the next Agensi update: Fish Audio speech generation with word timings and ElevenLabs multi-speaker Text to Dialogue. These are opt-in only, require a live quote and voice-use permission, and have not been benchmarked or executed.
+
 The normalized transcript converter validates cue/word timestamps, segment order, identifiers and data shape; it refuses malformed timestamps rather than estimating them. Word-level timestamps are validated and retained in the source/report metadata, while subtitle cue times come from the supplied segment boundaries. It does not adapt arbitrary provider-specific JSON without an explicit mapping step.
 
 ## Relationship to the original project
