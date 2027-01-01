@@ -31,7 +31,7 @@ def quiet_main(function, args):
         return function(args)
 
 
-def test_localize_qc_collision_and_glossary_disable_caps(tmp_path):
+def test_localize_qc_collision_and_glossary_disable_caps(tmp_path, monkeypatch):
     source = tmp_path / "source.srt"
     translated = tmp_path / "translated.srt"
     source.write_text(SRT, encoding="utf-8")
@@ -41,58 +41,76 @@ def test_localize_qc_collision_and_glossary_disable_caps(tmp_path):
         "schema": "subtitlecraft.glossary.v1", "target_language": "Persian", "entries": []
     }), encoding="utf-8")
 
-    localize.MAX_INPUT_BYTES = localize.MAX_CUES = 1
+    monkeypatch.setattr(localize, 'MAX_INPUT_BYTES', 1)
+    monkeypatch.setattr(localize, 'MAX_CUES', 1)
     assert quiet_main(localize.main, ["--no-safety-limits", "prepare", str(source),
                                       "--out", str(tmp_path / "batches.json")]) == 0
 
-    qc.MAX_INPUT_BYTES = qc.MAX_CUES = 1
+    monkeypatch.setattr(qc, 'MAX_INPUT_BYTES', 1)
+    monkeypatch.setattr(qc, 'MAX_CUES', 1)
     assert quiet_main(qc.main, ["--no-safety-limits", "audit", str(source)]) == 0
 
     overlap = tmp_path / "overlap.srt"
     overlap.write_text("1\n00:00:01,000 --> 00:00:03,000\nOne\n\n"
                        "2\n00:00:02,000 --> 00:00:04,000\nTwo\n", encoding="utf-8")
-    collision.MAX_INPUT_BYTES = collision.MAX_CUES = collision.MAX_ACTIVE_CUES = 1
+    monkeypatch.setattr(collision, 'MAX_INPUT_BYTES', 1)
+    monkeypatch.setattr(collision, 'MAX_CUES', 1)
+    monkeypatch.setattr(collision, 'MAX_ACTIVE_CUES', 1)
     assert quiet_main(collision.main, ["--no-safety-limits", "audit", str(overlap)]) == 1
 
-    glossary.MAX_INPUT_BYTES = glossary.MAX_CUES = 1
+    monkeypatch.setattr(glossary, 'MAX_INPUT_BYTES', 1)
+    monkeypatch.setattr(glossary, 'MAX_CUES', 1)
     assert quiet_main(glossary.main, ["--no-safety-limits", str(source), str(translated),
                                       "--glossary", str(glossary_file)]) == 0
 
 
-def test_style_and_engine_compare_disable_caps(tmp_path):
+def test_style_and_engine_compare_disable_caps(tmp_path, monkeypatch):
     vtt = tmp_path / "source.vtt"
     vtt.write_text(VTT, encoding="utf-8")
-    style.MAX_INPUT_BYTES = style.MAX_CUES = 1
+    monkeypatch.setattr(style, 'MAX_INPUT_BYTES', 1)
+    monkeypatch.setattr(style, 'MAX_CUES', 1)
     assert quiet_main(style.main, ["--no-safety-limits", "inspect", str(vtt)]) == 0
 
     a, b, report = tmp_path / "a.srt", tmp_path / "b.srt", tmp_path / "comparison.json"
     a.write_text(SRT, encoding="utf-8")
     b.write_text(SRT, encoding="utf-8")
-    compare.MAX_INPUT_BYTES = compare.MAX_METADATA_BYTES = compare.MAX_CUES = 1
-    compare.MAX_PAIR_CHECKS = compare.MAX_DETAILS = compare.MAX_REPORT_BYTES = 1
+    monkeypatch.setattr(compare, 'MAX_INPUT_BYTES', 1)
+    monkeypatch.setattr(compare, 'MAX_METADATA_BYTES', 1)
+    monkeypatch.setattr(compare, 'MAX_CUES', 1)
+    monkeypatch.setattr(compare, 'MAX_PAIR_CHECKS', 1)
+    monkeypatch.setattr(compare, 'MAX_DETAILS', 1)
+    monkeypatch.setattr(compare, 'MAX_REPORT_BYTES', 1)
     assert quiet_main(compare.main, ["--no-safety-limits", str(a), str(b), "--out", str(report)]) == 0
     assert json.loads(report.read_text(encoding="utf-8"))["safety_limits_disabled"] is True
 
 
-def test_glossary_character_and_preference_stores_disable_caps(tmp_path):
+def test_glossary_character_and_preference_stores_disable_caps(tmp_path, monkeypatch):
     glossary_path = tmp_path / "glossary.json"
     glossary_store.init_glossary(glossary_path, "demo-series", "Demo", "ja", "fa")
-    glossary_store.MAX_BYTES = glossary_store.MAX_ENTRIES = glossary_store.MAX_ALIASES = 1
+    monkeypatch.setattr(glossary_store, 'MAX_BYTES', 1)
+    monkeypatch.setattr(glossary_store, 'MAX_ENTRIES', 1)
+    monkeypatch.setattr(glossary_store, 'MAX_ALIASES', 1)
     assert quiet_main(glossary_store.main, ["--no-safety-limits", "validate", str(glossary_path)]) == 0
 
     character_path = tmp_path / "characters.json"
     characters.init_database(character_path, "demo-series", "Demo", "ja", "fa")
-    characters.MAX_BYTES = characters.MAX_CHARACTERS = characters.MAX_ALIASES = characters.MAX_LANGUAGES = 1
+    monkeypatch.setattr(characters, 'MAX_BYTES', 1)
+    monkeypatch.setattr(characters, 'MAX_CHARACTERS', 1)
+    monkeypatch.setattr(characters, 'MAX_ALIASES', 1)
+    monkeypatch.setattr(characters, 'MAX_LANGUAGES', 1)
     assert quiet_main(characters.main, ["--no-safety-limits", "validate", str(character_path)]) == 0
 
     profile = tmp_path / "preferences.json"
     preferences.write_new(profile, preferences.initial_profile())
-    preferences.MAX_BYTES = preferences.MAX_PROJECTS = 1
+    monkeypatch.setattr(preferences, 'MAX_BYTES', 1)
+    monkeypatch.setattr(preferences, 'MAX_PROJECTS', 1)
     assert quiet_main(preferences.main, ["--no-safety-limits", "validate", str(profile)]) == 0
 
 
 def test_batch_no_safety_limits_disables_manifest_file_and_diagnostic_caps(tmp_path, monkeypatch):
-    batch.MAX_MANIFEST_BYTES = batch.MAX_FILES = batch.MAX_DIAGNOSTIC_BYTES = 1
+    monkeypatch.setattr(batch, 'MAX_MANIFEST_BYTES', 1)
+    monkeypatch.setattr(batch, 'MAX_FILES', 1)
+    monkeypatch.setattr(batch, 'MAX_DIAGNOSTIC_BYTES', 1)
 
     def fake_run(args):
         assert batch.MAX_MANIFEST_BYTES == 0
