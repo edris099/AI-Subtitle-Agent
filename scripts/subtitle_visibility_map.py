@@ -191,6 +191,8 @@ def review(args) -> None:
     if item is None:
         raise VisibilityError("Observation was not found.")
     if args.status == "approved":
+        if not args.characters or not args.speaker_map:
+            raise VisibilityError("Approval requires the current A24 character database and speaker map.")
         chars = approved_characters(args.characters, args.max_character_file_bytes, args.max_characters)
         if item["character_id"] not in chars:
             raise VisibilityError("Approval requires a currently approved A24 character.")
@@ -218,9 +220,10 @@ def resolve(args) -> None:
     if items:
         approved_speaker_mapping(args.speaker_map, args.max_file_bytes,
                                  args.speaker_id, items[0]["character_id"])
-    print(json.dumps({"recording_id": data["recording_id"], "speaker_id": args.speaker_id,
-                      "cue_ref": args.cue_ref, "observation": items[0] if items else None},
-                     ensure_ascii=False))
+    result = {"recording_id": data["recording_id"], "speaker_id": args.speaker_id,
+              "cue_ref": args.cue_ref, "observation": items[0] if items else None}
+    print(json.dumps(result, ensure_ascii=False))
+    return result
 
 
 def parser():
@@ -249,6 +252,8 @@ def parser():
     p.add_argument("--status", choices=["approved", "rejected"], required=True)
     p.add_argument("--speaker-map")
     p.add_argument("--characters")
+    p.add_argument("--max-character-file-bytes", type=int, default=MAX_BYTES)
+    p.add_argument("--max-characters", type=int, default=MAX_CHARACTERS)
     p = sub.add_parser("resolve")
     p.add_argument("input")
     p.add_argument("--speaker-id", required=True)
