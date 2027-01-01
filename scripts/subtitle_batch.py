@@ -235,13 +235,13 @@ def run_batch(args: argparse.Namespace) -> dict[str, Any]:
     else:
         manifest = read_manifest(manifest_path, args.max_manifest_bytes, args.max_files)
         if manifest.get("options_sha256") != option_hash or manifest.get("options") != options:
-            raise ProjectError("Resume options do not match the saved project; use the original model, output and processing settings.")
+            raise ProjectError("Resume settings differ from the saved batch.")
         selected_inputs = [selected_input_reference(value) for value in args.inputs]
         if len({str(path) for path in selected_inputs}) != len(selected_inputs):
             raise ProjectError("Duplicate re-selected input paths are not allowed.")
         recorded_inputs = [item["source_path"] for item in manifest["files"]]
         if [str(path) for path in selected_inputs] != recorded_inputs:
-            raise ProjectError("For privacy, re-select the exact same input files in the original order before resuming.")
+            raise ProjectError("Re-select the same input files in the original order.")
     manifest["revision"] = int(manifest.get("revision", 0))
     processed = 0
     for item in manifest["files"]:
@@ -295,7 +295,7 @@ def run_batch(args: argparse.Namespace) -> dict[str, Any]:
     return {"status": status, "processed_this_run": processed, "counts": counts,
             "manifest": manifest_path.name, "revision": manifest["revision"],
             "limitations": ["Batch processing is sequential and checkpoints at file boundaries; an interrupted file must restart from its beginning.",
-                            "The manifest stores exact local input paths and SHA-256 hashes; keep it private and reuse only with the same selected files and options."]}
+                            "Manifest stores private input paths and SHA-256 hashes."]}
 def add_pipeline_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--pipeline-script", required=True)
     parser.add_argument("--model-dir", required=True)
@@ -318,13 +318,13 @@ def add_pipeline_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--word-timestamps", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--ffmpeg")
     parser.add_argument("--ffprobe")
-    parser.add_argument("--job-timeout", type=float, default=0, help="Per-file timeout; 0 disables it.")
+    parser.add_argument("--job-timeout", type=float, default=0, help="Per-file timeout; 0 disables.")
     parser.add_argument("--max-manifest-bytes", type=int, default=50 * 1024 * 1024)
     parser.add_argument("--max-files", type=int, default=10000)
     parser.add_argument("--max-diagnostic-bytes", type=int, default=2_000_000)
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(description="Explicit-path subtitle batch and resume.")
-    root.add_argument("--no-safety-limits", action="store_true", help="Disable manifest, file-count and diagnostic caps.")
+    root = argparse.ArgumentParser(description="Batch and resume subtitle jobs.")
+    root.add_argument("--no-safety-limits", action="store_true", help="Disable batch safety caps.")
     commands = root.add_subparsers(dest="action", required=True)
     batch = commands.add_parser("batch")
     batch.add_argument("--input", dest="inputs", action="append", required=True)
@@ -332,7 +332,7 @@ def parser() -> argparse.ArgumentParser:
     add_pipeline_options(batch)
     resume = commands.add_parser("resume")
     resume.add_argument("--input", dest="inputs", action="append", required=True,
-                        help="Re-select original inputs in original order.")
+                        help="Re-select inputs in order.")
     resume.add_argument("--manifest", required=True)
     add_pipeline_options(resume)
     return root
