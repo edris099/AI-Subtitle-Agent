@@ -179,7 +179,8 @@ def options_from(args: argparse.Namespace, pipeline_hash: str, model_dir: Path,
             "ffmpeg_timeout": args.ffmpeg_timeout, "max_cue_duration": args.max_cue_duration,
             "max_cpl": args.max_cpl, "max_lines": args.max_lines, "max_cps": args.max_cps,
             "max_word_gap": args.max_word_gap, "word_timestamps": args.word_timestamps,
-            "ffmpeg": args.ffmpeg, "ffprobe": args.ffprobe, "job_timeout": args.job_timeout}
+            "ffmpeg": args.ffmpeg, "ffprobe": args.ffprobe, "job_timeout": args.job_timeout,
+            "no_safety_limits": args.no_safety_limits}
 def run_batch(args: argparse.Namespace) -> dict[str, Any]:
     script = selected_file(args.pipeline_script, "Pipeline script")
     model = selected_dir(args.model_dir, "Model directory")
