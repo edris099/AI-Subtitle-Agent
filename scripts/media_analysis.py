@@ -78,11 +78,11 @@ def run_command(args: Sequence[str], timeout: float, output_limit: int = 2_000_0
             out.seek(0); stdout = out.read(output_limit + 1).decode("utf-8", "replace")
             err.seek(0); stderr = err.read(output_limit + 1).decode("utf-8", "replace")
     except FileNotFoundError as exc:
-        raise AnalysisError(f"{Path(args[0]).name} was not found.") from exc
+        raise AnalysisError("Media tool was not found.") from exc
     except subprocess.TimeoutExpired as exc:
-        raise AnalysisError(f"{Path(args[0]).name} timed out.") from exc
+        raise AnalysisError("Media tool timed out.") from exc
     except OSError as exc:
-        raise AnalysisError(f"Could not start {Path(args[0]).name}.") from exc
+        raise AnalysisError("Media tool could not start.") from exc
     if result.returncode:
         detail = re.sub(r"\s+", " ", stderr).strip()[:2500]
         for argument in args:
@@ -174,7 +174,7 @@ def scene_changes(ffmpeg: str, source: Path, media: MediaInfo,
             "scene_change_count": len(unique),
             "timestamps_seconds": [round(x, 3) for x in unique[:max_scenes]],
             "truncated": len(unique) > max_scenes,
-            "interpretation": "Candidate visual cuts from FFmpeg scene score; not semantic scene understanding."}
+            "interpretation": "Candidate cuts only; not semantic scene understanding."}
 
 
 def extract_frames(ffmpeg: str, source: Path, media: MediaInfo, work: Path,
