@@ -269,3 +269,20 @@ Optional local Demucs music-stem separation. Requires Demucs, PyTorch, FFmpeg an
 ## subtitle_speaker_map.py
 
 Human-reviewed per-recording association between diarization speaker IDs and already-approved A24 character IDs. Initialize with `python subtitle_speaker_map.py init --out episode-map.json --recording-id episode-01 --series-name Demo --source-language ja --target-language fa`. Add candidate mappings using repeated `--evidence` cue/frame references and `--characters` pointing to the selected A24 database; review by mapping ID; `resolve` returns only a human-approved mapping that still references a currently approved character. Evidence must not contain local file paths. New map revisions are written with owner-only POSIX mode 0600. It does not perform diarization or recognize voices/faces.
+
+
+## media_event_detect.py
+
+Optional general audio-event scoring using an already-installed TFLite runtime, a user-selected YAMNet-compatible .tflite model and its matching class-map CSV. Example: python scripts/media_event_detect.py episode.mp4 --model /selected/yamnet.tflite --labels /selected/class_map.csv --out events.json. Input is prepared locally with FFmpeg to 16 kHz mono; the report includes model/media hashes, class/window scores and candidate time ranges. YAMNet's AudioSet classes are generic and uncalibrated, not anime dialogue transcription, source separation or guaranteed music detection. No package/model download occurs.
+
+## media_visual_review.py
+
+Optional local YOLOX-s ONNX character-presence review, sampled either at a selected interval or at SRT/VTT cue midpoints. Example: python scripts/media_visual_review.py episode.mp4 --model /selected/character.onnx --subtitles episode.srt --out-dir visual-review. It returns frame references and generic character bounding boxes only; no named identity, face recognition, voice match or lip-sync judgment. Use only the local model supplied/selected by the buyer.
+
+## subtitle_visibility_map.py
+
+Human-reviewed per-cue visible/offscreen evidence. It requires the visibility map, same-recording approved speaker map, approved A24 character database, cue: and frame: references, and a note. Candidate observations resolve only after human approval and current speaker-map/A24 revalidation. It does not infer offscreen state from missing detections.
+
+## subtitle_coverage_audit.py
+
+Temporal coverage check from an independent canonical timed transcript to target SRT/VTT. Example: python scripts/subtitle_coverage_audit.py --reference independent.json --subtitles final.srt --out coverage.json. It flags time gaps relative to an independent reference; it does not listen to audio or perform semantic text comparison. A gap is a review warning, not proof of omission.
