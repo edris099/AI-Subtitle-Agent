@@ -95,6 +95,31 @@ def test_class_map_requires_unique_display_names(tmp_path):
         module.class_names(labels)
 
 
+def test_class_map_rejects_noncontiguous_model_output_indices(tmp_path):
+    labels = tmp_path / "labels.csv"
+    labels.write_text("index,display_name\n0,Music\n2,Speech\n", encoding="utf-8")
+    with pytest.raises(module.EventError, match="contiguous"):
+        module.class_names(labels)
+
+
+def test_model_scores_rejects_out_of_range_values():
+    import numpy as np
+
+    class InvalidInterpreter:
+        def set_tensor(self, index, value):
+            return None
+        def invoke(self):
+            return None
+        def get_tensor(self, index):
+            return np.array([[1.2, 0.1, 0.2]], dtype=np.float32)
+
+    input_detail = {"index": 0, "shape": [15360], "dtype": np.float32,
+                    "quantization": (0.0, 0)}
+    output_detail = {"index": 0, "shape": [1, 3], "dtype": np.float32}
+    with pytest.raises(module.EventError, match=r"\[0, 1\]"):
+        module.model_scores(InvalidInterpreter(), input_detail, output_detail, np.zeros(15360))
+
+
 def test_selected_local_model_and_report_paths_reject_symlinks_and_overwrite(tmp_path):
     model = tmp_path / "model.tflite"
     model.write_bytes(b"m")
