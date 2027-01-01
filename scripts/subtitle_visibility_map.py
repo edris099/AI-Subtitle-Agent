@@ -196,8 +196,10 @@ def review(args) -> None:
         chars = approved_characters(args.characters, args.max_character_file_bytes, args.max_characters)
         if item["character_id"] not in chars:
             raise VisibilityError("Approval requires a currently approved A24 character.")
-        approved_speaker_mapping(args.speaker_map, args.max_file_bytes,
-                                 item["speaker_id"], item["character_id"])
+        current_mapping = approved_speaker_mapping(args.speaker_map, args.max_file_bytes,
+                                                   item["speaker_id"], item["character_id"])
+        if current_mapping != item["mapping_id"]:
+            raise VisibilityError("Speaker-to-character mapping changed; review the observation again.")
         if any(x is not item and x["status"] == "approved" and
                (x["speaker_id"], x["cue_ref"]) == (item["speaker_id"], item["cue_ref"])
                for x in data["observations"]):
