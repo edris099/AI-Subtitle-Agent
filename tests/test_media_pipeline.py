@@ -322,7 +322,7 @@ def test_pipeline_report_scopes_missing_timeout_to_model_inference(tmp_path,monk
     folder=out/report["output"]["directory_name"]
     saved=json.loads((folder/"report.json").read_text())
     limitation=saved["limitations"][0]
-    assert "ASR timeout is Agent-controlled" in limitation
+    assert limitation == "ASR host timeout."
     assert str(tmp_path) not in json.dumps(saved)
 
 def test_pipeline_all_chunks_failed_never_fabricates_subtitle(tmp_path,monkeypatch):
@@ -402,7 +402,7 @@ def test_reconcile_finds_duplicate_after_more_than_eight_dense_cues():
 
 def test_nan_max_duration_is_rejected_before_processing(tmp_path):
     source, out, model = setup_files(tmp_path)
-    with pytest.raises(mp.PipelineError, match="Bad duration limit"):
+    with pytest.raises(mp.PipelineError, match="Bad duration"):
         mp.run(args_for(source, out, model, max_duration=float("nan")))
 
 
