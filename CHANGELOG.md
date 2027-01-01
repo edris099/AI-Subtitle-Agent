@@ -1,3 +1,10 @@
+## 2027-01-01 — Speaker map and privacy hardening (0.2.1 candidate)
+
+- Added `subtitle_speaker_map.py` for human-reviewed per-recording diarization-label to approved-A24-character mapping with cue/frame evidence, candidate/review/resolve states, duplicate-key rejection and current-character validation.
+- Speaker-map files are written with owner-only POSIX permissions; evidence cannot embed absolute local paths. This is not voice recognition.
+- Batch manifests now use owner-only POSIX creation permissions and retain atomic private checkpoints because they contain selected absolute media/model/output paths.
+- Expanded package to 22 standalone scripts (32 ZIP entries with six Skills, three root docs and SHA-256 manifest); new CI required before submission.
+
 ## 2027-01-01 — Human-reviewed speaker map and private batch manifests (0.2.1 candidate)
 
 - Added `subtitle_speaker_map.py` for per-recording diarization speaker-to-approved-character mapping with explicit cue/frame evidence, candidate/review/resolve states and one approved character per speaker.
