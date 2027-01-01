@@ -186,6 +186,17 @@ class RuntimeProbeTests(unittest.TestCase):
         self.assertFalse(report["privacy_and_cost"]["user_files_modified"])
         self.assertEqual(report["media_probe"]["status"], "not_requested")
 
+    def test_cli_can_disable_output_cap_and_restores_default(self):
+        from io import StringIO
+        output = StringIO()
+        with patch.object(probe, "build_report", side_effect=lambda media, model_dir: {
+            "output_cap": probe.COMMAND_OUTPUT_LIMIT_BYTES
+        }), patch("sys.stdout", output):
+            code = probe.main(["--no-safety-limits"])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(output.getvalue())["output_cap"], 0)
+        self.assertEqual(probe.COMMAND_OUTPUT_LIMIT_BYTES, 1_000_000)
+
     def test_cli_prints_machine_readable_report(self):
         from io import StringIO
         output = StringIO()
