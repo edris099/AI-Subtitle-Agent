@@ -105,3 +105,8 @@ The pipeline's FFmpeg and Faster-Whisper integration is mocked in unit tests. A 
 `media_separate.py` has unit tests using mocked Demucs/PyTorch imports. They verify the exact user-selected local repository is passed into both model listing and separator construction, a missing local model fails before the separator is constructed, no existing output directory is overwritten, symlinked input is rejected, and invalid device/resource parameters are refused. The tests do **not** load a real checkpoint, run separation, validate audio quality, or prove that anime dialogue is isolated. Real Demucs test requires trusted local weights and user-approved audio.
 
 The two newly documented TTS adapters (Fish Audio Speech with Word Timings and ElevenLabs Text to Dialogue) have not been run, quoted for a real request, attached to the Agensi listing or quality-tested. Their live provider schemas were inspected; no paid request or voice upload was made.
+
+
+## Human-reviewed speaker mapping and private batch manifests
+
+The `subtitle_speaker_map.py` unit suite verifies that mapping starts as candidate, candidates do not resolve, approval requires a currently approved A24 character, only one character can be approved per speaker per recording, absolute local paths are rejected in evidence, duplicate JSON keys are rejected, file/character limits are configurable, and new mapping files use owner-only POSIX permissions. Batch workflow tests also verify that newly created manifests are private on POSIX. These tests do not prove diarization accuracy or automatic speaker-to-character recognition.
