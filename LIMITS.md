@@ -91,3 +91,8 @@ The project context store's selected character database currently uses a fixed 2
 ## 0.2.1 explicit opt-out behavior
 
 The following tools accept `--no-safety-limits` before their subcommand: `subtitle_localize.py`, `subtitle_qc.py`, `subtitle_collision.py`, `subtitle_glossary.py`, `subtitle_style.py`, `subtitle_engine_compare.py`, `subtitle_glossary_store.py`, `subtitle_character_store.py`, `subtitle_preferences.py`, and `subtitle_batch.py`. They disable only documented workload caps; path validation, symlink rejection, source/output separation, no-overwrite rules, schema validation and timestamp checks remain active.
+
+
+## media_separate.py local-model constraints
+
+`media_separate.py` has no script-level audio duration, source-byte, or stem-count cap. It requires the user-selected local Demucs repository to already contain the requested model; the wrapper has no remote fallback and does not download weights. Processing time and memory are determined by the model, selected CPU/CUDA device, segment length, shifts, overlap, and the connected Agent's host quotas. For memory-constrained devices, choose CPU or a shorter `--segment` where supported, reduce `--shifts`, or do not run the operation. These settings affect output quality; compare artifacts against the original. This tool does not guarantee speech/effect isolation.
