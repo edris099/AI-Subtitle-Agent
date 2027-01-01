@@ -16,6 +16,15 @@ DEFAULT_STAGE_LIMIT = 20 * 1024 * 1024
 class ReportError(ValueError):
     pass
 
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ReportError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
 def selected_file(value: str, label: str) -> Path:
     raw = Path(value).expanduser()
     if raw.is_symlink():
@@ -82,9 +91,9 @@ def read_stage(value: str, max_bytes: int) -> tuple[str, dict[str, Any]]:
     if max_bytes and path.stat().st_size > max_bytes:
         raise ReportError(f"{name} report exceeds the configured {max_bytes}-byte limit.")
     try:
-        content = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        raise ReportError(f"{name} report is not valid readable JSON.") from exc
+        content = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    except (OSError, UnicodeError, json.JSONDecodeError, ReportError) as exc:
+        raise ReportError(f"{name} report is not valid readable JSON or contains duplicate keys.") from exc
     if not isinstance(content, dict):
         raise ReportError(f"{name} report root must be a JSON object.")
     return name, {"report_file": path.name, "report_sha256": digest_file(path)["sha256"],
