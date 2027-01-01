@@ -46,7 +46,25 @@ Run after the agent preflight verifies local file access, FFmpeg/FFprobe and out
 
     python scripts/media_analysis.py --input "/exact/selected/episode.mp4" --output-dir "/selected/output"
 
-This always performs signal-level audio volume/silence assessment and FFmpeg scene-change candidate extraction (bounded to 30 minutes by default). For optional OCR, add `--ocr --ocr-languages eng+jpn`; only language packs already installed in Tesseract are accepted. Missing language data is reported as unavailable; nothing is downloaded. Use `--keep-frames` only when the connected agent can inspect the retained, timestamp-indexed images. Without that flag frames are deleted after OCR. The result is `media-analysis.json` in a new unique output directory. The JSON report uses `output_directory_name` (a relative folder name), not an absolute local path; combine it with the exact selected `--output-dir` to locate the report and retained frames. If the duration limit truncates a longer source, the top-level status is `partial` and `analysis_window.truncated` is `true`. OCR results are raw text candidates and may include burned-in dialogue subtitles; do not automatically merge them into dialogue. This script does not perform diarization, music/effect classification, character recognition or semantic scene analysis.
+This always performs signal-level audio volume/silence assessment and FFmpeg scene-change candidate extraction (bounded to 30 minutes by default). For optional OCR, add `--ocr --ocr-languages eng+jpn`; only language packs already installed in Tesseract are accepted. Missing language data is reported as unavailable; nothing is downloaded. Use `--keep-frames` only when the connected agent can inspect the retained, timestamp-indexed images. Without that flag frames are deleted after OCR. The result is `media-analysis.json` in a new unique output directory. The JSON report uses `output_directory_name` (a relative folder name), not an absolute local path; combine it with the exact selected `--output-dir` to locate the report and retained frames. If the duration limit truncates a longer source, the top-level status is `partial` and `analysis_window.truncated` is `true`. OCR results are raw text candidates and may include burned-in dialogue subtitles; do not automatically merge them into dialogue. Signal-level volume/silence statistics do not classify speech, music or effects.
+
+
+## media_event_detect.py (A11 — partial generic event scoring)
+
+Run only with an explicitly selected local TFLite model and its matching class-map CSV:
+
+    python scripts/media_event_detect.py episode.mp4 --model /exact/model/yamnet.tflite --labels /exact/model/class-map.csv --out /new/output/audio-events.json
+
+The adapter converts the selected media to temporary 16 kHz mono PCM, scores overlapping model-sized windows, and writes timestamped generic AudioSet candidates. NumPy, FFmpeg and either `tflite_runtime` or TensorFlow Lite must already be installed. The CSV requires contiguous `index` values matching model output columns and unique `display_name` values. Defaults are 6 hours and 10,000 windows; `--max-duration 0` and `--max-windows 0` disable those local caps. The model file and labels must already exist at the selected paths. No cache search, download, package installation, network inference or media upload occurs. Scores are uncalibrated model outputs, not correctness probabilities. Generic `Music` events do not distinguish background music from foreground music or singing, and this tool does not separate audio stems. Keep it as evidence for human review, not as confirmed music captions.
+
+
+## media_visual_review.py (A14/A34 — partial generic presence and cue-frame review)
+
+Run only when the user selects the video, optional subtitle reference, model and new output folder:
+
+    python scripts/media_visual_review.py episode.mp4 --model /exact/model/character.onnx --subtitles episode.srt --out-dir /new/output/visual-review
+
+The adapter samples selected subtitle cue midpoints (or a bounded uniform interval when subtitles are omitted), extracts frames, runs a single-class YOLOX-s ONNX detector, and writes annotated JPEGs plus `visual-review.json`. The decoder requires an NCHW 1x3x640x640 YOLOX-s model with one generic class. ONNX Runtime, NumPy, OpenCV, FFmpeg and FFprobe must already be installed; the selected ONNX model must already exist. No model download, package installation, cache search, network inference or media upload occurs. The model detects only generic character presence: it does not name characters, detect who is speaking, match voice to face, infer off-screen speech, or judge lip-sync. Bounding boxes and cue-midpoint frames are evidence for human review only. Defaults are 30 minutes and 30 frames; `--max-duration 0` and `--max-frames 0` disable those local caps.
 
 
 ## subtitle_collision.py
