@@ -163,7 +163,9 @@ def apply(args: argparse.Namespace) -> dict:
     patch_path = selected_file(args.patch, "Edit JSON")
     destination = new_output(args.out, source.suffix.lower())
     report_path = new_output(args.report, ".json") if args.report else None
-    if args.max_patch_bytes < 0:\n        raise EditError("Patch-size limit must be non-negative; 0 disables it.")\n    if args.max_patch_bytes and patch_path.stat().st_size > args.max_patch_bytes:
+    if args.max_patch_bytes < 0:
+        raise EditError("Invalid patch-size limit.")
+    if args.max_patch_bytes and patch_path.stat().st_size > args.max_patch_bytes:
         raise EditError("Edit JSON exceeds the 5 MiB safety limit.")
     try:
         patch = json.loads(patch_path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
@@ -231,7 +233,8 @@ def parser() -> argparse.ArgumentParser:
     edit = commands.add_parser("apply"); edit.add_argument("input"); edit.add_argument("patch")
     edit.add_argument("--out", required=True); edit.add_argument("--report")
     edit.add_argument("--max-input-bytes", type=int, default=20 * 1024 * 1024)
-    edit.add_argument("--max-cues", type=int, default=100_000)\n    edit.add_argument("--max-patch-bytes", type=int, default=5 * 1024 * 1024)
+    edit.add_argument("--max-cues", type=int, default=100_000)
+    edit.add_argument("--max-patch-bytes", type=int, default=MAX_PATCH_BYTES)
     return root
 
 
