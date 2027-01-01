@@ -47,6 +47,8 @@ Agensi's actual support for video/audio attachments, filesystem access, subproce
 - Paid tools or hosted services are optional routes only; they require disclosure and explicit approval before use.
 - Never claim offline transcription or end-to-end support until a real compatible Agensi agent test proves it.
 
+The primary Agensi Skill now exposes four optional voice-processing adapters: ElevenLabs Scribe v2 transcription and forced alignment, Fish Audio transcription, and OpusClip transcription. These enable timestamped cloud transcription and optional speaker/event metadata without requiring the buyer's own CPU/GPU or local model cache. They are not mandatory and have not yet been benchmarked on anime dialogue. Each requires a provider-compatible HTTPS media URL; file upload/relay and any paid call require clear disclosure and buyer approval. Current price is quoted per exact request at runtime, not hard-coded into the package.
+
 ## Development and validation
 
 Repository-only development documents (not included in the buyer ZIP): PROJECT_CONTEXT.md, PRODUCT_REQUIREMENTS.md, **CAPABILITY_STATUS.md** (canonical status ledger for all 54 approved capabilities), ROADMAP.md, ARCHITECTURE.md, AGENSI_CAPABILITY_MATRIX.md, AGENSI_PACKAGING.md, SECURITY.md, TESTING.md, DEEP_AUDIT_2026-12-27.md, DECISIONS.md, COMPETITIVE_ANALYSIS.md, and CHANGELOG.md.
