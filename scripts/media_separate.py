@@ -8,7 +8,8 @@ import os
 import re
 import subprocess
 import sys
-import tempfile
+import threading
+import time
 from pathlib import Path
 
 SCHEMA = "subtitlecraft.media-separation-report.v1"
@@ -62,7 +63,20 @@ def selected_model_repo(value: str, model_name: str) -> Path:
     bag_files = [p for p in children if p.is_file() and p.suffix == ".yaml"]
     if not model_files and not bag_files:
         raise SeparationError("No local Demucs .th weights or .yaml model bags were found.")
-    if not any(p.stem == model_name for p in model_files + bag_files):
+
+    # Demucs LocalRepo accepts both <signature>.th and <signature>-<checksum>.th.
+    signatures: set[str] = set()
+    for model_file in model_files:
+        parts = model_file.stem.split("-")
+        signature = parts[0]
+        if len(parts) > 2 or not signature:
+            raise SeparationError("A local Demucs model filename has an unsupported signature/checksum form.")
+        if signature in signatures:
+            raise SeparationError("The local model repository contains duplicate weights for one model signature.")
+        signatures.add(signature)
+
+    available_names = signatures | {p.stem for p in bag_files}
+    if model_name not in available_names:
         raise SeparationError("The selected model name is not present in this local repository.")
     if model_name in {p.stem for p in bag_files} and not model_files:
         raise SeparationError("The selected model bag has no local .th weight files.")
@@ -94,8 +108,66 @@ def _write_private_report(path: Path, report: dict) -> None:
         handle.write("\n")
 
 
-def _diagnostic_size(stdout_file, stderr_file) -> int:
-    return stdout_file.tell() + stderr_file.tell()
+def _run_demucs(command: list[str], env: dict[str, str], timeout: int,
+               max_diagnostic_bytes: int) -> tuple[str, int, int]:
+    """Drain both child pipes continuously and terminate on the configured byte cap."""
+    process = subprocess.Popen(
+        command,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        shell=False,
+        env=env,
+    )
+    total = [0]
+    lock = threading.Lock()
+    cap_reached = threading.Event()
+
+    def drain(pipe) -> None:
+        try:
+            while True:
+                chunk = pipe.read(65536)
+                if not chunk:
+                    break
+                with lock:
+                    total[0] += len(chunk)
+                    if max_diagnostic_bytes and total[0] > max_diagnostic_bytes:
+                        cap_reached.set()
+        finally:
+            pipe.close()
+
+    readers = [
+        threading.Thread(target=drain, args=(process.stdout,), daemon=True),
+        threading.Thread(target=drain, args=(process.stderr,), daemon=True),
+    ]
+    for reader in readers:
+        reader.start()
+
+    deadline = time.monotonic() + timeout if timeout else None
+    timed_out = False
+    while process.poll() is None:
+        if cap_reached.is_set():
+            process.kill()
+            break
+        if deadline is not None and time.monotonic() >= deadline:
+            timed_out = True
+            process.kill()
+            break
+        time.sleep(0.02)
+
+    try:
+        return_code = process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        return_code = process.wait()
+
+    for reader in readers:
+        reader.join()
+    if cap_reached.is_set():
+        return "output_cap", return_code, total[0]
+    if timed_out:
+        return "timeout", return_code, total[0]
+    return "completed", return_code, total[0]
 
 
 def separate(args) -> dict:
@@ -139,47 +211,30 @@ def separate(args) -> dict:
                 "https_proxy", "all_proxy"):
         env.pop(key, None)
 
-    timed_out = False
     try:
-        with tempfile.TemporaryFile(mode="w+b") as stdout_file, tempfile.TemporaryFile(mode="w+b") as stderr_file:
-            try:
-                result = subprocess.run(
-                    command,
-                    stdin=subprocess.DEVNULL,
-                    stdout=stdout_file,
-                    stderr=stderr_file,
-                    timeout=args.timeout or None,
-                    shell=False,
-                    check=False,
-                    env=env,
-                )
-            except subprocess.TimeoutExpired:
-                timed_out = True
-                result = None
-            diagnostic_bytes = _diagnostic_size(stdout_file, stderr_file)
-            if args.max_diagnostic_bytes and diagnostic_bytes > args.max_diagnostic_bytes:
-                raise SeparationError("Demucs diagnostics exceeded the configured output cap.")
+        run_status, return_code, diagnostic_bytes = _run_demucs(
+            command, env, args.timeout, args.max_diagnostic_bytes
+        )
     except OSError as exc:
         raise SeparationError("Could not start the local Demucs process.") from exc
 
     report_path = output / "separation-report.json"
-    if timed_out:
+    failure = None
+    if run_status == "timeout":
+        failure = "Demucs exceeded the configured timeout."
+    elif run_status == "output_cap":
+        failure = "Demucs diagnostics exceeded the configured output cap; the child process was terminated."
+    elif return_code != 0:
+        failure = (
+            f"Demucs exited with status {return_code}; process diagnostics were not copied into the report."
+        )
+    if failure:
         report = {
             "schema": SCHEMA, "status": "failed",
             "input": {"filename": source.name},
             "model": {"name": args.model, "source": "selected_local_repository"},
-            "error": "Demucs exceeded the configured timeout.",
-            "network_transfer": False, "model_download": False,
-        }
-        _write_private_report(report_path, report)
-        return report
-    if result is None or result.returncode != 0:
-        code = None if result is None else result.returncode
-        report = {
-            "schema": SCHEMA, "status": "failed",
-            "input": {"filename": source.name},
-            "model": {"name": args.model, "source": "selected_local_repository"},
-            "error": f"Demucs exited with status {code}; process diagnostics were not copied into the report.",
+            "error": failure,
+            "diagnostic_bytes_seen": diagnostic_bytes,
             "network_transfer": False, "model_download": False,
         }
         _write_private_report(report_path, report)
@@ -203,7 +258,7 @@ def separate(args) -> dict:
             "mode": args.mode,
             "device": args.device,
             "segment_seconds": args.segment,
-            "timeout_seconds": args.timeout,
+            "timeout_seconds": args.timeout,\n            "diagnostic_bytes_seen": diagnostic_bytes,
         },
         "stem_files": stems,
         "review": [
