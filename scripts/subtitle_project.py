@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import json
+import os
 import re
 import sys
 import unicodedata
@@ -173,7 +174,8 @@ def write_new(source_text: str | None, output_text: str, data: dict[str, Any],
     if max_file_bytes and len(payload.encode("utf-8")) > max_file_bytes:
         raise ProjectError(f"Updated project would exceed the configured {max_file_bytes}-byte limit.")
     try:
-        with (parent / output.name).open("x", encoding="utf-8", newline="\n") as handle:
+        with os.fdopen(os.open(parent / output.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600),
+                       "w", encoding="utf-8", newline="\n") as handle:
             handle.write(payload)
     except FileExistsError as exc:
         raise ProjectError("Refusing to overwrite an existing project file.") from exc
