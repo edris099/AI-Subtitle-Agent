@@ -31,7 +31,7 @@ The current prototype contains supporting components:
 
 ### Additional standalone workflows in v0.2.1
 
-An optional local Demucs wrapper can also separate music stems using an explicitly selected, already-present model repository; it never downloads weights. It is not a dialogue-versus-effects separator.
+An optional local Demucs wrapper separates music stems from an explicitly selected, already-present model repository; it never downloads weights and does not isolate dialogue from effects. A separate human-review tool maps diarization speaker labels to approved character records using cue/frame evidence; it never infers identity automatically.
 
 The integrated workflow suite adds sequential batch processing with explicit SHA-256 checkpoint/resume, targeted interval re-transcription on the source timeline, opt-in FFmpeg afftdn noise reduction, hash-locked human subtitle editing, a revisioned evidence-backed project context store, unified processing reports, ASS export, dubbing CSV, subtitle mux/burn/preview, and a deterministic subtitlecraft.transcript.v1 to SRT/WebVTT converter. These are local file utilities, not new trained ML models. The primary Skill routes to them only when the selected agent runtime can execute them and the user requests or accepts the operation. See [LIMITS.md](LIMITS.md) and [MODEL_COMPATIBILITY.md](MODEL_COMPATIBILITY.md).
 
