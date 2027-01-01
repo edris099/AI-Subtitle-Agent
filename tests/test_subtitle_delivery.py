@@ -140,3 +140,46 @@ def test_burn_handles_subtitle_path_with_filter_special_characters(tmp_path):
     assert result.returncode == 0, result.stderr
     assert output.exists() and output.stat().st_size > 0
     assert media.exists() and subtitle.exists()
+
+
+def test_srt_text_starting_with_webvtt_is_not_misclassified(tmp_path):
+    source = write(tmp_path / "text.srt", "1\n00:00:01,000 --> 00:00:02,000\nWEBVTT\n")
+    fmt, cues = sd.parse_subtitles(source)
+    assert fmt == "srt" and cues[0]["text"] == "WEBVTT"
+
+
+def test_patch_rejects_blank_lines_and_duplicate_ids():
+    cues = [{"id": "", "start": 1.0, "end": 2.0, "text": "original", "settings": ""}]
+    with pytest.raises(sd.DeliveryError, match="blank lines"):
+        sd.patch_cues(cues, {"operations": [{"op": "replace", "cue": 1, "text": "one\n\ntwo"}]})
+    with pytest.raises(sd.DeliveryError, match="Duplicate cue IDs"):
+        sd.patch_cues(cues, {"operations": [
+            {"op": "insert", "after": 1, "id": "same", "start": "00:00:02,000",
+             "end": "00:00:03,000", "text": "two"},
+            {"op": "insert", "after": 2, "id": "same", "start": "00:00:03,000",
+             "end": "00:00:04,000", "text": "three"}
+        ]})
+
+
+def test_patch_json_rejects_duplicate_keys(tmp_path):
+    source = write(tmp_path / "in.srt", "1\n00:00:01,000 --> 00:00:02,000\nHello\n")
+    patch = write(tmp_path / "patch.json", '{"operations":[],"operations":[]}')
+    out = tmp_path / "out.srt"
+    assert sd.main(["edit", str(source), "--patch", str(patch), "--out", str(out)]) == 2
+    assert not out.exists()
+
+
+def test_ffmpeg_diagnostic_cap_zero_is_unbounded():
+    import sys
+    old = sd.MAX_FFMPEG_DIAGNOSTIC_BYTES
+    sd.MAX_FFMPEG_DIAGNOSTIC_BYTES = 0
+    try:
+        sd.run_ffmpeg([sys.executable, "-c", "import sys; sys.stderr.write('x' * 2200000)"], 5)
+    finally:
+        sd.MAX_FFMPEG_DIAGNOSTIC_BYTES = old
+
+
+def test_media_parser_accepts_zero_diagnostic_limit():
+    args = sd.parser().parse_args(["burn", "media.mp4", "sub.srt", "--out", "out.mp4",
+                                   "--max-diagnostic-bytes", "0", "--timeout", "0"])
+    assert args.max_diagnostic_bytes == 0 and args.timeout == 0
