@@ -182,12 +182,11 @@ def to_ass(cues: list[dict[str, Any]], font: str, size: float) -> str:
 def validate_cue_text(value: object, label: str) -> str:
     if not isinstance(value, str):
         raise DeliveryError(f"{label} text must be a string.")
-    normalized = value.replace("\r\n", "\n").replace("\r", "\n")
-    if not normalized.strip() or any(not line.strip() for line in normalized.split("\n")) or "\x00" in normalized:
-        raise DeliveryError(f"{label} text must be non-empty and cannot contain blank lines or NUL characters.")
-    if any(ord(char) < 32 and char not in "\n\t" for char in normalized):
-        raise DeliveryError(f"{label} text contains unsupported control characters.")
-    return normalized.strip()
+    value = value.replace("\r\n", "\n").replace("\r", "\n")
+    if (not value.strip() or any(not line.strip() for line in value.split("\n"))
+            or "\x00" in value or any(ord(ch) < 32 and ch not in "\n\t" for ch in value)):
+        raise DeliveryError(f"{label} text is invalid or contains blank lines.")
+    return value.strip()
 
 
 def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[str, Any]]:
@@ -236,7 +235,7 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
 
 def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] = (), cwd: Path | None = None) -> None:
     if not math.isfinite(timeout) or timeout < 0:
-        raise DeliveryError("FFmpeg timeout must be finite and non-negative; zero disables the inner timeout.")
+        raise DeliveryError("FFmpeg timeout must be finite and non-negative; zero disables it.")
     try:
         process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                    stderr=subprocess.PIPE, shell=False, cwd=str(cwd) if cwd else None)
@@ -281,11 +280,7 @@ def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] =
         detail = detail[:1800]
         raise DeliveryError(f"FFmpeg failed ({process.returncode}): {detail}")
 
-def ffmpeg_input(path: Path) -> str:
-    return str(path)
-
 def subtitle_filter_path(path: Path) -> str:
-    # Use only a safe, generated basename; the caller runs FFmpeg inside its temp directory.
     if path.name != path.as_posix() or not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", path.name):
         raise DeliveryError("Subtitle filter path must be a safe generated relative filename.")
     return "subtitles=filename='" + path.name + "'"
@@ -299,8 +294,8 @@ def media_command(args: argparse.Namespace) -> None:
         raise DeliveryError("FFmpeg is unavailable; no installation will be attempted.")
     if args.action == "mux":
         cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n",
-               "-protocol_whitelist", "file", "-i", ffmpeg_input(media),
-               "-protocol_whitelist", "file", "-i", ffmpeg_input(sub),
+               "-protocol_whitelist", "file", "-i", str(media),
+               "-protocol_whitelist", "file", "-i", str(sub),
                "-map", "0", "-map", "1:0", "-c", "copy", "-c:s", args.subtitle_codec,
                "-metadata:s:s:0", "language=" + args.language, str(out)]
         run_ffmpeg(cmd, args.timeout, (media, sub, out))
@@ -308,8 +303,7 @@ def media_command(args: argparse.Namespace) -> None:
         if args.action == "preview":
             if not math.isfinite(args.seek) or not math.isfinite(args.duration) or args.seek < 0 or args.duration <= 0:
                 raise DeliveryError("Preview seek must be non-negative and duration must be positive.")
-        # FFmpeg's filter grammar has nested escaping rules. Never interpolate a user path
-        # into the subtitles filter; stage an exact local copy under a generated basename.
+        # Stage an exact local copy under a generated basename for FFmpeg's filter grammar.
         with tempfile.TemporaryDirectory(prefix="subtitlecraft-") as temp_name:
             temp_dir = Path(temp_name)
             safe_subtitle = temp_dir / ("subtitle" + (sub.suffix.lower() or ".srt"))
@@ -339,15 +333,15 @@ def parser() -> argparse.ArgumentParser:
         p = sub.add_parser(name)
         p.add_argument("input")
         p.add_argument("--out", required=True)
-        p.add_argument("--max-input-bytes", type=int, default=DEFAULT_MAX_INPUT_BYTES, help="Maximum subtitle input bytes; 0 disables this safety limit.")
-        p.add_argument("--max-cues", type=int, default=DEFAULT_MAX_CUES, help="Maximum parsed cues; 0 disables this safety limit.")
+        p.add_argument("--max-input-bytes", type=int, default=DEFAULT_MAX_INPUT_BYTES, help="Input bytes; 0 disables the limit.")
+        p.add_argument("--max-cues", type=int, default=DEFAULT_MAX_CUES, help="Parsed cues; 0 disables the limit.")
         if name == "to-ass":
             p.add_argument("--font", default="Arial")
             p.add_argument("--font-size", type=float, default=48)
         elif name == "edit":
             p.add_argument("--patch", required=True)
             p.add_argument("--max-patch-bytes", type=int, default=MAX_PATCH_BYTES,
-                           help="Maximum edit-patch JSON bytes; 0 disables this safety limit.")
+                           help="Patch JSON bytes; 0 disables the limit.")
     for name in ("mux", "burn", "preview"):
         p = sub.add_parser(name)
         p.add_argument("media")
@@ -390,7 +384,7 @@ def main(argv: list[str] | None = None) -> int:
                 if args.max_patch_bytes < 0:
                     raise DeliveryError("Patch-size limit must be non-negative; 0 disables it.")
                 if args.max_patch_bytes and patch_path.stat().st_size > args.max_patch_bytes:
-                    raise DeliveryError(f"Patch file exceeds the configured {args.max_patch_bytes}-byte safety limit.")
+                    raise DeliveryError("Patch file exceeds the configured size limit.")
                 patch = json.loads(patch_path.read_text(encoding="utf-8"))
                 write_new(out, render_subtitles(patch_cues(cues, patch), fmt))
             print(json.dumps({"status": "success", "operation": args.action, "input_format": fmt,
