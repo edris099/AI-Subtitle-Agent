@@ -34,8 +34,8 @@ The user gives the Skill an anime/video file. The Skill should understand the av
 - “Perfect” output is an aspiration, not a guarantee. Never promise zero errors or fabricate a confidence score.
 - Distinguish machine confidence from verified correctness. A high model confidence is not proof of semantic accuracy.
 - Keep original media unchanged and never overwrite user files by default.
-- Do not upload media, install packages, download model weights, or call external services without clear disclosure and consent.
-- Keep the zero-paid-cost constraint. Do not introduce paid APIs, subscriptions, or hosted services. If a capability cannot be delivered within this constraint and the verified Agensi runtime, state that plainly and ask before proposing any exception.
+- Do not upload media, install packages, download model weights, or call external services silently; disclose relevant consequences and obtain explicit consent first.
+- Do not silently incur costs. Free/local routes may be preferred when suitable, but buyers must not inherit the creator's personal budget. Paid APIs, subscriptions, or hosted services may be offered only when actually available, with provider, destination, data-handling disclosure, exact price, and explicit buyer approval.
 - No silent telemetry or hidden transfers.
 - Every feature must be labeled accurately as planned, implemented, tested, or verified in a real Agensi agent.
 - Preserve source dialogue, timestamps, cue identity, glossary constraints, protected markup, and provenance through transformations.
