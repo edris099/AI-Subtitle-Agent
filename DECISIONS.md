@@ -5,7 +5,8 @@
 | D-001 | Keep Anime-Subtitle and AI-Subtitle-Agent as separate repositories. | Accepted | Protect the Windows desktop app from Agensi-specific architecture. |
 | D-002 | Build an agent-native skill pack, not a GUI app copied into a ZIP. | Accepted | Agensi executes SKILL.md instructions and standalone scripts in the buyer's session. |
 | D-003 | Do not silently incur costs; allow buyer-directed paid or free routes. | Superseded | The original creator-budget restriction must not be imposed on buyers. Exact paid prices require explicit approval. |
-| D-014 | Use adaptive capability routing across native agent, local, and connected-provider execution. | Accepted | Buyers have different agents, OSes, hardware, models, languages, privacy needs, and budgets. |\n| D-004 | Core subtitle processing should use Python standard library where possible. | Accepted | Small footprint, portability, no bundled dependencies. |
+| D-014 | Use adaptive capability routing across native agent, local, and connected-provider execution. | Accepted | Buyers have different agents, OSes, hardware, models, languages, privacy needs, and budgets. |
+| D-004 | Core subtitle processing should use Python standard library where possible. | Accepted | Small footprint, portability, no bundled dependencies. |
 | D-005 | Every packaged script must be standalone. | Accepted | Agensi runs scripts from temporary files and removes them. |
 | D-006 | Keep each script's logic below 20 KB where practical. | Accepted | Agensi's documented reviewability recommendation. |
 | D-007 | MVP formats are SRT and WebVTT. | Accepted | Establish strong parse/serialize and round-trip behavior before expanding scope. |
