@@ -16,6 +16,15 @@ class ReprocessError(ValueError):
     pass
 
 
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ReprocessError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
 def file_path(value: str, label: str) -> Path:
     raw = Path(value).expanduser()
     if raw.is_symlink():
