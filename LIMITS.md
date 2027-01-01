@@ -22,14 +22,14 @@ A Skill cannot override limits imposed by the connected Agent host: execution ti
 | media_analysis.py scene candidate count | 500 | --max-scenes |
 | subtitle_delivery.py subtitle input | 100 MiB | --max-input-bytes 0 disables the byte cap |
 | subtitle_delivery.py cue count | 250,000 | --max-cues 0 disables the cue cap |
-| subtitle_delivery.py JSON patch | 5 MiB |
-| subtitle_edit.py JSON review patch | 5 MiB |
-| transcript_to_subtitle.py | 50 MiB input; 250,000 segments | Both configurable to 0 to disable the local cap | --max-patch-bytes 0 disables the patch-size cap |
-| subtitle_delivery.py FFmpeg timeout | 3,600 seconds | --timeout 0 disables the inner timeout; the outer Agent may still stop the job |
-| subtitle_project.py project JSON | 10 MiB | --max-file-bytes 0 disables the file cap |
+| subtitle_delivery.py JSON patch | 5 MiB | `edit --max-patch-bytes 0` disables the byte cap |
+| subtitle_edit.py JSON review patch | 5 MiB | `apply --max-patch-bytes 0` disables the byte cap |
+| subtitle_delivery.py FFmpeg timeout | 3,600 seconds | `--timeout 0` disables the inner timeout; the outer Agent may still stop the job |
+| subtitle_project.py project JSON | 10 MiB | `--max-file-bytes 0` disables the file cap |
+| subtitle_project.py selected character DB | 2 MiB; 300 characters | `--max-character-bytes 0` and/or `--max-characters 0` disable the corresponding caps |
 | subtitle_job_report.py each stage report | 20 MiB | --max-stage-bytes 0 disables the per-report cap |
-| transcript_to_subtitle.py normalized JSON | 50 MiB | --max-input-bytes 0 disables the byte cap |
-| transcript_to_subtitle.py segment count | 250,000 | --max-segments 0 disables the count cap |
+| transcript_to_subtitle.py normalized JSON | 50 MiB | `--max-input-bytes 0` disables the byte cap |
+| transcript_to_subtitle.py segment count | 250,000 | `--max-segments 0` disables the count cap |
 
 Disabling a cap can increase memory, disk and execution-time use. The host Agent may still stop the job. It does not make an unsupported model/backend available.
 
@@ -61,21 +61,27 @@ When a fixed bound blocks a legitimate workload, the agent must name the exact b
 - Paid hosted processing, network media transfer, package installation and model downloads are not automatic fallbacks.
 
 
-## 0.2.0 additional workflow controls
+## 0.2.1 additional workflow controls
 
 | Component | Default | Override / behavior |
 |---|---:|---|
-| subtitle_batch.py manifest | 50 MiB; 10,000 file records | Manifest size/count bounds protect resume metadata; batch is sequential and one interrupted file restarts from the beginning |
+| subtitle_batch.py manifest | 50 MiB; 10,000 file records | `--max-manifest-bytes 0` and `--max-files 0` disable the corresponding metadata caps; this does not make jobs parallel or add mid-file checkpoints |
 | subtitle_batch.py per-file timeout | No wrapper timeout (0) | --job-timeout in seconds; zero disables this wrapper timeout, but the Agent host may still stop execution |
 | subtitle_reprocess.py time range | No fixed range ceiling | --start and --end must be finite, positive-order values inside the selected media duration |
 | media_enhance.py timeout | No wrapper timeout (0) | --timeout; zero disables the subprocess timeout, subject to outer Agent execution limits |
 | media_enhance.py denoise strength | 12 dB reduction; -50 dB floor | --noise-reduction and --noise-floor tune FFmpeg afftdn; high reduction can damage speech |
 | subtitle_edit.py input bytes | 20 MiB | --max-input-bytes 0 disables the local byte cap |
-| subtitle_edit.py cue count | 100,000 | --max-cues 0 disables the local cue cap |
+| subtitle_edit.py cue count | 100,000 | `--max-cues 0` disables the local cue cap |
+| subtitle_project.py character database count/bytes | 300 records / 2 MiB | `--max-characters 0` / `--max-character-bytes 0` disable these checks |
 
-The batch manifest contains absolute file paths, script/model/output locations and SHA-256 fingerprints. Treat it as private. Resume requires the user to re-select the exact same inputs in the original order; changed or missing files are skipped. Batch processing checkpoints after each file, not each chunk. Target-range transcription writes a separate output and does not alter/merge the original full subtitle. afftdn is conventional FFmpeg filtering, not model-based speech/music separation.
+The batch manifest contains absolute file paths, script/model/output locations and SHA-256 fingerprints. Its default byte/file-record caps are configurable or can be disabled explicitly. Treat it as private. Resume requires the user to re-select the exact same inputs in the original order; changed or missing files are skipped. Batch processing checkpoints after each file, not each chunk. Target-range transcription writes a separate output and does not alter/merge the original full subtitle. afftdn is conventional FFmpeg filtering, not model-based speech/music separation.
 
 
 ## Product and platform limits
 
 The 20,000-byte per-script ceiling and 50 MB package ceiling are Agensi packaging constraints, not requirements derived from the creator's laptop. Agensi also applies package file-count, text-size and file-type checks. A standalone script must contain its own implementation because the agent writes and runs each script as a temporary file; it must not rely on importing a sibling file from the ZIP. These are platform constraints and cannot be removed by the Skill. They are checked by the package builder and CI.
+
+
+## Configurable vs. fixed safeguards
+
+The defaults in the table are workload safeguards, not buyer profiles. Where disabling is reasonable, `0` explicitly disables the cap; choose a workload-appropriate value when processing very large media or subtitle projects. Some algorithmic safeguards remain fixed in existing parsers (for example maximum simultaneous collision candidates, glossary schema-field lengths and ASR comparison pair/detail expansion); these protect quadratic work or the file schema and are documented above as release debt rather than being tied to a creator's machine. The media/Agent host's own maximum runtime, memory and file-delivery limits are outside this Skill's control.
