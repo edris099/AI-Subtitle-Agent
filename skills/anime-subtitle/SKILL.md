@@ -89,7 +89,7 @@ Do not assume an external route exists or pressure the buyer to pay. If no suita
 
 Use speaker-turn or vocal-event metadata only when an included native Agent capability returns it, or when the user supplies such data. Keep speaker IDs local to one recording; never merge IDs across recordings. Preserve concurrent intervals as separate turns. Speaker labels identify voices, not character identities.
 
-Local speaker diarization is available only as an opt-in workflow through `scripts/media_diarize.py` when `pyannote.audio`, FFmpeg/FFprobe and a complete, user-selected local pipeline directory are already installed. The tool forces Hugging Face/Transformers offline mode, uses no token or remote service, and preserves overlapping turns. The model and dependencies are never downloaded or installed. Its accuracy on anime dialogue is unvalidated and every turn requires review. Emotion recognition and speech/music/effect separation remain unavailable; generic YAMNet event labels are not emotion or source separation.
+An optional local pyannote diarization path is described in section 5. Keep diarization distinct from word transcription and character identification; use only an already-installed, user-selected local model, preserve recording-local speaker IDs and overlapping intervals, and require human review.
 
 ### Canonical timestamped transcript
 
@@ -193,6 +193,10 @@ For A33, when an independent ASR transcript exists, normalize it and compare it 
 
 For A34/A06/A14/A15, use `media_analysis.py --keep-frames` to retain sampled frames and OCR/scene candidates only when the user authorizes it. If the connected agent actually supports image inspection, review frames nearest the relevant cue times and record frame-time evidence and uncertainty. If frame coverage or image understanding is unavailable, mark visual review unavailable; do not claim automatic character detection, off-screen classification or synchronization.
 
+When an independent, user-approved `subtitlecraft.transcript.v1` timed transcript exists, run `subtitle_coverage_audit.py --reference <selected-reference.json> --subtitles <selected-subtitles.srt> --out <new-report.json>`. It compares time-interval coverage only; it does not listen to audio, compare semantic text, prove omissions, or generate missing cues. Treat low-coverage results as review flags and verify them against the source.
+
+For human-reviewed visible/off-screen context, use `subtitle_visibility_map.py` only with an explicitly selected A24 character database, same-recording approved speaker map, cue reference and retained-frame evidence. New observations remain candidates until a human explicitly approves them. It does not infer speaker identity, measure lip-sync, or change subtitle timing.
+
 
 A30 preference profiles are optional. No profile is required for normal use. Do not impose the creator's own language, hardware, style, or budget on other users.
 
@@ -246,4 +250,4 @@ All utilities are optional. Each script is executed independently from a tempora
 
 ## Current implementation boundary
 
-The package currently contains six Skills and twenty-four standalone Python scripts. Local foundations include SRT/WebVTT parsing and conversion, deterministic QA, timecode tools, glossary/character reference management, offline local speaker diarization, human-reviewed per-recording speaker mapping, cue-safe localization, media preflight/OCR, a local Faster-Whisper pipeline, collision repair, style inspection, preference profiles, and transcript comparison. Several of the 54 approved capabilities remain partial or planned. Real anime-domain ASR accuracy, broad multilingual quality, anime-domain diarization accuracy, sound-event classification, visual character identification, voice-character matching, player rendering, and end-to-end Agensi file delivery are not established merely by CI or package validation. Keep the capability ledger accurate and never market planned features as completed.
+The package contains six Skills and twenty-six standalone Python scripts. Local foundations include SRT/WebVTT parsing and conversion, deterministic QA, timecode tools, glossary/character/project references, offline local speaker diarization, human-reviewed per-recording speaker mapping and visibility observations, independent-transcript temporal coverage review, cue-safe localization, media preflight/OCR, a local Faster-Whisper pipeline, collision repair, style inspection, preference profiles, transcript comparison, optional YAMNet event candidates and YOLOX generic character-presence evidence. These remain bounded evidence tools, not proof of anime-domain accuracy or automated identity/synchronization. Several of the 54 approved capabilities remain partial or planned. Real anime-domain ASR/event/visual accuracy, broad multilingual quality, diarization accuracy, source separation, automatic voice-character matching, player rendering, and end-to-end Agensi file delivery are not established merely by CI or package validation. Keep the capability ledger accurate and never market planned features as completed.
