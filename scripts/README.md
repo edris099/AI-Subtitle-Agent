@@ -307,3 +307,14 @@ Run only when the selected local pyannote pipeline directory (including `config.
     python scripts/media_diarize.py episode.wav --pipeline /selected/local-pyannote-pipeline --out speaker-turns.json
 
 The tool enables Hugging Face/Transformers offline mode before importing pyannote, uses no token, and does not download or install anything. It keeps overlapping turns and assigns recording-local IDs. `--max-duration 0` processes the full recording; default cap is six hours. The model must be licensed for the user's use. Speaker turns are estimates and need human review; no word transcription or character identity is produced.
+
+
+## media_separate.py (A12 — partial optional local source separation)
+
+Run only when the buyer has already installed Demucs and explicitly selects a trusted local model repository containing the requested model's `.th` weights and/or `.yaml` bag:
+
+    python scripts/media_separate.py episode-audio.wav --repo /exact/local/demucs-model-repo --model htdemucs --out-dir /new/stems
+
+The script passes `--repo` to Demucs so its model loader uses the selected local repository rather than the remote catalogue. It does not install Demucs, download weights, or upload media. Use only a model repository from a trusted source: PyTorch model checkpoints are executable-risk inputs, and the selected model's licence and provenance must be checked.
+
+The default `all` mode writes the selected model's available stems; `--mode vocals-vs-rest` writes a vocal estimate and the remaining accompaniment. This does not guarantee dialogue/music/effect separation: singing may be in vocals, effects may leak into other stems, and dialogue may be suppressed. Inspect and compare all outputs with the original before transcription. Existing output directories are never overwritten. Input is audio-only; use an already available, explicitly selected audio-extraction step for video.
