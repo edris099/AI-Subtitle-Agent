@@ -73,9 +73,10 @@ def approved_characters(value: str, max_bytes: int, max_count: int) -> set[str]:
 
 
 def approved_speaker_mapping(value: str, max_bytes: int, speaker_id: str,
-                             character_id: str) -> str:
+                             character_id: str, recording_id: str) -> str:
     data = read_json(value, max_bytes)
-    if data.get("schema") != SPEAKER_SCHEMA or not isinstance(data.get("mappings"), list):
+    if (data.get("schema") != SPEAKER_SCHEMA or data.get("recording_id") != recording_id
+            or not isinstance(data.get("mappings"), list)):
         raise VisibilityError("Selected file is not a supported speaker map.")
     items = [x for x in data["mappings"] if isinstance(x, dict)
              and x.get("speaker_id") == speaker_id and x.get("character_id") == character_id
@@ -101,7 +102,9 @@ def validate(data: dict) -> None:
         if not isinstance(ident, str) or not ID.fullmatch(ident) or ident in seen:
             raise VisibilityError("Invalid or duplicate observation ID.")
         seen.add(ident)
-        for key in ("speaker_id", "character_id", "mapping_id"):
+        if not isinstance(data.get("series_name"), str) or not data["series_name"].strip():
+        raise VisibilityError("Missing visibility-map series name.")
+    for key in ("speaker_id", "character_id", "mapping_id"):
             if not isinstance(item.get(key), str) or not ID.fullmatch(item[key]):
                 raise VisibilityError(f"Invalid {key}.")
         if not isinstance(item.get("cue_ref"), str) or not item["cue_ref"].startswith("cue:"):
@@ -171,7 +174,7 @@ def add_observation(args) -> None:
     if args.character_id not in chars:
         raise VisibilityError("Observation must reference a currently approved A24 character.")
     mapping_id = approved_speaker_mapping(args.speaker_map, args.max_file_bytes,
-                                          args.speaker_id, args.character_id)
+                                          args.speaker_id, args.character_id, data["recording_id"])
     if any(x["id"] == args.observation_id for x in data["observations"]):
         raise VisibilityError("Observation ID already exists.")
     item = {"id": args.observation_id, "speaker_id": args.speaker_id,
@@ -197,7 +200,7 @@ def review(args) -> None:
         if item["character_id"] not in chars:
             raise VisibilityError("Approval requires a currently approved A24 character.")
         current_mapping = approved_speaker_mapping(args.speaker_map, args.max_file_bytes,
-                                                   item["speaker_id"], item["character_id"])
+                                                   item["speaker_id"], item["character_id"], data["recording_id"])
         if current_mapping != item["mapping_id"]:
             raise VisibilityError("Speaker-to-character mapping changed; review the observation again.")
         if any(x is not item and x["status"] == "approved" and
@@ -221,7 +224,7 @@ def resolve(args) -> None:
         raise VisibilityError("Conflicting visibility observations.")
     if items:
         current_mapping = approved_speaker_mapping(args.speaker_map, args.max_file_bytes,
-                                                  args.speaker_id, items[0]["character_id"])
+                                                  args.speaker_id, items[0]["character_id"], data["recording_id"])
         if current_mapping != items[0]["mapping_id"]:
             raise VisibilityError("Speaker-to-character mapping changed; re-review visibility evidence.")
     result = {"recording_id": data["recording_id"], "speaker_id": args.speaker_id,
