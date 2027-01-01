@@ -267,7 +267,7 @@ def apply(source: Path, translations_path: Path, output: Path, force: bool) -> d
     if not isinstance(payload, dict) or payload.get("schema") != "subtitlecraft.translations.v1":
         raise ValueError("Unexpected translation JSON schema")
     if payload.get("source_sha256") != digest:
-        raise ValueError("Source fingerprint changed after preparation")
+        raise ValueError("Source fingerprint changed after prep")
     entries = payload.get("translations")
     if not isinstance(entries, list):
         raise ValueError("translations must be a JSON array")
