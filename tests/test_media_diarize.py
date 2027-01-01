@@ -37,7 +37,9 @@ class FakePipeline:
         cls.seen = (path, os.environ.get("HF_HUB_OFFLINE"),
                     os.environ.get("TRANSFORMERS_OFFLINE"),
                     os.environ.get("HF_HUB_DISABLE_TELEMETRY"),
-                    os.environ.get("PYANNOTE_METRICS_ENABLED"))
+                    os.environ.get("PYANNOTE_METRICS_ENABLED"),
+                    Path(os.environ["HF_HOME"]), Path(os.environ["HF_HUB_CACHE"]))
+        assert os.environ["HF_HUB_CACHE"].startswith(os.environ["HF_HOME"])
         return cls()
 
     def __call__(self, audio):
@@ -76,7 +78,10 @@ def test_local_pipeline_runs_offline_and_preserves_overlapping_speakers(tmp_path
     report = module.analyze(args)
     saved = json.loads(output.read_text(encoding="utf-8"))
     assert report == saved
-    assert FakePipeline.seen == (str(model.resolve()), "1", "1", "1", "0")
+    assert FakePipeline.seen[:5] == (str(model.resolve()), "1", "1", "1", "0")
+    assert not FakePipeline.seen[5].exists()
+    assert os.environ.get("HF_HUB_OFFLINE") is None
+    assert os.environ.get("HF_HOME") is None
     assert report["speaker_count"] == 2
     assert report["turn_count"] == 3
     assert report["turns"] == [
