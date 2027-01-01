@@ -77,13 +77,13 @@ class PackageBuilderTests(unittest.TestCase):
                 self.assertIn("scripts/subtitle_character_store.py", names)
                 self.assertIn("scripts/subtitle_preferences.py", names)
                 self.assertIn("scripts/subtitle_engine_compare.py", names)
+                manifest = archive.read("MANIFEST.sha256").decode("utf-8")
                 for path in ("scripts/subtitle_delivery.py", "scripts/subtitle_project.py",
                              "scripts/subtitle_job_report.py", "scripts/subtitle_batch.py",
                              "scripts/subtitle_reprocess.py", "scripts/media_enhance.py",
                              "scripts/subtitle_edit.py", "scripts/transcript_to_subtitle.py"):
                     self.assertIn(path, names)
                     self.assertIn(path, manifest)
-                manifest = archive.read("MANIFEST.sha256").decode("utf-8")
                 self.assertIn("scripts/media_pipeline.py", manifest)
                 self.assertEqual(pack.verify_manifest(archive), len(names) - 1)
                 self.assertIn("skills/agensi-runtime-probe/SKILL.md", names)
