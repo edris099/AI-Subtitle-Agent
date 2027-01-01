@@ -12,6 +12,8 @@ import tempfile
 from pathlib import Path
 
 
+MEDIA_FORMATS = "mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
+
 class ReprocessError(ValueError):
     pass
 
@@ -77,7 +79,7 @@ def media_duration(source: Path, ffprobe_value: str | None, timeout: float) -> f
         raise ReprocessError("FFprobe is unavailable; automatic installation is disabled.")
     try:
         result = subprocess.run([ffprobe, "-v", "error", "-show_entries", "format=duration",
-                                 "-of", "default=noprint_wrappers=1:nokey=1", "-protocol_whitelist", "file", str(source)],
+                                 "-of", "default=noprint_wrappers=1:nokey=1", "-protocol_whitelist", "file", "-format_whitelist", MEDIA_FORMATS, str(source)],
                                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                 shell=False, timeout=timeout or None, check=False)
     except subprocess.TimeoutExpired as exc:
