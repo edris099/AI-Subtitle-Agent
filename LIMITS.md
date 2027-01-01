@@ -31,7 +31,7 @@ For these commands, the listed `--max-...` value can be set to `0` to disable th
 | `subtitle_batch.py` | 50 MiB manifest; 10,000 files; 2 MiB diagnostics per file | `--max-manifest-bytes 0 --max-files 0 --max-diagnostic-bytes 0` |
 | `agensi_runtime_probe.py` | 1 MiB combined stdout/stderr per command | `--max-output-bytes 0` |
 | `subtitle_edit.py` | 20 MiB input; 100,000 cues; 5 MiB patch | `--max-input-bytes 0 --max-cues 0 --max-patch-bytes 0` |
-| `subtitle_delivery.py` | 100 MiB input; 250,000 cues; 5 MiB patch | `--max-input-bytes 0 --max-cues 0 --max-patch-bytes 0` |
+| `subtitle_delivery.py` | 100 MiB input; 250,000 cues; 5 MiB patch; 1-hour FFmpeg timeout | `--max-input-bytes 0 --max-cues 0 --max-patch-bytes 0 --timeout 0` (timeout 0 disables the child-process timeout) |
 | `subtitle_project.py` | 10 MiB project JSON; 2 MiB A24 database; 300 characters | `--max-file-bytes 0 --max-character-file-bytes 0 --max-characters 0` |
 | `subtitle_speaker_map.py` | 2 MiB speaker map and A24 database; 300 characters | `--max-file-bytes 0 --max-character-file-bytes 0 --max-characters 0` |
 | `subtitle_job_report.py` | 2 MiB per stage report | `--max-stage-bytes 0` |
