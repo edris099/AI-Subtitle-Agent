@@ -50,7 +50,7 @@ The ZIP verifies source and packaging only; it is not an Agensi runtime or anime
 
 ## 2027-01-01 — 0.2.1 integrated candidate
 
-The new candidate adds regression suites for batch/resume, range reprocessing, optional noise reduction, hash-locked edits, project context, stage-report aggregation, subtitle delivery and normalized transcript conversion. It also expands the builder's expected package to 6 Skills, 20 standalone scripts, 3 shared root documents and a SHA-256 manifest (30 ZIP entries total).
+The new candidate adds regression suites for batch/resume, range reprocessing, optional noise reduction, hash-locked edits, project context, stage-report aggregation, subtitle delivery and normalized transcript conversion. It also expands the builder's expected package to 6 Skills, 20 standalone scripts, 3 shared root documents and a SHA-256 manifest (32 ZIP entries total).
 
 The first branch CI run **failed**, not passed: 277 tests and 65 subtests passed, 1 skipped; 4 failures were identified (three repeated package-source size failures due to the media pipeline being 2 bytes above the internal 19,850-byte budget, plus one changed character-validation error string). These were corrected in the candidate, and the archive test's manifest initialization order was also fixed before the next run. The updated run is pending verification; do not treat this note as a green CI result.
 
@@ -110,3 +110,8 @@ The two newly documented TTS adapters (Fish Audio Speech with Word Timings and E
 ## Human-reviewed speaker mapping and private batch manifests
 
 The `subtitle_speaker_map.py` unit suite verifies that mapping starts as candidate, candidates do not resolve, approval requires a currently approved A24 character, only one character can be approved per speaker per recording, absolute local paths are rejected in evidence, duplicate JSON keys are rejected, file/character limits are configurable, and new mapping files use owner-only POSIX permissions. Batch workflow tests also verify that newly created manifests are private on POSIX. These tests do not prove diarization accuracy or automatic speaker-to-character recognition.
+
+
+## 0.2.1 final integration update
+
+The candidate now includes 22 standalone scripts, six Skills, three shared root documents and a SHA-256 manifest (32 ZIP entries). The added `subtitle_speaker_map.py` suite checks candidate-only behavior, current A24 approval, duplicate speaker approval prevention, evidence-path rejection, duplicate-key parsing, configurable map/character limits, and POSIX mode-0600 creation. Batch tests now verify private POSIX manifest creation. A new complete CI run and artifact inspection are required after these final changes; previous successful CI runs predate the speaker-map integration.
