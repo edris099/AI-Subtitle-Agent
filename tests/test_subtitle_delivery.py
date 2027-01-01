@@ -171,3 +171,12 @@ def test_delivery_patch_size_limit_override(tmp_path):
     assert sd.main(["edit", str(source), "--patch", str(patch), "--out", str(allowed),
                     "--max-patch-bytes", "0"]) == 0
     assert "Edited" in allowed.read_text(encoding="utf-8")
+
+
+def test_delivery_text_outputs_use_private_posix_permissions(tmp_path):
+    import os
+    if os.name != "posix":
+        pytest.skip("POSIX mode assertion")
+    output = tmp_path / "private-delivery.srt"
+    sd.write_new(output, "subtitle text")
+    assert output.stat().st_mode & 0o077 == 0
