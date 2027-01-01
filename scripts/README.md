@@ -264,3 +264,8 @@ Validate the normalized `subtitlecraft.transcript.v1` JSON format and determinis
 ## media_separate.py
 
 Optional local Demucs music-stem separation. Requires Demucs, PyTorch, FFmpeg and a model checkpoint already present in a buyer-selected local repository. Pass `--model-repo` explicitly; `list_models(repo)` and `Separator(repo=repo)` load from that local repository only, and an unavailable model fails without a download fallback. Example: `python media_separate.py episode.wav --model-repo /selected/demucs-repo --model htdemucs --mode vocals --out-dir episode-stems`. `--mode all` writes every available stem. The `vocals` stem is not guaranteed dialogue: it may contain singing or dialogue leakage and is not a reliable anime speech/music/effects separation. Original input is untouched; the output directory must be new. See upstream Demucs documentation and respect checkpoint licensing.
+
+
+## subtitle_speaker_map.py
+
+Human-reviewed per-recording association between diarization speaker IDs and already-approved A24 character IDs. Initialize with `python subtitle_speaker_map.py init --out episode-map.json --recording-id episode-01 --series-name Demo --source-language ja --target-language fa`. Add candidate mappings using repeated `--evidence` cue/frame references and `--characters` pointing to the selected A24 database; review by mapping ID; `resolve` returns only a human-approved mapping that still references a currently approved character. Evidence must not contain local file paths. New map revisions are written with owner-only POSIX mode 0600. It does not perform diarization or recognize voices/faces.
