@@ -1,3 +1,13 @@
+## 2027-01-01 — Demucs and YAMNet hardening; exact 27-script release verification
+
+- Fixed Demucs local model selection to accept the official `signature-checksum.th` filename form, while rejecting duplicate signatures and malformed filenames.
+- Changed Demucs diagnostics to be drained and capped while the process runs; added a default 4 GiB combined stem-output cap monitored during execution. Explicit `--max-diagnostic-bytes 0`, `--max-output-bytes 0`, and `--timeout 0` disable their local caps.
+- Added regression tests for checksummed model weights, YAML bags, duplicate signatures, live process termination on timeout/output caps, and output-cap opt-out.
+- Corrected YAMNet event scoring to use a 0.48-second hop for its sliding-window inference and added regression tests.
+- Exact-head CI run [53192629883](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53192629883) passed: 376 tests + 65 subtests on each of Python 3.11/3.12/3.13 (four FFmpeg-dependent skips per matrix job), and 380 tests + 65 subtests in the FFmpeg-enabled job.
+- Artifact `18423341186` was independently inspected: 37 ZIP entries, CRC and all 36 manifest hashes passed, six Skills at 0.2.1, 27 scripts compile and pass isolated `--help`, no symlinks/forbidden binaries, maximum script 19,899 bytes. Inner ZIP: 166,751 bytes; SHA-256 `ef5409f315b2adaa2e5499d03ef742b3a0727df3289e2694ca74721f4226d0ee`.
+- This remains a partial local prototype. The 54 capabilities remain 54 partial, 0 planned, 0 complete. No live Agensi buyer-Agent test, anime-domain Japanese ASR/Persian RTL benchmark, or Agensi review has been completed.
+
 ## 2027-01-01 — A12 local source-separation foundation (0.2.1 candidate)
 
 - Added `media_separate.py`, an opt-in local Demucs adapter requiring a pre-installed package and an explicitly selected local model repository.
@@ -5,7 +15,7 @@
 - Generic model stems and vocals-versus-rest are estimates only. Dialogue/music/effect separation is not validated for anime; A12 remains partial pending labelled evaluation.
 - Added mocked tests for offline routing, local model path validation, symlinks, no-overwrite, timeout and failure reporting.
 
-## 2027-01-01 — Current 27-script release verification
+## 2027-01-01 — Earlier 27-script release verification (superseded by the hardening run above)
 
 - Current PR #17 branch head: `9e0b8811936eb975bc63c202abe6354519b2afda`; GitHub Actions run [53189440224](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53189440224) passed on Python 3.11, 3.12 and 3.13 plus the FFmpeg-enabled security job.
 - Each Python matrix job reported 369 passed, 4 skipped and 65 subtests; FFmpeg-enabled job reported 373 passed and 65 subtests.
