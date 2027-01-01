@@ -125,3 +125,77 @@ def test_normal_mp4_audio_and_srt_paths_remain_supported(media_files,tmp_path):
     delivery.media_command(delivery.parser().parse_args(
         ["mux",str(media_files.mp4),str(media_files.subtitle),"--out",str(muxed),"--timeout","30"]))
     assert muxed.is_file() and muxed.stat().st_size>0
+
+def test_reprocess_range_extraction_rejects_playlist_after_duration_preflight(media_files, tmp_path, monkeypatch):
+    model_dir = tmp_path / "model"
+    output_dir = tmp_path / "output"
+    model_dir.mkdir()
+    output_dir.mkdir()
+    pipeline_script = SCRIPTS / "media_pipeline.py"
+
+    # Isolate the actual FFmpeg range-extraction command. The separate FFprobe
+    # preflight is covered above; this guard ensures extraction has its own allowlist.
+    monkeypatch.setattr(reprocess, "media_duration", lambda *_args, **_kwargs: 1.0)
+
+    def unexpected_pipeline(*_args, **_kwargs):
+        raise AssertionError("ASR pipeline must not run for a rejected playlist.")
+
+    monkeypatch.setattr(reprocess, "run_pipeline", unexpected_pipeline)
+    args = reprocess.parser().parse_args([
+        str(media_files.playlist),
+        "--start", "0",
+        "--end", "1",
+        "--pipeline-script", str(pipeline_script),
+        "--model-dir", str(model_dir),
+        "--output-dir", str(output_dir),
+        "--ffmpeg", media_files.ffmpeg,
+        "--ffprobe", media_files.ffprobe,
+        "--ffmpeg-timeout", "20",
+    ])
+    with pytest.raises(reprocess.ReprocessError, match="FFmpeg failed"):
+        reprocess.run(args)
+    assert list(output_dir.iterdir()) == []
+
+
+def test_burn_and_preview_reject_hls_media_and_disguised_playlist_subtitles(media_files, tmp_path):
+    malicious = tmp_path / "playlist-disguised-as-subtitle.srt"
+    malicious.write_text(
+        "#EXTM3U\\n#EXT-X-KEY:URI=file:///private/secret.key\\n",
+        encoding="utf-8",
+    )
+
+    for action in ("burn", "preview"):
+        hls_output = tmp_path / f"{action}-hls.mp4"
+        hls_args = [
+            action, str(media_files.playlist), str(media_files.subtitle),
+            "--out", str(hls_output), "--timeout", "20",
+        ]
+        if action == "preview":
+            hls_args.extend(["--seek", "0", "--duration", "1"])
+        with pytest.raises(delivery.DeliveryError):
+            delivery.media_command(delivery.parser().parse_args(hls_args))
+        assert not hls_output.exists()
+
+        subtitle_output = tmp_path / f"{action}-malicious-subtitle.mp4"
+        subtitle_args = [
+            action, str(media_files.mp4), str(malicious),
+            "--out", str(subtitle_output), "--timeout", "20",
+        ]
+        if action == "preview":
+            subtitle_args.extend(["--seek", "0", "--duration", "1"])
+        with pytest.raises(delivery.DeliveryError):
+            delivery.media_command(delivery.parser().parse_args(subtitle_args))
+        assert not subtitle_output.exists()
+
+
+def test_normal_mp4_srt_burn_and_preview_paths_remain_supported(media_files, tmp_path):
+    for action in ("burn", "preview"):
+        output = tmp_path / f"normal-{action}.mp4"
+        args = [
+            action, str(media_files.mp4), str(media_files.subtitle),
+            "--out", str(output), "--timeout", "30",
+        ]
+        if action == "preview":
+            args.extend(["--seek", "0", "--duration", "1"])
+        delivery.media_command(delivery.parser().parse_args(args))
+        assert output.is_file() and output.stat().st_size > 0
