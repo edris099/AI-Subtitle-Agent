@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -160,13 +161,22 @@ def write_new(source_text: str | None, output_text: str, data: dict[str, Any],
         raise MapError("File-size limit must be non-negative; 0 disables it.")
     if max_file_bytes and len(payload.encode("utf-8")) > max_file_bytes:
         raise MapError(f"Updated speaker map exceeds the configured {max_file_bytes}-byte limit.")
+    fd = None
+    created = False
     try:
-        with (parent / output.name).open("x", encoding="utf-8", newline="\n") as handle:
+        fd = os.open(parent / output.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        created = True
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            fd = None
             handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
     except FileExistsError as exc:
         raise MapError("Refusing to overwrite an existing speaker map.") from exc
     except OSError as exc:
-        raise MapError("Could not write the new speaker-map revision.") from exc
+        if fd is not None: os.close(fd)
+        if created: (parent / output.name).unlink(missing_ok=True)
+        raise MapError("Could not write private speaker-map revision.") from exc
 
 
 def init_map(args: argparse.Namespace) -> None:
@@ -216,6 +226,7 @@ def review_mapping(args: argparse.Namespace) -> None:
     if item is None:
         raise MapError("Speaker mapping was not found.")
     if args.status == "approved":
+        if not args.characters: raise MapError("Approval requires the current A24 character database.")
         approved = approved_character_ids(args.characters)
         if item["character_id"] not in approved:
             raise MapError("Approval requires a currently approved A24 character record.")
