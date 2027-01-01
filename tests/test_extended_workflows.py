@@ -290,3 +290,10 @@ def test_edit_recognizes_vtt_reserved_blocks_only_as_separate_blocks(tmp_path):
     review = tmp_path / "review.json"
     edit.prepare(edit.parser().parse_args(["prepare", str(source), "--out", str(review)]))
     assert json.loads(review.read_text(encoding="utf-8"))["cues"][0]["text"] == "This is a cue"
+
+
+def test_edit_rejects_non_vtt_note_metadata_and_preserves_original(tmp_path):
+    source = tmp_path / "notes.srt"
+    source.write_text("NOTE preserve this\n", encoding="utf-8")
+    with pytest.raises(edit.EditError, match="no valid cue timing"):
+        edit.parse_document(source, 0, 0)
