@@ -130,7 +130,7 @@ def parse(path: Path) -> tuple[Document, str]:
     normalized = text.lstrip("\ufeff").rstrip()
     lines = normalized.splitlines()
     if not lines or not re.fullmatch(r"WEBVTT(?:[ \t].*)?", lines[0]) or "-->" in lines[0]:
-        raise ValueError("Missing WEBVTT header")
+        raise ValueError("WebVTT file must begin with WEBVTT")
     separator = next((i for i, line in enumerate(lines[1:], 1) if not line.strip()), None)
     if separator is None:
         header, body = [line for line in lines[1:] if line.strip()], ""
