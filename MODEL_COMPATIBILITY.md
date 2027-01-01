@@ -79,3 +79,12 @@ The speaker IDs emitted by this utility are local to one recording. Concurrent t
 `media_diarize.py` expects an existing local pyannote pipeline directory with `config.yaml` and all referenced model assets already present. Current pyannote documentation describes loading a pipeline from a local directory for offline use. The script enables `HF_HUB_OFFLINE`, `TRANSFORMERS_OFFLINE`, disables telemetry flags, provides no token, and performs no download or installation. See the [official pyannote community diarization pipeline](https://huggingface.co/pyannote/speaker-diarization-community-1) and its model terms before selecting assets. The repository does not redistribute the model.
 
 Speaker IDs are local to one recording. Concurrent turns remain concurrent; output is not speech transcription, emotion recognition or character identification. Accuracy on anime/dubbed audio is unvalidated.
+
+
+## Optional local source separation (A12 — partial)
+
+`scripts/media_separate.py` is an opt-in wrapper around an already installed Demucs package. It requires an explicitly selected local model repository with Demucs `.th` model weights and/or a `.yaml` model bag, plus the model's referenced local weights. The wrapper always supplies `--repo`; Demucs then constructs a `LocalRepo` rather than the default remote repository. Missing models fail locally; no model or package is downloaded.
+
+Demucs provides generic source stems such as vocals, drums, bass and other, or a vocals-versus-rest estimate. It is not an anime-dialogue separator and does not isolate sound effects. Singing can be included in vocals, dialogue can leak into accompaniment, and music/effects can leak into every stem. Do not treat these files as corrected speech or use them without listening and review. Only use model checkpoints from a trusted source, verify their provenance/licence and do not redistribute weights in the Skill ZIP.
+
+The original `facebookresearch/demucs` repository was archived on 2025-01-01; its maintainer describes the fork as maintenance-only with slow support. Treat compatibility as optional and verify the exact local installation before use. Sources: [Demucs README](https://github.com/facebookresearch/demucs), [Demucs pretrained loader](https://github.com/facebookresearch/demucs/blob/main/demucs/pretrained.py), [Demucs local repository implementation](https://github.com/facebookresearch/demucs/blob/main/demucs/repo.py).
