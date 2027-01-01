@@ -56,7 +56,7 @@ Existing standalone scripts provide SRT/WebVTT parsing and conversion, time oper
 
 ### 7. Expanded standalone workflow utilities (v0.2.1)
 
-Twenty-two standalone scripts are included in the package. The additional local workflow layer provides:
+Twenty-six standalone scripts are included in the package. The additional local workflow layer provides:
 
 - `subtitle_batch.py`: sequential selected-input batch jobs, SHA-256 manifest, per-file checkpoint and explicit resume after reselecting the same inputs in order.
 - `subtitle_reprocess.py`: selected time-range re-transcription with timestamps restored to the original source timeline; output remains separate for review.
@@ -68,6 +68,10 @@ Twenty-two standalone scripts are included in the package. The additional local 
 - `transcript_to_subtitle.py`: strict conversion from canonical `subtitlecraft.transcript.v1` into SRT/WebVTT. It validates actual segment/word times and never estimates missing timestamps or accepts provider-specific raw formats without explicit mapping.
 - `media_separate.py`: optional local Demucs music-stem separation using a buyer-selected local model repository only. No remote model fallback/download; its vocals stem is not reliable anime-dialogue isolation.
 - `subtitle_speaker_map.py`: per-recording, evidence-backed mapping from diarization speaker IDs to approved character records. Mappings are candidates until a human approves them; no voice/visual identity inference is performed.
+- `media_event_detect.py`: optional local YAMNet-compatible TFLite scoring of generic audio-event classes with explicit model and class-map files; uncalibrated candidate labels only.
+- `media_visual_review.py`: optional local YOLOX-s ONNX generic character-presence boxes at sampled frames or cue midpoints; no named identity or speaker inference.
+- `subtitle_visibility_map.py`: per-cue human-reviewed visible/offscreen observations tied to the same recording/series speaker map and approved A24 database; no inference from missing detections.
+- `subtitle_coverage_audit.py`: temporal coverage check from an independent timed transcript to target subtitles; it flags potential time gaps but does not prove omitted dialogue.
 
 These tools are optional workflow components. Their presence in the ZIP does not prove that the connected agent can execute local scripts, access media or deliver outputs. They do not implement or validate the remaining semantic/audio-visual ML capabilities.
 
@@ -105,3 +109,8 @@ A public Agensi marketplace Skill, Video Transcriber, documents a local FFmpeg +
 
 ## Runtime diagnostic gate
 Before selecting an audio-transcription implementation, use the supporting Anime-Subtitle Runtime Capability Probe Skill. Its standalone script checks the local OS/Python, child-process availability, temporary-file write access, FFmpeg/FFprobe discovery and selected package metadata. An explicitly selected media path can be inspected with FFprobe for container and stream metadata using only the local file protocol. It does not install or download dependencies, inspect model caches, upload media, or prove transcription/output-delivery support. The probe must be run in the actual connected agent; CI tests of the script are not a substitute.
+
+
+### Audio/visual evidence limitations
+
+The TFLite event scorer requires a locally selected compatible model plus class CSV, and the ONNX frame reviewer requires an explicitly selected YOLOX-s model. Neither model is bundled, installed or downloaded. Their outputs are candidate evidence, not calibrated anime-specific understanding. The visibility and coverage tools preserve human review/independent-reference requirements and must not upgrade a candidate into an inferred identity or proven omission.
