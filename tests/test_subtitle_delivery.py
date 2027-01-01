@@ -204,3 +204,12 @@ def test_filter_commands_reject_nested_media_playlist(tmp_path, monkeypatch, act
     with pytest.raises(sd.DeliveryError, match="Nested/large"):
         sd.media_command(sd.parser().parse_args(args))
     assert not output.exists()
+
+
+def test_new_delivery_output_uses_private_posix_permissions(tmp_path):
+    import os
+    if os.name != "posix":
+        pytest.skip("POSIX permissions are not available.")
+    path = tmp_path / "private.srt"
+    sd.write_new(path, "subtitle")
+    assert path.stat().st_mode & 0o077 == 0
