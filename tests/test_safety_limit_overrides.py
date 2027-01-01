@@ -98,7 +98,7 @@ def test_batch_no_safety_limits_disables_manifest_file_and_diagnostic_caps(tmp_p
         assert batch.MAX_MANIFEST_BYTES == 0
         assert batch.MAX_FILES == 0
         assert batch.MAX_DIAGNOSTIC_BYTES == 0
-        assert batch.options_from(args)["no_safety_limits"] is True
+        assert args.no_safety_limits is True
         return {"status": "success"}
 
     monkeypatch.setattr(batch, "run_batch", fake_run)
