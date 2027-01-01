@@ -32,7 +32,8 @@ class Cue:
     text: str
 
 
-def input_file(path: Path, limit: int = MAX_INPUT_BYTES) -> tuple[Path, bytes]:
+def input_file(path: Path, limit: int | None = None) -> tuple[Path, bytes]:
+    limit = MAX_INPUT_BYTES if limit is None else limit
     path = path.expanduser()
     if path.is_symlink() or not path.is_file():
         raise ValueError("Input must be a regular, non-symlink file")
@@ -282,7 +283,7 @@ def compare_cues(a: list[Cue], b: list[Cue], tolerance: float,
             "A cue present in only one output is unmatched, not proof that the other engine omitted audible speech.",
             "Performance metadata is user-supplied and is not measured or independently verified by this tool.",
             "No engine is ranked and no automatic winner is selected.",
-            "Difference details may be capped; text previews are limited to 300 characters.",
+            "Safety caps may be disabled explicitly; previews are capped by default.",
         ],
     }
 
