@@ -21,6 +21,7 @@ MAX_CUES = 20000
 MAX_PAIR_CHECKS = 250000
 MAX_DETAILS = 1000
 MAX_REPORT_BYTES = 10 * 1024 * 1024
+MAX_PREVIEW = 300
 METADATA_KEYS = {"engine", "model", "language", "device", "elapsed_seconds", "peak_memory_mb", "cpu_seconds", "cpu_percent"}
 
 
@@ -215,7 +216,7 @@ def compare_cues(a: list[Cue], b: list[Cue], tolerance: float,
     details = []
 
     def preview(value: str) -> str:
-        return value[:300] + ("…" if len(value) > 300 else "")
+        return value if not MAX_PREVIEW else value[:MAX_PREVIEW] + ("…" if len(value) > MAX_PREVIEW else "")
 
     for cues_a, cues_b in ordered:
         if cues_a and not cues_b:
@@ -362,7 +363,7 @@ def write_report(output: Path, report: dict, inputs: list[Path]) -> Path:
 
 
 def main(argv: list[str] | None = None) -> int:
-    global MAX_INPUT_BYTES, MAX_METADATA_BYTES, MAX_CUES, MAX_PAIR_CHECKS, MAX_DETAILS, MAX_REPORT_BYTES
+    global MAX_INPUT_BYTES, MAX_METADATA_BYTES, MAX_CUES, MAX_PAIR_CHECKS, MAX_DETAILS, MAX_REPORT_BYTES, MAX_PREVIEW
     parser = argparse.ArgumentParser(description="Compare two independently generated SRT/WebVTT transcripts.")
     parser.add_argument("--no-safety-limits", action="store_true", help="Disable input, cue, pair and report caps.")
     parser.add_argument("engine_a", type=Path)
@@ -376,10 +377,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--metadata-a", type=Path)
     parser.add_argument("--metadata-b", type=Path)
     args = parser.parse_args(argv)
-    if args.no_safety_limits: MAX_INPUT_BYTES = MAX_METADATA_BYTES = MAX_CUES = MAX_PAIR_CHECKS = MAX_DETAILS = MAX_REPORT_BYTES = 0
+    if args.no_safety_limits: MAX_INPUT_BYTES = MAX_METADATA_BYTES = MAX_CUES = MAX_PAIR_CHECKS = MAX_DETAILS = MAX_REPORT_BYTES = MAX_PREVIEW = 0
     try:
         report = compare_files(args.engine_a, args.engine_b, args.label_a, args.label_b,
                                args.time_tolerance, args.start, args.end, args.metadata_a, args.metadata_b)
+        report["safety_limits_disabled"] = args.no_safety_limits
         path = write_report(args.out, report,
                             [args.engine_a, args.engine_b, args.metadata_a, args.metadata_b])
         print(json.dumps({"status": "written", "output": str(path), "summary": report["summary"]},
