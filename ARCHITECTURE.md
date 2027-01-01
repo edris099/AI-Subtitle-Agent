@@ -114,3 +114,8 @@ Before selecting an audio-transcription implementation, use the supporting Anime
 ### Audio/visual evidence limitations
 
 The TFLite event scorer requires a locally selected compatible model plus class CSV, and the ONNX frame reviewer requires an explicitly selected YOLOX-s model. Neither model is bundled, installed or downloaded. Their outputs are candidate evidence, not calibrated anime-specific understanding. The visibility and coverage tools preserve human review/independent-reference requirements and must not upgrade a candidate into an inferred identity or proven omission.
+
+
+### Audio/visual review boundaries
+
+The TFLite event scorer and ONNX frame reviewer require user-selected local model assets and already-installed runtimes. They do not install dependencies, download weights, upload media, provide anime-trained understanding, infer named identity or perform lip-sync scoring. Human visibility decisions require explicit cue/frame evidence tied to the same approved speaker map. Coverage analysis requires an independently produced transcript and remains a time-based warning only.
