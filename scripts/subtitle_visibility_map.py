@@ -16,6 +16,8 @@ SPEAKER_SCHEMA = "subtitlecraft.speaker-map.v1"
 MAX_BYTES = 2 * 1024 * 1024
 MAX_CHARACTERS = 300
 ID = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
+FRAME_REF = re.compile(r"^frame:[A-Za-z0-9_.-]+@\d+(?:\.\d+)?$")
+CUE_REF = re.compile(r"^cue:[A-Za-z0-9_.:-]+$")
 
 
 class VisibilityError(ValueError):
@@ -128,9 +130,7 @@ def validate(data: dict) -> None:
             raise VisibilityError("Human visibility notes are required.")
         evidence = item.get("evidence")
         if not isinstance(evidence, list) or not evidence or any(
-                not isinstance(ref, str) or not ref.startswith("frame:")
-                or ref.startswith(("frame:/", "frame:\\\\"))
-                or re.match(r"^frame:[A-Za-z]:[\\\\/]", ref) for ref in evidence):
+                not isinstance(ref, str) or not FRAME_REF.fullmatch(ref) for ref in evidence):
             raise VisibilityError("Evidence must contain frame: references, not local paths.")
         if item["status"] == "approved":
             pair = (item["speaker_id"], item["cue_ref"])
