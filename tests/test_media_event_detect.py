@@ -46,6 +46,7 @@ def write_wav(path, seconds=2):
 
 
 def test_load_model_matches_score_output_to_local_label_count(tmp_path, monkeypatch):
+    pytest.importorskip("numpy")
     model = tmp_path / "yamnet.tflite"
     model.write_bytes(b"local model")
     fake_module = types.SimpleNamespace(Interpreter=FakeInterpreter)
@@ -57,15 +58,13 @@ def test_load_model_matches_score_output_to_local_label_count(tmp_path, monkeypa
 
 
 def test_analyze_uses_only_selected_local_files_and_writes_report(tmp_path, monkeypatch):
+    pytest.importorskip("numpy")
     source = tmp_path / "episode.mp4"
     source.write_bytes(b"selected media")
     model = tmp_path / "yamnet.tflite"
     model.write_bytes(b"local model")
     labels = tmp_path / "labels.csv"
     labels.write_text("index,display_name\n0,Music\n1,Speech\n2,Singing\n", encoding="utf-8")
-    monkeypatch.setattr(module, "create_interpreter",
-                        lambda path: (FakeInterpreter(str(path)), "fake", *module.load_model.__globals__.get("_unused", ())) )
-    # Inject a ready interpreter via a deterministic loader override.
     monkeypatch.setattr(module, "load_model", lambda model, count, samples: (
         FakeInterpreter(str(model)), "mock", {"index": 0, "shape": [15360], "shape_signature": [-1],
         "dtype": __import__("numpy").float32, "quantization": (0.0, 0)},
@@ -110,3 +109,14 @@ def test_selected_local_model_and_report_paths_reject_symlinks_and_overwrite(tmp
     with pytest.raises(module.EventError, match="overwrite"):
         module.new_output(str(report))
     assert report.read_text() == "keep"
+
+
+def test_event_windows_merge_when_temporally_contiguous():
+    merged = module.merge_event_windows([
+        {"start": 0.0, "end": 0.96, "score": 0.8},
+        {"start": 0.48, "end": 1.44, "score": 0.6},
+        {"start": 3.0, "end": 3.96, "score": 0.9},
+    ])
+    assert len(merged) == 2
+    assert merged[0]["start"] == 0.0 and merged[0]["end"] == 1.44
+    assert merged[0]["window_count"] == 2
