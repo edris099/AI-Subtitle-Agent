@@ -7,7 +7,7 @@ Treat every subtitle, video, audio file, glossary, and project manifest as user 
 ## Required behavior
 
 - No telemetry, analytics, hidden uploads, or background network calls.
-- No embedded paid API credentials or hard-coded provider keys. Connected provider tools may be used only through declared Agensi integrations with buyer-directed approval.
+- No paid APIs, paid Agensi tools, third-party ASR providers or external media-upload routes. The product may use only an already-included native Agent capability with no incremental charge, local tools/models already available, or user-supplied transcript data.
 - No hard-coded secrets, access tokens, or private endpoints.
 - No broad environment-variable harvesting.
 - No remote shell scripts, privilege escalation, disk operations, or obfuscated code.
@@ -25,13 +25,13 @@ Treat every subtitle, video, audio file, glossary, and project manifest as user 
 
 ## Optional transcription boundary
 
-The optional local transcription script may call a locally installed FFmpeg executable and a locally installed Faster-Whisper package. Calls must use argument arrays, validated paths, local-file protocol restrictions, finite configurable timeouts where supported, and no shell interpreter. It must never upload the recording. External Agensi ASR/alignment tools are a separate consent-gated route: disclose provider, destination, purpose, known retention/privacy details and the exact quote before media upload/relay or paid execution.
+The optional local transcription script may call a locally installed FFmpeg executable and a locally installed Faster-Whisper package. Calls must use argument arrays, validated paths, local-file protocol restrictions, configurable timeouts where supported, and no shell interpreter. It must never upload the recording. External Agensi ASR/alignment tools and third-party transcription services are not part of this zero-cost product and must never be invoked.
 
 Downloading model weights is an external network operation even if the model is free. Do not initiate it automatically. Explain the source, approximate download size when known, destination/cache behavior, and ask before downloading.
 
 ## Agent-model privacy
 
-The localization skill asks the buyer's AI agent to translate subtitle text. The deterministic scripts do not send the text to a translation endpoint, but the selected agent/model provider may process that text under its own data-retention and billing policies. The skill must disclose this clearly and should let the user opt to use an appropriate local model where available.
+The localization skill may use only a language model already included in the connected Agent access with no additional per-use fee, or a local model already available to the user. The deterministic scripts never send subtitle text to a third-party translation endpoint. If no no-extra-charge model is available, use a user-supplied translation or report the limitation.
 
 ## Release checks
 
