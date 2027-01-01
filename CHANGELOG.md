@@ -1,3 +1,12 @@
+## 2027-01-02 — Demucs checkpoint hardening and exact-head package verification
+
+- Bounded Demucs model-repository scans to 512 entries and each YAML bag to 256 KiB; both are hard limits. Checksummed `.th` filenames now require a non-empty lowercase hexadecimal SHA-256 prefix (1–64 characters).
+- Added an explicit warning that Demucs delegates `.th` loading to PyTorch `torch.load`; only independently trusted, licensed checkpoints may be used. A filename checksum does not authenticate source provenance.
+- Diarization reports and CLI summaries now both return `partial` when the six-hour duration cap truncates the recording. The CLI timeout covers FFprobe/FFmpeg, not in-process pyannote inference; the outer Agent runtime remains the effective limit.
+- Exact-head CI run [53205586205](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53205586205) passed: 382 tests + 65 subtests on each of Python 3.11/3.12/3.13 (four FFmpeg-dependent skips in each matrix job), and 386 tests + 65 subtests in the FFmpeg-enabled job.
+- Artifact `18428340697` was independently inspected: 37 ZIP entries, CRC and all 36 manifest hashes passed, six Skills at 0.2.1, 27 scripts compile and pass isolated `--help`, no symlinks/forbidden binaries, maximum script 19,844 bytes. Inner ZIP: 168,459 bytes; SHA-256 `404f0b428bb20471747dd1120f7c6246b1729d1231a459ba4f1228a73e8b9b57`.
+- All 54 approved capabilities remain partial; live connected-Agent workflow, anime-domain quality/RTL evaluation and Agensi submission remain outstanding.
+
 ## 2027-01-01 — subtitle input hardening and current 27-script package verification
 
 - Fixed subtitle validation order so subtitle_delivery.py checks its 100 MiB input cap before reading burn/preview subtitle content.
