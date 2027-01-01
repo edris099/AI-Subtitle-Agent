@@ -74,7 +74,8 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Add signal-level audio preflight for mean/peak volume and silence regions; do not claim music/speech/effect classification from these statistics.
 - [ ] Verify the media-analysis script, frame access, OCR languages, and generated-report delivery in a real Agensi agent.
 - [ ] Add semantic visual-text classification and visual synchronization only when the agent can inspect retained sampled frames.
-- [ ] Implement speaker diarization, music/effect classification and speech/music separation only through existing, demonstrably available local models/tools.
+- [x] Add an opt-in offline pyannote speaker-diarization runner that requires a user-selected local pipeline and preserves overlaps.
+- [ ] Validate speaker diarization on labelled anime/dub audio; keep emotion recognition and source separation planned until free local implementations are available.
 - [ ] Add story-context-aware localization without inventing unavailable plot facts.
 - [x] Add explicit file-based project context with evidence-linked facts, episode summaries, character facts, terms and human-approved relationships; cross-episode reuse and conflict behavior remain to be validated.
 - [x] Add a local WebVTT style inspector and three allowlisted presentation profiles; preserve existing custom style blocks and cue settings.
