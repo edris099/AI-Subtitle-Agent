@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 SCHEMA = "anime_subtitle.agensi_runtime_probe.v1"
+MEDIA_FORMATS = "mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
 MODULES = (
     "faster_whisper",
     "whisper",
@@ -145,7 +146,7 @@ def inspect_media(path_text: str, ffprobe_path: str | None,
         ffprobe_path, "-v", "error",
         "-show_entries",
         "format=format_name,duration,size:stream=codec_type,codec_name,width,height,sample_rate,channels",
-        "-of", "json", "-protocol_whitelist", "file", str(resolved),
+        "-of", "json", "-protocol_whitelist", "file", "-format_whitelist", MEDIA_FORMATS, str(resolved),
     ]
     command = run_command(args, MEDIA_TIMEOUT_SECONDS, include_output=True)
     if command["status"] != "success":
