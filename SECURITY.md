@@ -61,3 +61,7 @@ Before submission:
 All FFmpeg/FFprobe entrypoints that inspect user media use explicit file-protocol and demuxer allowlists. Mux uses a separate allowlist for subtitle inputs. Burn/preview validates SRT/WebVTT/ASS/SSA and rejects HLS, concat, DASH, remote URLs and nested `file://` references before passing a subtitle to the FFmpeg filter. CI includes an FFmpeg-enabled test job with a playlist pointing at a local file outside the user's selected media path.
 
 The optional TFLite/ONNX analysis scripts use only exact user-selected local models and class maps. ONNX provider selection excludes remote/Azure execution. FFmpeg/FFprobe inputs are constrained by file protocol and explicit demuxer allowlists. No inference provider, model download or third-party transfer is permitted.
+
+## Offline diarization model boundary
+
+`media_diarize.py` requires an explicitly selected local pipeline directory and rejects a symlinked root or symlinked model assets. It enables Hugging Face/Transformers offline flags and telemetry-disable flags before importing pyannote, supplies no access token, and never invokes a remote model identifier. Model files are not bundled. Only use a model directory that the user trusts and is licensed to use.
