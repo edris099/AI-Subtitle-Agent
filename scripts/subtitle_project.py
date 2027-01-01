@@ -3,7 +3,6 @@
 from __future__ import annotations
 import argparse
 import json
-import math
 import re
 import sys
 import unicodedata
@@ -14,7 +13,7 @@ SCHEMA = "subtitlecraft.project-context.v1"
 MAX_FILE_BYTES = 10 * 1024 * 1024
 SLUG = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
 ITEM_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{0,79}$")
-KINDS = {"fact", "episode_summary", "character_fact", "relationship", "speaker_mapping", "term", "note"}
+KINDS = {"fact", "episode_summary", "character_fact", "relationship", "term", "note"}
 STATES = {"candidate", "approved", "rejected"}
 
 class ProjectError(ValueError):
@@ -85,26 +84,6 @@ def validate(data: Any) -> None:
                 raise ProjectError("A character cannot be related to itself.")
             if not isinstance(item.get("relation"), str) or not item["relation"].strip():
                 raise ProjectError("Relationship items require an explicit relationship label.")
-        if item["kind"] == "speaker_mapping":
-            for key in ("recording_id", "speaker_id", "character_id"):
-                if not isinstance(item.get(key), str) or not ITEM_ID.fullmatch(item[key]):
-                    raise ProjectError(f"Speaker mappings require a valid {key}.")
-            if item.get("provider") is not None and (
-                    not isinstance(item["provider"], str) or not item["provider"].strip()):
-                raise ProjectError("Speaker-mapping provider must be non-empty text when supplied.")
-            if item.get("confidence") is not None:
-                value = item["confidence"]
-                if (not isinstance(value, (int, float)) or isinstance(value, bool)
-                        or not math.isfinite(value) or not 0 <= value <= 1):
-                    raise ProjectError("Speaker-mapping confidence must be a finite value from 0 to 1.")
-
-    approved_speakers = set()
-    for item in items:
-        if item["kind"] == "speaker_mapping" and item["status"] == "approved":
-            key = (item["recording_id"], item["speaker_id"])
-            if key in approved_speakers:
-                raise ProjectError("Only one approved character mapping is allowed per recording and speaker.")
-            approved_speakers.add(key)
 
 def approved_character_ids(path_text: str) -> set[str]:
     raw = Path(path_text).expanduser()
@@ -164,14 +143,6 @@ def require_approved_relationship_characters(item: dict[str, Any], path_text: st
         raise ProjectError("Relationship endpoints must both reference approved character records in the selected A24 database.")
 
 
-def require_approved_speaker_character(item: dict[str, Any], path_text: str | None) -> None:
-    if not path_text:
-        raise ProjectError("Select the A24 character database to validate the speaker mapping.")
-    approved = approved_character_ids(path_text)
-    if item.get("character_id") not in approved:
-        raise ProjectError("Speaker mappings must reference an approved character record in the selected A24 database.")
-
-
 def write_new(source_text: str | None, output_text: str, data: dict[str, Any],
               max_file_bytes: int = MAX_FILE_BYTES) -> None:
     output = Path(output_text).expanduser()
@@ -225,8 +196,6 @@ def add_item(args: argparse.Namespace, kind: str) -> None:
     item["kind"] = kind
     if kind == "relationship":
         require_approved_relationship_characters(item, getattr(args, "characters", None))
-    elif kind == "speaker_mapping":
-        require_approved_speaker_character(item, getattr(args, "characters", None))
     item["status"] = "candidate"
     data["items"].append(item)
     validate(data)
@@ -240,8 +209,6 @@ def review_item(args: argparse.Namespace) -> None:
         raise ProjectError("Project item was not found.")
     if args.status == "approved" and item["kind"] == "relationship":
         require_approved_relationship_characters(item, getattr(args, "characters", None))
-    elif args.status == "approved" and item["kind"] == "speaker_mapping":
-        require_approved_speaker_character(item, getattr(args, "characters", None))
     item["status"] = args.status
     write_new(args.input, args.out, data, args.max_file_bytes)
     print(json.dumps({"status": "updated", "id": item["id"], "review_state": item["status"],
@@ -289,7 +256,6 @@ def resolve_items(args: argparse.Namespace) -> None:
     character_path = getattr(args, "characters", None)
     approved_ids = approved_character_ids(character_path) if character_path else None
     relationships_excluded = False
-    speaker_mappings_excluded = False
     for item in data["items"]:
         if item["status"] != "approved":
             continue
@@ -299,24 +265,15 @@ def resolve_items(args: argparse.Namespace) -> None:
                 continue
             if item.get("from_character_id") not in approved_ids or item.get("to_character_id") not in approved_ids:
                 raise ProjectError("An approved relationship references a character that is not approved in the selected A24 database.")
-        if item["kind"] == "speaker_mapping":
-            if approved_ids is None:
-                speaker_mappings_excluded = True
-                continue
-            if item.get("character_id") not in approved_ids:
-                raise ProjectError("An approved speaker mapping references a character that is not approved in the selected A24 database.")
         haystack = unicodedata.normalize("NFKC", " ".join(
             [item["text"], *item["evidence"], str(item.get("relation", "")),
-             str(item.get("from_character_id", "")), str(item.get("to_character_id", "")),
-             str(item.get("recording_id", "")), str(item.get("speaker_id", "")),
-             str(item.get("character_id", "")), str(item.get("provider", ""))]
+             str(item.get("from_character_id", "")), str(item.get("to_character_id", ""))]
         )).casefold()
         if query in haystack:
             matches.append(item)
     print(json.dumps({"project_id": data["project_id"], "query": args.query,
                       "matches": matches, "candidate_or_rejected_excluded": True,
-                      "relationships_excluded_without_character_database": relationships_excluded,
-                      "speaker_mappings_excluded_without_character_database": speaker_mappings_excluded},
+                      "relationships_excluded_without_character_database": relationships_excluded},
                      ensure_ascii=False, indent=2))
 
 def list_items(args: argparse.Namespace) -> None:
@@ -344,14 +301,13 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("input")
     for name, kind in (("add-fact", "fact"), ("add-summary", "episode_summary"),
                        ("add-character-fact", "character_fact"), ("add-relationship", "relationship"),
-                       ("add-term", "term"), ("add-note", "note"),
-                       ("add-speaker-mapping", "speaker_mapping")):
+                       ("add-term", "term"), ("add-note", "note")):
         p = sub.add_parser(name)
         add_file_limit(p)
         p.add_argument("input")
         p.add_argument("--item-json", required=True)
         p.add_argument("--out", required=True)
-        if kind in {"relationship", "speaker_mapping"}:
+        if kind == "relationship":
             p.add_argument("--characters", required=True, help="Explicitly selected A24 character database.")
         p.set_defaults(item_kind=kind)
     p = sub.add_parser("update-item")
