@@ -132,3 +132,8 @@ The buyer workflow now includes `media_diarize.py`, an optional offline runner f
 ## 0.2.1 music stem foundation
 
 The buyer package now includes `media_source_separate.py`, an optional music-stem utility for a pre-existing local Demucs model repository. It passes the local `--repo` explicitly, converts input through FFmpeg with file/demuxer allowlists, downloads nothing and performs no installation. The utility yields music stems only; it does not separate anime dialogue from background music or sound effects. A12 is partial, and real output quality/domain validation remains pending.
+
+
+## 0.2.1 local audio-emotion foundation
+
+The buyer package now includes `media_emotion_detect.py`, an opt-in window-scoring workflow for an existing local Transformers audio-classification model. It uses `local_files_only=True`, offline flags and a temporary empty cache, with no token, download or installation. It returns generic uncalibrated emotion candidates, not reliable emotion facts or complete acting-delivery detection. A04 moves to partial local implementation; evaluation on labelled anime/dub audio remains pending.
