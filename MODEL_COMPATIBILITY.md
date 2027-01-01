@@ -2,13 +2,13 @@
 
 Last reviewed: 2027-01-01
 
-SubtitleCraft uses adaptive capability routing. The primary Skill can use a native agent media model, the optional local CTranslate2 adapter, or a connected external provider when it is available and the user permits that route. This guide covers local model compatibility and optional research candidates; it does not make local processing mandatory. No package or model is auto-installed or silently downloaded. Any external media transfer or paid provider must be disclosed and approved before use. The connected Agent must report whether the package, exact model assets, accelerator backend, runtime permission, and output path are available. A package being importable is not proof that its weights exist or inference works.
+SubtitleCraft uses zero-cost capability routing. The primary Skill may use an already-included native Agent media model with no additional per-use charge, the optional local CTranslate2 adapter when its dependencies and weights already exist, or a user-supplied timestamped transcript. Third-party ASR providers, paid Agensi tools, paid APIs, hosted inference and external media uploads are outside the product scope. No package or model is auto-installed or silently downloaded. The connected Agent must report whether the exact model assets, accelerator backend, runtime permission and output path are available. A package being importable is not proof that its weights exist or inference works.
 
 ## Baseline transcription
 
 **Faster-Whisper + CTranslate2** is the implemented local ASR path. The pipeline defaults to `device=auto` and `compute_type=auto`. Its CLI exposes explicit `--device cpu|cuda|mps` selection; compute type remains automatically selected by the installed CTranslate2 backend and is not exposed as a CLI override. CPU thread sizing is delegated to the runtime by default. Model loading is local-only; the chosen model directory must already contain the required assets. A live model-load and reference-audio inference test is still a separate release gate.
 
-## Optional capabilities
+## Research-only local capabilities
 
 | Capability | Candidate | What it can establish | Important constraints |
 |---|---|---|---|
@@ -24,7 +24,7 @@ SubtitleCraft uses adaptive capability routing. The primary Skill can use a nati
 1. The probe may discover optional packages without importing or initializing them. It never scans unrelated model caches or reads access tokens.
 2. A selected local model path must be explicitly supplied by the user and inspected only at that path. Missing weights mean unavailable; never download automatically.
 3. Before enabling an optional model, verify its licence, model-card terms, redistribution rights, runtime compatibility and exact model checksum. Do not bundle gated weights or credentials.
-4. An external provider is a separate, optional route. Before using one, disclose the provider, destination, data transfer, known retention/privacy terms, and exact current quote; obtain the user's required approval. A declined paid route must not trigger a different paid provider. Preserve local processing as an alternative when it is available and selected.
+4. Third-party providers and separate media-upload services are not supported by the zero-cost product. Do not send media to them. If neither an included native Agent capability nor an already-available local model can transcribe the file, report the limitation and use a user-supplied transcript for downstream subtitle work.
 5. Keep optional processing opt-in and preserve the original audio/video. Where practical, run the enhanced/separated path alongside the original and expose differences for review.
 6. Never infer character identity from generic person/character detection, OCR, voice tone or diarization alone. Identity matching needs episode/series-specific visual evidence and human review.
 7. Report capability status as `available (basic check)`, `unavailable`, or `not tested`. Model quality, runtime fit and accuracy remain unverified until representative tests pass.
