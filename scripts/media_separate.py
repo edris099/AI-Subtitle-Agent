@@ -16,6 +16,8 @@ SCHEMA = "subtitlecraft.media-separation-report.v1"
 DEFAULT_TIMEOUT = 6 * 60 * 60
 DEFAULT_DIAGNOSTIC_BYTES = 2 * 1024 * 1024
 DEFAULT_MAX_OUTPUT_BYTES = 4 * 1024 * 1024 * 1024
+MAX_REPO_ENTRIES = 512
+MAX_BAG_BYTES = 256 * 1024
 MODEL_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 AUDIO_EXTENSIONS = {
     ".aac", ".aiff", ".alac", ".flac", ".m4a", ".mka", ".mp3",
@@ -54,8 +56,12 @@ def selected_model_repo(value: str, model_name: str) -> Path:
         raise SeparationError("Selected local model repository is unavailable.") from exc
     if not root.is_dir():
         raise SeparationError("Selected model repository must be a directory.")
+    children = []
     try:
-        children = list(root.iterdir())
+        for child in root.iterdir():
+            if len(children) >= MAX_REPO_ENTRIES:
+                raise SeparationError("Model repository contains too many entries.")
+            children.append(child)
     except OSError as exc:
         raise SeparationError("Selected model repository cannot be listed.") from exc
     if any(child.is_symlink() for child in children):
@@ -64,14 +70,18 @@ def selected_model_repo(value: str, model_name: str) -> Path:
     bag_files = [p for p in children if p.is_file() and p.suffix == ".yaml"]
     if not model_files and not bag_files:
         raise SeparationError("No local Demucs .th weights or .yaml model bags were found.")
+    if any(p.stat().st_size > MAX_BAG_BYTES for p in bag_files):
+        raise SeparationError("A local Demucs YAML model bag exceeds the 256 KiB safety limit.")
 
     # Demucs LocalRepo accepts both <signature>.th and <signature>-<checksum>.th.
     signatures: set[str] = set()
     for model_file in model_files:
         parts = model_file.stem.split("-")
         signature = parts[0]
-        if len(parts) > 2 or not signature:
+        if not MODEL_NAME.fullmatch(signature) or len(parts) > 2:
             raise SeparationError("A local Demucs model filename has an unsupported signature/checksum form.")
+        if len(parts) == 2 and not re.fullmatch(r"[0-9a-f]{1,64}", parts[1]):
+            raise SeparationError("A checksummed Demucs weight filename must use a 1-64 character lowercase SHA-256 prefix.")
         if signature in signatures:
             raise SeparationError("The local model repository contains duplicate weights for one model signature.")
         signatures.add(signature)
