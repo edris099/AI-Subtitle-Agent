@@ -12,6 +12,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 SCHEMA = "subtitlecraft.batch.v1"
+MAX_MANIFEST_BYTES = 50 * 1024 * 1024
+MAX_FILES = 10_000
 MAX_DIAGNOSTIC_BYTES = 2_000_000
 class ProjectError(ValueError):
     pass
@@ -72,7 +74,7 @@ def digest_file(path: Path) -> str:
     except OSError as exc:
         raise ProjectError(f"Could not hash selected file {path.name}.") from exc
     return digest.hexdigest()
-def atomic_json(path: Path, payload: dict[str, Any], max_bytes: int = 50 * 1024 * 1024) -> None:
+def atomic_json(path: Path, payload: dict[str, Any], max_bytes: int = MAX_MANIFEST_BYTES) -> None:
     if path.is_symlink():
         raise ProjectError("Project manifest must not be a symbolic link.")
     if max_bytes < 0:
@@ -111,7 +113,7 @@ def create_manifest(path: Path, payload: dict[str, Any], max_bytes: int = 50 * 1
         raise ProjectError("Could not create project manifest.") from exc
 
 
-def read_manifest(path: Path, max_bytes: int = 50 * 1024 * 1024, max_files: int = 10000) -> dict[str, Any]:
+def read_manifest(path: Path, max_bytes: int = 50 * 1024 * 1024, max_files: int = MAX_FILES) -> dict[str, Any]:
     if path.is_symlink() or not path.is_file():
         raise ProjectError("Project manifest must be an existing regular file, not a symlink.")
     if max_bytes < 0 or max_files < 0:
@@ -305,8 +307,8 @@ def add_pipeline_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--ffmpeg")
     parser.add_argument("--ffprobe")
     parser.add_argument("--job-timeout", type=float, default=0, help="Per-file timeout in seconds; zero disables the outer timeout.")
-    parser.add_argument("--max-manifest-bytes", type=int, default=50 * 1024 * 1024, help="Manifest bytes; 0 disables this safety limit.")
-    parser.add_argument("--max-files", type=int, default=10000, help="Files per batch/resume manifest; 0 disables this safety limit.")
+    parser.add_argument("--max-manifest-bytes", type=int, default=MAX_MANIFEST_BYTES, help="Manifest bytes; 0 disables this limit.")
+    parser.add_argument("--max-files", type=int, default=MAX_FILES, help="Files per batch/resume manifest; 0 disables this limit.")
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Explicit-path batch, resume and targeted subtitle processing.")
     root.add_argument("--no-safety-limits", action="store_true")
