@@ -33,3 +33,5 @@
 - How to expose and enable the local transcription route in the target Agensi agent, after the deferred live-runtime probe confirms its actual capabilities.
 - Public repository license, once source ownership and release intent are confirmed.
 - Initial listing price, after a buyer-journey test and comparison refresh.
+
+| D-022 | Speaker-to-character association is a per-recording, human-reviewed mapping from diarization labels to approved A24 character IDs; never infer identity from a speaker label or provider confidence alone. | Accepted | Explicit cue/frame evidence and current character approval are required. Candidate mappings do not resolve until a human approves them. |
