@@ -123,3 +123,7 @@ The package includes generic TFLite audio-event scoring and YOLOX-s character-pr
 ## Current 23-script package status — 2027-01-01
 
 The current working branch is `release/subtitlecraft-0.2.1-zero-cost-final`. It contains 23 standalone scripts and six Skills. The final CI and package verification must be rerun after integrating the two new local event/visual tools and their tests. The product remains unsubmitted until controlled zero-cost connected-Agent execution and anime-domain evaluation are complete.
+
+## 0.2.1 offline diarization foundation
+
+The buyer workflow now includes `media_diarize.py`, an optional offline runner for a user-selected local pyannote pipeline. It does not bundle or download model assets, install packages, use a token or send media to a hosted service. It preserves overlapping turns and uses recording-local IDs. This raises C03 to partial implementation only; anime/dub accuracy and real connected-Agent execution remain unverified. The release ledger currently records 52 partial, 2 planned and 0 complete requirements.
