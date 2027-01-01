@@ -96,7 +96,7 @@ def approved_character_ids(path_text: str) -> set[str]:
     if not path.is_file() or path.stat().st_size > 2 * 1024 * 1024:
         raise ProjectError("Selected character database must be a regular JSON file up to 2 MiB.")
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ProjectError("Selected character database is not valid UTF-8 JSON.") from exc
     version = payload.get("version") if isinstance(payload, dict) else None
