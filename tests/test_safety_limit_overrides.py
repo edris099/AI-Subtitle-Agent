@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
 
 from scripts import (
+    media_analysis as analysis,
     subtitle_collision as collision,
     subtitle_engine_compare as engine_compare,
     subtitle_glossary as glossary,
@@ -96,6 +98,33 @@ def test_engine_compare_no_safety_limits_disables_all_local_caps(tmp_path, monke
     assert engine_compare.MAX_PAIR_CHECKS == 1
     assert engine_compare.MAX_DETAILS == 1
     assert engine_compare.MAX_REPORT_BYTES == 1
+
+
+def test_engine_compare_input_uses_runtime_global_limit(tmp_path, monkeypatch):
+    source = tmp_path / "large-input.srt"
+    size = engine_compare.MAX_INPUT_BYTES + 1
+    with source.open("wb") as handle:
+        handle.truncate(size)
+
+    with pytest.raises(ValueError, match="configured size limit"):
+        engine_compare.input_file(source)
+
+    monkeypatch.setattr(engine_compare, "MAX_INPUT_BYTES", 0)
+    selected, raw = engine_compare.input_file(source)
+    assert selected == source
+    assert len(raw) == size
+
+
+def test_media_analysis_no_safety_limit_disables_explicit_command_cap(monkeypatch):
+    monkeypatch.setattr(analysis, "MAX_OUTPUT_BYTES", 0)
+    command = [
+        sys.executable,
+        "-c",
+        "import sys; sys.stdout.write('x' * 25001); sys.stderr.write('y' * 25001)",
+    ]
+    result = analysis.run_command(command, timeout=10, output_limit=20_000)
+    assert len(result.stdout) == 25_001
+    assert len(result.stderr) == 25_001
 
 
 def test_glossary_entry_alias_and_term_caps_can_be_disabled(tmp_path):
