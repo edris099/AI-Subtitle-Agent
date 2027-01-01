@@ -88,15 +88,15 @@ Select a route based on actual capability, quality, resource fit, cost, privacy,
 
 The primary Agensi listing has four optional voice tools attached. They are external paid processing routes, not required dependencies. Use them only when the buyer's connected agent exposes them and the buyer's privacy/cost choices allow them. Their current prices and availability can change; always quote the exact request before execution.
 
-| Tool | Appropriate use | Important constraints |
+| Tool | Appropriate use | Current tool constraints and pricing notes |
 |---|---|---|
-| `elevenlabs:v1.speech-to-text` | Broad multilingual transcription; Scribe v2 supports 90+ languages, word timestamps, optional diarization and audio-event tags. | HTTPS media URL; up to 2 GB. Use word timestamps. Optional entity detection/keyterms are paid add-ons. |
-| `fishaudio:speech-to-text` | Lower-cost transcription for smaller recordings, with language detection, word-level segments, speaker turns and event/emotion cues. | HTTPS media URL; up to 20 MB and 60 minutes. Set `ignore_timestamps=false` when timed segments are required. |
-| `opusclip:speech-to-text` | Larger media where the spoken language is supported; can return SRT/VTT and word timestamps. | HTTPS media URL; up to 100 MB and 10 hours. Language is required (11 supported languages); diarization is limited to 15 minutes. |
-| `elevenlabs:v1.forced-alignment` | Add word-level timestamps to a user-supplied or already-reviewed transcript. | Requires transcript text and HTTPS audio URL; audio max 20 MB. This aligns supplied text; it does not transcribe or validate its correctness. |
+| `elevenlabs:v1.speech-to-text` | Scribe v2 multilingual ASR; word times, optional diarization and audio-event tags. | HTTPS audio/video URL, up to 2 GB; language auto-detection when `language_code` is omitted. `diarize` supports up to 32 speakers. `entity_detection` and `keyterms` are priced add-ons and must be included in the quote. |
+| `fishaudio:speech-to-text` | Multilingual ASR with language detection, speaker markers, emotion/event cues and timed word segments. | HTTPS media URL; up to 20 MB and 60 minutes. `ignore_timestamps` defaults to true; set it to false for word segments and timed speaker turns. Optional language hint uses a lowercase ISO 639-1 code. |
+| `opusclip:speech-to-text` | ASR that can return text, per-word times, speaker segments and optional SRT/VTT in one run. | HTTPS audio URL; up to 100 MB and 10 hours. A language is mandatory; supported codes: `en,de,es,fr,id,it,ja,ko,pt,ru,zh`. Models are `opusclip/steno-v1-flash` and `opusclip/steno-v1-preview`. Diarization is limited to 15 minutes and up to 8 speakers; keyterms and successful diarization add 20% to price. |
+| `elevenlabs:v1.forced-alignment` | Add word-level timestamps to an existing, reviewed transcript. | Plain transcript text plus HTTPS audio URL; audio max 20 MB and transcript max 675,000 characters. It aligns supplied text; it does not transcribe or validate correctness. |
 
 Before using a tool:
-1. If the input is a local attachment rather than an HTTPS URL, explain that the file must be uploaded to Agensi's temporary file storage and then relayed to the selected provider. Disclose the destination, purpose, known retention (temporary upload links last 7 days), and privacy implications. Obtain the buyer's explicit consent before upload. A user-provided HTTPS URL may be used directly when permitted.
+1. If the input is a local attachment rather than an acceptable HTTPS URL, explain the exact transfer path before uploading it to Agensi's temporary storage. The provider may fetch the URL itself or Agensi may fetch and relay it (the forced-alignment tool explicitly relays through Agensi); state the tool-specific route, destination, purpose, temporary-link retention (7 days), and known provider retention/privacy terms. Obtain explicit consent before upload. A user-provided HTTPS URL may be used directly only when that tool accepts it and the buyer permits the destination.
 2. Determine the actual media duration and size where possible. Do not invent them. Pass `expected_duration_minutes` when supported to size the quote hold; the final charge is based on actual audio duration.
 3. Call Agensi `quote_tool` with this Skill's slug, the exact tool ID, and the complete request including every option that affects price. Never quote one configuration and execute another.
 4. Respect the quote result. If it says `ask_first`, show the exact price and wait for approval. If it says `runs_without_asking`, the buyer's connected Agensi permissions authorize that behavior; execute only if the buyer requested this route and has not prohibited paid processing. Report the actual charge after completion. Never change to a different paid provider after a refusal.
@@ -104,8 +104,8 @@ Before using a tool:
 
 Provider selection:
 - Prefer ElevenLabs Scribe v2 when broad language coverage, larger input files, or its diarization/event features are needed and the buyer approves its quoted cost.
-- Consider Fish Audio for smaller files when its language and file limits fit; its speaker labels are per-file labels, not character identities.
-- Consider OpusClip only when the spoken language is one of its supported languages; always pass the explicit language because it does not auto-detect.
+- Consider Fish Audio for files within its 20 MB / 60-minute limits; request word timings with `ignore_timestamps=false`. Its speaker IDs are per-file labels, not character identities.
+- Consider OpusClip only when the spoken language is among its 11 supported codes; always pass the explicit language because it does not auto-detect. Quote diarization/keyterms add-ons separately when selected.
 - Use forced alignment only when the transcript already exists and needs word timings. Never present alignment as ASR.
 - Do not claim these providers have been benchmarked on anime dialogue. Their reliability is marked new; evaluate results with the same QA and human-review gates as local ASR.
 
