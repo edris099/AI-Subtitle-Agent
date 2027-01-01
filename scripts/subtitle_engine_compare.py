@@ -378,7 +378,7 @@ def main(argv: list[str] | None = None) -> int:
                                args.time_tolerance, args.start, args.end, args.metadata_a, args.metadata_b)
         path = write_report(args.out, report,
                             [args.engine_a, args.engine_b, args.metadata_a, args.metadata_b])
-        print(json.dumps({"status": "written", "output": str(path), "summary": report["summary"]},
+        print(json.dumps({"status": "written", "output": path.name, "summary": report["summary"]},
                          ensure_ascii=False, indent=2))
         return 0
     except (OSError, ValueError, TypeError) as exc:
