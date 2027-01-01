@@ -111,3 +111,26 @@ def test_duplicate_json_keys_and_output_overwrite_are_rejected(tmp_path):
     with pytest.raises(module.TranscriptError, match="overwrite"):
         module.convert(module.parser().parse_args([str(source), "--out", str(output)]))
     assert output.read_text(encoding="utf-8") == "keep"
+
+
+def test_blank_lines_and_unsafe_labels_are_rejected(tmp_path):
+    source = tmp_path / "transcript.json"
+    write_input(source, [{"start": 0, "end": 1, "text": "one\n\ntwo"}])
+    with pytest.raises(module.TranscriptError, match="blank lines"):
+        module.validate_document(source, 0, 0)
+    write_input(source, [{"start": 0, "end": 1, "text": "hello", "speaker": "speaker\ninjected"}])
+    with pytest.raises(module.TranscriptError, match="single-line"):
+        module.validate_document(source, 0, 0)
+    write_input(source, [{"start": 0, "end": 1, "text": "hello", "id": "cue\ninjected"}])
+    with pytest.raises(module.TranscriptError, match="single-line"):
+        module.validate_document(source, 0, 0)
+    write_input(source, [{"start": 0, "end": 1, "text": "hello", "kind": []}])
+    with pytest.raises(module.TranscriptError, match="kind"):
+        module.validate_document(source, 0, 0)
+
+
+def test_text_line_endings_are_normalized_without_blank_cues(tmp_path):
+    source = tmp_path / "transcript.json"
+    write_input(source, [{"start": 0, "end": 1, "text": "first\r\nsecond"}])
+    _, segments = module.validate_document(source, 0, 0)
+    assert segments[0]["text"] == "first\nsecond"
