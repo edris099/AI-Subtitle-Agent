@@ -55,7 +55,7 @@ The package builder validates Skill frontmatter, standalone script size, archive
 
 ## Honest release status
 
-Agensi marketplace status: the published/live listing is still version **0.1.1**. Version **0.2.0** is an integrated release candidate in draft PR #8, not yet merged or published. The old listing remains active until the integrated candidate passes live connected-Agent transcription, artifact-delivery and quality acceptance tests. Agensi security review of 0.1.1 does not certify 0.2.0 or prove end-to-end media processing. No sales, ranking, or income are guaranteed. Unit tests do not prove speech-recognition accuracy, media compatibility, audio synchronization, or real-agent behavior.
+Agensi marketplace status: the published/live listing is still version **0.1.1**. Version **0.2.1** is an integrated release candidate in draft PR #8, not yet merged or published. The old listing remains active until the integrated candidate passes live connected-Agent transcription, artifact-delivery and quality acceptance tests. Agensi security review of 0.1.1 does not certify 0.2.1 or prove end-to-end media processing. No sales, ranking, or income are guaranteed. The 0.2.1 package is withheld until final CI, security review and a controlled Agensi runtime test pass. Unit tests do not prove speech-recognition accuracy, media compatibility, audio synchronization, or real-agent behavior.
 
 ## Additional approved scope
 
@@ -72,7 +72,7 @@ Optional local model compatibility, licensing and offline constraints are docume
 Resource and input bounds, including defaults, explicit overrides and still-fixed safeguards, are listed in LIMITS.md. These are per-job safety controls, not creator-hardware requirements.
 
 
-## Additional 0.2.0 local workflows (candidate)
+## Additional 0.2.1 local workflows (candidate)
 
 Four optional stand-alone utilities extend the existing project foundation:
 
