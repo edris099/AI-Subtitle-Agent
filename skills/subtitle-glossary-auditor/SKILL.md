@@ -2,7 +2,7 @@
 name: Subtitle Glossary and Timing Integrity Auditor
 description: Check translated SRT and WebVTT subtitles against a project glossary and verify cue counts and timestamps against the source.
 summary: A deterministic local audit for terminology consistency and subtitle timing preservation.
-version: 0.1.1
+version: 0.2.0
 tags:
   - subtitles
   - localization
