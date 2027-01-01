@@ -12,7 +12,7 @@ SubtitleCraft uses adaptive capability routing. The primary Skill can use a nati
 
 | Capability | Candidate | What it can establish | Important constraints |
 |---|---|---|---|
-| Speaker diarization | [pyannote speaker-diarization-community-1](https://huggingface.co/pyannote/speaker-diarization-community-1) | Speaker turns and overlap-aware time regions | Model access is gated by accepted conditions and an HF token for initial acquisition; model card lists CC BY 4.0. Once model files are explicitly acquired, the model can run locally/offline. It does not identify anime character names. |
+| Speaker diarization | Optional local adapter: `scripts/media_diarize.py` with [pyannote speaker-diarization-community-1](https://huggingface.co/pyannote/speaker-diarization-community-1) or another compatible local pyannote pipeline | Recording-local speaker turns and overlap-aware time regions | `pyannote.audio` and the complete model directory must already exist and be selected by the user. The model card lists CC BY 4.0; initial access requires accepting its conditions and acquiring the files separately. The script forces offline execution and does not download models or identify anime character names. Anime accuracy is unbenchmarked. |
 | Speech enhancement / denoising | [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) | Speech-focused noise suppression | Reference path operates on 48 kHz audio. Requires its runtime/model or a separately installed binary. Enhancement can alter speech; compare against original and keep it opt-in. It is not source separation. |
 | Generic sound-event classification | [YAMNet](https://www.tensorflow.org/hub/tutorials/yamnet) | Broad AudioSet event labels (521 classes) | Requires TensorFlow or a compatible TFLite route and model weights. Generic event labels do not guarantee anime-specific music/effect semantics or reliable speech/music separation. |
 | Music / vocal source separation | [Demucs](https://github.com/facebookresearch/demucs) | Separates vocal/instrumental stems for supported audio | The upstream repository is archived/read-only and no longer maintained. It requires its own model weights and framework dependencies; it is not an automatic baseline dependency. |
@@ -31,7 +31,7 @@ SubtitleCraft uses adaptive capability routing. The primary Skill can use a nati
 
 ## Release boundary
 
-The listed model candidates are compatibility research, not implemented features in this repository. Diarization, sound-event classification, source separation, character identification and voice-to-character matching must remain marked partial/planned until adapters, model handling, licence review, representative evaluation data and live-Agent tests are complete.
+The optional local speaker-diarization adapter (`media_diarize.py`) and generic local event/visual-review adapters are implemented as wrappers around user-selected existing model assets. Their presence does not establish anime-domain quality; they remain partial until licence review, representative evaluation data and live-Agent tests are complete. Demucs/source separation is not included in this candidate. Character identification and voice-to-character matching remain human-reviewed data workflows, not automatic model capabilities.
 
 
 ## Implemented lightweight denoising option
