@@ -234,6 +234,7 @@ def add_limit_options(parser: argparse.ArgumentParser) -> None:
 def main(argv: list[str] | None = None) -> int:
     global MAX_BYTES, MAX_ENTRIES, MAX_ALIASES
     parser = argparse.ArgumentParser(description="Maintain an explicit, portable series subtitle glossary.")
+    parser.add_argument("--no-safety-limits", action="store_true", help="Disable all glossary JSON, term-count and alias-count caps.")
     sub = parser.add_subparsers(dest="command", required=True)
     create = sub.add_parser("init", help="Create an empty glossary without overwriting files")
     add_limit_options(create)
@@ -259,6 +260,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     original_limits = (MAX_BYTES, MAX_ENTRIES, MAX_ALIASES)
     try:
+        if args.no_safety_limits:
+            args.max_file_bytes = args.max_entries = args.max_aliases = 0
         if min(args.max_file_bytes, args.max_entries, args.max_aliases) < 0:
             raise ValueError("Configured limits must be non-negative; 0 disables the corresponding cap")
         MAX_BYTES, MAX_ENTRIES, MAX_ALIASES = args.max_file_bytes, args.max_entries, args.max_aliases
