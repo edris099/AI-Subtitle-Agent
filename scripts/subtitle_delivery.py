@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Safe, standalone subtitle export, editing and FFmpeg delivery utilities."""
-from __future__ import annotations
 import argparse
 import csv
 import html
@@ -180,11 +179,9 @@ def to_ass(cues: list[dict[str, Any]], font: str, size: float) -> str:
     return "\n".join(lines) + "\n"
 
 def validate_cue_text(value: object) -> str:
-    if not isinstance(value, str):
-        raise DeliveryError("Cue text must be a string.")
+    if not isinstance(value, str): raise DeliveryError("Cue text must be a string.")
     value = value.replace("\r\n", "\n").replace("\r", "\n")
-    if (not value.strip() or any(not line.strip() for line in value.split("\n"))
-            or "\x00" in value or any(ord(ch) < 32 and ch not in "\n\t" for ch in value)):
+    if not value.strip() or any(not x.strip() for x in value.split("\n")) or "\x00" in value or any(ord(c) < 32 and c not in "\n\t" for c in value):
         raise DeliveryError("Cue text is invalid or contains blank lines.")
     return value.strip()
 
@@ -305,7 +302,6 @@ def media_command(args: argparse.Namespace) -> None:
         if args.action == "preview":
             if not math.isfinite(args.seek) or not math.isfinite(args.duration) or args.seek < 0 or args.duration <= 0:
                 raise DeliveryError("Preview seek must be non-negative and duration must be positive.")
-        # Stage an exact local copy under a generated basename for FFmpeg's filter grammar.
         with tempfile.TemporaryDirectory(prefix="subtitlecraft-") as temp_name:
             temp_dir = Path(temp_name)
             safe_subtitle = temp_dir / ("subtitle" + (sub.suffix.lower() or ".srt"))
