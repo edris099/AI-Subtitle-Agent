@@ -43,7 +43,7 @@ def read_json(path_text: str, max_file_bytes: int = MAX_FILE_BYTES) -> dict[str,
     if max_file_bytes < 0:
         raise ProjectError("File-size limit must be >= 0; 0 disables.")
     if max_file_bytes and path.stat().st_size > max_file_bytes:
-        raise ProjectError(f"Project file exceeds the configured {max_file_bytes}-byte limit.")
+        raise ProjectError("Project file exceeds its byte limit.")
     try:
         data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
@@ -159,7 +159,7 @@ def write_new(source_text: str | None, output_text: str, data: dict[str, Any],
               max_file_bytes: int = MAX_FILE_BYTES) -> None:
     output = Path(output_text).expanduser()
     if output.is_symlink() or output.exists():
-        raise ProjectError("Output already exists or is a symbolic link; choose a new path.")
+        raise ProjectError("Unsafe or existing output path.")
     parent = output.parent.resolve(strict=True)
     if not parent.is_dir():
         raise ProjectError("Output parent must be an existing directory.")
@@ -180,7 +180,7 @@ def write_new(source_text: str | None, output_text: str, data: dict[str, Any],
     except FileExistsError as exc:
         raise ProjectError("Refusing to overwrite an existing project file.") from exc
     except OSError as exc:
-        raise ProjectError("Could not write the new project version.") from exc
+        raise ProjectError("Could not write project.") from exc
 
 def new_project(args: argparse.Namespace) -> None:
     if not SLUG.fullmatch(args.project_id):
