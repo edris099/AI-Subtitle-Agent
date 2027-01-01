@@ -373,6 +373,7 @@ def main(argv: list[str] | None = None) -> int:
     cmp.add_argument("--label-b", default="B")
     cmp.add_argument("--time-tolerance", type=float, default=0.0)
     args = parser.parse_args(argv)
+    if args.no_safety_limits: MAX_INPUT_BYTES = MAX_CUES = 0
     try:
         if args.command == "compare":
             report = compare_versions(args.source, args.version_a, args.version_b,
