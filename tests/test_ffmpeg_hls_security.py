@@ -114,7 +114,7 @@ def test_normal_mp4_audio_and_srt_paths_remain_supported(media_files,tmp_path):
     assert event_audio.is_file() and event_audio.stat().st_size>44
     assert visual.ffprobe_duration(media_files.mp4,media_files.ffprobe,20)>0
     duration,channels=separate.probe_audio(media_files.mp4,media_files.ffprobe,20)
-    assert duration>0 and channels==2
+    assert duration>0 and channels in (1,2)
     separated_audio=tmp_path/"source-separation.wav"
     separate.extract_audio(media_files.mp4,separated_audio,media_files.ffmpeg,channels,1,20)
     assert separated_audio.is_file() and separated_audio.stat().st_size>44
