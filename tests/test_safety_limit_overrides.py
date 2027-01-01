@@ -99,8 +99,8 @@ def test_engine_compare_no_safety_limits_disables_all_local_caps(tmp_path, monke
 
 
 def test_glossary_entry_alias_and_term_caps_can_be_disabled(tmp_path):
-    source = write(tmp_path / "source.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nTerm0000\\n")
-    translated = write(tmp_path / "translated.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nTerm0000\\n")
+    source = write(tmp_path / "source.srt", "1\n00:00:01,000 --> 00:00:02,000\nTerm0000\n")
+    translated = write(tmp_path / "translated.srt", "1\n00:00:01,000 --> 00:00:02,000\nTerm0000\n")
     entries = []
     for index in range(501):
         item = {
