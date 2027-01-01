@@ -1,0 +1,292 @@
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import sys
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[1] / "scripts"
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+batch = load("subtitle_batch")
+reprocess = load("subtitle_reprocess")
+enhance = load("media_enhance")
+edit = load("subtitle_edit")
+
+
+def batch_args(action, inputs, manifest, pipeline, model, output):
+    argv = [action]
+    for item in inputs:
+        argv.extend(["--input", str(item)])
+    argv.extend([
+        "--manifest", str(manifest),
+        "--pipeline-script", str(pipeline),
+        "--model-dir", str(model),
+        "--output-dir", str(output),
+    ])
+    return batch.parser().parse_args(argv)
+
+
+def test_batch_checkpoints_success_and_resume_requires_exact_reselection(tmp_path, monkeypatch):
+    source_a = tmp_path / "a.mp4"
+    source_b = tmp_path / "b.mp4"
+    source_a.write_bytes(b"selected episode A")
+    source_b.write_bytes(b"selected episode B")
+    pipeline = tmp_path / "media_pipeline.py"
+    pipeline.write_text("# selected script\n", encoding="utf-8")
+    model = tmp_path / "model"
+    model.mkdir()
+    output = tmp_path / "output"
+    output.mkdir()
+    manifest = tmp_path / "batch.json"
+    calls = []
+
+    def successful_run(command, timeout):
+        calls.append((command, timeout))
+        return 0, {"status": "success", "output": {"cue_count": 1}}, ""
+
+    monkeypatch.setattr(batch, "run_pipeline", successful_run)
+    args = batch_args("batch", [source_a, source_b], manifest, pipeline, model, output)
+    result = batch.run_batch(args)
+    assert result["status"] == "success"
+    assert result["counts"]["success"] == 2
+    assert len(calls) == 2
+    payload = batch.read_manifest(manifest)
+    assert payload["revision"] >= 4
+    assert all(item["status"] == "success" for item in payload["files"])
+    assert payload["files"][0]["source_sha256"] == hashlib.sha256(source_a.read_bytes()).hexdigest()
+
+    wrong_order = batch_args("resume", [source_b, source_a], manifest, pipeline, model, output)
+    with pytest.raises(batch.ProjectError, match="original order"):
+        batch.run_batch(wrong_order)
+
+    resumed = batch_args("resume", [source_a, source_b], manifest, pipeline, model, output)
+    resumed_result = batch.run_batch(resumed)
+    assert resumed_result["status"] == "success"
+    assert resumed_result["processed_this_run"] == 0
+    assert len(calls) == 2
+
+
+def test_batch_resume_skips_changed_source_without_running_pipeline(tmp_path, monkeypatch):
+    source = tmp_path / "episode.mp4"
+    source.write_bytes(b"original")
+    pipeline = tmp_path / "pipeline.py"
+    pipeline.write_text("# test\n", encoding="utf-8")
+    model = tmp_path / "model"
+    model.mkdir()
+    output = tmp_path / "output"
+    output.mkdir()
+    manifest = tmp_path / "batch.json"
+    monkeypatch.setattr(batch, "run_pipeline", lambda *_: (0, {"status": "success"}, ""))
+    batch.run_batch(batch_args("batch", [source], manifest, pipeline, model, output))
+    source.write_bytes(b"changed")
+    def unexpected(*_):
+        raise AssertionError("Changed source must not be transcribed")
+    monkeypatch.setattr(batch, "run_pipeline", unexpected)
+    result = batch.run_batch(batch_args("resume", [source], manifest, pipeline, model, output))
+    assert result["status"] == "failed"
+    assert result["counts"]["stale_input"] == 1
+
+
+def test_batch_can_disable_default_duration_and_chunk_caps_explicitly():
+    args = batch.parser().parse_args([
+        "batch", "--input", "episode.mp4", "--manifest", "manifest.json",
+        "--pipeline-script", "pipeline.py", "--model-dir", "model",
+        "--output-dir", "out", "--max-duration", "0", "--max-chunks", "0",
+        "--device", "auto", "--cpu-threads", "0",
+    ])
+    assert args.max_duration == 0
+    assert args.max_chunks == 0
+    assert args.device == "auto"
+    assert args.cpu_threads == 0
+
+
+def test_reprocess_time_helpers_preserve_source_timeline():
+    assert reprocess.parse_time("00:00:02.500") == 2.5
+    assert reprocess.format_time(62.125, ",") == "00:01:02,125"
+    with pytest.raises(reprocess.ReprocessError, match="invalid timestamp"):
+        reprocess.format_time(-0.1, ",")
+    with pytest.raises(reprocess.ReprocessError, match="out-of-range"):
+        reprocess.parse_time("00:60:00,000")
+
+
+def test_reprocess_rejects_invalid_ranges_and_negative_audio_stream(tmp_path):
+    source = tmp_path / "input.mp4"
+    source.write_bytes(b"selected media")
+    pipeline = tmp_path / "pipeline.py"
+    pipeline.write_text("# selected script\n", encoding="utf-8")
+    model = tmp_path / "model"
+    model.mkdir()
+    output = tmp_path / "out"
+    output.mkdir()
+    parser = reprocess.parser()
+    args = parser.parse_args([
+        str(source), "--start", "15", "--end", "10",
+        "--pipeline-script", str(pipeline), "--model-dir", str(model),
+        "--output-dir", str(output),
+    ])
+    with pytest.raises(reprocess.ReprocessError, match="finite bounds"):
+        reprocess.run(args)
+    args.start, args.end, args.audio_stream = 1, 2, -1
+    with pytest.raises(reprocess.ReprocessError, match="non-negative"):
+        reprocess.run(args)
+
+
+def test_media_enhance_validates_parameters_before_launch(tmp_path, monkeypatch):
+    source = tmp_path / "input.wav"
+    source.write_bytes(b"RIFF" + b"0" * 100)
+    monkeypatch.setattr(enhance.shutil, "which", lambda _name: "/usr/bin/ffmpeg")
+    args = enhance.parser().parse_args([
+        str(source), "--out", str(tmp_path / "clean.wav"),
+        "--noise-reduction", "99",
+    ])
+    with pytest.raises(enhance.EnhanceError, match="range"):
+        enhance.run(args)
+    assert source.exists()
+    assert not (tmp_path / "clean.wav").exists()
+
+
+def test_media_enhance_timeout_zero_disables_outer_timeout():
+    args = enhance.parser().parse_args(["input.wav", "--out", "clean.wav", "--timeout", "0"])
+    assert args.timeout == 0
+
+
+def test_edit_prepare_apply_hash_lock_and_source_preservation(tmp_path):
+    source = tmp_path / "source.srt"
+    source.write_text("1\n00:00:01,000 --> 00:00:02,000\nHello\n", encoding="utf-8")
+    review = tmp_path / "review.json"
+    prepared = edit.prepare(edit.parser().parse_args(["prepare", str(source), "--out", str(review)]))
+    patch = json.loads(review.read_text(encoding="utf-8"))
+    patch["cues"][0]["text"] = "سلام"
+    edited = tmp_path / "edited.json"
+    edited.write_text(json.dumps(patch, ensure_ascii=False), encoding="utf-8")
+    output = tmp_path / "final.srt"
+    report = edit.apply(edit.parser().parse_args([
+        "apply", str(source), str(edited), "--out", str(output)
+    ]))
+    assert report["changed_cues"] == 1
+    assert "سلام" in output.read_text(encoding="utf-8")
+    assert source.read_text(encoding="utf-8").endswith("Hello\n")
+    assert prepared["source_sha256"] == edit.hash_file(source)
+
+
+def test_edit_rejects_modified_ids_and_stale_sources(tmp_path):
+    source = tmp_path / "source.srt"
+    source.write_text("1\n00:00:01,000 --> 00:00:02,000\nHello\n", encoding="utf-8")
+    review = tmp_path / "review.json"
+    edit.prepare(edit.parser().parse_args(["prepare", str(source), "--out", str(review)]))
+    patch = json.loads(review.read_text(encoding="utf-8"))
+    patch["cues"][0]["id"] = "tampered"
+    edited = tmp_path / "tampered.json"
+    edited.write_text(json.dumps(patch), encoding="utf-8")
+    with pytest.raises(edit.EditError, match="Cue IDs"):
+        edit.apply(edit.parser().parse_args([
+            "apply", str(source), str(edited), "--out", str(tmp_path / "bad.srt")
+        ]))
+    source.write_text("1\n00:00:01,000 --> 00:00:02,000\nChanged\n", encoding="utf-8")
+    with pytest.raises(edit.EditError, match="stale"):
+        edit.apply(edit.parser().parse_args([
+            "apply", str(source), str(review), "--out", str(tmp_path / "stale.srt")
+        ]))
+
+
+def test_edit_preserves_webvtt_header_metadata_and_identifiers(tmp_path):
+    source = tmp_path / "source.vtt"
+    source.write_text(
+        "WEBVTT\n\nNOTE preserve this note\n\ncue-1\n00:00.500 --> 00:01.500 align:start\nHello\n",
+        encoding="utf-8",
+    )
+    review = tmp_path / "review.json"
+    edit.prepare(edit.parser().parse_args(["prepare", str(source), "--out", str(review)]))
+    output = tmp_path / "result.vtt"
+    edit.apply(edit.parser().parse_args(["apply", str(source), str(review), "--out", str(output)]))
+    rendered = output.read_text(encoding="utf-8")
+    assert "NOTE preserve this note" in rendered
+    assert "cue-1" in rendered
+    assert "align:start" in rendered
+
+
+def test_edit_accepts_webvtt_cue_ids_starting_with_reserved_words(tmp_path):
+    source = tmp_path / "reserved-ids.vtt"
+    source.write_text(
+        "WEBVTT\n\nNOTEBOOK\n00:00.000 --> 00:01.000\nOne\n\n"
+        "STYLEGUIDE\n00:01.000 --> 00:02.000\nTwo\n\n"
+        "REGION_NAME\n00:02.000 --> 00:03.000\nThree\n",
+        encoding="utf-8",
+    )
+    _, _, cues = edit.parse_document(source, 0, 0)
+    assert [cue["text"] for cue in cues] == ["One", "Two", "Three"]
+
+
+def test_edit_rejects_blank_lines_in_edited_cue_text(tmp_path):
+    source = tmp_path / "source.srt"
+    source.write_text("1\n00:00:01,000 --> 00:00:02,000\nHello\n", encoding="utf-8")
+    review = tmp_path / "review.json"
+    edit.prepare(edit.parser().parse_args(["prepare", str(source), "--out", str(review)]))
+    patch = json.loads(review.read_text(encoding="utf-8"))
+    patch["cues"][0]["text"] = "First line\n\nThird line"
+    patch_file = tmp_path / "edited.json"
+    patch_file.write_text(json.dumps(patch), encoding="utf-8")
+    output = tmp_path / "bad.srt"
+    with pytest.raises(edit.EditError, match="blank lines"):
+        edit.apply(edit.parser().parse_args(["apply", str(source), str(patch_file), "--out", str(output)]))
+    assert not output.exists()
+    assert source.read_text(encoding="utf-8").endswith("Hello\n")
+
+
+def test_edit_configurable_input_and_cue_caps(tmp_path):
+    source = tmp_path / "source.srt"
+    source.write_text(
+        "1\n00:00:01,000 --> 00:00:02,000\nOne\n\n"
+        "2\n00:00:02,000 --> 00:00:03,000\nTwo\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(edit.EditError, match="1-cue limit"):
+        edit.prepare(edit.parser().parse_args([
+            "prepare", str(source), "--out", str(tmp_path / "too-many.json"),
+            "--max-cues", "1",
+        ]))
+    with pytest.raises(edit.EditError, match="byte limit"):
+        edit.prepare(edit.parser().parse_args([
+            "prepare", str(source), "--out", str(tmp_path / "too-large.json"),
+            "--max-input-bytes", "1",
+        ]))
+    allowed = tmp_path / "unlimited.json"
+    result = edit.prepare(edit.parser().parse_args([
+        "prepare", str(source), "--out", str(allowed),
+        "--max-cues", "0", "--max-input-bytes", "0",
+    ]))
+    assert result["cue_count"] == 2
+
+
+def test_edit_does_not_mistake_srt_cue_ids_for_vtt_control_blocks(tmp_path):
+    source = tmp_path / "notes.srt"
+    source.write_text("NOTEBOOK\n00:00:01,000 --> 00:00:02,000\nKeep me\n", encoding="utf-8")
+    review = tmp_path / "review.json"
+    edit.prepare(edit.parser().parse_args(["prepare", str(source), "--out", str(review)]))
+    assert json.loads(review.read_text(encoding="utf-8"))["cues"][0]["text"] == "Keep me"
+
+
+def test_edit_recognizes_vtt_reserved_blocks_only_as_separate_blocks(tmp_path):
+    source = tmp_path / "notes.vtt"
+    source.write_text(
+        "WEBVTT\n\n"
+        "NOTE preserve this\n\n"
+        "NOTEBOOK\n00:00.500 --> 00:01.500\nThis is a cue\n",
+        encoding="utf-8",
+    )
+    review = tmp_path / "review.json"
+    edit.prepare(edit.parser().parse_args(["prepare", str(source), "--out", str(review)]))
+    assert json.loads(review.read_text(encoding="utf-8"))["cues"][0]["text"] == "This is a cue"
