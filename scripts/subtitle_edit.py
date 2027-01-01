@@ -15,6 +15,7 @@ from typing import Any
 TIME = re.compile(r"^(?:(\d+):)?(\d{2}):(\d{2})[,.](\d{3})$")
 TIMING = re.compile(r"^\s*(\S+)\s+-->\s+(\S+)(.*)$")
 SCHEMA = "subtitlecraft.edit.v1"
+MAX_PATCH_BYTES = 5 * 1024 * 1024
 
 
 class EditError(ValueError):
