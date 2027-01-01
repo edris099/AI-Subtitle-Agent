@@ -24,7 +24,7 @@ For these commands, the listed `--max-...` value can be set to `0` to disable th
 | `media_event_detect.py` | 6-hour audio; 10,000 event windows | `--max-duration 0 --max-windows 0` |
 | `media_diarize.py` | 6-hour processed duration; 15-minute FFprobe/FFmpeg command timeout; pyannote inference has no internal timeout | `--max-duration 0` (full recording); `--timeout 0` disables external-command timeout |
 | `media_visual_review.py` | 30-minute video; 30 frames; 32 MiB subtitle-reference hard cap (checked before reading) | `--max-duration 0 --max-frames 0`
-| `media_separate.py` | 6-hour child-process timeout; 2 MiB combined diagnostics; 4 GiB combined stem-file output | `--timeout 0 --max-diagnostic-bytes 0 --max-output-bytes 0`
+| `media_separate.py` | 6-hour child-process timeout; 2 MiB combined diagnostics; 4 GiB stem output; 512 model-repository entries; 256 KiB per YAML model bag | `--timeout 0 --max-diagnostic-bytes 0 --max-output-bytes 0` (repo-scan/YAML caps remain hard) |
 | `subtitle_reprocess.py` | 6-hour range; 1,000 chunks | `--max-duration 0 --max-chunks 0` |
 | `subtitle_batch.py` | 50 MiB manifest; 10,000 files; 2 MiB diagnostics per file | `--max-manifest-bytes 0 --max-files 0 --max-diagnostic-bytes 0` |
 | `agensi_runtime_probe.py` | 1 MiB combined stdout/stderr per command | `--max-output-bytes 0` |
