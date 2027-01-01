@@ -104,7 +104,7 @@ The release-audit branch is `audit/subtitlecraft-v0.2.1-release`, tracked by dra
 
 Project-data caps for glossary, character and preference stores, and JSON edit patches now have explicit CLI overrides; use `--max-... 0` only when a legitimate large workload requires it and the selected Agent has sufficient resources. Parser and algorithmic-complexity safeguards remain intentionally bounded.
 
-This is not release approval. PR #11 remains draft and unmerged; the candidate has not been submitted to Agensi or delivered to the user. Agensi currently reports version 0.2.0 as live and security-approved, with no pending update. The 0.2.1 candidate remains unsubmitted and is not live. The capability ledger currently records 52 partial, 2 planned (A11 background-music detection and A12 speech/music/effect separation), and 0 complete. No live connected-Agent run, Agensi security scan, zero-cost raw-audio inference test, anime-domain quality benchmark, or target-player rendering validation has been completed. Paid-provider execution is expressly outside the product scope. Do not package for the user or submit a new listing version until those gates are resolved or explicitly accepted as limitations.
+This is not release approval. PR #11 remains draft and unmerged; the candidate has not been submitted to Agensi or delivered to the user. Agensi currently reports version 0.2.0 as live and security-approved, with no pending update. The 0.2.1 candidate remains unsubmitted and is not live. The capability ledger currently records 51 partial, 3 planned (C03 diarization, A04 audio emotion/delivery cues, and A12 speech/music/effect separation), and 0 complete. No live connected-Agent run, Agensi security scan, zero-cost raw-audio inference test, anime-domain quality benchmark, or target-player rendering validation has been completed. Paid-provider execution is expressly outside the product scope. Do not package for the user or submit a new listing version until those gates are resolved or explicitly accepted as limitations.
 
 
 ## 0.2.1 zero-cost product boundary — 2027-01-01
@@ -119,3 +119,7 @@ The buyer package includes two optional offline tools: generic YAMNet-compatible
 ## 0.2.1 additional optional local models
 
 The package includes generic TFLite audio-event scoring and YOLOX-s character-presence/cue-frame review. These are opt-in, local only, use pre-existing models and dependencies, and require model provenance/licence checks. Outputs are candidates, not diarization, named identity, separation or sync accuracy.
+
+## Current 23-script package status — 2027-01-01
+
+The current working branch is `release/subtitlecraft-0.2.1-zero-cost-final`. It contains 23 standalone scripts and six Skills. The final CI and package verification must be rerun after integrating the two new local event/visual tools and their tests. The product remains unsubmitted until controlled zero-cost connected-Agent execution and anime-domain evaluation are complete.
