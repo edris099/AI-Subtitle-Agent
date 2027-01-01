@@ -187,7 +187,7 @@ def options_from(args: argparse.Namespace, pipeline_hash: str, model_dir: Path,
             "max_cpl": args.max_cpl, "max_lines": args.max_lines, "max_cps": args.max_cps,
             "max_word_gap": args.max_word_gap, "word_timestamps": args.word_timestamps,
             "max_manifest_bytes": args.max_manifest_bytes, "max_files": args.max_files,
-            "max_diagnostic_bytes": args.max_diagnostic_bytes,
+            "max_diagnostic_bytes": args.max_diagnostic_bytes, "no_safety_limits": args.no_safety_limits,
             "ffmpeg": args.ffmpeg, "ffprobe": args.ffprobe, "job_timeout": args.job_timeout}
 def run_batch(args: argparse.Namespace) -> dict[str, Any]:
     script = selected_file(args.pipeline_script, "Pipeline script")
@@ -308,6 +308,7 @@ def add_pipeline_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--max-diagnostic-bytes", type=int, default=2_000_000)
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Explicit-path batch, resume and targeted subtitle processing.")
+    root.add_argument("--no-safety-limits", action="store_true", help="Disable manifest, file-count and diagnostic-output caps for this run.")
     commands = root.add_subparsers(dest="action", required=True)
     batch = commands.add_parser("batch")
     batch.add_argument("--input", dest="inputs", action="append", required=True)
@@ -321,6 +322,8 @@ def parser() -> argparse.ArgumentParser:
     return root
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
+    if args.no_safety_limits:
+        args.max_manifest_bytes = args.max_files = args.max_diagnostic_bytes = 0
     try:
         result = run_batch(args)
         print(json.dumps(result, ensure_ascii=False, indent=2))
