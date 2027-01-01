@@ -120,7 +120,7 @@ class SeriesGlossaryStoreTests(unittest.TestCase):
         previous = store.MAX_BYTES
         store.MAX_BYTES = 1
         try:
-            with self.assertRaisesRegex(ValueError, "2 MB safety limit"):
+            with self.assertRaisesRegex(ValueError, "configured file-size limit"):
                 store.write_new(self.root / "oversized.json", self.base)
         finally:
             store.MAX_BYTES = previous
