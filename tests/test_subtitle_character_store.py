@@ -229,3 +229,10 @@ class CharacterStoreTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_character_store_rejects_duplicate_json_keys_on_update(tmp_path):
+    source = tmp_path / "source.json"
+    source.write_text(json.dumps({"schema": store.SCHEMA, "version": 1, "series": {"id": "demo", "name": "Demo", "source_language": "ja"}, "characters": [{"id": "character-a", "status": "candidate", "name": "A", "aliases": [], "evidence": ["episode 1"]}]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="Duplicate JSON key"):
+        store.update_character(source, tmp_path / "out.json", "character-a", '{"id":"character-a","id":"other","name":"A","aliases":[],"evidence":["episode 1"]}')
