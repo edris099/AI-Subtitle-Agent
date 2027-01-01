@@ -221,3 +221,12 @@ def test_update_relationship_requires_current_character_database(tmp_path):
     })()
     with pytest.raises(sp.ProjectError, match="Select A24"):
         sp.update_item(args)
+
+
+def test_project_revisions_use_private_posix_permissions(tmp_path):
+    import os
+    if os.name != "posix":
+        pytest.skip("POSIX mode assertion")
+    output = tmp_path / "private-project.json"
+    sp.write_new(None, str(output), make_project())
+    assert output.stat().st_mode & 0o077 == 0
