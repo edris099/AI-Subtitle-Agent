@@ -78,7 +78,7 @@ def run_command(args: Sequence[str], timeout: float, output_limit: int | None = 
             result = subprocess.run(list(args), stdin=subprocess.DEVNULL, stdout=out,
                                     stderr=err, timeout=timeout, shell=False, check=False)
             if output_limit and out.tell() + err.tell() > output_limit:
-                raise AnalysisError("Media-tool output exceeds the limit.")
+                raise AnalysisError("Media-tool output exceeds safety limit.")
             out.seek(0); stdout = out.read(output_limit + 1 if output_limit else -1).decode("utf-8", "replace")
             err.seek(0); stderr = err.read(output_limit + 1 if output_limit else -1).decode("utf-8", "replace")
     except FileNotFoundError as exc:
@@ -189,7 +189,7 @@ def extract_frames(ffmpeg: str, source: Path, media: MediaInfo, work: Path,
             "-vf", f"fps=1/{interval:.3f},scale=1280:-2",
             "-q:v", "4", "-f", "image2", "-start_number", "0", str(pattern)]
     if max_frames: args[args.index("-q:v"):args.index("-q:v")] = ["-frames:v", str(max_frames)]
-    run_command(args, max(60.0, duration_limit * 2))
+    run_command(args, max(60.0, duration_limit * 2), 30_000)
     frames = sorted(work.glob("frame-*.jpg"))
     if max_frames and len(frames) > max_frames:
         raise AnalysisError("Frame extraction exceeded the configured maximum.")
@@ -367,6 +367,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--max-scenes", type=int, default=500)
     parser.add_argument("--no-safety-limits", action="store_true")
     args = parser.parse_args(argv)
+    global MAX_OUTPUT_BYTES
     previous = MAX_OUTPUT_BYTES
     try:
         if args.no_safety_limits: MAX_OUTPUT_BYTES = args.max_duration = args.max_frames = args.max_scenes = 0
