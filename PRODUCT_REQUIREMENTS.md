@@ -34,8 +34,8 @@ The user gives the Skill an anime/video file. The Skill should understand the av
 - “Perfect” output is an aspiration, not a guarantee. Never promise zero errors or fabricate a confidence score.
 - Distinguish machine confidence from verified correctness. A high model confidence is not proof of semantic accuracy.
 - Keep original media unchanged and never overwrite user files by default.
-- Do not upload media, install packages, download model weights, or call external services silently; disclose relevant consequences and obtain explicit consent first.
-- Do not silently incur costs. Free/local routes may be preferred when suitable, but buyers must not inherit the creator's personal budget. Paid APIs, subscriptions, or hosted services may be offered only when actually available, with provider, destination, data-handling disclosure, exact price, and explicit buyer approval.
+- Do not upload media, install packages, download model weights, or call external services without clear disclosure and consent.
+- Keep the zero-paid-cost constraint. Do not introduce paid APIs, subscriptions, or hosted services. If a capability cannot be delivered within this constraint and the verified Agensi runtime, state that plainly and ask before proposing any exception.
 - No silent telemetry or hidden transfers.
 - Every feature must be labeled accurately as planned, implemented, tested, or verified in a real Agensi agent.
 - Preserve source dialogue, timestamps, cue identity, glossary constraints, protected markup, and provenance through transformations.
@@ -59,7 +59,7 @@ Passing unit tests or packaging checks alone does not satisfy this acceptance te
 
 ## Additional approved capabilities (38 items)
 
-The owner approved all 38 items below from the supplementary proposal. Proposal items 17 (bilingual subtitles) and 19 (SDH subtitles) were explicitly excluded. These are capabilities for the Skill to orchestrate using models, tools, and services already available and permitted in the Agensi agent runtime; this project does **not** build or train a new AI model. Each item remains subject to runtime feasibility, buyer-directed privacy/cost consent, and truthful-reporting gates.
+The owner approved all 38 items below from the supplementary proposal. Proposal items 17 (bilingual subtitles) and 19 (SDH subtitles) were explicitly excluded. These are capabilities for the Skill to orchestrate using models, tools, and services already available and permitted in the Agensi agent runtime; this project does **not** build or train a new AI model. Each item remains subject to runtime feasibility, zero-paid-cost, privacy, consent, and truthful-reporting gates.
 
 ### Story and dialogue intelligence
 A1. **Character relationship tracking** — maintain evidence-based relationships between recurring characters.
@@ -82,8 +82,8 @@ A15. **Voice/visible-character matching** — cautiously associate an already di
 A16. **Animated/on-screen text detection** — detect relevant moving or stylized text when frame access and OCR support it.
 
 ### Subtitle engineering
-A17. **Advanced ASS export** — support ASS subtitle output where implementation and validation are feasible.
-A18. **Dubbing/voice-over script output** — prepare dialogue text for dubbing workflows without claiming to generate audio.
+A17. **Advanced ASS export** — support ASS subtitle output where implementation and validation are feasible. **Partial local implementation:** subtitle_delivery.py exports timed ASS dialogue and basic bold/italic/underline, but does not preserve every WebVTT style/region/animation.
+A18. **Dubbing/voice-over script output** — prepare dialogue text for dubbing workflows without claiming to generate audio. **Partial local implementation:** subtitle_delivery.py emits a timed CSV worksheet with unfilled speaker/delivery/translation columns.
 A19. **Intelligent cue segmentation** — use genuine model word timestamps when available; segment cues at sentence endings and meaningful pauses, enforce configurable cue duration/line/CPL/read-speed limits, and fall back to valid segment timestamps when word alignment is unavailable. The current local implementation uses a 6-second maximum cue duration, 42 characters per line, two lines, an optional locale-specific CPS limit, and a 0.8-second inter-word gap. It does not infer visual boundaries.
 A20. **Subtitle collision prevention** — detect and resolve cue overlaps and conflicts. **Partial local implementation:** a standalone SRT/WebVTT tool detects timing conflicts and trims earlier cue ends only where a minimum retained duration is respected; optional forward shifting requires explicit approval. It cannot determine whether simultaneous dialogue is intentional, and audio synchronization still needs human review.
 A21. **Persian and RTL support** — handle right-to-left text, shaping, punctuation, and mixed-direction text correctly. **Partial local foundation:** subtitle QA now reports per-cue Unicode bidirectional base/content direction and RTL/LTR/numeric character counts without changing source text. Actual shaping, punctuation behavior, and rendered output must still be verified in representative subtitle players; direction metadata alone does not satisfy the full requirement.
@@ -104,18 +104,13 @@ A31. **Multi-engine comparison** — compare independent available transcription
 A32. **Per-cue confidence reporting** — expose genuine engine confidence where available; never fabricate numeric confidence.
 A33. **Omission detection** — identify possible missing dialogue by comparing available audio evidence with transcript coverage.
 A34. **Visual synchronization review** — review cue placement against frames only when video inspection is available.
-A35. **Video preview with subtitles** — provide a preview when Agensi can safely render or display it.
-A36. **Subtitle editing workflow** — let users correct cues and validate the resulting file.
-A37. **Hard-subtitle rendering** — optionally burn subtitles into a new video file when supported; never overwrite the source.
-A38. **Embedded subtitle track output** — optionally mux subtitles as a separate track when supported, preserving the original input.
+A35. **Video preview with subtitles** — provide a preview when Agensi can safely render or display it. **Partial local implementation:** subtitle_delivery.py creates a short burned-in preview through the installed FFmpeg subtitles filter, when available.
+A36. **Subtitle editing workflow** — let users correct cues and validate the resulting file. **Partial local implementation:** subtitle_delivery.py applies explicit JSON cue-edit operations to a new SRT/WebVTT file; it is not a graphical editor.
+A37. **Hard-subtitle rendering** — optionally burn subtitles into a new video file when supported; never overwrite the source. **Partial local implementation:** subtitle_delivery.py burns subtitles via FFmpeg when the subtitles/libass filter is available.
+A38. **Embedded subtitle track output** — optionally mux subtitles as a separate track when supported, preserving the original input. **Partial local implementation:** subtitle_delivery.py muxes a user-selected subtitle stream and codec to a new container file.
 
 ### Explicit exclusions
 - Bilingual subtitle output (proposal item 17): **not approved**.
 - SDH subtitle output (proposal item 19): **not approved**.
 
 All items above are approved as product requirements only. They are not claims of current implementation or Agensi availability.
-
-
-## v0.2.1 implementation note
-
-The 54 approved requirements remain the product scope; v0.2.1 does not mark them all complete. The current capability ledger records exact evidence for every requirement. The release adds partial local foundations for output delivery, human editing, evidence-backed episode context, reporting, file batches and recovery, targeted range reprocessing, optional conventional noise reduction, and canonical transcript conversion. These workflow tools do not themselves implement missing ML capabilities such as speaker diarization, music/speech separation, visual character recognition, voice/character association, semantic omission detection, or story understanding. The acceptance criteria still require real runtime and domain validation. A user can choose native-agent, local, or connected-provider routes; no creator-specific hardware, OS, language or budget is imposed. External media transfer and paid usage remain disclosure- and approval-gated.
