@@ -24,6 +24,15 @@ DEFAULT_MAX_CUES = 250_000
 class DeliveryError(ValueError):
     pass
 
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise DeliveryError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
 def selected_file(value: str, label: str) -> Path:
     raw = Path(value).expanduser()
     if raw.is_symlink():
@@ -377,7 +386,7 @@ def main(argv: list[str] | None = None) -> int:
                 patch_path = selected_file(args.patch, "Patch file")
                 if patch_path.stat().st_size > MAX_PATCH_BYTES:
                     raise DeliveryError("Patch file exceeds the 5 MiB safety limit.")
-                patch = json.loads(patch_path.read_text(encoding="utf-8"))
+                patch = json.loads(patch_path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
                 write_new(out, render_subtitles(patch_cues(cues, patch), fmt))
             print(json.dumps({"status": "success", "operation": args.action, "input_format": fmt,
                               "cue_count": len(cues), "output": out.name,
