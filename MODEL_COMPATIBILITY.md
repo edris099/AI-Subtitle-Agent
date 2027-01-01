@@ -66,3 +66,20 @@ This is music source separation, not reliable anime dialogue extraction, sound-e
 ## Speaker-to-character association is not a model
 
 `subtitle_speaker_map.py` is a human-review data workflow. It accepts speaker labels from a diarization-capable route (local or connected provider) and records candidate associations with approved A24 character IDs and explicit cue/frame evidence. A human approves or rejects each mapping. It does not recognize voices, identify faces, infer characters or improve diarization accuracy. Provider confidence scores remain uncalibrated and are not compared between providers.
+
+
+## Implemented local evidence models (0.2.1 candidate)
+
+### YAMNet-compatible TFLite audio-event scorer
+
+`media_event_detect.py` requires an existing, user-selected YAMNet-compatible `.tflite` file, its matching class-map CSV (the `display_name` column is used), FFmpeg, and either `tflite_runtime` or TensorFlow Lite already installed. The wrapper prepares 16 kHz mono audio and scores overlapping waveform windows using the selected model. Standard YAMNet was trained on AudioSet and contains 521 generic classes; classes such as Music, Speech, Singing, Laughter and Crying are broad candidate labels. YAMNet does not isolate sources, recognize anime characters, transcribe dialogue, or guarantee music detection in mixed soundtracks. Scores are not calibrated probabilities. Do not assume that every TFLite model with 521 outputs is YAMNet-compatible; use the matching model and class map. No model or runtime is downloaded or installed.
+
+### YOLOX-s generic character-presence reviewer
+
+`media_visual_review.py` requires a user-selected local ONNX export of the YOLOX-s anime-character detector, ONNX Runtime, NumPy, OpenCV, FFmpeg and FFprobe already available. The wrapper expects the documented NCHW 640×640 single-class raw YOLOX output layout. It samples frames at selected intervals or SRT/VTT cue midpoints and returns a generic `character` class and bounding boxes only. It does not recognize named characters, face identities, speaker turns or voice-to-character links; small, stylized or occluded characters may be missed. Use trusted model files and verify licensing for the model export. No model weights or binaries are packaged or downloaded.
+
+### Human-visible/offscreen evidence and coverage review
+
+`subtitle_visibility_map.py` is a deterministic data workflow, not a visual model. It requires a current approved A24 character entry and a speaker-map record with matching recording ID/series; each per-cue decision references frame IDs from `media_visual_review.py` and remains a candidate until a human approves it. `subtitle_coverage_audit.py` compares target cue time ranges with an independently generated normalized transcript; it does not compare meaning or infer from audio. These tools do not require model weights.
+
+Technical references: [YAMNet overview](https://www.tensorflow.org/hub/tutorials/yamnet), [YOLOX anime-character detector](https://github.com/ksasao/anime-character-detector), [ONNX Runtime](https://onnxruntime.ai/docs/).
