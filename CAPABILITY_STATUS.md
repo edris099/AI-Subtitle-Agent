@@ -2,7 +2,7 @@
 
 **Canonical status ledger:** 2027-01-01  
 **Scope:** 16 core requirements + 38 supplementary requirements  
-**Marketplace state (rechecked 2027-01-01):** Agensi reports 0.2.0 live and security-approved; no 0.2.1 update is pending or submitted.\n\n**Release state:** 54 partial, 0 planned, 0 complete. The 26-script candidate includes local YAMNet event scoring, YOLOX-s generic visual review, offline pyannote diarization, local Demucs music-stem separation and FFmpeg demuxer restrictions. Latest CI and FFmpeg-enabled integration validation are pending on the newest commits. Anime-domain precision/recall, model-license review, Agensi security review and connected-Agent end-to-end execution are not verified. No new package has been submitted or delivered.
+**Marketplace state (rechecked 2027-01-01):** Agensi reports 0.2.0 live and security-approved; no 0.2.1 update is pending or submitted.\n\n**Release state:** 54 partial, 0 planned, 0 complete. The 26-script candidate includes local YAMNet event scoring, YOLOX-s generic visual review, offline pyannote diarization, local Demucs music-stem separation and FFmpeg demuxer restrictions. Latest CI run 53178122155 passed on Python 3.11–3.13 (356 tests per interpreter, 65 subtests) and the FFmpeg-enabled security job; the artifact passed ZIP CRC and all manifest checks. Anime-domain precision/recall, model-license review, Agensi security review and connected-Agent end-to-end execution are not verified. No new package has been submitted or delivered.
 
 This file is the single source of truth for implementation status. `PRODUCT_REQUIREMENTS.md` defines what is approved; this ledger states what exists and what evidence is still required; `ROADMAP.md` tracks delivery order.
 
@@ -126,11 +126,11 @@ The buyer-facing 0.2.1 Skill uses only already-included native Agent capabilitie
 
 ## 0.2.1 local audio-event and visual-review additions
 
-The package now contains 26 standalone scripts. `media_event_detect.py` and `media_visual_review.py` use user-selected local models for candidate evidence. `media_diarize.py` is a partial offline local C03 runner; `media_source_separate.py` is a partial local A12 music-stem utility, not dialogue/effect separation. A04 audio emotion is a partial local candidate workflow; automatic character identity and voice-character recognition are not implemented. No new requirement is complete or Agensi-verified.
+The package contains 26 standalone scripts. `media_event_detect.py` and `media_visual_review.py` provide user-selected local model evidence; `media_diarize.py` supplies a partial offline C03 runner; `media_source_separate.py` provides general music stems under A12; and `media_emotion_detect.py` supplies uncalibrated A04 candidates. None proves anime-domain accuracy, character identity, reliable delivery/emotion labels, or dialogue/effect separation. No requirement is complete or Agensi-verified.
 
 The C03 partial implementation uses an explicitly selected local pyannote pipeline directory only. The loader sets offline environment flags before import and passes a local path without a token. It does not download assets, contact a hosted service or install dependencies. This is implementation evidence, not domain-accuracy validation; C03 remains partial until representative evaluation is completed.
 
-The C03 partial implementation uses an explicitly selected local pyannote pipeline directory only. The loader sets offline environment flags before import and passes a local path without a token. It does not download assets, contact a hosted service or install dependencies. This is implementation evidence, not domain-accuracy validation; C03 remains partial until representative evaluation is completed.
+
 
 
 The A04 partial runner loads an explicitly selected local Transformers audio-classification model with `local_files_only=True`, offline flags and a temporary empty Hugging Face cache. The runner rejects model directories without local weights or a recognized emotion label mapping; it does not use shared caches, remote endpoints or downloads. It returns generic uncalibrated emotion candidates by time window. This is not a validated measurement of character emotion or acting delivery, and anime/dub evaluation remains required.
