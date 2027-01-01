@@ -165,6 +165,7 @@ def test_timeout_is_reported_without_claiming_stems(tmp_path, monkeypatch):
     assert result == saved
     assert result["status"] == "failed"
     assert "timeout" in result["error"].lower()
+    assert process.killed is True
     assert "stem_files" not in result
 
 
@@ -202,13 +203,22 @@ def test_duplicate_checksummed_model_signatures_are_rejected(tmp_path):
         module.selected_model_repo(str(repo), "955717e8")
 
 
+def test_local_yaml_bag_can_resolve_checksummed_component_weights(tmp_path):
+    repo = tmp_path / "bag-models"
+    repo.mkdir()
+    (repo / "htdemucs.yaml").write_text("models:\\n  - 955717e8\\n", encoding="utf-8")
+    (repo / "955717e8-deadbeef.th").write_bytes(b"trusted model")
+    assert module.selected_model_repo(str(repo), "htdemucs") == repo.resolve()
+
+
 def test_diagnostic_output_cap_terminates_and_reports_child(tmp_path, monkeypatch):
     audio, repo = setup_inputs(tmp_path)
     output = tmp_path / "stems"
-    process = FakeProcess(returncode=0, stdout=b"x" * 100)
+    process = FakeProcess(returncode=None, stdout=b"x" * 100)
     monkeypatch.setattr(module.subprocess, "Popen", lambda *a, **k: process)
     result = module.separate(args_for(audio, repo, output, "--max-diagnostic-bytes", "10"))
     assert result["status"] == "failed"
     assert "output cap" in result["error"]
     assert result["diagnostic_bytes_seen"] == 100
+    assert process.killed is True
     assert result["network_transfer"] is False
