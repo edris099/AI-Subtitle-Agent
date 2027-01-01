@@ -115,7 +115,7 @@ def validate_document(path: Path, max_input_bytes: int,
         text = valid_text(raw["text"], f"Segment {index} text")
         ident = raw.get("id")
         if ident is not None:
-            if not isinstance(ident, str) or not ident.strip() or any(c in ident for c in "\r\n-->"):
+            if not isinstance(ident, str) or not ident.strip() or "\r" in ident or "\n" in ident or "-->" in ident:
                 raise TranscriptError(f"Segment {index} has an invalid cue identifier.")
             if ident in seen_ids:
                 raise TranscriptError(f"Duplicate cue identifier: {ident}")
@@ -239,7 +239,12 @@ def convert(args: argparse.Namespace) -> dict[str, Any]:
         "speaker_labels": speaker_labels,
         "speaker_labels_embedded": bool(args.include_speakers),
         "event_segment_count": sum(x["kind"] == "event" for x in segments),
-        "word_timestamps_validated": sum(len(x["words"]) for x in segments) > 0,
+        "word_timestamps": {
+            "segments_with_words": sum(bool(x["words"]) for x in segments),
+            "segments_without_words": sum(not bool(x["words"]) for x in segments),
+            "coverage": "complete" if all(x["words"] for x in segments) else
+                        "partial" if any(x["words"] for x in segments) else "not_provided",
+        },
         "warnings": warnings,
         "source_modified": False,
         "network_transfer": False,
