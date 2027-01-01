@@ -66,12 +66,6 @@ The optional TFLite/ONNX analysis scripts use only exact user-selected local mod
 
 `media_diarize.py` requires an explicitly selected local pipeline directory and rejects a symlinked root or symlinked model assets. It enables Hugging Face/Transformers offline flags and telemetry-disable flags before importing pyannote, supplies no access token, and never invokes a remote model identifier. Model files are not bundled. Only use a model directory that the user trusts and is licensed to use.
 
-
-## Offline diarization model boundary
-
-`media_diarize.py` requires an explicitly selected local pipeline directory and rejects a symlinked root or symlinked model assets. It enables Hugging Face/Transformers offline flags and telemetry-disable flags before importing pyannote, supplies no access token, and never invokes a remote model identifier. Model files are not bundled. Only use a model directory that the user trusts and is licensed to use.
-
-
 ## Local source-separation safeguards (A12)
 
 `media_separate.py` accepts only an explicitly selected audio path and a local Demucs model repository; it rejects symlinked source/model paths, requires the named local model and passes the repository via Demucs `--repo`. This selects Demucs' `LocalRepo` loader and avoids its remote model catalogue. The wrapper does not install packages, download weights, upload media or overwrite source/output files. The model package must already be installed.
