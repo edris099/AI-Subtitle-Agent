@@ -15,7 +15,7 @@ def test_candidate_visibility_does_not_resolve_until_human_approval(tmp_path):
     chars.write_text(json.dumps({"schema": module.CHAR_SCHEMA, "version": 1,
         "characters": [{"id":"hero","status":"approved"}]}), encoding="utf-8")
     speaker = tmp_path / "speakers.json"
-    speaker.write_text(json.dumps({"schema":module.SPEAKER_SCHEMA,"mappings":[
+    speaker.write_text(json.dumps({"schema":module.SPEAKER_SCHEMA,"recording_id":"episode-1","mappings":[
         {"id":"sp-map","speaker_id":"speaker_1","character_id":"hero","status":"approved"}]}),encoding="utf-8")
     source = tmp_path / "vis.json"
     data = {"schema":module.SCHEMA,"revision":1,"recording_id":"episode-1",
