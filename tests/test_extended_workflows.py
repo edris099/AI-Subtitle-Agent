@@ -24,6 +24,7 @@ batch = load("subtitle_batch")
 reprocess = load("subtitle_reprocess")
 enhance = load("media_enhance")
 edit = load("subtitle_edit")
+localize = load("subtitle_localize")
 
 
 def batch_args(action, inputs, manifest, pipeline, model, output):
@@ -345,3 +346,29 @@ def test_batch_manifest_uses_private_posix_permissions(tmp_path):
     path = tmp_path / "manifest.json"
     batch.create_manifest(path, {"schema": batch.SCHEMA, "files": []})
     assert path.stat().st_mode & 0o077 == 0
+
+
+def test_batch_manifest_caps_can_be_disabled(tmp_path):
+    records = [{"source_path": f"/tmp/{i}.mp4", "source_name": f"{i}.mp4",
+                "source_sha256": "0" * 64, "status": "pending", "attempts": 0}
+               for i in range(2)]
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps({"schema": batch.SCHEMA, "files": records}), encoding="utf-8")
+    with pytest.raises(batch.ProjectError):
+        batch.read_manifest(path, max_bytes=0, max_files=1)
+    assert len(batch.read_manifest(path, max_bytes=0, max_files=0)["files"]) == 2
+
+
+def test_localize_no_safety_limits_is_scoped_and_restored(tmp_path, monkeypatch):
+    source = tmp_path / "source.srt"
+    source.write_text(
+        "1\n00:00:01,000 --> 00:00:02,000\nHello\n\n"
+        "2\n00:00:03,000 --> 00:00:04,000\nWorld\n", encoding="utf-8")
+    monkeypatch.setattr(localize, "MAX_INPUT_BYTES", 1)
+    monkeypatch.setattr(localize, "MAX_CUES", 1)
+    output = tmp_path / "batches.json"
+    result = localize.main(["--no-safety-limits", "prepare", str(source), "--out", str(output)])
+    assert result == 0
+    assert output.exists()
+    assert localize.MAX_INPUT_BYTES == 1
+    assert localize.MAX_CUES == 1
