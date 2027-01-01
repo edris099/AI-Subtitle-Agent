@@ -96,3 +96,11 @@ def test_job_report_rejects_stage_marked_reported_and_not_run(tmp_path):
     ])
     with pytest.raises(jr.ReportError):
         jr.run(args)
+
+
+def test_job_report_rejects_duplicate_json_keys_in_stage_report(tmp_path):
+    stage = tmp_path / "duplicate.json"
+    stage.write_text('{"status":"success","status":"failed"}', encoding="utf-8")
+    args = jr.parser().parse_args(["--stage", f"pipeline={stage}", "--out", str(tmp_path / "out.json")])
+    with pytest.raises(jr.ReportError, match="duplicate keys"):
+        jr.run(args)
