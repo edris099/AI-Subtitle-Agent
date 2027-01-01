@@ -251,7 +251,7 @@ def prepare(source: Path, output: Path, batch_size: int, context: int, target: s
                 "Return one translation for every cue ID, exactly once, in the same IDs.",
                 "Do not edit cue IDs, timestamps, order, speaker labels, placeholders, or markup.",
                 "Follow the user's glossary and locale/style guide. Do not invent missing content.",
-                "Return schema, source_sha256 (copy exactly), target_language and translations [{id,text}]."
+                "Return schema, exact source_sha256, target_language and translations [{id,text}]."
             ]}
 
 
