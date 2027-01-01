@@ -158,3 +158,8 @@ The package includes optional TFLite YAMNet-compatible audio-event scoring and O
 ## Offline local diarization note — 0.2.1
 
 The product adds a local-only pyannote runner that can load a fully materialized pipeline directory from disk in offline mode. It does not call or attach paid Agensi speaker diarization tools. The selected pipeline must already exist, all internal model assets must be local, and the user must comply with its model terms. This is a partial implementation, not a claim of anime-domain speaker accuracy.
+
+
+## Offline music-stem separation note — 0.2.1
+
+The buyer package includes an optional Demucs wrapper for an already-installed local Demucs runtime and a user-selected local `.th` or `.yaml` repository. It explicitly passes `--repo` to force local model loading and does not use the default remote model repository. It separates music into model-defined stems only; it is not a dialogue/music/effect separator for anime and must not be described as such. No model weights are included or fetched.
