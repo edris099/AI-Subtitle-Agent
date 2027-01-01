@@ -90,3 +90,9 @@ Report the exact interpreter/platform and commands executed. A local pass does n
 - Success, partial and failed chunk outcomes; failed transcription never creates a fabricated subtitle.
 
 The pipeline's FFmpeg and Faster-Whisper integration is mocked in unit tests. A bounded external smoke benchmark ran real tiny-model inference on 20 public English audiobook clips and exercised the exact pipeline on concatenated reference audio. This is not anime-domain quality evidence. Real anime subtitle accuracy and Agensi execution remain unverified.
+
+## 0.2.1 release-audit verification — 2027-01-01
+
+Draft PR #11, head `1b6d59bab5707979a6caa5b262cd11b39c6e1c36`, passed GitHub Actions run [**53165985048**](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53165985048) on Python 3.11, 3.12 and 3.13. Every matrix job passed compilation, **292 tests, 65 subtests**, and the package build; one FFmpeg-dependent integration test was skipped because FFmpeg was unavailable in the hosted runner. The builder also copied and executed all **21 scripts independently** from isolated temporary files with no sibling package files or repository `PYTHONPATH`; all `--help` checks passed.
+
+The CI artifact was independently inspected: inner ZIP has 31 entries (21 scripts, 6 Skills, 3 shared root documents and `MANIFEST.sha256`), all 30 manifest entries match the packaged files, ZIP CRC passed, no symlinks or oversized scripts were found. Inner ZIP size: **134,878 bytes**; SHA-256: `6e00544aeb768c25ac1beb1046bf8664d449b9dd0a4e05438f291683ee6f2bf5`. `media_pipeline.py` is 19,824 bytes against the repository's 19,850-byte internal budget (26 bytes remaining). This is repository CI and package-integrity evidence only; no Agensi security scan, live buyer-agent execution, paid-provider call, anime-domain benchmark, or FFmpeg integration run was performed.
