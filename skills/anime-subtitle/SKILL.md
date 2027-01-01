@@ -247,6 +247,7 @@ Use these optional standalone utilities only when the user's selected workflow n
 - `scripts/media_enhance.py`: optional FFmpeg `afftdn` noise reduction to a new WAV. This is conventional signal processing, not AI enhancement or speech/music separation; compare it with the original.
 - `scripts/subtitle_edit.py`: prepare a JSON review file locked to the source SHA-256 and cue order, then apply approved text/time edits to a new SRT/VTT. It is file-based, not a graphical editor; re-run QA.
 - `scripts/subtitle_project.py`: versioned, evidence-backed project notes and continuity facts. New entries remain candidates until a human approves them. It is explicit file-based continuity, not automatic agent memory.
+- `scripts/subtitle_speaker_map.py`: per-recording speaker-to-character mapping candidates against an explicitly selected A24 character database. New mappings require evidence and remain candidates until a human approves them; speaker IDs are never treated as character identities automatically.
 - `scripts/subtitle_job_report.py`: combine only explicitly selected stage reports and output files into one hash-bearing status report. Stages not run must be listed as not run; never treat missing reports as successful.
 - `scripts/subtitle_delivery.py`: optional ASS export, dubbing worksheet CSV, explicit cue patches, FFmpeg subtitle-track mux, hard-burn and short preview. Rendering depends on the selected FFmpeg build, codecs and target player; inspect the result.
 
