@@ -146,3 +146,22 @@ def test_speaker_map_approval_requires_character_database(tmp_path):
         "max_file_bytes": sm.MAX_FILE_BYTES})()
     with pytest.raises(sm.MapError, match="requires the current A24"):
         sm.review_mapping(args)
+
+
+def test_speaker_character_database_limits_are_configurable(tmp_path):
+    path = make_map(tmp_path / "map.json")
+    chars = character_database(tmp_path / "characters.json")
+    payload = json.loads(chars.read_text(encoding="utf-8"))
+    payload["characters"].append({
+        "id": "character-b", "status": "approved",
+        "names": {"ja": {"canonical": "B", "aliases": []},
+                  "fa": {"canonical": "ب", "aliases": []}},
+    })
+    chars.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(sm.MapError, match="configured"):
+        sm.approved_character_ids(str(chars), max_file_bytes=1, max_characters=0)
+    with pytest.raises(sm.MapError, match="character list"):
+        sm.approved_character_ids(str(chars), max_file_bytes=0, max_characters=1)
+    assert sm.approved_character_ids(str(chars), max_file_bytes=0, max_characters=0) == {
+        "character-a", "character-b"
+    }
