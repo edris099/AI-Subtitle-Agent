@@ -86,3 +86,6 @@ The batch resume manifest is privacy-sensitive because it stores absolute select
 
 
 The 0.2.1 candidate's 26 standalone scripts include optional local TFLite event scoring, local YOLOX generic-character frame review, human-reviewed per-cue visibility evidence and independent transcript-to-subtitle temporal coverage audit. These tools require model/runtime assets selected by the buyer when applicable; model weights are not bundled. The expected 36-member ZIP layout is six Skills + 26 scripts + README/LIMITS/MODEL_COMPATIBILITY + MANIFEST.sha256. Recount and verify every member against the freshly generated artifact; do not rely on the count alone.
+
+
+The 0.2.1 candidate now includes four additional review tools: local TFLite audio-event scoring, local YOLOX generic character-presence review, a human-approved per-cue visibility map, and temporal subtitle coverage against an independent transcript. The expected buyer archive contains 36 entries (6 Skills + 26 scripts + 3 shared root documents + SHA-256 manifest). Only a fresh CI artifact after all final changes can verify this count and its hashes; prior artifacts are stale.
