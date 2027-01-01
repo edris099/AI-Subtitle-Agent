@@ -50,7 +50,8 @@ def read_json(value: str, limit: int = MAX_BYTES) -> dict:
     return data
 
 
-def approved_characters(value: str, max_bytes: int, max_count: int) -> set[str]:
+def approved_characters(value: str, max_bytes: int, max_count: int,
+                        expected_series_name: str | None = None) -> set[str]:
     if max_count < 0:
         raise VisibilityError("Character-count limit must be non-negative.")
     data = read_json(value, max_bytes)
@@ -59,6 +60,8 @@ def approved_characters(value: str, max_bytes: int, max_count: int) -> set[str]:
     series = data.get("series")
     if not isinstance(series, dict) or not isinstance(series.get("name"), str) or not series["name"].strip():
         raise VisibilityError("A24 character database has invalid series metadata.")
+    if expected_series_name is not None and series["name"] != expected_series_name:
+        raise VisibilityError("A24 character database belongs to a different series.")
     chars = data.get("characters")
     if not isinstance(chars, list) or (max_count and len(chars) > max_count):
         raise VisibilityError("A24 character list exceeds the supported shape or configured cap.")
@@ -121,7 +124,7 @@ def validate(data: dict) -> None:
         for field in ("speaker_id", "character_id", "mapping_id"):
             if not isinstance(item.get(field), str) or not ID.fullmatch(item[field]):
                 raise VisibilityError(f"Invalid {field}.")
-        if not isinstance(item.get("cue_ref"), str) or not item["cue_ref"].startswith("cue:"):
+        if not isinstance(item.get("cue_ref"), str) or not CUE_REF.fullmatch(item["cue_ref"]):
             raise VisibilityError("Cue reference must start with cue:.")
         if item.get("visibility") not in {"visible", "offscreen"}:
             raise VisibilityError("Visibility must be visible or offscreen.")
@@ -182,7 +185,7 @@ def init_map(args) -> None:
 def add_observation(args) -> None:
     data = read_json(args.input, args.max_file_bytes)
     validate(data)
-    chars = approved_characters(args.characters, args.max_character_file_bytes, args.max_characters)
+    chars = approved_characters(args.characters, args.max_character_file_bytes, args.max_characters, data["series_name"])
     if args.character_id not in chars:
         raise VisibilityError("Observation must reference a currently approved A24 character.")
     mapping_id = approved_speaker_mapping(args.speaker_map, args.max_file_bytes,
@@ -208,7 +211,7 @@ def review(args) -> None:
     if args.status == "approved":
         if not args.characters or not args.speaker_map:
             raise VisibilityError("Approval requires the current A24 character database and speaker map.")
-        chars = approved_characters(args.characters, args.max_character_file_bytes, args.max_characters)
+        chars = approved_characters(args.characters, args.max_character_file_bytes, args.max_characters, data["series_name"])
         if item["character_id"] not in chars:
             raise VisibilityError("Approval requires a currently approved A24 character.")
         current_mapping = approved_speaker_mapping(args.speaker_map, args.max_file_bytes,
@@ -228,7 +231,7 @@ def review(args) -> None:
 def resolve(args) -> None:
     data = read_json(args.input, args.max_file_bytes)
     validate(data)
-    chars = approved_characters(args.characters, args.max_character_file_bytes, args.max_characters)
+    chars = approved_characters(args.characters, args.max_character_file_bytes, args.max_characters, data["series_name"])
     items = [x for x in data["observations"] if x["speaker_id"] == args.speaker_id
              and x["cue_ref"] == args.cue_ref and x["status"] == "approved"
              and x["character_id"] in chars]
