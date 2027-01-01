@@ -228,7 +228,8 @@ def test_update_relationship_requires_current_character_database(tmp_path):
     data["items"] = [item]
     source = tmp_path / "project.json"
     source.write_text(json.dumps(data), encoding="utf-8")
-    updated = {**item, "text": "A and B support each other"}
+    updated = {key: value for key, value in item.items() if key != "status"}
+    updated["text"] = "A and B support each other"
     args = type("Args", (), {
         "input": str(source), "item_id": "friendship",
         "item_json": json.dumps(updated), "out": str(tmp_path / "updated.json"),
