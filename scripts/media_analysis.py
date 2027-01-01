@@ -79,7 +79,7 @@ def run_command(args: Sequence[str], timeout: float, output_limit: int | None = 
             result = subprocess.run(list(args), stdin=subprocess.DEVNULL, stdout=out,
                                     stderr=err, timeout=timeout, shell=False, check=False)
             if output_limit and out.tell() + err.tell() > output_limit:
-                raise AnalysisError("Media-tool output limit exceeded.")
+                raise AnalysisError("Media-tool output safety limit exceeded.")
             out.seek(0); stdout = out.read(output_limit + 1 if output_limit else -1).decode("utf-8", "replace")
             err.seek(0); stderr = err.read(output_limit + 1 if output_limit else -1).decode("utf-8", "replace")
     except FileNotFoundError as exc:
@@ -247,7 +247,7 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
     if not math.isfinite(args.max_duration) or args.max_duration < 0:
         raise AnalysisError("Duration must be finite and >=0.")
     if not math.isfinite(args.sample_interval) or args.sample_interval <= 0 or args.max_frames < 0:
-        raise AnalysisError("Interval and frame count must be positive.")
+        raise AnalysisError("Sample interval and frame count must be positive.")
     if not math.isfinite(args.scene_threshold) or not 0 <= args.scene_threshold <= 1:
         raise AnalysisError("Scene threshold must be between zero and one.")
     if args.max_scenes < 0:
@@ -342,7 +342,7 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
     stage_statuses = [item.get("status") for item in report["analysis"].values()]
     if duration_truncated:
         report["limitations"].append(
-            "Analysis was truncated at its duration cap; remaining media was not inspected."
+            "Analysis was truncated at the configured duration limit; the unprocessed tail of the media was not inspected."
         )
     if duration_truncated or any(status in ("failed", "partial") for status in stage_statuses):
         report["status"] = "partial"

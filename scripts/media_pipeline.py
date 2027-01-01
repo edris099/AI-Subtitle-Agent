@@ -64,7 +64,7 @@ def command(args,timeout:float,limit:int=2_000_000):
                         detail=detail.replace(argument,candidate.name or "<local-path>")
                 raise PipelineError(f"{Path(args[0]).name} failed ({result.returncode}): {detail}")
     except subprocess.TimeoutExpired as exc:raise PipelineError(f"{Path(args[0]).name} timed out.")from exc
-    except OSError as exc:raise PipelineError(f"Start failed: {Path(args[0]).name}.")from exc
+    except OSError as exc:raise PipelineError(f"Start failed.")from exc
     return subprocess.CompletedProcess(args,result.returncode,stdout,"")
 def probe(path:Path,ffprobe:str)->Media:
     args=[ffprobe,"-v","error","-protocol_whitelist","file","-show_entries","format=duration,format_name:stream=index,codec_type,codec_name","-of","json",str(path)]
@@ -80,7 +80,7 @@ def probe(path:Path,ffprobe:str)->Media:
     if not math.isfinite(duration)or duration<=0 or index<0:raise PipelineError("Bad stream.")
     return Media(duration,str(data["format"].get("format_name","unknown")),index,str(audio.get("codec_name","unknown")))
 def chunks_for(duration:float,seconds:float,overlap:float,limit:int=1000)->list[Chunk]:
-    if not math.isfinite(duration)or duration<=0:raise PipelineError("Bad duration.")
+    if not math.isfinite(duration)or duration<=0:raise PipelineError("Bad duration limit.")
     if not math.isfinite(seconds)or seconds<=0:raise PipelineError("Bad chunk size.")
     if not math.isfinite(overlap)or not 0<=overlap<seconds:raise PipelineError("Bad overlap.")
     result=[];start=0.0
@@ -88,7 +88,7 @@ def chunks_for(duration:float,seconds:float,overlap:float,limit:int=1000)->list[
         end=min(start+seconds,duration);result.append(Chunk(len(result)+1,start,end))
         if end>=duration:break
         start=end-overlap
-        if limit and len(result)>limit:raise PipelineError("Chunk cap.")
+        if limit and len(result)>limit:raise PipelineError("Chunk cap reached.")
     return result
 def load_model(value:str,threads:int,device:str="auto")->Any:
     path=local_path(value,"Model directory",True)
@@ -104,7 +104,7 @@ def load_model(value:str,threads:int,device:str="auto")->Any:
     except PipelineError:raise
     except(ImportError,AttributeError)as exc:
         raise PipelineError("faster-whisper unavailable.")from exc
-    except Exception as exc:raise PipelineError(f"Model load failed.")from exc
+    except Exception as exc:raise PipelineError(f"Model load failed ({type(exc).__name__}).")from exc
 def extract(ffmpeg:str,source:Path,stream:int,chunk:Chunk,output:Path,timeout:float)->None:
     args=[ffmpeg,"-nostdin","-hide_banner","-loglevel","error","-protocol_whitelist","file","-ss",f"{chunk.start:.3f}","-i",str(source),"-t",f"{chunk.end-chunk.start:.3f}","-map",f"0:{stream}","-vn","-sn","-dn","-ac","1","-ar","16000","-c:a","pcm_s16le","-n",str(output)]
     command(args,timeout,12_000)
@@ -231,7 +231,7 @@ def run(args):
     if not math.isfinite(args.ffmpeg_timeout)or args.ffmpeg_timeout<0:raise PipelineError("Bad FFmpeg timeout.")
     ffprobe,ffmpeg=executable(args.ffprobe,"ffprobe"),executable(args.ffmpeg,"ffmpeg")
     media=probe(source,ffprobe)
-    if args.max_duration and media.duration>args.max_duration:raise PipelineError("Duration cap exceeded.")
+    if args.max_duration and media.duration>args.max_duration:raise PipelineError("Media exceeds duration limit.")
     chunks=chunks_for(media.duration,args.chunk_seconds,args.overlap_seconds,getattr(args,"max_chunks",1000))
     max_cue_duration=getattr(args,"max_cue_duration",6.0)
     max_cpl=getattr(args,"max_cpl",42)
@@ -290,8 +290,8 @@ def run(args):
  "cue_segmentation":segmentation_stats,"segmentation_limits":{"max_cue_duration_seconds":max_cue_duration,"max_characters_per_line":max_cpl,"max_lines":max_lines,"max_characters_per_second":max_cps,"max_inter_word_gap_seconds":max_word_gap},
  "network_transfer":False,"package_installation":False,"model_download":False},
  "output":{"cue_count":len(final)},
- "cue_confidence":{"source":"word.probability","calibrated":False,"scores":scores},
- "limitations":["Host controls ASR timeout.","FFmpeg timeout 0 disables.","Uncalibrated scores.","Review."]}
+ "cue_confidence":{"source":"Faster-Whisper word.probability","calibrated":False,"scores":scores},
+ "limitations":["ASR timeout is Agent-controlled.","FFmpeg timeout 0 disables.","Uncalibrated scores.","Review."]}
     if final:
         name="subtitles.srt"if args.format=="srt"else"subtitles.vtt"
         write_new(work/name,render(final,args.format));report["output"]["subtitle_file"]=name
