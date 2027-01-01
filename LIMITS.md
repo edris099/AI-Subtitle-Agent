@@ -22,6 +22,8 @@ For these commands, the listed `--max-...` value can be set to `0` to disable th
 |---|---:|---|
 | `media_pipeline.py` | 6-hour media duration; 1,000 chunks | `--max-duration 0 --max-chunks 0` |
 | `media_analysis.py` | 30-minute duration; 2 MiB diagnostics; 30 frames; 500 scenes | `--no-safety-limits` |
+| `media_event_detect.py` | 6-hour audio duration; 10,000 windows | `--max-duration 0 --max-windows 0` |
+| `media_visual_review.py` | 30-minute duration; 30 frames | `--max-duration 0 --max-frames 0` |
 | `subtitle_reprocess.py` | 6-hour range; 1,000 chunks | `--max-duration 0 --max-chunks 0` |
 | `subtitle_batch.py` | 50 MiB manifest; 10,000 files; 2 MiB diagnostics per file | `--max-manifest-bytes 0 --max-files 0 --max-diagnostic-bytes 0` |
 | `agensi_runtime_probe.py` | 1 MiB combined stdout/stderr per command | `--max-output-bytes 0` |
