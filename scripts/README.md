@@ -80,7 +80,7 @@ Built-in profiles are `standard`, `high-contrast`, and `compact`. They add an al
 
 Create a project-scoped glossary file (JSON; no external database or agent-memory service):
 
-    python scripts/subtitle_glossary_store.py init --out series-glossary.json --series-id demo-series --series-name "Demo Series" --source-language Japanese --target-language Persian
+    python scripts/subtitle_glossary_store.py init --out series-glossary.json --series-id demo-series --series-name "Demo Series" --source-language ja --target-language fa
 
 Validate it:
 
@@ -185,11 +185,11 @@ Add an evidence-backed project fact or episode summary as a candidate:
 
 Add a relationship candidate (both character IDs must already be human-reviewed in the character database):
 
-    python scripts/subtitle_project.py add-relationship series.project.v2.json --item-json '{"id":"a-trusts-b","from_character_id":"character-a","to_character_id":"character-b","relation":"trusts","text":"A trusts B.","evidence":["episode-02 00:10:14–00:10:22"]}' --out series.project.v3.json
+    python scripts/subtitle_project.py add-relationship series.project.v2.json --characters characters.v2.json --item-json '{"id":"a-trusts-b","from_character_id":"character-a","to_character_id":"character-b","relation":"trusts","text":"A trusts B.","evidence":["episode-02 00:10:14–00:10:22"]}' --out series.project.v3.json
 
 After human review, approve or reject an item in a new version:
 
-    python scripts/subtitle_project.py set-status series.project.v3.json --item-id a-trusts-b --status approved --out series.project.v4.json
+    python scripts/subtitle_project.py set-status series.project.v3.json --item-id a-trusts-b --status approved --characters characters.v2.json --out series.project.v4.json
 
 Update or remove a project item into a new version. Content edits require reapproval:
 
@@ -198,10 +198,10 @@ Update or remove a project item into a new version. Content edits require reappr
 
 Resolve only approved context:
 
-    python scripts/subtitle_project.py resolve series.project.v4.json --query "artifact"
+    python scripts/subtitle_project.py resolve series.project.v4.json --query "artifact" --characters characters.v2.json
     python scripts/subtitle_project.py list series.project.v4.json --status candidate
 
-New items always start as candidates and require non-empty evidence references. Project JSON defaults to 10 MiB; use --max-file-bytes 0 to disable this safety bound when the Agent can handle the larger file. The store does not infer plot facts or relationships. It is a user-managed JSON file, not an Agensi memory service; explicitly retain/reuse it across episodes and sessions. Every mutation writes a new file, increments the revision, refuses overwrite, and keeps the original unchanged.
+New items always start as candidates and require non-empty evidence references. Relationship endpoints are checked against the explicitly selected A24 database and must both be approved; resolve excludes relationships unless --characters is supplied. Project JSON defaults to 10 MiB; use --max-file-bytes 0 to disable this safety bound when the Agent can handle the larger file. The store does not infer plot facts or relationships. It is a user-managed JSON file, not an Agensi memory service; explicitly retain/reuse it across episodes and sessions. Every mutation writes a new file, increments the revision, refuses overwrite, and keeps the original unchanged.
 
 
 ## subtitle_job_report.py (C16)
