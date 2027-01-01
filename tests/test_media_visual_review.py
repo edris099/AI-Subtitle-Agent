@@ -35,6 +35,17 @@ def test_sampling_cap_uniformly_selects_cue_midpoints(tmp_path):
     assert points[-1]["timestamp"] == 9.5
 
 
+def test_webvtt_short_timestamps_are_accepted(tmp_path):
+    source = tmp_path / "short.vtt"
+    source.write_text(
+        "WEBVTT\n\ncue-1\n00:01.500 --> 00:02.500\nHello\n",
+        encoding="utf-8",
+    )
+    cues = module.parse_subtitle_midpoints(source)
+    assert cues[0]["midpoint"] == 2.0
+    assert cues[0]["cue_id"] == "cue-1"
+
+
 def test_timestamp_selection_rejects_out_of_range_and_bad_interval():
     with pytest.raises(module.VisualError, match="outside"):
         module.sample_points(10, start=-1, end=5, interval=1, max_frames=0)
