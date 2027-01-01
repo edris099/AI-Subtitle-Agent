@@ -1,8 +1,8 @@
 # Capability Status Ledger — Anime-Subtitle for Agensi
 
-**Canonical status ledger:** 2026-12-31  
+**Canonical status ledger:** 2027-01-01  
 **Scope:** 16 core requirements + 38 supplementary requirements  
-**Release state:** Partial local prototype; a bounded English audiobook smoke benchmark has run, but anime-domain ASR quality and Agensi end-to-end execution are not verified.
+**Release state:** SubtitleCraft 0.2.1 zero-cost candidate with 20 standalone scripts and six Skills. Local tests and packaging have historical green evidence, but the latest security/resource-cap integration still needs fresh CI; anime-domain ASR quality and live Agensi end-to-end execution are not verified.
 
 This file is the single source of truth for implementation status. `PRODUCT_REQUIREMENTS.md` defines what is approved; this ledger states what exists and what evidence is still required; `ROADMAP.md` tracks delivery order.
 
@@ -89,16 +89,16 @@ No requirement is marked fully complete or Agensi-verified. A partial status mus
 - Long-media safeguards are configurable: the transcription workflow defaults to a 6-hour duration cap and 1,000 chunks; `--max-duration 0` and `--max-chunks 0` disable either cap explicitly, and the JSON report records the chosen limits.
 - These changes do not close any of the 54 feature acceptance gates that require representative anime data, rendering review or a live connected-Agent test.
 
-## General-purpose runtime architecture (v0.2.0)
+## Zero-cost general-purpose runtime architecture (v0.2.1)
 
-The product must not impose the creator's personal hardware, operating system, local model, language, agent, or budget on buyers. The primary Skill now routes dynamically among native agent media capabilities, optional local processing, and connected external providers when available. A user-supplied transcript/subtitle remains a valid fallback for localization and QA. Local runtime probing is optional rather than a universal gate. External media transfer and paid services require clear provider/destination/data-handling disclosure and explicit user approval; declined consent must not trigger a different paid route. Hardware selection is adaptive by default, and no local accelerator is assumed. This is an orchestration and instruction change; it does not itself verify any route in a live Agensi agent or complete any of the 54 feature acceptance gates.
+The product does not assume a particular buyer's hardware, OS, local model or accelerator. It adapts to the actual runtime, but its cost policy is fixed: only local open-source tools already installed and native Agent capabilities already included in the user's current access may be used. No paid Agensi tool, paid API, subscription, hosted inference provider or external media-transfer route is permitted. A user-supplied transcript/subtitle remains a valid fallback for localization and QA. Runtime probing is performed when required by the selected workflow, not as a universal blocker. If raw-audio ASR is unavailable locally and no included native capability can perform it without extra charge, the Skill must report that limitation rather than switching providers. This is an orchestration and instruction policy; it does not itself verify any route in a live Agensi agent or complete any of the 54 feature acceptance gates.
 
 
 ## Local workflow expansion (v0.2.1 — 2027-01-01)
 
 The repository now adds seven independent workflow utilities to the prior twelve scripts, plus a deterministic normalized transcript converter, for twenty standalone scripts total. The new local foundations cover ASS export, a dubbing worksheet, subtitle-track muxing, hard-burn and short video preview; hash-locked human cue edits; evidence-backed revisioned project context; unified stage reporting; sequential batch processing and safe file-boundary resume; targeted interval transcription; and optional FFmpeg afftdn denoising. The converter accepts only the canonical subtitlecraft.transcript.v1 schema and rejects malformed/estimated timestamps. These additions move A10, A17, A18, A25, A27–A29, and A35–A38 from planned to partial-local; they do not complete the wider ML requirements or prove live Agent behavior.
 
-The new utilities were integrated selectively from the tested release-candidate branch into the latest adaptive-runtime mainline rather than copying its older local-only primary Skill. The primary workflow continues to route dynamically among native agent, optional local and explicitly approved external provider capabilities. CI/package success is a code-and-structure result only, not anime-domain accuracy, live Agensi execution or media delivery proof.
+The 0.2.1 baseline contains 20 standalone scripts and six Skills, including deterministic conversion of already-timestamped transcript JSON to SRT/WebVTT. The converter does not transcribe raw audio or invent missing times. No paid provider or external media route is included. CI/package success is a code-and-structure result only, not anime-domain accuracy, live Agensi execution or media-delivery proof.
 
 ## Explicit exclusions
 
@@ -115,6 +115,9 @@ The new utilities were integrated selectively from the tested release-candidate 
 4. **Visual and RTL validation:** confirm OCR, frame access, Persian shaping, WebVTT rendering and any timing changes in representative target players.
 5. **Expanded capabilities:** implement and verify each planned requirement separately; do not treat approval, documentation or a supporting Skill as evidence of completion.
 
-**Latest verified test and package CI (2026-12-31):** main commit `d4b9ce5eaac3e659a19622d661a50a88d3ac0315` passed GitHub Actions run [**53016920268**](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53016920268) on Python 3.11, 3.12 and 3.13. Every matrix job compiled the project, passed **209 tests plus 65 subtests**, and built/verified the Agensi ZIP (85,811 bytes; ZIP integrity passed; manifest included). The uploaded GitHub artifact is `18351681337` (84,716 bytes) and contains 6 Skills at version 0.1.1 plus 12 standalone scripts. Key script sizes: `media_pipeline.py` 19,783 bytes; `media_analysis.py` 19,807; `subtitle_qc.py` 19,710. This verifies repository tests and packaging only; it does not prove Faster-Whisper inference quality, GPU/MPS execution, anime-domain accuracy, a live Agensi runtime, or file delivery.
+**Historical 0.2.1 audit CI (before latest security/privacy and zero-cost-cap integration):** GitHub Actions run [53163529949](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53163529949) on commit `01a36ffca3e72246dc8a41af13ca391e0c1cf6b0` passed on Python 3.11, 3.12 and 3.13: **277 passed, 1 skipped, 65 subtests passed**. The skipped integration test required FFmpeg, which was unavailable on that runner. The packager built and verified an archive of **129,041 bytes**, containing 20 scripts and six Skills; ZIP integrity passed and the package contained 30 entries. GitHub artifact [18411750276](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53163529949) is 127,384 bytes with SHA-256 `924984625d246063af0f106a434afa5bdcdd1e7b7d63aa878240d5447dc14c2a`. This is historical evidence for the earlier audit revision only; it predates the latest duplicate-key/path-privacy commits, transcript validation fixes and zero-cost cap overrides.
 
 **0.2.1 candidate CI failure (2027-01-01, before release-audit fixes):** GitHub Actions run [53163064985](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53163064985) compiled successfully and passed 273 tests plus 65 subtests on Python 3.11, 3.12 and 3.13, but 3 package-builder tests failed because `scripts/media_pipeline.py` was 19,852 bytes against the repository's 19,850-byte internal budget. One FFmpeg integration test was skipped because FFmpeg was unavailable; package build and artifact upload were skipped. This is a failed candidate run, not release evidence.
+
+
+**Current final-candidate status:** latest audit/security changes and the zero-cost resource-cap overrides are integrated on `release/subtitlecraft-0.2.1-final-zero-cost`; a fresh 3-version CI/package run is still required. No package may be handed over and no Agensi listing update may be submitted until that run, final diff review and a controlled zero-cost connected-Agent test pass.
