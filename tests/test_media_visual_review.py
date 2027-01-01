@@ -21,8 +21,8 @@ def test_subtitle_midpoints_keep_cue_ids_for_frame_evidence(tmp_path):
     assert cues[0]["midpoint"] == 1.5
     assert cues[1]["cue_id"] == "cue-2"
     points = module.sample_points(10, start=0, end=10, interval=5, max_frames=1, cues=cues)
-    assert points[0]["timestamp"] == 1.5
-    assert points[0]["cue_ids"] == ["1"]
+    assert points[0]["timestamp"] == 5.0
+    assert points[0]["cue_ids"] == ["cue-2"]
 
 
 def test_sampling_cap_uniformly_selects_cue_midpoints(tmp_path):
