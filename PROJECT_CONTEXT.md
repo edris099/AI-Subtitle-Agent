@@ -11,7 +11,7 @@ The primary job is not merely subtitle-file cleanup. It is to help a user turn a
 ## Required end-to-end product workflow
 1. Accept a user-selected anime/video file and confirm supported input and output locations.
 2. Extract audio and inspect media duration using an explicitly available, safe media-processing capability.
-3. Transcribe speech with timestamps using an already-included native Agent capability with no additional charge, an already-available local model, or a user-supplied transcript.
+3. Transcribe speech with timestamps using an already-included native Agent capability, an already-available local model, or (only with buyer-directed disclosure and explicit approval) an external provider exposed by the connected Agent; a user-supplied transcript is always a fallback.
 4. Support long media through bounded/chunked processing, overlap handling, cancellation where available, and recovery/reporting for partial failures.
 5. Reconcile chunk boundaries and validate timestamped segments.
 6. Generate SRT and WebVTT outputs.
@@ -53,7 +53,7 @@ The current `main` branch now includes:
 - A portable A30 preference JSON file with typed subtitle/localization defaults, per-project overrides, monotonic revisions, validation and reset; it is user-managed, opt-in and not automatic Agensi memory.
 - An A31 standalone SRT/WebVTT output comparator for two user-selected ASR results, with temporal-overlap matching, split/merge reporting, unmatched cues, transcript hashes and optional user-supplied engine metadata; it never runs engines or claims measured accuracy.
 - An A32 per-cue confidence report built from Faster-Whisper word-level probabilities; mean/min are emitted only when all word values in a cue are valid, fallback values are unavailable, and every score is explicitly uncalibrated.
-- A six-Skill/twelve-script packager with a conservative 20,000-byte per-script limit, SHA-256 manifest, and CI validation.
+- Historical 0.1.x baseline: a six-Skill/twelve-script packager with a 20,000-byte per-script limit and SHA-256 manifest. The current 0.2.1 candidate has 27 scripts and a 37-entry buyer ZIP; see the verified candidate ledger below.
 
 This is **implemented locally, not end-to-end verified**. Faster-Whisper inference against real speech is not yet validated; CI mocks the model and media tools. The connected Agensi runtime, model availability, accuracy, permissions, resource limits, and output delivery remain unverified. Most approved expanded capabilities are still pending. Do not present this prototype as a finished Agensi product.
 
@@ -82,7 +82,7 @@ The owner has approved 38 additional capabilities listed in `PRODUCT_REQUIREMENT
 
 
 ## Agensi public runtime review
-The official public documentation review is recorded in AGENSI_CAPABILITY_MATRIX.md. Agensi Skills are delivered to and executed by the buyer's connected agent; scripts run as standalone temporary files, and bundled dependencies/binaries are not permitted. Local media processing is agent-specific and must be proven with a live capability probe. Paid Agensi tools are excluded from this product. We use only an already-included Agent model with no additional per-use charge or local models already available; we do not build or train a model. No real Agensi video-to-subtitle run has been verified yet.
+The official public documentation review is recorded in AGENSI_CAPABILITY_MATRIX.md. Agensi Skills are delivered to and executed by the buyer's connected agent; scripts run as standalone temporary files, and bundled dependencies/binaries are not permitted. Local media processing is agent-specific and must be proven with a live capability probe. Paid Agensi tools are not baseline dependencies. A connected Agent may expose optional paid/external routes only after provider, destination, purpose, data handling/retention and exact price are disclosed and the buyer explicitly approves; we do not build or train a model. No real Agensi video-to-subtitle run has been verified yet.
 
 
 ## Runtime probe
@@ -98,14 +98,11 @@ A read-only Agensi Runtime Capability Probe is included in this repository to he
 
 ## Integrated candidate status — 2027-01-01
 
-The current reconciliation branch is `release/subtitlecraft-0.2.1-reconciled-final-2027-01-01`, based on the latest `main` commit and preserving its local audio/visual work. It contains 24 standalone scripts across 6 Skills, three shared root text files (README, LIMITS, MODEL_COMPATIBILITY), and a SHA-256 manifest. Tests and development ledgers are not shipped.
+The current release candidate is branch `release/subtitlecraft-0.2.1-hardening-2027-01-01`, head `fc8b9e8e2a7b4cbd84531a44e2997bfe3b7c989f` at the time of the verified package build. It contains 27 standalone scripts across six Skills, three shared root text files and a SHA-256 manifest (37 inner ZIP entries total).
 
-**Historical verification only:** earlier 23-script audit runs passed Python 3.11–3.13 and produced an independently inspected artifact. Those runs predate the 24-script reconciliation and are not evidence for this candidate. A fresh matrix run, FFmpeg-enabled test, isolated `--help` checks and package/manifest validation are required on the current reconciliation head.
+Exact-head GitHub Actions run [53188785918](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53188785918) passed on Python 3.11, 3.12 and 3.13 (369 tests + 65 subtests per matrix job, four FFmpeg-dependent skips) and in the FFmpeg-enabled security job (373 tests + 65 subtests). The downloaded inner ZIP was independently inspected: 37 entries, CRC passed, all 36 manifest hashes match, six Skill versions 0.2.1, all 27 scripts compile, no symlinks and maximum script size 19,899 bytes. Inner ZIP SHA-256: `fe7e449d0b108836e09800f5a828cdb52b1c8bd246395474520e0ad9240ffedc`.
 
-Project-data caps for glossary, character and preference stores, and JSON edit patches now have explicit CLI overrides; use `--max-... 0` only when a legitimate large workload requires it and the selected Agent has sufficient resources. Parser and algorithmic-complexity safeguards remain intentionally bounded.
-
-This is not release approval. The reconciliation branch remains separate from `main`; no 0.2.1 update has been submitted or delivered. Agensi currently reports version 0.2.0 as live and security-approved, with no pending update. The current capability ledger records 52 partial, 2 planned and 0 complete. No live connected-Agent run, Agensi security scan, real raw-audio inference test, anime-domain quality benchmark or target-player rendering validation has been completed. Optional provider routes are permitted only when actually available and explicitly approved. Do not package for the user or submit a new listing version until release gates are resolved or explicitly accepted as limitations.
-
+The current capability ledger records 54 partial, 0 planned and 0 complete across the 54 approved requirements. This is repository/CI/package evidence only. No 0.2.1 update has been submitted; no real connected-Agent run, Agensi security review, Japanese/Persian anime-domain benchmark or target-player RTL/rendering validation has been completed. Agensi 0.2.0 remains live and security-approved.
 
 ## 0.2.1 local-first, consent-aware product boundary — 2027-01-01
 
@@ -120,10 +117,10 @@ The buyer package includes two optional offline tools: generic YAMNet-compatible
 
 The package includes generic TFLite audio-event scoring and YOLOX-s character-presence/cue-frame review. These are opt-in, local only, use pre-existing models and dependencies, and require model provenance/licence checks. Outputs are candidates, not diarization, named identity, separation or sync accuracy.
 
-## Current 24-script package status — 2027-01-01
+## Current 27-script package status — 2027-01-01
 
-The current working branch is `release/subtitlecraft-0.2.1-reconciled-final-2027-01-01`. It contains 24 standalone scripts and six Skills, including local audio-event, visual-presence and offline diarization candidates. Fresh CI, FFmpeg-enabled integration, isolated script execution and package-manifest validation must be rerun on this exact head. The product remains unsubmitted until connected-Agent execution and anime-domain evaluation are complete.
+The hardening branch `release/subtitlecraft-0.2.1-hardening-2027-01-01` contains 27 standalone scripts and six Skills, including generic audio-event scoring, generic visual-presence review, offline diarization, Demucs stem estimates, temporal coverage audit and human-reviewed visibility evidence. Exact-head CI and independent ZIP/manifest inspection have passed; connected-Agent execution, Agensi security approval and anime-domain evaluation remain outstanding. The product remains unsubmitted.
 
 ## 0.2.1 offline diarization foundation
 
-The buyer workflow now includes `media_diarize.py`, an optional offline runner for a user-selected local pyannote pipeline. It does not bundle or download model assets, install packages, use a token or send media to a hosted service. It preserves overlapping turns and uses recording-local IDs. This raises C03 to partial implementation only; anime/dub accuracy and real connected-Agent execution remain unverified. The release ledger currently records 52 partial, 2 planned and 0 complete requirements.
+The buyer workflow now includes `media_diarize.py`, an optional offline runner for a user-selected local pyannote pipeline. It does not bundle or download model assets, install packages, use a token or send media to a hosted service. It preserves overlapping turns and uses recording-local IDs. This raises C03 to partial implementation only; anime/dub accuracy and real connected-Agent execution remain unverified. The release ledger currently records 54 partial, 0 planned and 0 complete requirements.
