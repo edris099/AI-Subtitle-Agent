@@ -3,6 +3,7 @@ import argparse,importlib,inspect,json,math,re,shutil,subprocess,sys,tempfile,un
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+F = "mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
 @dataclass(frozen=True)
 class Media:
     duration:float
