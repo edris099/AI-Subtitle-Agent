@@ -250,7 +250,7 @@ def decode_yolox(raw, ratio: float, original_shape, score_threshold: float,
                              center[:, 0] + size[:, 0] / 2,
                              center[:, 1] + size[:, 1] / 2)) / ratio
     scores = decoded[:, 4] * decoded[:, 5]
-    mask = np.isfinite(scores) & (scores >= score_threshold)
+    mask = np.isfinite(scores) & np.all(np.isfinite(boxes), axis=1) & (scores >= score_threshold)
     boxes, scores = boxes[mask], scores[mask]
     if not len(boxes):
         return []
@@ -309,8 +309,12 @@ def review(args: argparse.Namespace) -> dict[str, Any]:
         raise VisualError("No frame timestamps fall inside the selected interval.")
     session, input_name, _, np, cv2 = create_session(model, args.providers)
     input_shape = session.get_inputs()[0].shape
+    if (len(input_shape) != 4 or input_shape[1] not in (3, "3")
+            or input_shape[2] not in (640, "640") or input_shape[3] not in (640, "640")):
+        shutil.rmtree(output, ignore_errors=True)
+        raise VisualError("Selected ONNX model must use the documented NCHW 640x640 input.")
     target_height, target_width = 640, 640
-    output.mkdir(parents=False, exist_ok=False)
+    os.mkdir(output, 0o700)
     results = []
     try:
         for index, point in enumerate(points, 1):
