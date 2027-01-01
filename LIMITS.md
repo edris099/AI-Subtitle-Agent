@@ -36,6 +36,6 @@ For these commands, the listed `--max-...` value can be set to `0` to disable th
 
 ## Remaining execution boundaries
 
-The outer Agensi agent/runtime, operating system and external providers may still enforce their own execution-time, memory, storage, upload, rate and concurrency quotas. Script-level opt-outs cannot override those host limits. Disabling caps on very large or untrusted media can exhaust memory, CPU or disk, produce very long runtimes, or trigger host termination. Use an unlimited mode only when the buyer explicitly requests it and the selected runtime has sufficient resources.
+The outer Agensi agent/runtime, operating system may still enforce execution-time, memory, storage, file-access and concurrency quotas. Script-level opt-outs cannot override those host limits. Disabling caps on very large or untrusted media can exhaust memory, CPU or disk, produce very long runtimes, or trigger host termination. Use an unlimited mode only when the buyer explicitly requests it and the selected runtime has sufficient resources.
 
 The defaults should not be silently raised based on assumptions about the buyer's hardware. If a workload hits a cap, report the exact cap and offer the documented opt-out or a bounded/chunked alternative.
