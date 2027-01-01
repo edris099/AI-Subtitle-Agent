@@ -160,3 +160,12 @@ def test_edit_patch_size_limit_can_be_disabled_explicitly():
     args = sd.parser().parse_args(["edit", "input.srt", "--patch", "patch.json",
                                    "--out", "output.srt", "--max-patch-bytes", "0"])
     assert args.max_patch_bytes == 0
+
+
+def test_patch_rejects_malformed_webvtt_ids_and_missing_times():
+    cues = [{"id": "", "start": 1.0, "end": 2.0, "text": "original", "settings": ""}]
+    with pytest.raises(sd.DeliveryError, match="identifier"):
+        sd.patch_cues(cues, {"operations": [{"op": "insert", "after": 1, "id": "bad\nid",
+            "start": "00:00:02,000", "end": "00:00:03,000", "text": "new"}]})
+    with pytest.raises(sd.DeliveryError):
+        sd.patch_cues(cues, {"operations": [{"op": "set_time", "cue": 1, "start": "00:00:02,000"}]})
