@@ -26,10 +26,10 @@ class FakeSession:
         })
         self.checkpoint_path = Path(checkpoint_path)
 
-    def cache_info(self):
-        return {"path": self.checkpoint_path, "exists": True, "verified": True}
-
     def load(self):
+        digest = hashlib.sha256(self.checkpoint_path.read_bytes()).hexdigest()
+        if digest != self.calls[-1]["sha256"]:
+            raise ValueError("checkpoint checksum mismatch")
         return self
 
     def infer(self, audio, *, sample_rate):
@@ -131,7 +131,7 @@ def test_wrong_checkpoint_hash_blocks_before_runtime_or_ffmpeg(tmp_path, monkeyp
     args = module.parser().parse_args([
         str(source), "--checkpoint", str(checkpoint), "--out-dir", str(tmp_path / "out")
     ])
-    with pytest.raises(module.SeparationError, match="SHA-256"):
+    with pytest.raises(module.SeparationError, match="rejected"):
         module.separate(args)
     assert not (tmp_path / "out").exists()
 
