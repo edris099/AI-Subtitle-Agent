@@ -86,11 +86,6 @@ Four additional opt-in local scripts use only model assets and dependencies alre
 `media_diarize.py` accepts an explicitly selected pyannote pipeline directory already present on the user's machine. It enables Hugging Face/Transformers offline mode before importing pyannote, requires no access token, and rejects symlinks inside the model directory. It preserves overlapping turns and uses recording-local speaker IDs. The package does not include model weights, install pyannote, or fetch a model. The user must separately ensure the selected model's license/terms permit their use. Anime/dubbing accuracy remains unbenchmarked and speaker turns need human review.
 
 
-### Optional offline local speaker diarization
-
-`media_diarize.py` accepts an explicitly selected pyannote pipeline directory already present on the user's machine. It enables Hugging Face/Transformers offline mode before importing pyannote, requires no access token, and rejects symlinks inside the model directory. It preserves overlapping turns and uses recording-local speaker IDs. The package does not include model weights, install pyannote, or fetch a model. The user must separately ensure the selected model's license/terms permit their use. Anime/dub accuracy remains unbenchmarked and speaker turns need human review.
-
-
 ### Optional offline music stem separation
 
 `media_source_separate.py` requires Demucs and an explicitly selected local model repository with an existing `.th` checkpoint or `.yaml` model bag. It calls Demucs with `--repo` set to that directory, converts the source through the safe local FFmpeg pipeline and stores WAV stems under a new output folder. It does not use the remote Demucs repository, install software or download weights. The default duration cap is 30 minutes; `--max-duration 0` disables it. This is general music stem separation, not anime dialogue/music/effect separation. Model licensing and audio quality require user review.
