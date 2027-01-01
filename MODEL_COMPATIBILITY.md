@@ -54,3 +54,10 @@ Sources: [Whisper API](https://opennmt.net/CTranslate2/python/ctranslate2.models
 ## Release 0.2.1 local workflow additions
 
 The standalone batch, project-context, job-report, range-reprocessing, human-edit, delivery and normalized-transcript conversion scripts are file workflow utilities, not speech models. They do not change the local ASR model's accuracy or add diarization, sound-event recognition, character identity, or semantic translation. The normalized transcript converter accepts only the internal `subtitlecraft.transcript.v1` schema; provider-specific responses must be mapped from actual returned fields before conversion.
+
+
+## Optional local music-stem separation — Demucs
+
+The buyer package includes `scripts/media_separate.py`. It requires an already installed Demucs/PyTorch runtime and a user-selected local model repository containing trusted `.th` or `.yaml` files. The wrapper calls Demucs `list_models(repo)` and `Separator(repo=repo)` using that exact local repository; if the requested model is absent, the operation fails before constructing a separator. It does not use a remote model repository or download weights. `--mode vocals` writes a vocals stem and the sum of the remaining stems as accompaniment; `--mode all` exports every model stem.
+
+This is music source separation, not reliable anime dialogue extraction, sound-effect separation, speaker diarization or character identification. The vocals stem can include singing, dialogue leakage and artifacts. PyTorch checkpoints are executable model artifacts; only use trusted local weights. CUDA/CPU memory and processing time depend on the selected model and host; no universal runtime or quality guarantee is made. Upstream technical references: [Demucs README](https://github.com/facebookresearch/demucs) and [Demucs API](https://github.com/facebookresearch/demucs/blob/main/demucs/api.py).
