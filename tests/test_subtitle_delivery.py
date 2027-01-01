@@ -140,3 +140,11 @@ def test_burn_handles_subtitle_path_with_filter_special_characters(tmp_path):
     assert result.returncode == 0, result.stderr
     assert output.exists() and output.stat().st_size > 0
     assert media.exists() and subtitle.exists()
+
+def test_delivery_rejects_duplicate_patch_json_keys(tmp_path):
+    source = write(tmp_path / "input.srt", "1\\n00:00:01,000 --> 00:00:02,000\\nHello\\n")
+    patch = write(tmp_path / "patch.json", '{"schema":"subtitlecraft.edit.v1","schema":"other"}')
+    output = tmp_path / "edited.srt"
+    result = sd.main(["edit", str(source), "--patch", str(patch), "--out", str(output)])
+    assert result == 2
+    assert not output.exists()
