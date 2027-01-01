@@ -67,6 +67,18 @@ Run only when the user selects the video, optional subtitle reference, model and
 The adapter samples selected subtitle cue midpoints (or a bounded uniform interval when subtitles are omitted), extracts frames, runs a single-class YOLOX-s ONNX detector, and writes annotated JPEGs plus `visual-review.json`. The decoder requires an NCHW 1x3x640x640 YOLOX-s model with one generic class. ONNX Runtime, NumPy, OpenCV, FFmpeg and FFprobe must already be installed; the selected ONNX model must already exist. No model download, package installation, cache search, network inference or media upload occurs. The model detects only generic character presence: it does not name characters, detect who is speaking, match voice to face, infer off-screen speech, or judge lip-sync. Bounding boxes and cue-midpoint frames are evidence for human review only. Defaults are 30 minutes and 30 frames; `--max-duration 0` and `--max-frames 0` disable those local caps.
 
 
+## media_source_separate.py (A12 — partial local speech/music/effects separation)
+
+Run only with the exact official v2-multi checkpoint already present on disk:
+
+    python scripts/media_source_separate.py episode.mp4 --checkpoint "/exact/selected/checkpoint-multi.ckpt" --out-dir "/new/output/separated"
+
+The adapter uses BandIt v2 through the already-installed `bandit-infer` package and produces three 48 kHz float32 WAV stems: `speech.wav`, `music.wav`, and `effects.wav`. It requires the official checkpoint filename, exact 446,680,129-byte size and SHA-256 `abcfccf65446752a057f4a302c941479a54b7560ebf8d7bca039d2ea98e64cfc`. The script passes the exact selected `checkpoint_path` and checksum to `BanditSession`; it never invokes the library's default cache/download path. If the checkpoint is absent or differs, the operation stops. `bandit-infer`, PyTorch, NumPy, FFmpeg and FFprobe must already be installed. No package installation, cache search, model download, external inference or media upload occurs.
+
+The selected input must contain a readable mono or stereo audio stream. Audio is prepared at the model's native 48 kHz rate. The default 10-minute processing cap can be disabled with `--max-duration 0`; the FFmpeg/FFprobe subprocess timeout defaults to one hour and `--timeout 0` disables that inner timeout only. The Agent/runtime can still stop inference or limit RAM/GPU memory. The official multi checkpoint is about 426 MiB and requires compatible CPU/GPU memory. The model weights are CC BY-SA 4.0; cite the BandIt v2 authors and retain the licence when distributing adaptations. Do not copy weights into the buyer package.
+
+The output report contains the checkpoint hash, selected filenames, duration, three stem filenames and limitations. This is a conditional local model path, not an anime-domain quality guarantee. Listen for leakage, artifacts and missed dialogue; compare the resulting speech stem with transcription on the original mix before adopting it. Original media is never changed.
+
 ## subtitle_collision.py
 
 Audit first; this command does not change the subtitle:
