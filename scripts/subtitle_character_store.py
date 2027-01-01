@@ -232,8 +232,8 @@ def update_character(source: Path, output: Path, character_id: str, record_json:
     if len(matches) != 1:
         raise ValueError(f"Character id not found: {character_id}")
     try:
-        record = json.loads(record_json)
-    except json.JSONDecodeError as exc:
+        record = json.loads(record_json, object_pairs_hook=_unique_json_object)
+    except ValueError as exc:
         raise ValueError(f"Character JSON is invalid: {exc}") from exc
     if not isinstance(record, dict) or record.get("id") != character_id:
         raise ValueError("Updated record must be an object with the same character id")
