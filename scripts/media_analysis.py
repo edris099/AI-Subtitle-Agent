@@ -17,6 +17,7 @@ from typing import Any, Sequence
 
 class AnalysisError(RuntimeError):
     pass
+F="mov,matroska,avi,mpegts,mp3,wav,flac,ogg,aac"
 
 
 @dataclass(frozen=True)
@@ -67,6 +68,9 @@ def executable(name: str) -> str | None:
 
 
 def run_command(args: Sequence[str], timeout: float, output_limit: int = 2_000_000) -> subprocess.CompletedProcess[str]:
+    if Path(args[0]).name.lower() in {"ffmpeg", "ffprobe"}:
+        args=list(args);pos=args.index("-i") if "-i" in args else len(args)-1
+        args[pos:pos]=["-format_whitelist",F]
     if not args or any(not isinstance(arg, str) or "\x00" in arg for arg in args):
         raise AnalysisError("Invalid subprocess arguments.")
     try:
@@ -349,15 +353,15 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Offline audio/video preflight, scene candidates and optional OCR.")
+    parser = argparse.ArgumentParser(description="Media preflight and optional OCR.")
     parser.add_argument("--input", required=True, help="Exact user-selected local media file.")
     parser.add_argument("--output-dir", required=True, help="Existing user-selected output directory.")
     parser.add_argument("--ocr", action="store_true", help="Run local Tesseract OCR when already installed.")
-    parser.add_argument("--ocr-languages", default="eng", help="Installed Tesseract languages, e.g. eng+jpn+fas.")
-    parser.add_argument("--keep-frames", action="store_true", help="Retain sampled frames for explicitly requested visual review.")
+    parser.add_argument("--ocr-languages", default="eng", )
+    parser.add_argument("--keep-frames", action="store_true", )
     parser.add_argument("--sample-interval", type=float, default=10)
-    parser.add_argument("--max-frames", type=int, default=30, help="Maximum OCR frames; sampling is spread across the analysis window.")
-    parser.add_argument("--max-duration", type=float, default=1800, help="Max duration in seconds; 0 analyzes the full media.")
+    parser.add_argument("--max-frames", type=int, default=30, )
+    parser.add_argument("--max-duration", type=float, default=1800, )
     parser.add_argument("--scene-threshold", type=float, default=0.35)
     parser.add_argument("--max-scenes", type=int, default=500)
     args = parser.parse_args(argv)
