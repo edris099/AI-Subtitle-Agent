@@ -307,6 +307,25 @@ def test_human_edit_patch_limit_can_be_disabled():
     assert args.max_patch_bytes == 0
 
 
+def test_batch_global_safety_limit_opt_out_is_recorded(monkeypatch):
+    captured = {}
+    def fake_run(args):
+        captured["args"] = args
+        return {"status": "success"}
+    monkeypatch.setattr(batch, "run_batch", fake_run)
+    argv = [
+        "--no-safety-limits", "batch", "--input", "episode.srt",
+        "--manifest", "manifest.json", "--pipeline-script", "pipeline.py",
+        "--model-dir", "model", "--output-dir", "out",
+    ]
+    assert batch.main(argv) == 0
+    args = captured["args"]
+    assert args.max_manifest_bytes == 0
+    assert args.max_files == 0
+    assert args.max_diagnostic_bytes == 0
+    assert batch.options_from(args, "pipeline-hash", Path("model"), Path("out"))["no_safety_limits"] is True
+
+
 def test_batch_manifest_rejects_duplicate_json_keys(tmp_path):
     manifest = tmp_path / "duplicate.json"
     manifest.write_text(
