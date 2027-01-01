@@ -69,8 +69,17 @@ def number(value: Any, label: str) -> float:
 def valid_text(value: Any, label: str) -> str:
     if not isinstance(value, str) or not value.strip() or "\x00" in value:
         raise TranscriptError(f"{label} must contain non-empty text.")
-    if any(ord(ch) < 32 and ch not in "\n\t\r" for ch in value):
+    value = value.replace("\r\n", "\n").replace("\r", "\n")
+    if any(not line.strip() for line in value.split("\n")):
+        raise TranscriptError(f"{label} cannot contain blank lines.")
+    if any(ord(ch) < 32 and ch not in "\n\t" for ch in value):
         raise TranscriptError(f"{label} contains an unsupported control character.")
+    return value.strip()
+
+
+def valid_label(value: Any, label: str) -> str:
+    if not isinstance(value, str) or not value.strip() or "-->" in value or any(ord(ch) < 32 for ch in value):
+        raise TranscriptError(f"{label} must be a single-line string without control characters.")
     return value.strip()
 
 
@@ -81,14 +90,16 @@ def validate_document(path: Path, max_input_bytes: int,
     if max_input_bytes and path.stat().st_size > max_input_bytes:
         raise TranscriptError(f"Transcript exceeds the {max_input_bytes}-byte input limit.")
     try:
-        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+        with path.open("rb") as handle:
+            raw = handle.read(max_input_bytes + 1 if max_input_bytes else -1)
+        if max_input_bytes and len(raw) > max_input_bytes:
+            raise TranscriptError(f"Transcript exceeds the {max_input_bytes}-byte input limit.")
+        data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise TranscriptError("Input must be readable UTF-8 JSON.") from exc
     if not isinstance(data, dict) or data.get("schema") != SCHEMA:
         raise TranscriptError(f"Input must use schema {SCHEMA}.")
-    language = data.get("language")
-    if not isinstance(language, str) or not language.strip():
-        raise TranscriptError("Transcript language must be a non-empty string.")
+    language = valid_label(data.get("language"), "Transcript language")
     raw_segments = data.get("segments")
     if not isinstance(raw_segments, list) or not raw_segments:
         raise TranscriptError("Transcript must contain at least one timestamped segment.")
@@ -115,16 +126,15 @@ def validate_document(path: Path, max_input_bytes: int,
         text = valid_text(raw["text"], f"Segment {index} text")
         ident = raw.get("id")
         if ident is not None:
-            if not isinstance(ident, str) or not ident.strip() or "\r" in ident or "\n" in ident or "-->" in ident:
-                raise TranscriptError(f"Segment {index} has an invalid cue identifier.")
+            ident = valid_label(ident, f"Segment {index} cue identifier")
             if ident in seen_ids:
                 raise TranscriptError(f"Duplicate cue identifier: {ident}")
             seen_ids.add(ident)
         speaker = raw.get("speaker")
-        if speaker is not None and (not isinstance(speaker, str) or not speaker.strip()):
-            raise TranscriptError(f"Segment {index} speaker must be a non-empty string when supplied.")
+        if speaker is not None:
+            speaker = valid_label(speaker, f"Segment {index} speaker")
         kind = raw.get("kind", "dialogue")
-        if kind not in {"dialogue", "event"}:
+        if not isinstance(kind, str) or kind not in {"dialogue", "event"}:
             raise TranscriptError(f"Segment {index} kind must be 'dialogue' or 'event'.")
 
         words = raw.get("words", [])
@@ -145,7 +155,7 @@ def validate_document(path: Path, max_input_bytes: int,
             previous_word_start = word_start
             checked_words.append({"start": word_start, "end": word_end, "text": word_text})
         segments.append({"id": ident, "start": start, "end": end, "text": text,
-                         "speaker": speaker.strip() if speaker else None,
+                         "speaker": speaker,
                          "kind": kind, "words": checked_words})
     return {"schema": SCHEMA, "language": language.strip()}, segments
 
