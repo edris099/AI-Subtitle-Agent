@@ -259,3 +259,8 @@ All four utilities are standalone and must be fetched/executed exactly as shippe
 ## transcript_to_subtitle.py
 
 Validate the normalized `subtitlecraft.transcript.v1` JSON format and deterministically render SRT or WebVTT using the supplied segment timestamps. The converter rejects duplicate JSON keys, invalid/non-finite times, unsorted segment starts, duplicate cue IDs, missing text, and word timings outside their parent cue. It does not guess timestamps or create cue boundaries from raw provider-specific output. Use `--report report.json` for input/output SHA-256, language, speakers, word-timestamp coverage and limitations. Speaker labels are metadata by default; `--include-speakers` explicitly prefixes them in cue text. Input bytes and segment count can be configured, with `0` disabling each local cap.
+
+
+## media_separate.py
+
+Optional local Demucs music-stem separation. Requires Demucs, PyTorch, FFmpeg and a model checkpoint already present in a buyer-selected local repository. Pass `--model-repo` explicitly; `list_models(repo)` and `Separator(repo=repo)` load from that local repository only, and an unavailable model fails without a download fallback. Example: `python media_separate.py episode.wav --model-repo /selected/demucs-repo --model htdemucs --mode vocals --out-dir episode-stems`. `--mode all` writes every available stem. The `vocals` stem is not guaranteed dialogue: it may contain singing or dialogue leakage and is not a reliable anime speech/music/effects separation. Original input is untouched; the output directory must be new. See upstream Demucs documentation and respect checkpoint licensing.
