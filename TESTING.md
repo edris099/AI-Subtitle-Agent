@@ -24,6 +24,7 @@ The project targets Python 3.11+ and has no third-party runtime dependencies. Te
 - A26 translation comparison: positional SRT/WebVTT alignment, literal text differences, missing/extra cues, configurable source-timing tolerance, input-path separation, report output safety, and preview/detail limits.
 - A31 ASR output comparison: SRT/WebVTT parsing, temporal-overlap matching, split/merged cues, unmatched-output semantics, tolerance, selected intervals, metadata provenance and validation, CPU/time/memory deltas, pair-check limits, long-report limits, symlink rejection and no-overwrite report output.
 - A30 preference profiles: schema/field validation, unique JSON keys, revision increments, default/project precedence, reset scopes, project count/ID limits, CLI lifecycle, explicit `--max-projects 0`/`--max-file-bytes 0` overrides, path alias/no-overwrite rules, and symlink protection.
+- Subtitle delivery and human editing: source-hash locking, duplicate-key patch rejection, input/cue/patch-size CLI overrides (including explicit 0 opt-out), SRT/VTT conversion, and FFmpeg mux/burn/preview safety.
 - Preservation of timing and WebVTT metadata during translation.
 - Rejection of changed protected tags and placeholders.
 - Legacy and series-glossary schema validation, target-language mismatch, required-term checks, source/target alias handling, approved-only enforcement, Latin whole-word boundaries and CJK exact-substring matching (without morphological word-boundary detection), cue-count limits, symlink rejection, and exact timecode preservation.
