@@ -245,3 +245,9 @@ All entries describe changes that have been committed and inspected. Test status
 - Added durable project context, product scope, roadmap, architecture, competitor snapshot, Agensi packaging rules, security requirements, and decision register.
 - Confirmed the repository is separate from Anime-Subtitle.
 - No application code existed at this point; no runtime test suite was run.
+
+
+## 2027-01-01 — A24 character validation
+
+- Expose character-database file and record caps in project-context and speaker-map workflows; zero disables those local caps.
+- Require the current A24 database when creating, updating or approving character relationships.
