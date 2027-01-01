@@ -98,7 +98,7 @@ A read-only Agensi Runtime Capability Probe is included in this repository to he
 
 ## Integrated candidate status — 2027-01-01
 
-The integration branch `completion/subtitlecraft-v0.2.1-reconciled` is based on the current adaptive `main` lineage. It integrates 7 previously staged standalone workflow scripts and adds an eighth normalized transcript converter, resulting in 26 standalone scripts across 6 Skills. The package builder includes three shared root text files (README, LIMITS, MODEL_COMPATIBILITY) and a SHA-256 manifest; tests and development ledgers are not shipped. A fresh CI run and artifact inspection are required after the latest audio/visual tool additions; do not submit until they pass.
+The integration branch `completion/subtitlecraft-v0.2.1-reconciled` is based on the current adaptive `main` lineage. It integrates 7 previously staged standalone workflow scripts and adds an eighth normalized transcript converter, resulting in 26 standalone scripts across 6 Skills. The package builder includes three shared root text files (README, LIMITS, MODEL_COMPATIBILITY) and a SHA-256 manifest; tests and development ledgers are not shipped. The 26-script candidate requires a fresh complete CI run and artifact inspection after the latest audio/visual review tools; do not submit until they pass.
 
 The live Agensi listing remains 0.1.1; pending updates remain invisible to buyers until approved. No paid transcription provider or media-upload test has been executed, and no connected Agent has yet been proven to execute the local scripts and attach outputs. The user's privacy/cost preference, not the creator's development budget, controls route selection.
 
@@ -107,3 +107,6 @@ The candidate includes `subtitle_speaker_map.py`: it associates diarization spea
 
 
 The 26-script candidate now includes `media_event_detect.py`, `media_visual_review.py`, `subtitle_visibility_map.py` and `subtitle_coverage_audit.py`. TFLite/ONNX models and class maps are user-selected local assets; no model weights are packaged or automatically downloaded. Visibility is an explicit human decision linked to the same recording/series speaker map and A24 record. Coverage warnings require an independent transcript and are temporal only. These foundations are not validated anime quality or live Agent delivery.
+
+
+The 26-script candidate now includes the optional local TFLite event scorer, local YOLOX frame reviewer, human-approved per-cue visibility map and independent temporal coverage audit. TFLite/ONNX models are selected locally by the buyer; no weights are bundled or silently downloaded. The visibility map is bound to one recording, series, speaker mapping and approved A24 character. Coverage warnings are time-based only. These tools add partial evidence, not proven anime quality or live Agent delivery.
