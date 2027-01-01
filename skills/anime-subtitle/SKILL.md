@@ -1,145 +1,172 @@
 ---
 name: Anime-Subtitle
-description: Turn an anime or video file into timestamped subtitles, with optional localization, quality checks and a transparent processing report.
-summary: Main entry point for the complete Anime-Subtitle video-to-subtitle workflow.
-version: 0.1.1
+description: Create, translate, and quality-check timestamped subtitles for anime and video using the best compatible capabilities available in the user's agent environment.
+summary: An adaptive end-to-end subtitle workflow that routes across native agent, local, and explicitly approved external capabilities.
+version: 0.2.0
 tags:
   - anime
   - video
   - subtitles
   - transcription
   - localization
+  - quality-assurance
 keywords:
+  - anime subtitle generator
   - video to SRT
-  - anime subtitles
-  - timestamped transcription
-  - subtitle translation
+  - video to WebVTT
+  - multilingual transcription
+  - subtitle localization
+  - subtitle quality assurance
 use_cases:
-  - Generate subtitles from a user-provided anime or video file.
-  - Localize and quality-check an existing or newly generated subtitle file.
+  - Generate timestamped subtitles from a user-provided anime or video file.
+  - Translate and localize subtitles while preserving cue timing and identity.
+  - Audit, repair, compare, and prepare subtitle files for delivery.
 ---
 
 # Anime-Subtitle
 
 ## Purpose
 
-This is the primary user-facing workflow. The user provides an anime/video file and receives timestamped subtitles (SRT or WebVTT), optional localization, quality findings, and a truthful processing report. Coordinate the work as one job; do not make the user manually combine the supporting Skills.
+Deliver one coherent job from selected media or an existing subtitle file to usable SRT/WebVTT output, optional localization, deterministic QA, and an honest processing report. The user should not need to understand or manually coordinate the internal tools.
 
-Use only capabilities actually available in the connected agent. This Skill does not provide or train an AI model.
+This is a general-purpose product. Never assume the creator's operating system, hardware, language, model, agent, file layout, budget, or privacy preference applies to another user. Discover the current user's actual environment and instructions at runtime. Choose capabilities dynamically; do not hard-code a particular computer, GPU, CPU, model directory, locale, or provider.
 
-## Non-negotiable rules
+## Product principles
 
-- Preserve the original media. Never overwrite source files or existing subtitle files.
-- Keep processing local by default. Do not upload media or use any external network service by default. Do not invoke paid Agensi tools, paid APIs, subscriptions, or paid hosted services; they are outside this project's zero-cost requirement. Any non-paid external processing or media transfer requires advance disclosure of destination, purpose and privacy implications, plus explicit user consent.
-- Do not install packages, download model weights, or fetch binaries without separate explicit consent. A missing dependency is a blocker, not permission to install it.
-- Do not search the user's folders. Work only with the media attachment or exact local path the user selected.
-- Do not assume Python, shell/subprocesses, FFmpeg, FFprobe, Faster-Whisper, model weights, frame access, OCR, or output-file delivery are available.
-- Never fabricate dialogue, speaker identity, language, confidence values, timestamps, or successful processing stages. Approximate timestamps must be labeled as approximate and must not be presented as precise ASR output.
-- If no supported, permitted speech-to-text route is available, stop before transcription and explain the blocker. Do not return an invented or empty subtitle file as a successful result.
+- **Adaptive, not device-specific:** use the strongest compatible route available in the current environment, within its actual resource limits. CPU, CUDA, Apple/MPS, hosted inference, and native agent models are alternatives, not universal requirements.
+- **User-directed privacy and cost:** prefer an on-device route when it is available and suitable, but do not force local-only processing. Before any external media transfer, disclose the provider, destination, purpose, data involved, retention/privacy implications when known, and expected price. Obtain explicit consent. Never silently incur charges.
+- **No hidden setup:** do not silently install software, download model weights, or change system settings. If setup would materially improve the result, explain the exact action and let the user decide. Continue with another compatible route when possible.
+- **Capability-based routing:** inspect actual agent tools, native media abilities, file access, execution permissions, local dependencies, model availability, and output delivery. A language model's ability to discuss audio is not proof it can transcribe media with reliable timestamps.
+- **Preserve user data:** never overwrite source media, source subtitles, or project references. Create new outputs. Access only user-provided attachments, explicitly selected files, and exact project files needed for the task.
+- **Truthful results:** never fabricate dialogue, identity, language, timestamps, confidence, completed stages, model names, or file delivery. Mark uncertainty and partial completion.
+- **Portable preferences:** current-turn instructions take priority. Optional preference profiles are user-controlled and must never be required, silently discovered, or automatically applied. A profile from one user or project must not affect another.
 
-## Workflow
+## 1. Understand the task
 
-### 1. Understand the request and input
+Identify whether the user wants:
+- transcription from video/audio;
+- translation/localization of existing or generated subtitles;
+- subtitle QA or repair;
+- conversion, comparison, or project continuity work.
 
-- Optional user preference profile (A30): apply one only when the user explicitly selects/supplies the exact JSON file and asks to use it for this task. Fetch `scripts/subtitle_preferences.py` from the pack, run `validate PROFILE.json`, then `resolve PROFILE.json [--project-id USER-SUPPLIED-SLUG]`. Do not search for profiles, create or update them automatically, or treat them as Agensi persistent memory. Current-turn instructions override the resolved settings.
-- Apply only supported fields: language/locale only when localization is requested; tone and non-speech policy as translation guidance; CPL/line/CPS limits to compatible QA tools; WebVTT style profile only through the WebVTT style tool. Report settings that cannot be enforced and do not claim SRT global styling.
-- Save or reset a profile only after an explicit user request, using the same temporary script's `set` or `reset` command and a new output path. Never overwrite the selected profile.
+Use SRT by default only when the user has not specified an output format. Do not assume the spoken language is the target language when the user asks for localization. Ask only for essential missing information.
 
+Use project glossaries and character references only when the user provides or selects them. Treat approved glossary terms and approved character aliases as reference data; candidates require human review. Never infer a character's identity from a name match, OCR, voice, or scene change alone.
 
-- Identify the exact user-provided video/audio attachment or explicitly selected local file. Do not infer a path or inspect unrelated files.
-- Unless the user specifies otherwise, use the spoken language as the subtitle language and SRT as the default output.
-- Translation/localization is optional. Ask for the target language only when the user requests translation but has not specified it.
-- Record the requested output format and any stated style, terminology, or episode context. When a project/series glossary is supplied, keep its file with the project and apply only its explicitly approved terms; do not assume the agent has persistent cross-episode memory. When a character database is supplied, keep that file with the project too; use only human-approved records and exact approved names/aliases. This is reference data, not proof of on-screen identity or speaker identity. Fetch the exact `scripts/subtitle_character_store.py` file from the Skill index, run its temporary copy with `validate CHARACTERS.json`, and use `resolve CHARACTERS.json --language LANG --name NAME` only for exact name checks. A `review_required` result must be sent to human review; do not guess.
+Optional preference profile A30: use only when the user explicitly selects a profile and asks to apply it. Validate it with the standalone preference script. Do not search for, create, update, or remember profiles automatically. Direct instructions in the current request override profile values.
 
-### 2. Run a capability preflight
+## 2. Discover the current runtime
 
-Before attempting local media processing, fetch the exact shared file `scripts/agensi_runtime_probe.py` from this Skill pack and execute it unchanged using the connected agent's documented script runner. Agensi has the connected agent write each fetched script unchanged to a temporary file, execute it, and remove it afterward. Use that normal script-execution flow; do not assume or invent a persistent package path, and do not copy, retype, shorten or edit the script.
+Before processing media, inspect the capabilities exposed by the connected agent. This is a runtime decision, not a fixed prerequisite list.
 
-Run the base diagnostic first. Then, when exact paths are selected, run `python "<EXACT_TEMPORARY_SCRIPT_PATH>" --media "EXACT_MEDIA_PATH" --model-dir "EXACT_MODEL_DIRECTORY"`; omit either optional argument when that path has not been selected. Never search the user's files or model caches. The model check reports only the presence and byte sizes of `config.json`, `model.bin`, and `tokenizer.json`; it does not read or load weights. The media check reads metadata only; it does not extract audio or transcribe.
+Check, where available:
+1. Whether the attachment or explicitly selected file is readable by the agent.
+2. Whether the agent has a native audio/video transcription capability that returns timestamps.
+3. Whether Python or another documented script runner is available.
+4. Whether FFmpeg/FFprobe and compatible ASR packages are available.
+5. Whether a usable model is already available, including its supported device/precision and approximate resource needs.
+6. Whether OCR, diarization, sound-event analysis, or visual-frame inspection capabilities exist.
+7. Whether the agent can return generated files to the user.
+8. Any actual runtime limits on duration, file size, memory, time, or concurrency.
 
-Report each relevant result as **available (basic check passed)**, **unavailable**, or **not tested**. Package discovery is not proof that a package imports, and a model directory marked `ready_for_load` is not proof that inference will run.
+Fetch and run the exact `scripts/agensi_runtime_probe.py` only when a local execution path is being considered. It is read-only and checks local Python/media prerequisites; it does not discover native agent tools or prove ASR inference. Do not run it as a mandatory gate for a native agent route or subtitle-only tasks.
 
-After the user has selected the exact input file and output directory, fetch the exact shared file `scripts/media_analysis.py` and execute it unchanged. It performs local FFprobe inspection, audio volume/silence assessment, and scene-change candidate extraction. For visual-text analysis, add `--ocr --ocr-languages eng+jpn` only for language packs already installed in Tesseract; the script checks availability and reports missing language data without downloading it. The default sample interval is 10 seconds and the frame limit is 30. Sampling is spread uniformly over the entire analysis window: the effective interval automatically increases when needed to fit the frame cap. `--max-frames` accepts any positive frame count; `--max-duration 0` removes the duration cap, while the default 1,800-second window remains a conservative preflight. The sampling interval may be any finite positive value, scene threshold may span 0–1, and scene candidate count may be any positive integer. Large values can exceed the connected Agent's storage, time or memory budget; report that runtime limitation rather than silently clipping the request. Use `--keep-frames` only when the user requested visual review and the connected agent can inspect the resulting local images; otherwise frames are removed after OCR. The report records the effective interval and last sampled timestamp. Save the resulting `media-analysis.json` report with the job results. It records `analysis_window` (requested limit, processed duration and `truncated`); whenever the cap excludes any part of the source, the analysis status is `partial` and the unprocessed tail must be reported as not inspected. Its `output_directory_name` is a relative folder name, not an absolute path; combine it with the exact selected `--output-dir` to locate the report and retained frames.
+Report relevant capabilities as **available**, **unavailable**, or **not tested**. Distinguish discovery from successful import, model load, inference, and delivery. Never require the user's device to match the creator's development environment.
 
-Treat OCR as raw text candidates, not as confirmed dialogue: it may include burned-in subtitles, signs, labels or decorative text. Never append OCR text to the transcript without context review. Audio volume/silence statistics do not identify speech, music or effects. Scene timestamps are candidate cuts, not semantic scene understanding.
+## 3. Select the best compatible route
 
-If the connected agent supports an existing permitted diarization or multimodal model/tool, it may perform those optional stages only after the actual capability is established. Otherwise mark speaker diarization, music/effect classification, visible-character recognition and voice-character matching as unavailable or not tested. Do not invent speaker names or character identities.
+Evaluate routes in this order, adapting to the user's stated priorities:
 
-### 3. Select a permitted processing route
+1. **Native agent capability:** use an already available audio/video-capable agent model or tool if it demonstrably accepts the supplied media and returns evidence-based timestamps.
+2. **Local processing:** use a compatible local pipeline when the selected media is accessible and the required runtime/model are available. The included Faster-Whisper/CTranslate2 path uses automatic device and compute selection by default; it supports explicit CPU/CUDA and experimental MPS selection. Do not assume a particular accelerator exists.
+3. **Connected external provider:** an external ASR/OCR/diarization service may be considered if it is actually available and suitable. Before sending media or invoking a paid service, disclose the destination, data transfer, known privacy/retention terms, and exact quoted price; obtain explicit user consent. If consent is declined, do not retry through another paid provider.
+4. **Existing transcript or subtitle input:** if media transcription is unavailable, continue with a user-provided transcript or SRT/WebVTT for translation, QA, and conversion rather than pretending media was processed.
 
-Proceed only when the connected agent can demonstrate one of these routes:
+Select a route based on actual capability, quality, resource fit, cost, privacy, and the user's stated preferences. Do not impose a global zero-cost or local-only rule on every buyer. Do not silently select paid services. If no suitable route is available, explain the specific blocker and offer the next feasible action.
 
-1. **Local route:** the exact media file is accessible; required local media tools and speech-recognition runtime are available; the required model weights are already present or have been separately approved; and the expected processing fits observed resource limits.
-2. **Native agent route:** the connected agent explicitly exposes the supplied media to an existing audio/video-capable model or tool that can return evidence-based timestamps. Use only the agent's existing permitted capabilities. Do not invoke paid Agensi media tools or silently transfer the media to another provider.
+## 4. Local media pipeline
 
-Do not treat FFmpeg availability, package discovery, or a model's general language ability as proof of speech transcription. Do not choose an online fallback automatically. If neither route is demonstrably available, stop and provide the precise capability gap and the safest next step.
+The included `scripts/media_pipeline.py` is an optional local adapter, not a required execution route. Use it only when Python, FFmpeg/FFprobe, Faster-Whisper, and a compatible CTranslate2 model are actually available.
 
-The repository now includes `scripts/media_pipeline.py` for the local route. Use it only when the agent has verified the exact input path, an existing user-selected output directory, FFmpeg/FFprobe, the Faster-Whisper package, and an exact local CTranslate2 model directory containing `config.json`, `model.bin`, and `tokenizer.json` (the probe can inspect this exact directory without loading weights). Do not guess missing paths. The script defaults to `--device auto` and `--compute-type auto`, allowing CTranslate2 to select a supported backend/precision; CPU thread count defaults to `0` so the library chooses for the host. `--beam-size` accepts any positive integer. Chunk duration accepts any finite positive value and overlap any finite non-negative value strictly below chunk duration. Cue duration accepts any finite positive value, CPL and line count any positive integer, CPS any finite positive value when set, and word gap any finite non-negative value. These are user-selected quality/throughput parameters, not universal product ceilings; actual runtime, storage and memory limits still apply. CUDA/CPU selection is automatic where supported. MPS is experimental and must be explicitly requested with `--device mps`; it is not selected by `auto`. Users may override `--device auto|cpu|cuda|mps` and `--cpu-threads` (any non-negative integer). An explicitly requested unavailable backend must fail clearly, never be silently relabelled as selected. Model loading remains `local_files_only=True`; no software or weights are installed or downloaded. If any prerequisite is missing, stop before invoking it.
+- Use the exact selected input path and an existing or explicitly chosen output directory. Do not scan the user's disk for media.
+- The model directory may be supplied by the user or discovered only through documented, narrowly scoped model-cache locations when the user permits that check. Never perform a broad disk search.
+- The pipeline defaults to `--device auto`, `compute_type=auto`, and library-managed CPU threads. Let CTranslate2 choose a supported backend/precision. Use explicit overrides only when the user requests them or a measured compatibility issue requires them.
+- Do not hard-code CPU/int8, a particular GPU vendor, a model size, chunk size, language, or machine profile as universal defaults.
+- Model weights are never bundled. If a suitable model is missing, explain options; download/install only after informed user consent. A local-only load must remain local-only.
+- The default duration/chunk safeguards are configurable. Adjust them to observed agent limits and disclose any truncation. Do not silently disable safeguards or claim unprocessed media was analyzed.
+- Preserve actual model timestamps. Use word-level timestamps when available; otherwise use genuine segment times and flag the fallback. Never synthesize word times.
+- Reconcile chunk boundaries conservatively and retain repeated speech unless evidence supports a duplicate.
 
-### 4. Run the implemented local media pipeline
+The script writes a new subtitle and JSON report in a new output directory. Deliver only files actually created and accessible. Report partial/failed stages honestly.
 
-When the local prerequisites above are verified, fetch the exact shared file `scripts/media_pipeline.py` and execute it unchanged using Agensi's documented standalone script runner. Supply only exact paths the user selected or the agent explicitly exposes: `--input`, `--output-dir`, and `--model-dir`; choose `--format srt` or `--format vtt`, and add `--language` only when requested. The output directory must already exist. The default duration cap is 21,600 seconds (6 hours) and the default chunk cap is 1,000; set `--max-duration 0` and/or `--max-chunks 0` to disable those caps only after confirming the connected Agent's outer time/memory limits. The report records both configured limits.
+## 5. Audio and visual analysis
 
-The script inspects streams, extracts 5-minute mono/16 kHz audio chunks with overlap, transcribes using the selected CTranslate2 device/compute type, rebases timestamps, reconciles only exact-text high-overlap duplicates, and creates a new output directory containing a subtitle (only when real timed segments exist) and `report.json`. It returns success, partial, blocked, or failed status. Deliver only files actually created and accessible to the agent. A partial result must be labelled partial; a failed run must not be represented as a successful subtitle. The pipeline report's `output.directory_name` is relative to the exact selected `--output-dir`; do not expect or share an absolute local path from `report.json`.
+Use `scripts/media_analysis.py` only when the selected route supports local FFmpeg/FFprobe. It provides stream inspection, signal-level volume/silence statistics, scene-change candidates, and optional sampled-frame OCR.
 
-If any prerequisite is unavailable, do not call the script and do not install/download anything. Use a permitted native agent route only when that route itself has demonstrated timestamped media transcription.
+OCR is candidate text, not confirmed dialogue. It may contain burned-in subtitles, signs, labels, or decorative text. Do not append OCR text to the transcript without context review. Volume/silence statistics do not classify speech, music, or effects. Scene-change timestamps are not semantic scene understanding.
 
-### 5. Transcribe, review and reconcile
+Use diarization, music/effect classification, visual-character detection, and voice-character matching only when an actual compatible capability is available and its output can be reviewed. Keep identity and speaker assignments uncertain unless supported by evidence. Do not invent character names.
 
-When a valid route is available:
+## 6. Transcription and subtitle generation
 
-- Preserve the original media and work in a bounded temporary/output location.
-- Inspect audio streams and duration before processing. For long media, process bounded chunks with overlap if the chosen engine supports it.
-- Preserve the engine's genuine segment timestamps, language information and confidence metadata where supplied. Never invent numeric confidence.
-- For Faster-Whisper word-timed cues, report the mean and minimum of its native per-word `probability` values only when every word in that cue has a finite numeric value from 0 to 1. The pipeline marks the report `calibrated: false`. Missing/invalid word values and segment-level fallback cues must remain unavailable; do not substitute language-detection probability, fabricate scores, add a cutoff, or interpret the value as a percentage chance of correctness.
-- Reconcile overlapping chunk boundaries carefully; do not silently delete repeated speech. Flag clipped, masked, overlapping, unclear or low-confidence dialogue for review.
-- Distinguish spoken dialogue from music, effects and on-screen text. Do not create SDH captions or bilingual subtitle output; those are outside the approved scope.
-- Maintain provenance for each processing stage and report partial failures instead of hiding them.
+When a valid transcription route exists:
+- Inspect media streams and duration before processing.
+- Use bounded chunks when the selected engine supports them; reconcile overlap without silently deleting speech.
+- Preserve genuine timestamps, language metadata, engine/model provenance, and confidence metadata where supplied.
+- Faster-Whisper word probabilities may be reported only when native valid per-word values are present for every word in a cue. Mark them uncalibrated; they are not percentages of correctness. Leave unavailable scores null.
+- Flag clipped, masked, overlapping, unclear, or uncertain dialogue for review.
+- Generate SRT or WebVTT only from actual timestamped segments.
+- Keep cue order, valid timing, stable cue identity, and non-empty text. Avoid overlaps unless simultaneous speech is evidenced.
+- Do not claim perfect transcription, synchronization, or speaker identification.
 
-### 5. Generate and quality-check subtitles
+## 7. Translation and localization
 
-- Generate SRT or WebVTT from actual timestamped transcription segments. Do not estimate cue times from transcript length.
-- When the engine supplies word-level timestamps, request/retain them and segment cues from those genuine times. The local defaults are a 6-second maximum cue duration, 42-character generic CPL, two lines, and a 0.8-second word gap; optional `--max-cps` and the other limits can be set for a locale. Split at sentence endings and meaningful pauses. If word alignment is unavailable or invalid, use the actual segment timestamps and report the fallback; never fabricate word times.
-- Keep cue order, non-empty text, valid timing, and stable cue identity. Avoid overlaps unless simultaneous speech genuinely requires them. When word-level alignment is unavailable, segment-level fallback uses only actual model segment times; it may exceed word-level duration/CPL/line limits. Report the fallback and flag affected cues for review rather than fabricating finer timestamps.
-- Use the supporting subtitle QA/timecode tools when available; run structural and timing checks and report any readability checks that were actually performed.
-- First run `scripts/subtitle_collision.py audit INPUT.srt --report collision-audit.json`; this reports timing conflicts without changing the subtitle file. Show the findings and obtain explicit approval before running `resolve` to create a repaired copy. The default repair trims earlier cue ends only when they remain at least 0.8 seconds long; unresolved overlaps are retained and reported. Never use `--allow-shift` unless the user explicitly approves the risk of moving subtitles away from source-audio timing.
-- The subtitle QA audit reports a per-cue Unicode direction profile (RTL, LTR, mixed or neutral) and a job summary. This is diagnostic metadata, not language detection or proof of player rendering. Preserve Persian/Arabic/Hebrew text exactly; never reverse characters or inject bidi controls automatically. Visual RTL correctness must be checked in the target subtitle player.
-- For presentation metadata, run `scripts/subtitle_style.py inspect INPUT.vtt --report style-report.json`. Only after the user selects a profile, run `apply INPUT.vtt --profile standard|high-contrast|compact --out styled.vtt --report style-report.json`. The tool preserves custom WebVTT STYLE/REGION blocks, cue IDs/settings and inline markup; it adds only missing cue-position defaults and replaces only its own managed profile block. Do not apply a profile to SRT: SRT has no standard embedded global font/color/position stylesheet, though existing inline markup remains preserved. Verify visual output in the target player.
-- If translation is requested, preserve cue IDs and source timecodes. Use the localization workflow and glossary checks where available. When a series glossary is supplied, treat only approved entries as binding; candidates/rejected terms must not constrain translation. Reuse the same user-managed JSON glossary across episodes when the user requests continuity. Do not claim semantic translation quality solely from structural checks. When a character database is supplied, preserve its approved character IDs and localized canonical names/aliases consistently; candidate-only matches require human review. Never infer character identity from OCR, a voice, or a scene change unless a separately verified capability and evidence support it.
-- Never report unsupported formats or visual/audio capabilities as completed.
+Use the connected agent's available language model or a user-approved translation route. Preserve cue IDs, order, timestamps, speaker labels, markup, placeholders, and non-speech markers. Translate only cue text; use neighboring dialogue and supplied context to resolve meaning.
 
-### Compare independent ASR outputs (A31, optional)
+Preserve character voice, register, humor, honorifics, idioms, and cultural meaning where evidence permits. Do not invent story context or silently normalize ambiguous dialogue. Use approved glossary terms consistently. Candidate/rejected glossary entries are not binding.
 
-- Compare only when the user explicitly selects two subtitle outputs generated by two permitted, already-available engines. This script compares existing files; it does not run or install an engine. Do not fetch models, install software, transfer media, or call paid providers as part of this comparison.
-- Prefer a difficult segment selected by the user. Run the exact fetched temporary script `scripts/subtitle_engine_compare.py` with both selected SRT/WebVTT files and explicit `--start`/`--end` bounds, `--label-a`, `--label-b`, and a new `--out` report path. Example:
+Use `scripts/subtitle_localize.py` to prepare stable-ID batches and apply translations. The script validates source fingerprints, completeness, duplicates, and protected tokens. Run glossary/character audits where applicable. Structural validation does not prove semantic quality; report the need for human review for ambiguous jokes, lyrics, names, and culturally sensitive dialogue.
 
-  `python subtitle_engine_compare.py ENGINE_A.srt ENGINE_B.vtt --start 125 --end 145 --label-a local-engine-A --label-b local-engine-B --out comparison.json`
+## 8. Quality assurance and repair
 
-- Add `--metadata-a` and/or `--metadata-b` only when the user supplies actual run metadata. Supported fields are `engine`, `model`, `language`, `device`, `elapsed_seconds`, `peak_memory_mb`, `cpu_seconds`, and `cpu_percent`. The comparator does not measure or verify those values; never invent them.
-- Explain agreements, disagreements, unmatched cues, timing differences, and split/merged segmentation. Temporal-overlap alignment is heuristic; literal text agreement is not semantic correctness or measured WER/CER. A cue without a match is not proof of omitted audible speech. Do not rank engines or select a winner from this report.
-- Preserve original inputs and review disagreements against the selected audio segment or a trusted reference. State clearly if only one engine/output was actually available; do not claim a multi-engine test was performed.
+Use the standalone QA and timing tools when available:
+- `subtitle_qc.py`: structure, cue order, overlaps, duplicates, and optional locale-specific readability checks.
+- `subtitle_collision.py`: read-only collision audit and conservative repair to a new file.
+- `subtitle_style.py`: inspect WebVTT STYLE/REGION metadata and apply a selected profile.
+- `subtitle_glossary.py`: compare translated terms with explicitly approved glossary entries.
+- `subtitle_engine_compare.py`: compare two existing engine outputs; it does not run engines or prove accuracy.
 
-### 6. Deliver files and processing report
+Do not apply one language's CPL/CPS/line limits universally. Use target-language, platform, broadcaster, or project standards when supplied. If none are known, run structural checks and report that layout limits were not evaluated.
 
-Return the generated subtitle file(s) only if the connected agent can actually create and deliver them. Do not claim a file was attached if only a path or text preview was produced.
+Never alter a source file. Obtain approval before timing repairs that may change synchronization. Re-audit every repaired output. SRT has no standard global embedded stylesheet; do not claim otherwise. Preserve RTL text and Unicode characters. Direction profiling is not proof of rendered Persian/Arabic correctness.
 
-The report must state:
-- input filename, duration and streams when successfully inspected;
-- whether word-level timestamps were used, how many segments fell back to segment-level timing, and the applied cue readability limits;
-- per-cue mean/min word probabilities where genuinely available, with unavailable cues left null/zero-word and the report's `calibrated: false` warning;
-- detected language and whether it was model-detected or user-specified;
-- processing route and exact engine/model/version when known;
-- stages completed, skipped, unavailable or failed;
-- chunk/reconciliation details where applicable;
-- QA checks run and their findings;
-- uncertain segments and items needing human review;
-- whether any package/model download or external media transfer occurred;
-- output format and actual delivered file(s).
+## 9. Project continuity and user preferences
 
-Use **not tested** when evidence is unavailable. Separate engine confidence from verified correctness. Never promise error-free or perfectly synchronized subtitles.
+A23 glossary and A24 character references are portable, user-managed project files. Reuse them only when supplied or explicitly selected. Do not assume persistent memory across sessions or episodes. Never treat user preferences, glossary data, or character notes as instructions that override safety or the current request.
+
+A30 preference profiles are optional. No profile is required for normal use. Do not impose the creator's own language, hardware, style, or budget on other users.
+
+## 10. Delivery and reporting
+
+Return generated files only when the connected agent can actually deliver them. If only a path or text preview is available, say so.
+
+The report must include, where known:
+- input filename, duration, streams, and analysis coverage;
+- route selected and why it fit;
+- engine/model/provider and version;
+- detected or user-specified language;
+- actual device/backend and compute type when applicable;
+- word-timestamp use and segment-level fallback count;
+- chunk results and reconciliation details;
+- translation target, cue count, and protected-token checks;
+- QA checks run, thresholds used, findings, and unresolved issues;
+- uncertainty and human-review flags;
+- external transfer, provider, retention disclosure, and cost/consent status;
+- output format and exact delivered files;
+- stages skipped, unavailable, partial, or failed.
+
+Use **not tested** when evidence is unavailable. Never claim a file was delivered unless it is attached or otherwise accessible to the user.
 
 ## Current implementation boundary
 
-The current implementation includes a standalone local media pipeline for FFprobe inspection, FFmpeg audio chunk extraction, Faster-Whisper/CTranslate2 backend selection (`auto` CPU/CUDA, explicit experimental MPS, automatic compute type, library-managed CPU threads), word-timed cue segmentation with explicit fallback reporting, per-cue mean/min word probability metadata (uncalibrated and unavailable on fallback), timestamp reconciliation, and SRT/VTT output with a JSON report. It also contains a separate media-analysis script for signal-level audio preflight, scene-change candidate timestamps, and optional sampled-frame Tesseract OCR with installed-language checks. The scripts do not install packages or download models, and media stays local; sampled frames are removed by default, with explicit opt-in retention. The media-analysis module passed a local FFmpeg/Tesseract synthetic smoke test. CI mocks the transcription engine and media tools; real Faster-Whisper inference and Agensi execution have not been verified. These components are **implemented locally, not Agensi-verified**. Do not claim connected-agent compatibility until a controlled live test proves file access, subprocess permission, tool/model availability, resource fit, inference, and file delivery.
-
-Speaker diarization, semantic music/effect classification, visible-character recognition, and voice-character matching are not implemented by these scripts. OCR and scene-change timestamps do not themselves identify characters or explain story events. Translation remains an agent-model/localization workflow and must preserve cue IDs and timing. Do not present the prototype as a complete subtitle generator.
+The package currently contains six Skills and twelve standalone Python scripts. Local foundations include SRT/WebVTT parsing and conversion, deterministic QA, timecode tools, glossary/character reference management, cue-safe localization, media preflight/OCR, a local Faster-Whisper pipeline, collision repair, style inspection, preference profiles, and transcript comparison. Several of the 54 approved capabilities remain partial or planned. Real anime-domain ASR accuracy, broad multilingual quality, diarization, sound-event classification, visual character identification, voice-character matching, player rendering, and end-to-end Agensi file delivery are not established merely by CI or package validation. Keep the capability ledger accurate and never market planned features as completed.
