@@ -193,3 +193,29 @@ def test_project_rejects_duplicate_character_database_keys(tmp_path):
     )
     with pytest.raises(sp.ProjectError, match="duplicate keys"):
         sp.approved_character_ids(str(path))
+
+
+def test_character_database_limits_are_configurable(tmp_path):
+    chars = character_database(tmp_path / "characters.json")
+    with pytest.raises(sp.ProjectError, match="configured file-size"):
+        sp.approved_character_ids(str(chars), max_file_bytes=1)
+    with pytest.raises(sp.ProjectError, match="invalid character list"):
+        sp.approved_character_ids(str(chars), max_file_bytes=0, max_characters=1)
+    assert len(sp.approved_character_ids(str(chars), max_file_bytes=0, max_characters=0)) == 1
+
+
+def test_update_relationship_requires_current_character_database(tmp_path):
+    source = tmp_path / "project.json"
+    data = make_project()
+    item = relationship_item()
+    item["status"] = "candidate"
+    data["items"] = [item]
+    source.write_text(json.dumps(data), encoding="utf-8")
+    args = type("Args", (), {
+        "input": str(source), "item_id": "friendship",
+        "item_json": json.dumps({**relationship_item(), "text": "Updated evidence"}),
+        "out": str(tmp_path / "updated.json"), "max_file_bytes": sp.MAX_FILE_BYTES,
+        "characters": None,
+    })()
+    with pytest.raises(sp.ProjectError, match="Select A24"):
+        sp.update_item(args)
