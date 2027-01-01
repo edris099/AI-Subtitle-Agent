@@ -20,7 +20,7 @@ If any prerequisite is unavailable, the agent must explain the exact limitation 
 
 The full approved scope is specified in `PRODUCT_REQUIREMENTS.md`. The single feature-by-feature status and acceptance ledger is `CAPABILITY_STATUS.md`. The target pipeline may include: automatic language and code-switch detection; speech recognition and speaker diarization; cautious voice-to-character association; separate music/sound-event detection; video-frame sampling and OCR; context-aware translation; project glossary and episode continuity; audio/video synchronization; iterative correction; uncertainty triage; style/readability controls; batch orchestration; and a complete processing report.
 
-These are distinct capabilities, not features that can be assumed to come from one speech-recognition model. In particular, OCR and visual synchronization require frame access, sound-event captions require audio-event analysis, speaker diarization does not itself identify fictional characters, and cross-episode consistency requires explicit project-scoped context. Each stage must be independently capability-gated, consent-aware, resource-bounded, tested, and truthfully reported. If a stage is unsupported in Agensi or cannot meet the zero-paid-cost requirement, mark it unavailable and return the best honest partial result rather than fabricating output.
+These are distinct capabilities, not features that can be assumed to come from one speech-recognition model. In particular, OCR and visual synchronization require frame access, sound-event captions require audio-event analysis, speaker diarization does not itself identify fictional characters, and cross-episode consistency requires explicit project-scoped context. Each stage must be independently capability-gated, consent-aware, resource-bounded, tested, and truthfully reported. If a stage is unsupported in Agensi or cannot meet the buyer's stated cost/privacy constraints, mark it unavailable and return the best honest partial result rather than fabricating output.
 
 ## Primary Skill entry point
 
@@ -42,7 +42,7 @@ The primary Anime-Subtitle Skill interprets ordinary-language requests, checks m
 Use only verified media tools. Inspect duration/streams, extract audio, and split long audio into bounded overlapping chunks. Use safe argument arrays, timeouts/cancellation where available, isolated temporary paths, and no-overwrite output behavior. Preserve source media.
 
 ### 3. Speech-to-text engine
-Select only among already-included native Agent media capabilities that incur no additional per-use charge, local ASR such as Faster-Whisper when its packages and model weights are already available, or user-supplied transcript/subtitle files. Discover actual runtime capabilities instead of assuming one host or model. Local processing is the zero-cost default. Paid Agensi tools, paid APIs, hosted transcription services and third-party media transfers are outside the product scope and must never be invoked. Do not install packages or download model weights automatically.
+Prefer already-included native Agent media capabilities, local ASR such as Faster-Whisper when its packages and model weights are already available, or user-supplied transcript/subtitle files. Discover actual runtime capabilities instead of assuming one host or model. Local/native processing is the default. An external or paid route may be offered only when genuinely exposed by the buyer's connected Agent; disclose provider, destination, purpose, known data handling/retention and exact price, then obtain explicit buyer approval before transfer or use. If unavailable or declined, use a permitted local/native route or supplied transcript. Do not install packages or download model weights automatically.
 
 ### 4. Segment reconciliation and subtitle generation
 Normalize timestamped segments and word alignments, validate finite/non-negative ranges and non-empty text, segment cues at sentence/pause boundaries within configurable readability limits, reconcile overlapping chunk outputs, and report fallback/failed chunks. Generate SRT/WebVTT without silently replacing existing files.
@@ -56,7 +56,7 @@ Existing standalone scripts provide SRT/WebVTT parsing and conversion, time oper
 
 ### 7. Expanded standalone workflow utilities (v0.2.1)
 
-Twenty standalone scripts are included in the package. The additional local workflow layer provides:
+Twenty-seven standalone scripts are included in the package. The additional local workflow layer provides:
 
 - `subtitle_batch.py`: sequential selected-input batch jobs, SHA-256 manifest, per-file checkpoint and explicit resume after reselecting the same inputs in order.
 - `subtitle_reprocess.py`: selected time-range re-transcription with timestamps restored to the original source timeline; output remains separate for review.
@@ -96,7 +96,7 @@ The owner has additionally approved 38 capabilities documented in `PRODUCT_REQUI
 ## Agensi runtime capability gate — public documentation findings
 The product capability status ledger and acceptance gates are maintained in `CAPABILITY_STATUS.md`; Agensi runtime evidence and source links are maintained in `AGENSI_CAPABILITY_MATRIX.md`. Current official documentation establishes that Skill scripts run unchanged from temporary files in the buyer's agent session, are removed afterward, and cannot rely on bundled dependencies or persistent package directories. Agensi package delivery is text-focused and each script should remain below 20 KB. This is compatible with independent support scripts but does not prove shell, Python, FFmpeg, file-path, frame, or output-attachment support in every connected agent.
 
-**Zero-cost adaptive runtime architecture:** use only native Agent media capabilities already included without additional per-use charges, local processing when required tools and model weights are already available, or a user-supplied transcript/subtitle. Do not call paid Agensi tools, paid APIs, hosted inference providers or third-party media-upload services. If media transcription is unavailable, continue with an existing transcript or subtitle for localization and QA. No model or capability is assumed to be universally available.
+**Buyer-directed adaptive runtime architecture:** prefer native Agent capabilities already included without additional per-use charges, local processing when required tools and model weights are already available, or user-supplied transcripts/subtitles. A paid or external route is optional, not a dependency; it may be offered only when actually exposed by the buyer's Agent after disclosure of provider, destination, purpose, known data handling/retention and exact price, followed by explicit buyer approval. If no route is available or approved, continue from supplied transcript/subtitle data. No model or capability is assumed to be universally available.
 
 A public Agensi marketplace Skill, Video Transcriber, documents a local FFmpeg + Whisper workflow, which is useful evidence that a local path exists for at least one command-capable setup. It is not proof of compatibility for our target agent and its code must not be copied. A real-agent probe remains mandatory before implementation claims.
 
@@ -105,13 +105,13 @@ A public Agensi marketplace Skill, Video Transcriber, documents a local FFmpeg +
 Before selecting an audio-transcription implementation, use the supporting Anime-Subtitle Runtime Capability Probe Skill. Its standalone script checks the local OS/Python, child-process availability, temporary-file write access, FFmpeg/FFprobe discovery and selected package metadata. An explicitly selected media path can be inspected with FFprobe for container and stream metadata using only the local file protocol. It does not install or download dependencies, inspect model caches, upload media, or prove transcription/output-delivery support. The probe must be run in the actual connected agent; CI tests of the script are not a substitute.
 
 
-## Zero-cost provider boundary (0.2.1)
+## Buyer-consent provider boundary (0.2.1)
 
-Connected paid transcription/diarization adapters are not included in the buyer Skill. Agensi tool schemas or marketplace listings may be recorded as platform research, but must never be called or treated as product dependencies. The only permitted live route is an already-included no-additional-charge native Agent capability; otherwise use already-present local tools or user-supplied transcript data.
+Paid transcription/diarization integrations are not bundled as dependencies in the buyer ZIP. Agensi tool schemas or marketplace listings may be recorded as platform research but are not proof of buyer access. If the buyer's connected Agent exposes a paid or external route, it may be offered only after provider, destination, purpose, known data handling/retention and exact price are disclosed and explicit approval is obtained before transfer or use.
 
-## Zero-cost product boundary (0.2.1)
+## Privacy and cost boundary (0.2.1)
 
-Only already-included native Agent capabilities with no additional per-use charge, local tools/model weights already present, and user-supplied transcript/subtitle files are permitted. Paid Agensi tools, paid APIs, hosted ASR, subscriptions and third-party media-transfer routes are excluded. Agensi marketplace listings that incur per-use charges may appear in the capability matrix as platform research but are not product integrations.
+The default path is already-included native Agent capabilities, local tools/model weights already present, or user-supplied transcript/subtitle files. Never silently charge, upload, install, download or route media to a third party. If the buyer declines an optional external route, continue only with a permitted native/local route or supplied transcript data.
 
 ## Optional local audio-event and frame review
 
