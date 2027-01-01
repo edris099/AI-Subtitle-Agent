@@ -1,6 +1,4 @@
-#!/usr/bin/env python3
 """Standalone SRT/WebVTT inspection, QA, conversion, and timecode utility."""
-from __future__ import annotations
 
 import argparse
 import json
