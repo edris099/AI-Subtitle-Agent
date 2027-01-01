@@ -124,3 +124,5 @@ The 54 approved requirements remain the product scope; v0.2.1 does not mark them
 ## 0.2.1 zero-cost acceptance rule
 
 A release may not attach, advertise, call or rely on paid Agensi tools, paid APIs, hosted transcription, subscription services or third-party media-transfer services. Native Agent processing is allowed only when already included in the buyer's current access and no additional per-use fee is incurred. Local model/package downloads are not automatic; absent consent, missing assets are a blocker.
+
+The zero-cost rule is a hard product constraint: no paid Agensi tools, paid APIs, subscriptions, hosted transcription, or third-party media-transfer services. A feature that cannot be provided by a no-extra-charge native Agent capability or tools/models already available locally must remain unavailable/planned; a user-supplied transcript is the fallback for downstream translation and QA.
