@@ -171,3 +171,36 @@ def test_delivery_patch_size_limit_override(tmp_path):
     assert sd.main(["edit", str(source), "--patch", str(patch), "--out", str(allowed),
                     "--max-patch-bytes", "0"]) == 0
     assert "Edited" in allowed.read_text(encoding="utf-8")
+
+
+def test_mux_uses_separate_demuxer_allowlists(tmp_path, monkeypatch):
+    media = write(tmp_path / "source.mp4", "media")
+    subtitle = write(tmp_path / "captions.srt", "subtitle")
+    output = tmp_path / "muxed.mkv"
+    captured = {}
+    def fake(command, timeout, redact_paths=(), cwd=None):
+        captured["command"] = list(command)
+        Path(command[-1]).write_bytes(b"output")
+    monkeypatch.setattr(sd.shutil, "which", lambda _: "ffmpeg")
+    monkeypatch.setattr(sd, "run_ffmpeg", fake)
+    args = sd.parser().parse_args(["mux", str(media), str(subtitle), "--out", str(output)])
+    sd.media_command(args)
+    command = captured["command"]
+    inputs = [i for i, value in enumerate(command) if value == "-i"]
+    assert len(inputs) == 2
+    assert command[inputs[0]-2:inputs[0]] == ["-format_whitelist", sd.MEDIA_FORMATS]
+    assert command[inputs[1]-2:inputs[1]] == ["-format_whitelist", sd.SUBTITLE_FORMATS]
+    assert output.read_bytes() == b"output"
+
+
+@pytest.mark.parametrize("action", ["burn", "preview"])
+def test_filter_commands_reject_nested_media_playlist(tmp_path, monkeypatch, action):
+    media = write(tmp_path / "source.mp4", "media")
+    subtitle = write(tmp_path / "captions.srt",
+                     "#EXTM3U\n#EXTINF:1,\nfile:///private/secret.ts\n")
+    output = tmp_path / f"{action}.mp4"
+    monkeypatch.setattr(sd, "run_ffmpeg", lambda *a, **k: pytest.fail("FFmpeg must not run"))
+    args = [action, str(media), str(subtitle), "--out", str(output)]
+    with pytest.raises(sd.DeliveryError, match="Nested/large"):
+        sd.media_command(sd.parser().parse_args(args))
+    assert not output.exists()
