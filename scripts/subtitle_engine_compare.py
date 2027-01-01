@@ -361,6 +361,7 @@ def write_report(output: Path, report: dict, inputs: list[Path]) -> Path:
 
 
 def main(argv: list[str] | None = None) -> int:
+    global MAX_INPUT_BYTES, MAX_METADATA_BYTES, MAX_CUES, MAX_PAIR_CHECKS, MAX_DETAILS, MAX_REPORT_BYTES, MAX_PREVIEW
     parser = argparse.ArgumentParser(description="Compare SRT/WebVTT transcripts.")
     parser.add_argument("--no-safety-limits", action="store_true")
     parser.add_argument("engine_a", type=Path)
