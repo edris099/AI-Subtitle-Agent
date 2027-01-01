@@ -110,7 +110,7 @@ The packager test asserts that the primary buyer Skill advertises the zero-incre
 
 - Primary Skill package test asserts the strict zero-incremental-cost policy and rejects paid-provider adapter names and quote-tool instructions.
 - Speaker-map tests reject third-party provider metadata; the tool only manages human-reviewed mappings against an explicitly selected A24 database.
-- The 21-script packager must run every standalone script's `--help` in an isolated temporary directory. A fresh CI run is required after the latest zero-cost, documentation and capability-ledger changes.
+- The 23-script packager must run every standalone script's `--help` in an isolated temporary directory. A fresh CI run is required after the latest zero-cost, documentation and capability-ledger changes.
 - No live Agensi-connected Agent test, raw-media ASR inference, or delivered media artifact has yet been verified.
 
 ## Optional audio-event and visual-review tests
@@ -118,3 +118,7 @@ The packager test asserts that the primary buyer Skill advertises the zero-incre
 Mocked TFLite and ONNX Runtime tests validate output-shape checks, file selection, cue-midpoint sampling, frame caps, local provider allowlists, FFmpeg demuxer restrictions and report creation. These tests do not evaluate the real YAMNet/YOLOX weights or measure anime-domain event/detection accuracy. A representative labelled anime test set remains required.
 
 The 0.2.1 optional local-model test coverage also checks TFLite class-map shape/labels, FFmpeg duration-limited extraction and demuxer allowlists, YOLOX one-class output shape, cue-midpoint sampling, large-interval frame caps, local-only ONNX provider selection, and generic frame/evidence report generation. The test suite mocks inference; it does not validate real YAMNet/YOLOX weights or anime-domain accuracy.
+
+## Latest 23-script verification
+
+A fresh CI run is required after the final audio-event/visual-review integration, documentation updates, and expanded FFmpeg nested-playlist tests. The dedicated FFmpeg job must exercise the same HLS fixture against both newly added scripts.
