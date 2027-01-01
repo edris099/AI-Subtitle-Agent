@@ -80,11 +80,13 @@ def atomic_json(path: Path, payload: dict[str, Any]) -> None:
         raise ProjectError("Project manifest must not be a symbolic link.")
     temp = None
     try:
+        rendered = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+        if MAX_MANIFEST_BYTES and len(rendered.encode("utf-8")) > MAX_MANIFEST_BYTES:
+            raise ProjectError("Manifest exceeds the configured size limit.")
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n", dir=path.parent,
                                          prefix=".subtitlecraft-project-", suffix=".tmp", delete=False) as handle:
             temp = Path(handle.name)
-            json.dump(payload, handle, ensure_ascii=False, indent=2)
-            handle.write("\n")
+            handle.write(rendered)
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temp, path)
@@ -94,9 +96,11 @@ def atomic_json(path: Path, payload: dict[str, Any]) -> None:
         raise ProjectError("Could not save project checkpoint.") from exc
 def create_manifest(path: Path, payload: dict[str, Any]) -> None:
     try:
+        rendered = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+        if MAX_MANIFEST_BYTES and len(rendered.encode("utf-8")) > MAX_MANIFEST_BYTES:
+            raise ProjectError("Manifest exceeds the configured size limit.")
         with path.open("x", encoding="utf-8", newline="\n") as handle:
-            json.dump(payload, handle, ensure_ascii=False, indent=2)
-            handle.write("\n")
+            handle.write(rendered)
             handle.flush()
             os.fsync(handle.fileno())
     except FileExistsError as exc:
@@ -112,7 +116,11 @@ def read_manifest(path: Path) -> dict[str, Any]:
     try:
         if MAX_MANIFEST_BYTES and path.stat().st_size > MAX_MANIFEST_BYTES:
             raise ProjectError("Project manifest exceeds the 50 MB safety limit.")
-        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+        with path.open("rb") as handle:
+            raw = handle.read(MAX_MANIFEST_BYTES + 1 if MAX_MANIFEST_BYTES else -1)
+        if MAX_MANIFEST_BYTES and len(raw) > MAX_MANIFEST_BYTES:
+            raise ProjectError("Project manifest exceeds the configured size limit.")
+        data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError, ProjectError) as exc:
         raise ProjectError("Project manifest is unreadable, invalid JSON, or contains duplicate keys.") from exc
     if not isinstance(data, dict) or data.get("schema") != SCHEMA or not isinstance(data.get("files"), list):
