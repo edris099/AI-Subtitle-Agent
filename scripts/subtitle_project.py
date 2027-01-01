@@ -61,7 +61,8 @@ def validate(data: Any) -> None:
         if not isinstance(ident, str) or not ITEM_ID.fullmatch(ident) or ident in seen:
             raise ProjectError("Project item IDs must be unique lowercase identifiers.")
         seen.add(ident)
-        if item.get("kind") not in KINDS or item.get("status") not in STATES:
+        if (not isinstance(item.get("kind"), str) or item["kind"] not in KINDS
+                or not isinstance(item.get("status"), str) or item["status"] not in STATES):
             raise ProjectError(f"Invalid kind or review state for item {ident}.")
         if not isinstance(item.get("text"), str) or not item["text"].strip():
             raise ProjectError(f"Project item {ident} has no text.")
@@ -218,7 +219,7 @@ def update_item(args: argparse.Namespace) -> None:
         raise ProjectError("Updated item must be an object with the same item ID.")
     if "status" in item:
         raise ProjectError("Content edits must be reviewed again; do not supply a status.")
-    if item.get("kind") not in KINDS:
+    if not isinstance(item.get("kind"), str) or item["kind"] not in KINDS:
         raise ProjectError("Updated item kind is missing or invalid.")
     item["status"] = "candidate"
     data["items"][index] = item
