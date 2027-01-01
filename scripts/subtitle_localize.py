@@ -251,7 +251,7 @@ def prepare(source: Path, output: Path, batch_size: int, context: int, target: s
                 "Return one translation for every cue ID, exactly once, in the same IDs.",
                 "Do not edit cue IDs, timestamps, order, speaker labels, placeholders, or markup.",
                 "Follow the user's glossary and locale/style guide. Do not invent missing content.",
-                "Return JSON with schema subtitlecraft.translations.v1, source_sha256 copied exactly, target_language, and translations [{id, text}]."
+                "Return schema, source_sha256 (copy exactly), target_language and translations [{id,text}]."
             ]}
 
 
@@ -267,7 +267,7 @@ def apply(source: Path, translations_path: Path, output: Path, force: bool) -> d
     if not isinstance(payload, dict) or payload.get("schema") != "subtitlecraft.translations.v1":
         raise ValueError("Unexpected translation JSON schema")
     if payload.get("source_sha256") != digest:
-        raise ValueError("Source fingerprint mismatch; the source subtitle changed after batch preparation")
+        raise ValueError("Source changed after batch preparation")
     entries = payload.get("translations")
     if not isinstance(entries, list):
         raise ValueError("translations must be a JSON array")
@@ -348,8 +348,8 @@ def compare_versions(source_path: Path, version_a_path: Path, version_b_path: Pa
             "labels":{"a":label_a.strip(),"b":label_b.strip()},"time_tolerance_seconds":float(time_tolerance),
             "source":{"file":source_path.name,"sha256":hs},"version_a":{"file":version_a_path.name,"format":a.fmt,"sha256":ha},
             "version_b":{"file":version_b_path.name,"format":b.fmt,"sha256":hb},"summary":counts,"differences":details,
-            "limitations":["Position alignment can drift after insertions/deletions; text comparison is literal, not semantic.",
-                           "Timing is compared with source; details cap at 1,000 and previews at 200 characters."]}
+            "limitations":["Position alignment may drift after cue insertions/deletions; comparison is literal.",
+                           "Timing checked against source; 1,000 details, 200-character previews."]}
 
 def main(argv: list[str] | None = None) -> int:
     global MAX_INPUT_BYTES, MAX_CUES
