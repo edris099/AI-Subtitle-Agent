@@ -75,3 +75,8 @@ The optional TFLite/ONNX analysis scripts use only exact user-selected local mod
 ## Offline Demucs model boundary
 
 `media_source_separate.py` requires a selected local Demucs repository, rejects symlinked model assets, validates the selected model name and verifies a `.th` checkpoint or `.yaml` bag plus local bag references. It supplies the explicit local repository path to Demucs, never falls back to the default remote repo, converts media to a temporary WAV through file-protocol/demuxer allowlists before the model reads it, and writes to a new output directory. Model files are not bundled or downloaded. Model serialization/checkpoint files must come from a source the user trusts and is licensed to use.
+
+
+## Offline audio-emotion model boundary
+
+`media_emotion_detect.py` requires a selected local model directory and rejects symbolic links and missing weight/config files. It uses `local_files_only=True`, disables remote code, enables Hugging Face/Transformers offline flags, and points cache variables at a new empty temporary directory. The script supplies no token, does not inspect the user's shared cache, and makes no model download or remote call. Model files are not bundled. All model scores are uncalibrated candidates, not factual emotion labels.
