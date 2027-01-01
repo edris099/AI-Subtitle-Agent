@@ -11,7 +11,7 @@ The primary job is not merely subtitle-file cleanup. It is to help a user turn a
 ## Required end-to-end product workflow
 1. Accept a user-selected anime/video file and confirm supported input and output locations.
 2. Extract audio and inspect media duration using an explicitly available, safe media-processing capability.
-3. Transcribe speech with timestamps, prioritizing a zero-paid-cost local/offline route where the Agensi runtime genuinely supports it.
+3. Transcribe speech with timestamps using the best compatible native-agent, local, or explicitly approved connected-provider route available in the buyer's environment.
 4. Support long media through bounded/chunked processing, overlap handling, cancellation where available, and recovery/reporting for partial failures.
 5. Reconcile chunk boundaries and validate timestamped segments.
 6. Generate SRT and WebVTT outputs.
@@ -31,9 +31,9 @@ The Agensi product must preserve the **core video-to-subtitle outcome**, not cop
 
 ## Non-negotiable product principles
 1. **Maximum practical quality:** prioritize reliable results, robust edge-case handling, and useful workflows over superficial feature count.
-2. **Zero paid development cost:** do not add paid APIs, subscriptions, model endpoints, or hosted services. A free/local route is preferred. Clearly disclose any optional online route and its privacy/cost implications.
+2. **Buyer-directed cost:** do not silently incur charges. Free/local routes may be preferred when suitable, but do not impose the creator's budget on buyers. Disclose provider and exact price and obtain explicit approval before paid processing.
 3. **No quality theater:** do not advertise unimplemented features, untested behavior, or unsupported accuracy claims.
-4. **Privacy by default:** source media stays local where possible. Any upload or external processing requires clear disclosure and user consent; no hidden telemetry or transfers.
+4. **User-directed privacy:** explain local and external routes accurately. Do not impose local-only processing; any external media transfer requires clear disclosure and explicit user consent. No hidden telemetry or transfers.
 5. **Explicit consent:** do not install dependencies, download model weights, contact external services, overwrite user files, or delete user data without clear permission.
 6. **Agensi-native design:** design for actual Skill instructions, temporary script execution, available agent tools, file handling, runtime limits, and security review. Do not assume desktop GUI, persistent package folders, arbitrary shell access, installed FFmpeg, or installed ML libraries.
 7. **Separate repositories:** keep this implementation independent. Do not modify the original Anime-Subtitle repository without explicit permission.
@@ -82,7 +82,7 @@ The owner has approved 38 additional capabilities listed in `PRODUCT_REQUIREMENT
 
 
 ## Agensi public runtime review
-The official public documentation review is recorded in AGENSI_CAPABILITY_MATRIX.md. Agensi Skills are delivered to and executed by the buyer's connected agent; scripts run as standalone temporary files, and bundled dependencies/binaries are not permitted. Local media processing is therefore agent-specific and must be proven with a live capability probe. Agensi hosted tools are paid per use, so they are excluded from the zero-paid-cost baseline. We use the connected agent's existing model for reasoning/localization; we do not build or train a model. No real Agensi video-to-subtitle run has been verified yet.
+The official public documentation review is recorded in AGENSI_CAPABILITY_MATRIX.md. Agensi Skills are delivered to and executed by the buyer's connected agent; scripts run as standalone temporary files, and bundled dependencies/binaries are not permitted. Local media processing is therefore agent-specific and must be proven with a live capability probe. Agensi hosted tools may be paid per use, so they are optional routes that require exact price disclosure and explicit buyer approval. We use the connected agent's existing model for reasoning/localization; we do not build or train a model. No real Agensi video-to-subtitle run has been verified yet.
 
 
 ## Runtime probe
