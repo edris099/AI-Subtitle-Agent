@@ -36,7 +36,7 @@ def test_sampling_cap_uniformly_selects_cue_midpoints(tmp_path):
 def test_timestamp_selection_rejects_out_of_range_and_bad_interval():
     with pytest.raises(module.VisualError, match="outside"):
         module.sample_points(10, start=-1, end=5, interval=1, max_frames=0)
-    with pytest.raises(module.VisualError, match="positive"):
+    with pytest.raises(module.VisualError, match="Bad frame interval"):
         module.sample_points(10, start=0, end=5, interval=0, max_frames=0)
 
 
@@ -97,5 +97,5 @@ def test_onnx_provider_selection_excludes_remote_execution_provider(tmp_path, mo
     monkeypatch.setitem(sys.modules, "onnxruntime", ort)
     monkeypatch.setitem(sys.modules, "cv2", types.SimpleNamespace())
     monkeypatch.setitem(sys.modules, "numpy", __import__("numpy"))
-    with pytest.raises(module.VisualError, match="Local provider unavailable"):
+    with pytest.raises(module.VisualError, match="ONNX model load failed"):
         module.create_session(model, ["AzureExecutionProvider"])
