@@ -30,7 +30,6 @@ SCRIPT_PATHS = (
     "scripts/media_visual_review.py",
     "scripts/media_diarize.py",
     "scripts/media_emotion_detect.py",
-    "scripts/media_emotion_detect.py",
     "scripts/media_source_separate.py",
     "scripts/subtitle_collision.py",
     "scripts/subtitle_style.py",
