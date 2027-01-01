@@ -253,3 +253,11 @@ All entries describe changes that have been committed and inspected. Test status
 - Added durable project context, product scope, roadmap, architecture, competitor snapshot, Agensi packaging rules, security requirements, and decision register.
 - Confirmed the repository is separate from Anime-Subtitle.
 - No application code existed at this point; no runtime test suite was run.
+
+
+## 2027-01-01 — Paid-provider route removal and manual speaker map
+
+- Removed all paid/hosted ASR adapters, tool quote/run/poll instructions and third-party media-transfer workflows from the buyer-facing Skill.
+- Kept Agensi marketplace tool descriptions only as platform research; the buyer package does not attach or call them.
+- Added a standalone manual per-recording speaker-to-character mapping file workflow, requiring cue/frame evidence and explicit human approval against an approved A24 character record. It does not diarize audio or identify characters automatically.
+- Reclassified diarization, audio emotion/delivery and vocal-event detection as planned/unavailable in the zero-cost package.
