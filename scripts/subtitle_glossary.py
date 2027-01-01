@@ -286,6 +286,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--time-tolerance", type=float, default=0.0)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args(argv)
+    previous_limits = (MAX_INPUT_BYTES, MAX_CUES)
     if args.no_safety_limits: MAX_INPUT_BYTES = MAX_CUES = 0
     try:
         report = audit(args.source, args.translated, args.glossary,
@@ -302,6 +303,9 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+
+    finally:
+        MAX_INPUT_BYTES, MAX_CUES = previous_limits
 
 
 if __name__ == "__main__":
