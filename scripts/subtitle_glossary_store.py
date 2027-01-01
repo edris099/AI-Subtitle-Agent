@@ -43,7 +43,7 @@ def _term(value: object, label: str) -> str:
 
 
 def _terms(value: object, label: str) -> list[str]:
-    if not isinstance(value, list) or len(value) > MAX_ALIASES:
+    if not isinstance(value, list) or (MAX_ALIASES and len(value) > MAX_ALIASES):
         raise ValueError(f"{label} must be an array of at most {MAX_ALIASES} strings")
     result = [_term(item, f"{label} item") for item in value]
     folded = [item.casefold() for item in result]
@@ -66,7 +66,7 @@ def validate_payload(payload: object) -> dict:
     for field in ("name", "source_language", "target_language"):
         _term(series.get(field), f"series.{field}")
     entries = payload.get("entries")
-    if not isinstance(entries, list) or len(entries) > MAX_ENTRIES:
+    if not isinstance(entries, list) or (MAX_ENTRIES and len(entries) > MAX_ENTRIES):
         raise ValueError(f"entries must be an array with at most {MAX_ENTRIES} terms")
     seen_ids: set[str] = set()
     seen_sources: dict[str, str] = {}
@@ -126,8 +126,8 @@ def validate_payload(payload: object) -> dict:
 def read_glossary(path: Path) -> dict:
     if path.is_symlink() or not path.is_file():
         raise ValueError("Input must be an existing regular JSON file, not a symbolic link")
-    if path.stat().st_size > MAX_BYTES:
-        raise ValueError("Glossary exceeds the 2 MB safety limit")
+    if MAX_BYTES and path.stat().st_size > MAX_BYTES:
+        raise ValueError("Glossary exceeds the configured file-size limit")
     try:
         payload = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=_unique_json_object)
     except ValueError as exc:
@@ -146,7 +146,7 @@ def write_new(path: Path, payload: dict, source: Path | None = None) -> Path:
         raise FileExistsError(f"Output already exists: {target}")
     target.parent.mkdir(parents=True, exist_ok=True)
     data = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
-    if len(data.encode("utf-8")) > MAX_BYTES:
+    if MAX_BYTES and len(data.encode("utf-8")) > MAX_BYTES:
         raise ValueError("Glossary exceeds the 2 MB safety limit")
     temporary = None
     try:
@@ -222,28 +222,45 @@ def set_status(source: Path, output: Path, entry_id: str, status: str) -> dict:
     return report
 
 
+def add_limit_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--max-file-bytes", type=int, default=MAX_BYTES,
+                        help="Maximum JSON bytes; 0 disables this safety limit.")
+    parser.add_argument("--max-entries", type=int, default=MAX_ENTRIES,
+                        help="Maximum glossary entries; 0 disables this count limit.")
+    parser.add_argument("--max-aliases", type=int, default=MAX_ALIASES,
+                        help="Maximum aliases per term; 0 disables this count limit.")
+
+
 def main(argv: list[str] | None = None) -> int:
+    global MAX_BYTES, MAX_ENTRIES, MAX_ALIASES
     parser = argparse.ArgumentParser(description="Maintain an explicit, portable series subtitle glossary.")
     sub = parser.add_subparsers(dest="command", required=True)
     create = sub.add_parser("init", help="Create an empty glossary without overwriting files")
+    add_limit_options(create)
     create.add_argument("--out", type=Path, required=True)
     create.add_argument("--series-id", required=True)
     create.add_argument("--series-name", required=True)
     create.add_argument("--source-language", required=True)
     create.add_argument("--target-language", required=True)
     validate = sub.add_parser("validate", help="Validate glossary structure and ambiguity")
+    add_limit_options(validate)
     validate.add_argument("input", type=Path)
     add = sub.add_parser("add", help="Add one candidate/approved term to a new glossary copy")
+    add_limit_options(add)
     add.add_argument("input", type=Path)
     add.add_argument("--entry-json", required=True)
     add.add_argument("--out", type=Path, required=True)
     status = sub.add_parser("set-status", help="Change one term's review state in a new copy")
+    add_limit_options(status)
     status.add_argument("input", type=Path)
     status.add_argument("--entry-id", required=True)
     status.add_argument("--status", choices=sorted(STATUSES), required=True)
     status.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
+        if min(args.max_file_bytes, args.max_entries, args.max_aliases) < 0:
+            raise ValueError("Configured limits must be non-negative; 0 disables the corresponding cap")
+        MAX_BYTES, MAX_ENTRIES, MAX_ALIASES = args.max_file_bytes, args.max_entries, args.max_aliases
         if args.command == "init":
             report = init_glossary(args.out, args.series_id, args.series_name,
                                    args.source_language, args.target_language)
