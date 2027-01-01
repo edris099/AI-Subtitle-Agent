@@ -66,7 +66,7 @@ def executable(name: str) -> str | None:
 def run_command(args: Sequence[str], timeout: float, output_limit: int | None = None) -> subprocess.CompletedProcess[str]:
     output_limit = MAX_OUTPUT_BYTES if output_limit is None else output_limit
     if not args or any(not isinstance(arg, str) or "\x00" in arg for arg in args):
-        raise AnalysisError("Invalid arguments.")
+        raise AnalysisError("Invalid subprocess arguments.")
     if Path(args[0]).name.lower().startswith("ffmpeg") and "-i" in args:
         args = list(args); pos = args.index("-i"); args[pos:pos] = ["-format_whitelist", F]
     try:
