@@ -307,3 +307,10 @@ All entries describe changes that have been committed and inspected. Test status
 - It loads with `local_files_only=True`, offline flags and a temporary empty model cache; no token, download, install or hosted inference is used.
 - Added synthetic audio/model tests for window scoring, recognised label maps, cache isolation and output safety.
 - A04 becomes partial local candidate scoring only; emotion scores are uncalibrated and require anime/dub evaluation and human review.
+
+
+## 2027-01-01 — Private output creation and A24 relationship edit checks
+
+- Set exclusive-created project, edited subtitle, delivery subtitle and worksheet outputs to POSIX mode `0600` where supported.
+- Require the currently approved A24 character database when updating relationship entries; every content edit remains a candidate until reviewed again.
+- Added tests for private output permissions and relationship-edit database validation.
