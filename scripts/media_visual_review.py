@@ -17,6 +17,7 @@ class VisualError(ValueError):
     pass
 
 MEDIA_FORMATS = "mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
+MAX_SUBTITLE_BYTES = 32 * 1024 * 1024
 LOCAL_PROVIDERS = {"CPUExecutionProvider", "CUDAExecutionProvider", "CoreMLExecutionProvider",
                    "ROCMExecutionProvider", "OpenVINOExecutionProvider", "DmlExecutionProvider",
                    "TensorrtExecutionProvider", "MIGraphXExecutionProvider", "NnapiExecutionProvider",
