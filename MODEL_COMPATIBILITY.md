@@ -24,7 +24,7 @@ SubtitleCraft's core path remains local-first and does not download packages, mo
 1. The probe may discover optional packages without importing or initializing them. It never scans unrelated model caches or reads access tokens.
 2. A selected local model path must be explicitly supplied by the user and inspected only at that path. Missing weights mean unavailable; never download automatically.
 3. Before enabling an optional model, verify its licence, model-card terms, redistribution rights, runtime compatibility and exact model checksum. Do not bundle gated weights or credentials.
-4. Do not send media to a hosted provider. A remote route is outside the zero-cost local baseline and requires explicit disclosure and consent in a separate product decision.
+4. Do not send media to a hosted provider. Remote processing is excluded from this product; if local ASR and included native capabilities are unavailable, report the step as unavailable.
 5. Keep optional processing opt-in and preserve the original audio/video. Where practical, run the enhanced/separated path alongside the original and expose differences for review.
 6. Never infer character identity from generic person/character detection, OCR, voice tone or diarization alone. Identity matching needs episode/series-specific visual evidence and human review.
 7. Report capability status as `available (basic check)`, `unavailable`, or `not tested`. Model quality, runtime fit and accuracy remain unverified until representative tests pass.
