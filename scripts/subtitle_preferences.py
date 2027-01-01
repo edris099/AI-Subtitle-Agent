@@ -112,7 +112,7 @@ def write_new(output: Path, data: dict, source: Path | None = None) -> Path:
     if source is not None and source.expanduser().resolve() == dst.resolve():
         raise ValueError("Output must be a different file from the input profile")
     raw = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    if len(raw) > MAX_BYTES:
+    if MAX_BYTES and len(raw) > MAX_BYTES:
         raise ValueError("Preference profile exceeds the 1 MB safety limit")
     dst.parent.mkdir(parents=True, exist_ok=True)
     temp = None
