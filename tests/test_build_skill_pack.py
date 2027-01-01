@@ -13,12 +13,18 @@ class PackageBuilderTests(unittest.TestCase):
     def test_all_skill_frontmatter_has_required_fields(self):
         report = pack.validate_sources()
         self.assertEqual(report["skill_count"], 6)
+        self.assertIn("MODEL_COMPATIBILITY.md", report["files"])
+        self.assertIn("LIMITS.md", report["files"])
         self.assertIn("skills/anime-subtitle/SKILL.md", report["files"])
         primary = (pack.ROOT / "skills/anime-subtitle/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("Current implementation boundary", primary)
         self.assertIn("Truthful results", primary)
         self.assertIn("Obtain explicit consent", primary)
         self.assertIn("partial or planned", primary)
+        self.assertIn("zero-incremental-cost", primary)
+        self.assertIn("Use only these routes", primary)
+        self.assertNotIn("quote_tool", primary)
+        self.assertNotIn("ElevenLabs", primary)
         self.assertIn("scripts/media_pipeline.py", report["script_sizes"])
         self.assertIn("scripts/media_analysis.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_collision.py", report["script_sizes"])
@@ -27,7 +33,16 @@ class PackageBuilderTests(unittest.TestCase):
         self.assertIn("scripts/subtitle_character_store.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_preferences.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_engine_compare.py", report["script_sizes"])
-        self.assertEqual(len(report["script_sizes"]), 12)
+        self.assertIn("scripts/subtitle_delivery.py", report["script_sizes"])
+        self.assertIn("scripts/subtitle_project.py", report["script_sizes"])
+        self.assertIn("scripts/subtitle_job_report.py", report["script_sizes"])
+        self.assertIn("scripts/subtitle_batch.py", report["script_sizes"])
+        self.assertIn("scripts/subtitle_reprocess.py", report["script_sizes"])
+        self.assertIn("scripts/media_enhance.py", report["script_sizes"])
+        self.assertIn("scripts/subtitle_edit.py", report["script_sizes"])
+        self.assertIn("scripts/transcript_to_subtitle.py", report["script_sizes"])
+        self.assertIn("scripts/subtitle_speaker_map.py", report["script_sizes"])
+        self.assertEqual(len(report["script_sizes"]), 21)
         self.assertTrue(all(size < pack.MAX_SCRIPT_BYTES for size in report["script_sizes"].values()))
         self.assertTrue(all(value >= pack.MIN_SCRIPT_HEADROOM_BYTES
                             for value in report["script_headroom_bytes"].values()))
@@ -54,6 +69,8 @@ class PackageBuilderTests(unittest.TestCase):
                 self.assertIsNone(archive.testzip())
                 names = set(archive.namelist())
                 self.assertIn("MANIFEST.sha256", names)
+                self.assertIn("MODEL_COMPATIBILITY.md", names)
+                self.assertIn("LIMITS.md", names)
                 self.assertIn("scripts/subtitle_qc.py", names)
                 self.assertIn("scripts/agensi_runtime_probe.py", names)
                 self.assertIn("scripts/media_pipeline.py", names)
@@ -65,6 +82,12 @@ class PackageBuilderTests(unittest.TestCase):
                 self.assertIn("scripts/subtitle_preferences.py", names)
                 self.assertIn("scripts/subtitle_engine_compare.py", names)
                 manifest = archive.read("MANIFEST.sha256").decode("utf-8")
+                for path in ("scripts/subtitle_delivery.py", "scripts/subtitle_project.py",
+                             "scripts/subtitle_job_report.py", "scripts/subtitle_batch.py",
+                             "scripts/subtitle_reprocess.py", "scripts/media_enhance.py",
+                             "scripts/subtitle_edit.py", "scripts/transcript_to_subtitle.py"):
+                    self.assertIn(path, names)
+                    self.assertIn(path, manifest)
                 self.assertIn("scripts/media_pipeline.py", manifest)
                 self.assertEqual(pack.verify_manifest(archive), len(names) - 1)
                 self.assertIn("skills/agensi-runtime-probe/SKILL.md", names)
@@ -187,6 +210,24 @@ class PackageBuilderTests(unittest.TestCase):
             with zipfile.ZipFile(output) as archive:
                 with self.assertRaisesRegex(ValueError, "ZIP symlinks are forbidden"):
                     pack.verify_manifest(archive)
+
+    def test_every_script_runs_alone_from_a_temporary_file(self):
+        checks = pack.validate_standalone_scripts()
+        self.assertEqual(set(checks), set(pack.SCRIPT_PATHS))
+        self.assertTrue(all(item["exit_code"] == 0 for item in checks.values()))
+
+    def test_root_readme_local_links_resolve_inside_package(self):
+        import re
+        report = pack.validate_sources()
+        names = set(report["files"])
+        readme = (pack.ROOT / "README.md").read_text(encoding="utf-8")
+        for target in re.findall(r"\]\(([^)]+)\)", readme):
+            if "://" in target or target.startswith("#"):
+                continue
+            path = target.split("#", 1)[0]
+            if path:
+                self.assertIn(path, names, f"README link target missing from package: {path}")
+
 
 if __name__ == "__main__":
     unittest.main()
