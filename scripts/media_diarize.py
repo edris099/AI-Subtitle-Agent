@@ -192,9 +192,11 @@ def analyze(args: argparse.Namespace) -> dict:
             raise DiarizeError("Local speaker diarization failed.") from exc
         turns = collect_turns(result, processed)
     config = model / "config.yaml"
+    truncated = processed < duration
     report = {
         "schema": "subtitlecraft.speaker-diarization.v1",
-        "status": "success",
+        "status": "partial" if truncated else "success",
+        "truncated": truncated,
         "input": {"filename": audio.name, "sha256": digest(audio),
                   "duration_seconds": round(duration, 3)},
         "pipeline": {"directory": model.name, "config_sha256": digest(config)},
@@ -214,6 +216,10 @@ def analyze(args: argparse.Namespace) -> dict:
             "Accuracy depends on the selected local pipeline and is not benchmarked by this tool.",
         ],
     }
+    if truncated:
+        report["limitations"].append(
+            "Processing stopped at the configured duration cap; the remaining audio was not diarized."
+        )
     try:
         with output.open("x", encoding="utf-8", newline="\n") as handle:
             json.dump(report, handle, ensure_ascii=False, indent=2)
