@@ -1,3 +1,10 @@
+
+## 2027-01-01 — Optional Demucs and dubbing route discovery (0.2.1 candidate)
+
+- Added `scripts/media_separate.py`: optional local Demucs music-stem separation. It requires a user-selected local model repository and uses no remote fallback or weight download. It is not anime dialogue/effect separation.
+- Added unit tests for local repository routing, missing-model refusal, selected input safety, output no-overwrite and resource-option validation.
+- Extended the 21-script buyer package and documented that model checkpoints are trusted local executable artifacts.
+- Documented two optional paid TTS routes for the next Agensi update: Fish Audio Speech with Word Timings and ElevenLabs Text to Dialogue. Both require a live quote, approval and voice rights/consent; neither is yet attached, executed or benchmarked.
 ## 2027-01-01 — Integrated local workflow suite and transcript conversion (0.2.1 candidate)
 
 - Integrated eight standalone workflow components: batch/resume, selected-range reprocessing, optional FFmpeg FFT denoising, source-hash-locked human edits, revisioned evidence-backed project context, unified stage reporting, ASS/dubbing/mux/burn/preview delivery, and strict normalized transcript-to-SRT/WebVTT conversion.
