@@ -297,8 +297,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--out", required=True)
     p.add_argument("--ffmpeg")
     p.add_argument("--ffmpeg-timeout", type=float, default=900)
-    p.add_argument("--max-duration", type=float, default=21_600, help="Seconds; 0 analyzes the full prepared audio.")
-    p.add_argument("--max-windows", type=int, default=DEFAULT_MAX_WINDOWS, help="Inference windows; 0 disables the cap.")
+    p.add_argument("--max-duration", type=float, default=21_600, help="Seconds; 0 is unlimited.")
+    p.add_argument("--max-windows", type=int, default=DEFAULT_MAX_WINDOWS, help="Windows; 0 off.")
     p.add_argument("--threshold", type=float, default=0.25)
     p.add_argument("--top-k", type=int, default=5)
     return p
