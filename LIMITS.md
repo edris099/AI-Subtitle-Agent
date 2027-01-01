@@ -20,7 +20,6 @@ For the other utilities, use their explicit zero-valued overrides:
 - `subtitle_edit.py`: `--max-input-bytes 0 --max-cues 0 --max-patch-bytes 0`.
 - `transcript_to_subtitle.py`: `--max-input-bytes 0 --max-segments 0`.
 - `subtitle_project.py`: root-level `--no-safety-limits` disables the selected character-database byte/record caps; `--max-file-bytes 0` separately disables the project-file cap.
-- `subtitle_project.py`: `--max-file-bytes 0`.
 - `subtitle_job_report.py`: `--max-stage-bytes 0`.
 - `subtitle_reprocess.py`: `--max-file-bytes 0`.
 - `media_pipeline.py`: `--max-duration 0 --max-chunks 0 --timeout 0`.
