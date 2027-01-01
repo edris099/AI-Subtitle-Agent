@@ -359,7 +359,7 @@ def _output_arg(args, suffix: str) -> Path:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Inspect and adjust SRT/WebVTT subtitles.")
+    parser = argparse.ArgumentParser(description="Inspect SRT/WebVTT subtitles.")
     parser.add_argument("--no-safety-limits", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
     qa = sub.add_parser("audit", help="Run structural and optional reading-layout checks")
