@@ -3,7 +3,7 @@
 - Restricted buyer-facing processing to no-extra-charge native Agent capabilities, local tools/model weights already available, or user-supplied transcript/subtitle files.
 - Removed paid/hosted transcription adapter instructions, provider-specific upload routes and quote/run/poll tool workflows from the primary Skill.
 - Added 23 standalone scripts, including transcript-to-subtitle conversion and a manual, evidence-backed per-recording speaker map. Speaker mapping does not perform diarization or automatic character recognition.
-- Reclassified diarization, audio-emotion and vocal-event classification as planned/unavailable in the zero-cost package; paid research listings are not product dependencies.
+- Kept diarization and audio-emotion planned; local generic vocal-event scoring and background-music window candidates are partial and uncalibrated. Visual presence and cue-frame review are generic candidates, not character identity or lip-sync.
 - Preserved all 54 approved requirements without claiming they are complete. The product remains pending fresh CI and controlled no-extra-charge connected-Agent validation.
 
 ## 2027-01-01 — Release audit and safety-cap controls
