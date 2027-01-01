@@ -10,7 +10,7 @@ Anime-Subtitle should be designed as an **agent-orchestrated, capability-adaptiv
 
 Agensi documents that a Skill's instructions and text files are delivered to the connected buyer's agent. Scripts are run by that agent exactly as shipped from temporary files and then removed. Agensi does not run ordinary Skills on its own servers. Consequently, video processing depends on the connected agent's actual local execution capabilities.
 
-Agensi also offers file-processing tools that can accept media, and some uses are billed to the buyer's Agensi balance. These tools may be considered only when they are actually available and appropriate; disclose the provider, destination, data handling, and exact price and obtain explicit buyer approval before any paid processing.
+Agensi also offers file-processing tools that can accept media and bill the buyer's Agensi balance. They are excluded from SubtitleCraft's zero-cost product baseline and must not be called or attached as dependencies. This matrix records platform availability only, not permitted product integrations.
 
 ## Current Agensi execution model — rechecked 2026-12-31
 
@@ -82,9 +82,9 @@ These are public marketplace descriptions, not independently tested tools or end
 ## Adaptive runtime architecture decision
 
 1. **Capability routing, not creator-machine assumptions.** At runtime, inspect native agent media abilities, local execution, available ASR/OCR/diarization tools, connected providers, file access, and output delivery. Select a compatible route; never require a buyer to match the creator's OS, CPU, GPU, RAM, language, model path, or provider.
-2. **Route choices.** Consider native agent transcription, local ASR, and connected external providers when actually available. If media transcription is unavailable, continue with a supplied transcript or existing subtitle file for localization and QA.
-3. **User-directed privacy.** Prefer local processing when suitable, but do not force it. Before external media transfer, disclose provider, destination, purpose, data handling/retention when known, and obtain explicit consent.
-4. **User-directed cost.** Do not silently invoke paid tools or APIs. Show the exact quoted price and obtain explicit approval. A free Skill listing does not imply that third-party model or provider usage is free.
+2. **Route choices.** Consider only native Agent transcription already included without additional per-use charges, local ASR with pre-existing dependencies/model weights, or user-supplied transcript/subtitle files. Paid/hosted third-party routes are excluded. If media transcription is unavailable, continue with a supplied transcript or existing subtitle file for localization and QA.
+3. **Privacy.** Keep media within the already-included native Agent or local route. Third-party media transfer is not supported by this product.
+4. **Zero-cost boundary.** Do not invoke paid tools, paid APIs, subscriptions or hosted media services at all. Agensi tool billing is not part of this product's route selection.
 5. **No hidden setup.** Do not silently install packages, download model weights, or change system settings. Ask before setup; if declined, continue with another compatible route when possible.
 6. **Adaptive hardware.** The local CTranslate2 adapter uses automatic device/compute selection by default and does not hard-code CPU/int8 or assume an accelerator. Explicit overrides are optional, not required.
 7. **Truthful capability gating.** A tool's presence or package discovery does not prove successful inference, quality, or file delivery. Report each stage and blocker honestly.
@@ -101,7 +101,7 @@ The live primary Skill now has four optional voice tools attached. This expands 
 | `opusclip:speech-to-text` | Transcript, word timestamps, speaker IDs, and SRT/VTT outputs. | HTTPS URL, up to 100 MB and 10 hours; explicit language required from its 11-language list; diarization up to 15 minutes. |
 | `elevenlabs:v1.forced-alignment` | Word-level timing alignment for an existing transcript. | HTTPS audio URL, up to 20 MB; does not perform speech recognition. |
 
-All four are paid-per-use tools. Quote the exact request and disclose media routing before execution. The account may be configured for ask-first or automatic execution; the Skill must respect the returned quote state and the buyer's explicit instructions. If a file must be uploaded to obtain an HTTPS URL, disclose the temporary Agensi upload and provider relay before upload. These tool schemas and published features are evidence of availability, not a quality benchmark. Test Japanese, English, Persian, mixed-language anime, music-over-dialogue, proper names, timestamps, diarization and file delivery before making accuracy claims.
+These platform tools are paid per use and deliberately excluded from the SubtitleCraft buyer package. Their existence is platform research only; the product does not attach, quote, invoke, or upload media to them. Their published features are not a quality benchmark. Test Japanese, English, Persian, mixed-language anime, music-over-dialogue, proper names, timestamps, diarization and file delivery before making accuracy claims.
 
 ## Runtime probe utility
 
@@ -125,7 +125,7 @@ This is still outstanding. It must be run in at least one real Agensi-connected,
 6. Verify a short, user-approved sample can be processed into timestamped segments.
 7. Verify generated SRT/VTT files can be delivered back to the user.
 8. Record CPU/RAM/time and any execution/file-size limits.
-9. Record whether a paid Agensi tool was selected, the quoted and actual charge, provider/destination, consent state, and whether media left the user's machine.
+9. Confirm that no paid Agensi tool/API was called and no media was transferred to a third-party provider.
 
 Until that probe passes, all local execution items remain **unknown for our target runtime**.
 
@@ -141,3 +141,8 @@ The integration candidate is built on the already-approved adaptive runtime arch
 Agensi's current official packaging documentation was rechecked on 2027-01-01. It still documents a 50 MB ZIP, 1,000 files, 50 skills, 20 KB per-script guideline, up to 100 files / 5 MB via agent upload, 6 million characters per listing, and standalone execution from temporary files. Official references: https://www.agensi.io/docs/packaging and https://www.agensi.io/docs/updates. A submitted update does not replace the live version until approved.
 
 **Current marketplace distinction (rechecked 2027-01-01):** Agensi reports 0.2.0 as the live, security-approved version, with no pending update. The 0.2.1 candidate passes repository CI but has not been submitted and is not live. No buyer receives the new scripts until a 0.2.1 update is submitted and approved.
+
+
+## Product exclusion notice — SubtitleCraft 0.2.1
+
+The paid platform capabilities described above are research evidence only. They are not packaged integrations and are excluded from the buyer-facing zero-cost workflow. A marketplace listing may mention platform capabilities without implying that SubtitleCraft uses them.
