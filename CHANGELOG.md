@@ -284,3 +284,10 @@ All entries describe changes that have been committed and inspected. Test status
 - Added `media_visual_review.py` using a selected local single-class YOLOX-s ONNX model to propose generic character-presence boxes and cue-midpoint frame evidence.
 - Restricted ONNX execution providers to local providers and FFmpeg/FFprobe media inputs to approved demuxers; added sampling/memory and extraction-duration safeguards.
 - The models/weights are not bundled, installed, downloaded or uploaded. These outputs are uncalibrated candidates and not anime-domain accuracy, diarization, identity recognition, source separation or lip-sync claims.
+
+## 2027-01-01 — Offline local speaker diarization foundation
+
+- Added `media_diarize.py`, an opt-in runner for an explicitly selected local pyannote pipeline directory.
+- Enabled Hugging Face/Transformers offline flags before import; no token, model download, package installation or hosted inference is used.
+- Preserved overlapping speaker turns, normalized recording-local IDs and added duration/symlink/output safety checks.
+- Added mocked tests for local-only behavior and diarization interval handling. Anime-domain diarization accuracy remains unvalidated.
