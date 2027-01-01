@@ -53,7 +53,7 @@ def test_load_model_matches_score_output_to_local_label_count(tmp_path, monkeypa
     monkeypatch.setattr(module, "create_interpreter",
                         lambda path: (FakeInterpreter(str(path)), "fake"))
     interpreter, runtime, input_detail, output_detail, samples = module.load_model(model, 3, 15360)
-    assert runtime == "tflite_runtime"
+    assert runtime == "fake"
     assert samples == 15360
     assert output_detail["index"] == 0
 
