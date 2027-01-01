@@ -54,3 +54,8 @@ Sources: [Whisper API](https://opennmt.net/CTranslate2/python/ctranslate2.models
 ## Release 0.2.1 local workflow additions
 
 The standalone batch, project-context, job-report, range-reprocessing, human-edit, delivery and normalized-transcript conversion scripts are file workflow utilities, not speech models. They do not change the local ASR model's accuracy or add diarization, sound-event recognition, character identity, or semantic translation. The normalized transcript converter accepts only the internal `subtitlecraft.transcript.v1` schema; provider-specific responses must be mapped from actual returned fields before conversion.
+
+
+## Zero-cost compatibility rule
+
+No hosted ASR, paid provider, paid Agensi tool or external media-upload route is part of the buyer Skill. Use only a native Agent capability already included at no additional per-use fee, or local dependencies and model weights already present. If neither can transcribe raw media, report transcription unavailable and accept a user-supplied timestamped transcript for downstream work.
