@@ -70,6 +70,8 @@ def parse_subtitle_midpoints(path):
     if path.suffix.lower() not in {".srt", ".vtt"}:
         raise VisualError("Visual review supports SRT and WebVTT cue timing.")
     try:
+        if path.stat().st_size > MAX_SUBTITLE_BYTES:
+            raise VisualError("Subtitle file exceeds the configured size limit.")
         text = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeError) as exc:
         raise VisualError("Bad subtitle file.") from exc
