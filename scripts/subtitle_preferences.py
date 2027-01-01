@@ -216,6 +216,7 @@ def main(argv: list[str] | None = None) -> int:
     reset.add_argument("--project-id")
     reset.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
+    original_limits = (MAX_BYTES, MAX_PROJECTS)
     try:
         if min(args.max_file_bytes, args.max_projects) < 0:
             raise ValueError("Configured limits must be non-negative; 0 disables the corresponding cap")
@@ -239,6 +240,8 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+    finally:
+        MAX_BYTES, MAX_PROJECTS = original_limits
 
 
 if __name__ == "__main__":
