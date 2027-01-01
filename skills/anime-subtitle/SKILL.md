@@ -1,7 +1,7 @@
 ---
 name: Anime-Subtitle
 description: Create, translate, and quality-check timestamped subtitles for anime and video using the best compatible capabilities available in the user's agent environment.
-summary: A privacy-first subtitle workflow preferring native/local processing, with optional external routes only after explicit buyer approval.
+summary: A zero-incremental-cost-by-default subtitle workflow preferring native/local processing; optional external routes only after explicit buyer approval.
 version: 0.2.1
 tags:
   - anime
@@ -246,4 +246,4 @@ All utilities are optional. Each script is executed independently from a tempora
 
 ## Current implementation boundary
 
-The package currently contains six Skills and twenty-four standalone Python scripts. Local foundations include SRT/WebVTT parsing and conversion, deterministic QA, timecode tools, glossary/character reference management, offline local speaker diarization, offline local speaker diarization, human-reviewed per-recording speaker mapping, cue-safe localization, media preflight/OCR, a local Faster-Whisper pipeline, collision repair, style inspection, preference profiles, and transcript comparison. Several of the 54 approved capabilities remain partial or planned. Real anime-domain ASR accuracy, broad multilingual quality, anime-domain diarization accuracy, sound-event classification, visual character identification, voice-character matching, player rendering, and end-to-end Agensi file delivery are not established merely by CI or package validation. Keep the capability ledger accurate and never market planned features as completed.
+The package currently contains six Skills and twenty-four standalone Python scripts. Local foundations include SRT/WebVTT parsing and conversion, deterministic QA, timecode tools, glossary/character reference management, offline local speaker diarization, human-reviewed per-recording speaker mapping, cue-safe localization, media preflight/OCR, a local Faster-Whisper pipeline, collision repair, style inspection, preference profiles, and transcript comparison. Several of the 54 approved capabilities remain partial or planned. Real anime-domain ASR accuracy, broad multilingual quality, anime-domain diarization accuracy, sound-event classification, visual character identification, voice-character matching, player rendering, and end-to-end Agensi file delivery are not established merely by CI or package validation. Keep the capability ledger accurate and never market planned features as completed.
