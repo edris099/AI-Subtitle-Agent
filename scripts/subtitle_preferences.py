@@ -65,7 +65,7 @@ def validate_profile(data: dict) -> None:
         raise ValueError("Unsupported preference profile schema/version")
     validate_settings(data["defaults"])
     projects = data["projects"]
-    if not isinstance(projects, dict) or len(projects) > MAX_PROJECTS:
+    if not isinstance(projects, dict) or MAX_PROJECTS and len(projects) > MAX_PROJECTS:
         raise ValueError("projects must be an object with no more than 500 entries")
     for project_id, settings in projects.items():
         validate_project_id(project_id)
@@ -91,10 +91,10 @@ def load_profile(path: Path) -> dict:
         raise ValueError("Input must not be a symbolic link")
     if not path.is_file():
         raise ValueError("Input must be a regular profile file")
-    if path.stat().st_size > MAX_BYTES:
+    if MAX_BYTES and path.stat().st_size > MAX_BYTES:
         raise ValueError("Preference profile exceeds the 1 MB safety limit")
     raw = path.read_bytes()
-    if len(raw) > MAX_BYTES:
+    if MAX_BYTES and len(raw) > MAX_BYTES:
         raise ValueError("Preference profile exceeds the 1 MB safety limit")
     try:
         data = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_json_object)
@@ -112,7 +112,7 @@ def write_new(output: Path, data: dict, source: Path | None = None) -> Path:
     if source is not None and source.expanduser().resolve() == dst.resolve():
         raise ValueError("Output must be a different file from the input profile")
     raw = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    if len(raw) > MAX_BYTES:
+    if MAX_BYTES and len(raw) > MAX_BYTES:
         raise ValueError("Preference profile exceeds the 1 MB safety limit")
     dst.parent.mkdir(parents=True, exist_ok=True)
     temp = None
@@ -183,7 +183,8 @@ def reset_profile(source: Path, output: Path, project_id: str | None = None) -> 
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Manage explicitly selected subtitle preference profiles.")
+    parser = argparse.ArgumentParser(description="Manage subtitle preference profiles.")
+    parser.add_argument("--no-safety-limits", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
     init = sub.add_parser("init")
     init.add_argument("--out", type=Path, required=True)
@@ -203,6 +204,7 @@ def main(argv: list[str] | None = None) -> int:
     reset.add_argument("--project-id")
     reset.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.no_safety_limits: MAX_BYTES = MAX_PROJECTS = 0
     try:
         if args.command == "init":
             result = {"status": "created", "output": write_new(args.out, initial_profile()).name}
