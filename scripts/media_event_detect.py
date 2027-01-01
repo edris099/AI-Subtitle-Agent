@@ -162,7 +162,7 @@ def extract_audio(source: Path, output: Path, ffmpeg: str, timeout: float) -> No
     if not math.isfinite(timeout) or timeout < 0:
         raise EventError("FFmpeg timeout must be finite and non-negative; zero disables the inner timeout.")
     command = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error",
-               "-protocol_whitelist", "file", "-i", str(source), "-vn", "-sn", "-dn",
+               "-protocol_whitelist", "file", "-format_whitelist", MEDIA_FORMATS, "-i", str(source), "-vn", "-sn", "-dn",
                "-ac", "1", "-ar", str(DEFAULT_SAMPLE_RATE), "-c:a", "pcm_s16le",
                "-f", "wav", "-n", str(output)]
     try:
