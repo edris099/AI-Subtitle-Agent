@@ -265,7 +265,7 @@ def apply(source: Path, translations_path: Path, output: Path, force: bool) -> d
     if not isinstance(payload, dict) or payload.get("schema") != "subtitlecraft.translations.v1":
         raise ValueError("Unexpected translation JSON schema")
     if payload.get("source_sha256") != digest:
-        raise ValueError("Source fingerprint mismatch.")
+        raise ValueError("Source changed.")
     entries = payload.get("translations")
     if not isinstance(entries, list):
         raise ValueError("translations must be a JSON array")
@@ -351,8 +351,8 @@ def compare_versions(source_path: Path, version_a_path: Path, version_b_path: Pa
 
 def main(argv: list[str] | None = None) -> int:
     global MAX_INPUT_BYTES, MAX_CUES
-    parser = argparse.ArgumentParser(description="Subtitle translation batches.")
-    parser.add_argument("--no-safety-limits", action="store_true", help="Disable local caps.")
+    parser = argparse.ArgumentParser(description="Translate.")
+    parser.add_argument("--no-safety-limits", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
     exp = sub.add_parser("prepare", help="Export stable-ID translation batches")
     exp.add_argument("source", type=Path)
