@@ -57,6 +57,7 @@ def prepare_case(tmp_path, monkeypatch, duration=1.0, channels=2):
                         lambda name: "ffmpeg" if name == "ffmpeg" else "ffprobe")
     monkeypatch.setitem(sys.modules, "bandit_infer",
                         types.SimpleNamespace(BanditSession=FakeSession))
+    monkeypatch.setattr(module, "verify_runtime_provenance", lambda: None)
     FakeSession.calls.clear()
 
     def fake_command(args, timeout, output_limit=1_000_000):
@@ -179,3 +180,38 @@ def test_non_finite_resource_limits_are_rejected(tmp_path, monkeypatch):
     ])
     with pytest.raises(module.SeparationError, match="finite"):
         module.separate(args)
+
+def test_runtime_requires_exact_reviewed_vcs_source(monkeypatch):
+    class Distribution:
+        version = module.BANDIT_INFER_VERSION
+        def read_text(self, name):
+            assert name == "direct_url.json"
+            return json.dumps({
+                "url": module.BANDIT_INFER_REPOSITORY,
+                "vcs_info": {"vcs": "git", "commit_id": module.BANDIT_INFER_COMMIT},
+            })
+    monkeypatch.setattr(module.metadata, "distribution", lambda name: Distribution())
+    module.verify_runtime_provenance()
+
+
+def test_runtime_rejects_same_version_from_unpinned_or_different_source(monkeypatch):
+    class Distribution:
+        version = module.BANDIT_INFER_VERSION
+        def read_text(self, name):
+            return json.dumps({
+                "url": module.BANDIT_INFER_REPOSITORY,
+                "vcs_info": {"vcs": "git", "commit_id": "0" * 40},
+            })
+    monkeypatch.setattr(module.metadata, "distribution", lambda name: Distribution())
+    with pytest.raises(module.SeparationError, match="not the reviewed release"):
+        module.verify_runtime_provenance()
+
+
+def test_runtime_rejects_missing_provenance(monkeypatch):
+    class Distribution:
+        version = module.BANDIT_INFER_VERSION
+        def read_text(self, name):
+            return None
+    monkeypatch.setattr(module.metadata, "distribution", lambda name: Distribution())
+    with pytest.raises(module.SeparationError, match="not the reviewed release"):
+        module.verify_runtime_provenance()
