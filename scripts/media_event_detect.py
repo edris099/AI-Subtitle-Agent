@@ -65,14 +65,24 @@ def digest(path: Path) -> str:
 def class_names(path: Path) -> list[str]:
     try:
         with path.open("r", encoding="utf-8-sig", newline="") as handle:
-            rows = list(csv.DictReader(handle))
+            reader = csv.DictReader(handle)
+            if not reader.fieldnames or not {"index", "display_name"}.issubset(reader.fieldnames):
+                raise EventError("Class-map CSV must contain index and display_name columns.")
+            rows = list(reader)
     except (OSError, UnicodeError, csv.Error) as exc:
         raise EventError("Class-map CSV is unreadable.") from exc
-    names = [str(row.get("display_name", "")).strip() for row in rows]
-    if not names or any(not name for name in names) or len(set(names)) != len(names):
-        raise EventError("Class-map CSV must contain unique non-empty display_name values.")
-    return names
-
+    try:
+        indexed = [(int(row["index"]), str(row["display_name"]).strip()) for row in rows]
+    except (KeyError, TypeError, ValueError) as exc:
+        raise EventError("Class-map CSV contains an invalid class index.") from exc
+    if not indexed:
+        raise EventError("Class-map CSV is empty.")
+    indexed.sort(key=lambda item: item[0])
+    if [index for index, _ in indexed] != list(range(len(indexed))):
+        raise EventError("Class-map indices must be unique, zero-based and contiguous.")
+    if any(not name for _, name in indexed):
+        raise EventError("Class-map display_name values must be non-empty.")
+    return [name for _, name in indexed]
 
 def create_interpreter(model: Path):
     errors = []
