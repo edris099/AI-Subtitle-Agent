@@ -22,6 +22,9 @@
 | D-017 | Ship a public, hardware-adaptive workflow; do not hardcode the creator's CPU, GPU, OS, memory or model cache as a universal requirement. | Accepted | Every buyer's connected Agent may run on different hardware and toolchains; select supported local backends dynamically and keep explicit overrides. |
 | D-018 | Keep safety/resource caps visible and configurable where practical; preserve path, privacy, no-overwrite and no-automatic-download safeguards. | Accepted | Avoid arbitrary limits blocking capable users without removing protections against data loss, hidden transfers or unbounded resource use. |
 
+| D-020 | Treat the expanded batch, project, edit, reporting, conversion and delivery utilities as partial local workflow foundations until real connected-agent and domain acceptance proves otherwise. | Accepted | File utility coverage does not establish semantic/audio-visual ML capability, anime accuracy, output attachment delivery, or marketplace execution. |
+| D-021 | Provider adapters must follow the current live tool schemas and quote the exact request configuration before execution. | Accepted | Tool limits, supported languages, add-on prices, billing holds and media-transfer semantics are provider-specific and may change. |
+
 ## Open decisions
 
 - Final public product/pack name and marketplace listing title.
