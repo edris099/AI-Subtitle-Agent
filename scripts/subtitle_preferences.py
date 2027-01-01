@@ -183,6 +183,7 @@ def reset_profile(source: Path, output: Path, project_id: str | None = None) -> 
 
 
 def main(argv: list[str] | None = None) -> int:
+    global MAX_BYTES, MAX_PROJECTS
     parser = argparse.ArgumentParser(description="Manage subtitle preference profiles.")
     parser.add_argument("--no-safety-limits", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
