@@ -91,6 +91,7 @@ def test_separate_uses_exact_direct_checkpoint_and_returns_three_float_wavs(tmp_
     assert result["network_transfer"] is False
     assert result["model_download"] is False
     assert result["package_installation"] is False
+    assert result["checkpoint_sha256_verified"] is True
     assert set(result["outputs"]) == {"speech", "music", "effects"}
     assert FakeSession.calls == [{
         "model": "v2-multi", "family": "v2", "device": "cpu",
