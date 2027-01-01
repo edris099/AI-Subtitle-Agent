@@ -289,3 +289,34 @@ All four utilities are standalone and must be fetched/executed exactly as shippe
 ## transcript_to_subtitle.py
 
 Validate the normalized `subtitlecraft.transcript.v1` JSON format and deterministically render SRT or WebVTT using the supplied segment timestamps. The converter rejects duplicate JSON keys, invalid/non-finite times, unsorted segment starts, duplicate cue IDs, missing text, and word timings outside their parent cue. It does not guess timestamps or create cue boundaries from raw provider-specific output. Use `--report report.json` for input/output SHA-256, language, speakers, word-timestamp coverage and limitations. Speaker labels are metadata by default; `--include-speakers` explicitly prefixes them in cue text. Input bytes and segment count can be configured, with `0` disabling each local cap.
+
+
+
+## media_diarize.py (C03/A08 — optional offline speaker turns)
+
+Run only with an explicitly selected, already-present local pyannote pipeline directory:
+
+    python scripts/media_diarize.py episode.mp4 --pipeline "/exact/local/pyannote-pipeline" --out diarization.json
+
+The directory must contain a valid `config.yaml` and every model asset referenced by it. The package, PyTorch and pyannote.audio must already be installed. The adapter sets Hugging Face/Transformers offline and telemetry/token-disabling flags only during model load and inference, then restores the process environment. No login token, model download, package install or network transfer is performed. Missing model assets are a blocker. The output contains recording-scoped speaker IDs and timed turns; overlapping intervals are preserved. It does not transcribe words, identify character names or match speakers to faces. The default duration cap is 6 hours; `--max-duration 0` disables it. FFmpeg/FFprobe timeout defaults to 900 seconds; `--timeout 0` disables the child-process timeout only. Truncated analysis is reported as partial.
+
+Respect the selected model's access terms and licence. Some pyannote checkpoints require a prior user-accepted model-card agreement. Do not automate model acquisition or ask for access tokens.
+
+## subtitle_coverage_audit.py (A33 — temporal coverage candidate review)
+
+Compare target SRT/WebVTT timing with an independently produced normalized reference transcript:
+
+    python scripts/subtitle_coverage_audit.py --reference independent-transcript.json --subtitles target.srt --out coverage-report.json
+
+The reference must use `subtitlecraft.transcript.v1` and contain independently derived timed segments. The audit measures how much of each reference segment overlaps any target cue and flags low-coverage segments for human review. It does not recognize speech, compare meaning, or prove omitted dialogue; an incomplete reference cannot reveal its own omissions. Overlapping target cue intervals are counted once. The default reference/cue comparison budget is 5,000,000 pairs; `--max-pairs 0` disables it. Input-byte and segment limits can be independently disabled with `--max-bytes 0` and `--max-segments 0`.
+
+## subtitle_visibility_map.py (A06/A15 — human-reviewed per-cue visibility)
+
+Create an empty per-recording map, then add a candidate observation only after the user/agent has reviewed selected frame evidence:
+
+    python scripts/subtitle_visibility_map.py init --out visibility.json --recording-id episode-01 --series-name "Series"
+    python scripts/subtitle_visibility_map.py add visibility.json --out visibility-candidate.json --observation-id obs-001 --speaker-id speaker_1 --character-id character_01 --speaker-map approved-speaker-map.json --characters approved-characters.json --cue-ref cue:12 --visibility visible --evidence frame:00:01:20.400 --notes "Human-reviewed frame shows the approved character."
+    python scripts/subtitle_visibility_map.py review visibility-candidate.json --out visibility-approved.json --observation-id obs-001 --status approved --speaker-map approved-speaker-map.json --characters approved-characters.json
+
+The store does not inspect frames or detect people. It accepts only frame references and human notes; additions remain candidates. Approval rechecks the current per-recording speaker map and approved A24 character database. The same speaker can have only one approved visibility decision per cue. This records visual context; it does not infer voice identity, off-screen status or lip-sync.
+
