@@ -112,3 +112,7 @@ Connected paid transcription/diarization adapters are not included in the buyer 
 ## Zero-cost product boundary (0.2.1)
 
 Only already-included native Agent capabilities with no additional per-use charge, local tools/model weights already present, and user-supplied transcript/subtitle files are permitted. Paid Agensi tools, paid APIs, hosted ASR, subscriptions and third-party media-transfer routes are excluded. Agensi marketplace listings that incur per-use charges may appear in the capability matrix as platform research but are not product integrations.
+
+## Optional local audio-event and frame review
+
+The zero-cost package adds two opt-in local stages after media preflight. `media_event_detect.py` scores generic YAMNet-compatible TFLite classes over audio windows. `media_visual_review.py` uses a local single-class YOLOX-s ONNX model for generic character-presence candidates and optional cue-midpoint frame references. Both require pre-existing, user-selected model assets and preinstalled local dependencies. They do not download models, use remote ONNX providers, transcribe speech, diarize speakers, name characters, separate sources or measure lip-sync. Their scores/boxes are candidate evidence, not calibrated accuracy claims.
