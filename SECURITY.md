@@ -54,3 +54,12 @@ Before submission:
 - CLI/JSON reports expose output basenames and generated directory names, not absolute local paths; the agent resolves them only against the exact user-selected output directory.
 - Local FFmpeg/FFprobe processing uses the file protocol allowlist for selected media. Child processes use argument arrays and shell=False. Never treat protocol allowlisting as proof that arbitrary media is safe to decode.
 - Denoising, editing, targeted reprocessing, muxing and burn-in create new outputs; original media/subtitles remain unchanged.
+
+ 
+## FFmpeg demuxer and nested-file isolation
+
+The file protocol allowlist alone is **not** a filesystem sandbox. HLS and concat demuxers can open secondary local files referenced by a selected playlist. Every FFprobe/FFmpeg media input must use both the file protocol allowlist and an explicit approved demuxer/format allowlist. Muxing applies separate allowlists to the media and subtitle inputs. Burn/preview routes that use FFmpeg's internal `subtitles` filter must validate a bounded SRT/WebVTT/ASS/SSA text file and reject playlist markers and nested file/URL references before invoking FFmpeg.
+
+A regression fixture creates an HLS playlist in the selected-media directory that references an unrelated local media segment outside that directory. The tests verify rejection by the runtime probe, local transcription pipeline, media-analysis tools, selected-range reprocessing, optional audio enhancement and subtitle muxing. Separate tests verify that burn/preview reject playlist content disguised as a subtitle file. Positive tests preserve ordinary MP4/SRT processing.
+
+Never rely on `-protocol_whitelist file` by itself to prevent nested local-file access.
