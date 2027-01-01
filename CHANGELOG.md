@@ -2,8 +2,8 @@
 
 - Restricted buyer-facing processing to no-extra-charge native Agent capabilities, local tools/model weights already available, or user-supplied transcript/subtitle files.
 - Removed paid/hosted transcription adapter instructions, provider-specific upload routes and quote/run/poll tool workflows from the primary Skill.
-- Added 23 standalone scripts, including transcript-to-subtitle conversion and a manual, evidence-backed per-recording speaker map. Speaker mapping does not perform diarization or automatic character recognition.
-- Kept diarization and audio-emotion planned; local generic vocal-event scoring and background-music window candidates are partial and uncalibrated. Visual presence and cue-frame review are generic candidates, not character identity or lip-sync.
+- Added 25 standalone scripts, including local audio-event scoring, visual presence review, offline diarization, Demucs music stems, and a manual evidence-backed per-recording speaker map. Speaker mapping does not perform automatic character recognition.
+- Added offline local diarization and general Demucs music-stem separation as partial foundations; audio emotion remains planned, and music-stem separation is not dialogue/effect separation. Visual presence and cue-frame review are generic candidates, not character identity or lip-sync.
 - Preserved all 54 approved requirements without claiming they are complete. The product remains pending fresh CI and controlled no-extra-charge connected-Agent validation.
 
 ## 2027-01-01 — Release audit and safety-cap controls
