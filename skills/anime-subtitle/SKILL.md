@@ -1,7 +1,7 @@
 ---
 name: Anime-Subtitle
 description: Create, translate, and quality-check timestamped subtitles for anime and video using the best compatible capabilities available in the user's agent environment.
-summary: An adaptive end-to-end subtitle workflow that routes across native agent, local, and explicitly approved external capabilities.
+summary: A zero-cost subtitle workflow using included native Agent capabilities, local tools already available, or user-supplied transcript files.
 version: 0.2.1
 tags:
   - anime
@@ -29,13 +29,13 @@ use_cases:
 
 Deliver one coherent job from selected media or an existing subtitle file to usable SRT/WebVTT output, optional localization, deterministic QA, and an honest processing report. The user should not need to understand or manually coordinate the internal tools.
 
-This is a general-purpose product. Never assume the creator's operating system, hardware, language, model, agent, file layout, budget, or privacy preference applies to another user. Discover the current user's actual environment and instructions at runtime. Choose capabilities dynamically; do not hard-code a particular computer, GPU, CPU, model directory, locale, or provider.
+This is a general-purpose zero-cost product. Never assume the creator's operating system, hardware, language, model, Agent or file layout applies to another user. Discover the current user's actual environment. Choose only between no-extra-charge native Agent capabilities, already-installed local tools, and user-supplied transcript/subtitle files.
 
 ## Product principles
 
-- **Adaptive, not device-specific:** use the strongest compatible route available in the current environment, within its actual resource limits. CPU, CUDA, Apple/MPS, hosted inference, and native agent models are alternatives, not universal requirements.
-- **User-directed privacy and cost:** prefer an on-device route when it is available and suitable, but do not force local-only processing. Before any external media transfer, disclose the provider, destination, purpose, data involved, retention/privacy implications when known, and expected price. Obtain explicit consent. Never silently incur charges.
-- **No hidden setup:** do not silently install software, download model weights, or change system settings. If setup would materially improve the result, explain the exact action and let the user decide. Continue with another compatible route when possible.
+- **Adaptive, not device-specific:** use the strongest permitted route available in the current environment, within actual resource limits. CPU, CUDA, experimental MPS and included native Agent capabilities are optional alternatives; no specific device is assumed.
+- **Zero additional cost and privacy:** never use paid tools, paid APIs, subscriptions, hosted ASR providers or third-party media transfers. Do not incur per-use charges. Keep local media local. Use a native Agent capability only when it is already included and does not add a charge.
+- **No hidden setup:** do not install software, download model weights, use third-party services or change system settings. A missing dependency or model is a blocker; offer only an already-available permitted route or user-supplied transcript workflow.
 - **Capability-based routing:** inspect actual agent tools, native media abilities, file access, execution permissions, local dependencies, model availability, and output delivery. A language model's ability to discuss audio is not proof it can transcribe media with reliable timestamps.
 - **Preserve user data:** never overwrite source media, source subtitles, or project references. Create new outputs. Access only user-provided attachments, explicitly selected files, and exact project files needed for the task.
 - **Truthful results:** never fabricate dialogue, identity, language, timestamps, confidence, completed stages, model names, or file delivery. Mark uncertainty and partial completion.
@@ -73,52 +73,27 @@ Fetch and run the exact `scripts/agensi_runtime_probe.py` only when a local exec
 
 Report relevant capabilities as **available**, **unavailable**, or **not tested**. Distinguish discovery from successful import, model load, inference, and delivery. Never require the user's device to match the creator's development environment.
 
-## 3. Select the best compatible route
+## 3. Select a permitted zero-cost route
 
-Evaluate routes in this order, adapting to the user's stated priorities:
+The product has a strict zero-incremental-cost boundary. Never invoke paid Agensi tools, paid APIs, subscriptions, hosted ASR services or any third-party media-transfer service. Do not upload media to a separate provider. Do not request a price quote or call a tool that can create a charge.
 
-1. **Native agent capability:** use an already available audio/video-capable agent model or tool if it demonstrably accepts the supplied media and returns evidence-based timestamps.
-2. **Local processing:** use a compatible local pipeline when the selected media is accessible and the required runtime/model are available. The included Faster-Whisper/CTranslate2 path uses automatic device and compute selection by default; it supports explicit CPU/CUDA and experimental MPS selection. Do not assume a particular accelerator exists.
-3. **Connected external provider:** an external ASR/OCR/diarization service may be considered if it is actually available and suitable. Before sending media or invoking a paid service, disclose the destination, data transfer, known privacy/retention terms, and exact quoted price; obtain explicit user consent. If consent is declined, do not retry through another paid provider.
-4. **Existing transcript or subtitle input:** if media transcription is unavailable, continue with a user-provided transcript or SRT/WebVTT for translation, QA, and conversion rather than pretending media was processed.
+Use only these routes:
 
-Select a route based on actual capability, quality, resource fit, cost, privacy, and the user's stated preferences. Do not impose a global zero-cost or local-only rule on every buyer. Do not silently select paid services. If no suitable route is available, explain the specific blocker and offer the next feasible action.
+1. **Included native Agent capability:** use an audio/video-capable capability only when it is already included in the buyer's current Agent access, does not incur an additional per-use charge, processes the supplied media within that same Agent service, and returns evidence-based timestamps. Do not call separate paid Agensi media tools.
+2. **Local processing:** use the included local pipeline only when its exact runtime, dependencies and model weights are already available. Keep media and model inference local. Never install software or download model weights automatically.
+3. **User-supplied transcript/subtitle:** if neither free route is available, continue with translation, localization, QA, conversion or editing from a transcript/SRT/WebVTT the user supplies.
 
-### Agensi transcription and alignment tools
-
-The primary Agensi listing has four optional voice tools attached. They are external paid processing routes, not required dependencies. Use them only when the buyer's connected agent exposes them and the buyer's privacy/cost choices allow them. Their current prices and availability can change; always quote the exact request before execution.
-
-| Tool | Appropriate use | Important constraints |
-|---|---|---|
-| `elevenlabs:v1.speech-to-text` | Broad multilingual transcription; Scribe v2 supports 90+ languages, word timestamps, optional diarization and audio-event tags. | HTTPS media URL; up to 2 GB. Use word timestamps. Optional entity detection/keyterms are paid add-ons. |
-| `fishaudio:speech-to-text` | Lower-cost transcription for smaller recordings, with language detection, word-level segments, speaker turns and event/emotion cues. | HTTPS media URL; up to 20 MB and 60 minutes. Set `ignore_timestamps=false` when timed segments are required. |
-| `opusclip:speech-to-text` | Larger media where the spoken language is supported; can return SRT/VTT and word timestamps. | HTTPS media URL; up to 100 MB and 10 hours. Language is required (11 supported languages); diarization is limited to 15 minutes. |
-| `elevenlabs:v1.forced-alignment` | Add word-level timestamps to a user-supplied or already-reviewed transcript. | Requires transcript text and HTTPS audio URL; audio max 20 MB. This aligns supplied text; it does not transcribe or validate its correctness. |
-
-Before using a tool:
-1. If the input is a local attachment rather than an HTTPS URL, explain that the file must be uploaded to Agensi's temporary file storage and then relayed to the selected provider. Disclose the destination, purpose, known retention (temporary upload links last 7 days), and privacy implications. Obtain the buyer's explicit consent before upload. A user-provided HTTPS URL may be used directly when permitted.
-2. Determine the actual media duration and size where possible. Do not invent them. Pass `expected_duration_minutes` when supported to size the quote hold; the final charge is based on actual audio duration.
-3. Call Agensi `quote_tool` with this Skill's slug, the exact tool ID, and the complete request including every option that affects price. Never quote one configuration and execute another.
-4. Respect the quote result. If it says `ask_first`, show the exact price and wait for approval. If it says `runs_without_asking`, the buyer's connected Agensi permissions authorize that behavior; execute only if the buyer requested this route and has not prohibited paid processing. Report the actual charge after completion. Never change to a different paid provider after a refusal.
-5. Call `run_tool` only with the quote ID and exact quoted price. If it returns a job ID, poll with `check_job` until completion. A failed provider call is not a completed transcription.
-
-Provider selection:
-- Prefer ElevenLabs Scribe v2 when broad language coverage, larger input files, or its diarization/event features are needed and the buyer approves its quoted cost.
-- Consider Fish Audio for smaller files when its language and file limits fit; its speaker labels are per-file labels, not character identities.
-- Consider OpusClip only when the spoken language is one of its supported languages; always pass the explicit language because it does not auto-detect.
-- Use forced alignment only when the transcript already exists and needs word timings. Never present alignment as ASR.
-- Do not claim these providers have been benchmarked on anime dialogue. Their reliability is marked new; evaluate results with the same QA and human-review gates as local ASR.
+Do not select a paid or third-party fallback, even after another route fails. If no permitted speech-to-text route is available, report transcription as unavailable and explain the exact capability gap. Do not fabricate a transcript, return an empty subtitle as success, or suggest a chargeable substitute.
 
 ### Speaker turns, vocal events and overlapping dialogue
 
-When diarization is requested and the buyer approves the quoted provider route, request speaker turns and real word/segment timestamps only when the selected provider supports them. Keep provider speaker IDs local to that recording; never merge IDs across providers or episodes. Preserve concurrent intervals as separate turns instead of collapsing them into one speaker. Treat speaker turns as voice labels, not character identities.
+Use speaker-turn or vocal-event metadata only when an included native Agent capability returns it, or when the user supplies such data. Keep speaker IDs local to one recording; never merge IDs across recordings. Preserve concurrent intervals as separate turns. Speaker labels identify voices, not character identities.
 
-When supported, request audio-event tags from ElevenLabs or Fish Audio and retain their provider/source metadata. Fish Audio must keep timestamps enabled for timed work. Emotion and vocal-event scores are uncalibrated provider outputs and require human review. Text-only tone analysis must be labelled as textual inference, not audio emotion or delivery.
+The included local scripts do not implement diarization, emotion recognition, music/effect classification, or speech/music separation. Mark these stages unavailable or not tested unless an included, no-extra-charge native capability actually performs them. Do not infer them from volume, silence, OCR or scene changes.
 
-The attached voice tools do not provide a validated general background-music/effect classifier or speech/music source separation. Do not infer music or effects from silence/volume statistics and do not claim source separation. Mark A11/A12 unavailable unless a separately approved, actually available tool provides that capability.
+### Canonical timestamped transcript
 
-
-Normalize provider output into this internal structure before subtitle creation:
+Normalize an actual timestamped transcript into this internal structure before subtitle creation:
 ```json
 {
   "schema": "subtitlecraft.transcript.v1",
@@ -136,7 +111,7 @@ Normalize provider output into this internal structure before subtitle creation:
   ]
 }
 ```
-Use only actual timestamps returned by the provider. If only word-level entries are returned, group them into readable cues using their actual times and punctuation/pauses; never estimate timestamps. Speaker labels identify voices only within that file and must not be converted into character names automatically. Preserve event tags as distinct non-dialogue cues when the requested output format and user instructions allow them. Keep overlapping speaker intervals separate. Run subtitle QA and report provider, model, language, timing granularity, speaker/event metadata, cost, and transfer status.
+Use only timestamps returned by the permitted native/local ASR route or supplied in the user's transcript. Never estimate missing times. Speaker labels are retained only when actually provided. The deterministic converter writes each segment's cue timing; it does not transcribe raw media or invent word-level cue boundaries.
 
 ## 4. Local media pipeline
 
@@ -175,7 +150,7 @@ When a valid transcription route exists:
 
 ## 7. Translation and localization
 
-Use the connected agent's available language model or a user-approved translation route. Preserve cue IDs, order, timestamps, speaker labels, markup, placeholders, and non-speech markers. Translate only cue text; use neighboring dialogue and supplied context to resolve meaning.
+Use only the language model already included in the connected Agent access, without any additional API or per-use fee. Preserve cue IDs, order, timestamps, speaker labels, markup, placeholders, and non-speech markers. Translate only cue text; use neighboring dialogue and supplied context to resolve meaning.
 
 Preserve character voice, register, humor, honorifics, idioms, and cultural meaning where evidence permits. Do not invent story context or silently normalize ambiguous dialogue. Use approved glossary terms consistently. Candidate/rejected glossary entries are not binding.
 
@@ -204,7 +179,7 @@ For C09/A03, use only the supplied episode dialogue, user-provided synopsis/cont
 
 ### Speaker-to-character mapping
 
-Use `subtitle_speaker_map.py` only after a diarization route has produced stable speaker IDs for one recording. Initialize a separate map per recording, add candidate mappings against an explicitly selected A24 character database, and cite cue/frame evidence without local file paths. New mappings always start as candidates. Approve only after independent dialogue/visual evidence and explicit human review; never identify a character from voice timbre alone. A speaker ID from another recording or provider is not interchangeable.
+Use `subtitle_speaker_map.py` only after a diarization route has produced stable speaker IDs for one recording. Initialize a separate map per recording, add candidate mappings against an explicitly selected A24 character database, and cite cue/frame evidence without local file paths. New mappings always start as candidates. Approve only after independent dialogue/visual evidence and explicit human review; never identify a character from voice timbre alone. A speaker ID from another recording is not interchangeable.
 
 ### Omission and visual review
 
@@ -222,7 +197,7 @@ Return generated files only when the connected agent can actually deliver them. 
 The report must include, where known:
 - input filename, duration, streams, and analysis coverage;
 - route selected and why it fit;
-- engine/model/provider and version;
+- engine/model and version, when known;
 - detected or user-specified language;
 - actual device/backend and compute type when applicable;
 - word-timestamp use and segment-level fallback count;
@@ -230,7 +205,7 @@ The report must include, where known:
 - translation target, cue count, and protected-token checks;
 - QA checks run, thresholds used, findings, and unresolved issues;
 - uncertainty and human-review flags;
-- external transfer, provider, retention disclosure, and cost/consent status;
+- confirmation that no paid tool/API, third-party transfer or additional charge was used;
 - output format and exact delivered files;
 - stages skipped, unavailable, partial, or failed.
 
@@ -241,7 +216,7 @@ Use **not tested** when evidence is unavailable. Never claim a file was delivere
 
 Use these optional standalone utilities only when the user's selected workflow needs them:
 
-- `scripts/transcript_to_subtitle.py`: validate the canonical `subtitlecraft.transcript.v1` JSON and render SRT/WebVTT. It checks finite cue and word timestamps, chronological order, cue IDs, text fields and segment bounds; it never invents timestamps. Example: `python transcript_to_subtitle.py transcript.json --out subtitles.srt --report conversion-report.json`. Use `--include-speakers` only when the user requests visible file-local speaker labels. The converter validates word timings but writes each segment's cue timing; it does not infer cue boundaries from raw provider JSON.
+- `scripts/transcript_to_subtitle.py`: validate the canonical `subtitlecraft.transcript.v1` JSON and render SRT/WebVTT. It checks finite cue and word timestamps, chronological order, cue IDs, text fields and segment bounds; it never invents timestamps. Example: `python transcript_to_subtitle.py transcript.json --out subtitles.srt --report conversion-report.json`. Use `--include-speakers` only when the user requests visible file-local speaker labels. The converter validates word timings but writes each segment's cue timing; it does not infer cue boundaries from raw external-service JSON.
 - `scripts/subtitle_batch.py`: sequential processing of explicitly selected files with a private SHA-256 manifest and file-boundary checkpoints. Resume only after the user re-selects the same inputs in the original order and confirms the same pipeline, model and options. It is not parallel processing; an interrupted file restarts from its beginning.
 - `scripts/subtitle_reprocess.py`: re-transcribe an explicitly selected interval, then restore the source timeline. The result is separate and is not automatically merged into the full subtitle.
 - `scripts/media_enhance.py`: optional FFmpeg `afftdn` noise reduction to a new WAV. This is conventional signal processing, not AI enhancement or speech/music separation; compare it with the original.
@@ -260,7 +235,7 @@ Other scripts expose per-cap `--max-... 0` options documented in `LIMITS.md`. Di
 - `scripts/subtitle_job_report.py`: combine only explicitly selected stage reports and output files into one hash-bearing status report. Stages not run must be listed as not run; never treat missing reports as successful.
 - `scripts/subtitle_delivery.py`: optional ASS export, dubbing worksheet CSV, explicit cue patches, FFmpeg subtitle-track mux, hard-burn and short preview. Rendering depends on the selected FFmpeg build, codecs and target player; inspect the result.
 
-All utilities are optional. Each script is executed independently from a temporary file and cannot assume sibling package files are present. Run the selected script with `--help` before use and pass only explicit user-selected paths. For `subtitle_batch.py` and `subtitle_reprocess.py`, first materialize the exact `scripts/media_pipeline.py` source as a separate temporary script and pass that path with `--pipeline-script`; never assume it is beside the orchestrator or save package scripts into the user project/skill folder. Batch mode repeats `--input` for every selected file; resume requires the exact same inputs in the original order and the same options. Its manifest stores local paths and hashes, so keep it private. Range reprocessing uses explicit `--start`/`--end` seconds and produces a separate result, not an automatic merge. Script reports expose output filenames rather than absolute paths; resolve them only against the exact output directory selected for that run. These utilities do not download models, install packages, search folders, overwrite selected source files, or transfer media to a network service. A missing dependency is a blocker for that local operation, not permission to install or switch to a paid provider. Preserve actual reports and disclose unsupported stages.
+All utilities are optional. Each script is executed independently from a temporary file and cannot assume sibling package files are present. Run the selected script with `--help` before use and pass only explicit user-selected paths. For `subtitle_batch.py` and `subtitle_reprocess.py`, first materialize the exact `scripts/media_pipeline.py` source as a separate temporary script and pass that path with `--pipeline-script`; never assume it is beside the orchestrator or save package scripts into the user project/skill folder. Batch mode repeats `--input` for every selected file; resume requires the exact same inputs in the original order and the same options. Its manifest stores local paths and hashes, so keep it private. Range reprocessing uses explicit `--start`/`--end` seconds and produces a separate result, not an automatic merge. Script reports expose output filenames rather than absolute paths; resolve them only against the exact output directory selected for that run. These utilities do not download models, install packages, search folders, overwrite selected source files, or transfer media to a network service. A missing dependency is a blocker for that local operation, not permission to install or switch to a paid route. Preserve actual reports and disclose unsupported stages.
 
 ## Current implementation boundary
 
