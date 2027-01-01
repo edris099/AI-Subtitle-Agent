@@ -28,6 +28,7 @@ SCRIPT_PATHS = (
     "scripts/media_analysis.py",
     "scripts/media_event_detect.py",
     "scripts/media_visual_review.py",
+    "scripts/media_diarize.py",
     "scripts/subtitle_collision.py",
     "scripts/subtitle_style.py",
     "scripts/subtitle_glossary_store.py",
