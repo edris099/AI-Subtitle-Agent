@@ -163,7 +163,7 @@ def set_preference(source: Path, output: Path, key: str, value, project_id: str 
         scope = "project"
     data["revision"] += 1
     path = write_new(output, data, source)
-    return {"status": "written", "output": str(path), "scope": scope, "project_id": project_id, "key": key, "revision": data["revision"]}
+    return {"status": "written", "output": path.name, "scope": scope, "project_id": project_id, "key": key, "revision": data["revision"]}
 
 
 def reset_profile(source: Path, output: Path, project_id: str | None = None) -> dict:
@@ -179,7 +179,7 @@ def reset_profile(source: Path, output: Path, project_id: str | None = None) -> 
         data["revision"] = revision
         scope = "project"
     path = write_new(output, data, source)
-    return {"status": "reset", "output": str(path), "scope": scope, "project_id": project_id, "revision": data["revision"]}
+    return {"status": "reset", "output": path.name, "scope": scope, "project_id": project_id, "revision": data["revision"]}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -205,7 +205,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "init":
-            result = {"status": "created", "output": str(write_new(args.out, initial_profile()))}
+            result = {"status": "created", "output": write_new(args.out, initial_profile()).name}
         elif args.command == "validate":
             data = load_profile(args.profile)
             result = {"status": "valid", "version": data["version"], "revision": data["revision"], "project_count": len(data["projects"])}
