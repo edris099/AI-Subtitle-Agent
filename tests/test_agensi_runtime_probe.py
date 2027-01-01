@@ -25,7 +25,8 @@ class RuntimeProbeTests(unittest.TestCase):
     def test_optional_diarization_and_ocr_engines_are_discovered_without_importing(self):
         expected = {"pyannote.audio", "speechbrain", "whisperx", "torchaudio",
                     "transformers", "easyocr", "paddleocr", "df", "demucs",
-                    "tensorflow", "tensorflow_hub", "tflite_runtime", "ultralytics", "scenedetect"}
+                    "tensorflow", "tensorflow_hub", "tflite_runtime", "ultralytics", "scenedetect",
+                    "bandit_infer", "torch"}
         self.assertTrue(expected.issubset(set(probe.MODULES)))
         with patch.object(probe.importlib.util, "find_spec", return_value=None) as find_spec:
             self.assertFalse(probe.module_available("pyannote.audio"))
