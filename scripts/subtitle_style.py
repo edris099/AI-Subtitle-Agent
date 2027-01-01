@@ -393,7 +393,7 @@ def main(argv: list[str] | None = None) -> int:
                 if args.report.is_symlink() or args.report.expanduser().resolve() == args.input.expanduser().resolve():
                     raise ValueError("Report path must be a new, non-symlink path distinct from source")
                 report_path = args.report.expanduser().resolve()
-                report["report_file"] = str(report_path)
+                report["report_file"] = report_path.name
                 write_new_output(report_path, json.dumps(report, ensure_ascii=False, indent=2) + "\n")
             print(json.dumps(report, ensure_ascii=False, indent=2))
             return 0
@@ -402,9 +402,9 @@ def main(argv: list[str] | None = None) -> int:
         if output.suffix.lower() not in (".vtt", ".webvtt"):
             raise ValueError("Styled WebVTT output must use .vtt or .webvtt extension")
         styled, report = apply_profile(doc, args.profile)
-        report["output"] = str(output.expanduser().resolve())
+        report["output"] = output.name
         if args.report:
-            report["report_file"] = str(args.report.expanduser().resolve())
+            report["report_file"] = args.report.name
         if args.report:
             write_new_output(args.report, json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         try:
