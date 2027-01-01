@@ -7,6 +7,7 @@ import hashlib
 import os
 import re
 import stat
+import subprocess
 import sys
 import tempfile
 import unicodedata
@@ -25,14 +26,29 @@ SCRIPT_PATHS = (
     "scripts/agensi_runtime_probe.py",
     "scripts/media_pipeline.py",
     "scripts/media_analysis.py",
+    "scripts/subtitle_visibility_map.py",
+    "scripts/subtitle_coverage_audit.py",
+    "scripts/media_event_detect.py",
+    "scripts/media_visual_review.py",
+    "scripts/media_diarize.py",
+    "scripts/media_separate.py",
     "scripts/subtitle_collision.py",
     "scripts/subtitle_style.py",
     "scripts/subtitle_glossary_store.py",
     "scripts/subtitle_character_store.py",
     "scripts/subtitle_preferences.py",
     "scripts/subtitle_engine_compare.py",
+    "scripts/subtitle_delivery.py",
+    "scripts/subtitle_project.py",
+    "scripts/subtitle_speaker_map.py",
+    "scripts/subtitle_job_report.py",
+    "scripts/subtitle_batch.py",
+    "scripts/subtitle_reprocess.py",
+    "scripts/media_enhance.py",
+    "scripts/subtitle_edit.py",
+    "scripts/transcript_to_subtitle.py",
 )
-REQUIRED_ROOT_FILES = ("README.md",)
+REQUIRED_ROOT_FILES = ("README.md", "MODEL_COMPATIBILITY.md", "LIMITS.md")
 SKILL_ROOT = "skills"
 FORBIDDEN_SUFFIXES = {".exe", ".dll", ".so", ".dylib", ".pyd", ".whl", ".pyc", ".bin"}
 
@@ -115,6 +131,46 @@ def validate_sources(root: Path = ROOT) -> dict:
     }
 
 
+
+def validate_standalone_scripts(root: Path = ROOT) -> dict:
+    """Run each shipped script alone from a clean temporary directory."""
+    checks = {}
+    env = {
+        "PATH": os.environ.get("PATH", ""),
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONNOUSERSITE": "1",
+        "PYTHONPATH": "",
+    }
+    for relative in SCRIPT_PATHS:
+        source = root / relative
+        with tempfile.TemporaryDirectory(prefix="subtitlecraft-standalone-") as temp:
+            script = Path(temp) / Path(relative).name
+            script.write_bytes(source.read_bytes())
+            try:
+                result = subprocess.run(
+                    [sys.executable, str(script), "--help"],
+                    cwd=temp,
+                    env=env,
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    timeout=15,
+                    shell=False,
+                    check=False,
+                )
+            except subprocess.TimeoutExpired as exc:
+                raise ValueError(f"{relative} did not finish standalone --help within 15 seconds") from exc
+            output_size = len(result.stdout) + len(result.stderr)
+            if output_size > 256 * 1024:
+                raise ValueError(f"{relative} produced excessive output during standalone --help")
+            if result.returncode != 0:
+                detail = (result.stderr or result.stdout).decode("utf-8", errors="replace")[:500]
+                raise ValueError(f"{relative} failed standalone --help (exit {result.returncode}): {detail}")
+            checks[relative] = {"exit_code": result.returncode, "output_bytes": output_size}
+    return checks
+
+
 def _manifest(root: Path, files: list[Path]) -> str:
     lines = []
     for path in sorted(files, key=lambda p: p.relative_to(root).as_posix()):
@@ -175,6 +231,7 @@ def build_archive(output: Path, root: Path = ROOT) -> dict:
     if output.expanduser().is_symlink():
         raise ValueError("Archive output must not be a symbolic link")
     report = validate_sources(root)
+    standalone = validate_standalone_scripts(root)
     files = [root / name for name in report["files"]]
     manifest = _manifest(root, files)
     destination = output.expanduser().resolve()
@@ -213,7 +270,7 @@ def build_archive(output: Path, root: Path = ROOT) -> dict:
             raise ValueError(f"ZIP exceeds Agensi's 50 MB limit: {size} bytes")
         os.replace(temporary, destination)
         temporary = None
-        return {**report, "archive": str(destination), "archive_bytes": size,
+        return {**report, "standalone_help_checks": len(standalone), "archive": str(destination), "archive_bytes": size,
                 "zip_integrity": "passed", "manifest": "included"}
     finally:
         if temporary is not None:

@@ -44,7 +44,7 @@ def _text(value: object, label: str, limit: int, multiline: bool = False) -> str
 
 
 def _aliases(value: object, label: str) -> list[str]:
-    if not isinstance(value, list) or len(value) > MAX_ALIASES:
+    if not isinstance(value, list) or (MAX_ALIASES and len(value) > MAX_ALIASES):
         raise ValueError(f"{label} must be an array of at most {MAX_ALIASES} names")
     names = [_text(item, f"{label} item", 200) for item in value]
     keys = [_key(name) for name in names]
@@ -75,7 +75,7 @@ def validate_payload(payload: object) -> dict:
         if not isinstance(language, str) or not LANGUAGE.fullmatch(language):
             raise ValueError(f"series.{field} must be a lowercase language tag such as ja or fa")
     characters = payload.get("characters")
-    if not isinstance(characters, list) or len(characters) > MAX_CHARACTERS:
+    if not isinstance(characters, list) or (MAX_CHARACTERS and len(characters) > MAX_CHARACTERS):
         raise ValueError(f"characters must be an array of at most {MAX_CHARACTERS} records")
     seen_ids: set[str] = set()
     approved_names: dict[str, dict[str, str]] = {}
@@ -99,7 +99,7 @@ def validate_payload(payload: object) -> dict:
         if not isinstance(kind, str) or kind not in KINDS:
             raise ValueError(f"Character {character_id} has an unsupported kind")
         names = character.get("names")
-        if not isinstance(names, dict) or not names or len(names) > MAX_LANGUAGES:
+        if not isinstance(names, dict) or not names or (MAX_LANGUAGES and len(names) > MAX_LANGUAGES):
             raise ValueError(f"Character {character_id} needs 1 to {MAX_LANGUAGES} language-name records")
         if series["source_language"] not in names:
             raise ValueError(f"Character {character_id} must include the series source language")
@@ -145,8 +145,8 @@ def validate_payload(payload: object) -> dict:
 def read_database(path: Path) -> dict:
     if path.is_symlink() or not path.is_file():
         raise ValueError("Input must be an existing regular JSON file, not a symbolic link")
-    if path.stat().st_size > MAX_BYTES:
-        raise ValueError("Character database exceeds the 2 MB safety limit")
+    if MAX_BYTES and path.stat().st_size > MAX_BYTES:
+        raise ValueError("Character database exceeds the configured file-size limit")
     try:
         payload = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=_unique_json_object)
     except ValueError as exc:
@@ -166,8 +166,8 @@ def write_new(path: Path, payload: dict, source: Path | None = None) -> Path:
         raise FileExistsError(f"Output already exists: {target}")
     target.parent.mkdir(parents=True, exist_ok=True)
     data = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
-    if len(data.encode("utf-8")) > MAX_BYTES:
-        raise ValueError("Character database exceeds the 2 MB safety limit")
+    if MAX_BYTES and len(data.encode("utf-8")) > MAX_BYTES:
+        raise ValueError("Character database exceeds configured file-size limit")
     temporary = None
     try:
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n",
@@ -202,7 +202,7 @@ def init_database(output: Path, series_id: str, series_name: str,
         "characters": [],
     }
     report = validate_payload(payload)
-    report["output"] = str(write_new(output, payload))
+    report["output"] = write_new(output, payload).name
     report["status"] = "created"
     return report
 
@@ -220,7 +220,7 @@ def add_character(source: Path, output: Path, record_json: str) -> dict:
     record["status"] = "candidate"
     payload["characters"].append(record)
     report = validate_payload(payload)
-    report["output"] = str(write_new(output, payload, source))
+    report["output"] = write_new(output, payload, source).name
     report["status"] = "character-added"
     report["character_id"] = record.get("id")
     return report
@@ -232,8 +232,8 @@ def update_character(source: Path, output: Path, character_id: str, record_json:
     if len(matches) != 1:
         raise ValueError(f"Character id not found: {character_id}")
     try:
-        record = json.loads(record_json)
-    except json.JSONDecodeError as exc:
+        record = json.loads(record_json, object_pairs_hook=_unique_json_object)
+    except ValueError as exc:
         raise ValueError(f"Character JSON is invalid: {exc}") from exc
     if not isinstance(record, dict) or record.get("id") != character_id:
         raise ValueError("Updated record must be an object with the same character id")
@@ -245,7 +245,7 @@ def update_character(source: Path, output: Path, character_id: str, record_json:
         record if item["id"] == character_id else item for item in payload["characters"]
     ]
     report = validate_payload(payload)
-    report["output"] = str(write_new(output, payload, source))
+    report["output"] = write_new(output, payload, source).name
     report["status"] = "character-updated"
     report["character_id"] = character_id
     return report
@@ -260,7 +260,7 @@ def set_status(source: Path, output: Path, character_id: str, status: str) -> di
         raise ValueError(f"Character id not found: {character_id}")
     matches[0]["status"] = status
     report = validate_payload(payload)
-    report["output"] = str(write_new(output, payload, source))
+    report["output"] = write_new(output, payload, source).name
     report["status"] = "status-updated"
     report["character_id"] = character_id
     report["new_character_status"] = status
@@ -302,37 +302,62 @@ def resolve_name(path: Path, language: str, name: str) -> dict:
             "language": language, "query": name}
 
 
+def add_limit_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--max-file-bytes", type=int, default=MAX_BYTES,
+                        help="Maximum JSON bytes; 0 disables this safety limit.")
+    parser.add_argument("--max-characters", type=int, default=MAX_CHARACTERS,
+                        help="Maximum character records; 0 disables this count limit.")
+    parser.add_argument("--max-aliases", type=int, default=MAX_ALIASES,
+                        help="Maximum aliases per language name; 0 disables this count limit.")
+    parser.add_argument("--max-languages", type=int, default=MAX_LANGUAGES,
+                        help="Maximum language records per character; 0 disables this count limit.")
+
+
 def main(argv: list[str] | None = None) -> int:
+    global MAX_BYTES, MAX_CHARACTERS, MAX_ALIASES, MAX_LANGUAGES
     parser = argparse.ArgumentParser(description="Maintain explicit, portable series character records.")
+    parser.add_argument("--no-safety-limits", action="store_true", help="Disable all character JSON, record, alias and language caps.")
     sub = parser.add_subparsers(dest="command", required=True)
     create = sub.add_parser("init", help="Create an empty character database without overwriting files")
+    add_limit_options(create)
     create.add_argument("--out", type=Path, required=True)
     create.add_argument("--series-id", required=True)
     create.add_argument("--series-name", required=True)
     create.add_argument("--source-language", required=True)
     create.add_argument("--target-language", required=True)
     validate = sub.add_parser("validate", help="Validate records and approved-name ambiguity")
+    add_limit_options(validate)
     validate.add_argument("input", type=Path)
     add = sub.add_parser("add", help="Add one candidate character record to a new database copy")
+    add_limit_options(add)
     add.add_argument("input", type=Path)
     add.add_argument("--record-json", required=True)
     add.add_argument("--out", type=Path, required=True)
     update = sub.add_parser("update", help="Edit a character record in a new database copy")
+    add_limit_options(update)
     update.add_argument("input", type=Path)
     update.add_argument("--character-id", required=True)
     update.add_argument("--record-json", required=True)
     update.add_argument("--out", type=Path, required=True)
     status = sub.add_parser("set-status", help="Change one character's review state in a new copy")
+    add_limit_options(status)
     status.add_argument("input", type=Path)
     status.add_argument("--character-id", required=True)
     status.add_argument("--status", choices=sorted(STATUSES), required=True)
     status.add_argument("--out", type=Path, required=True)
     resolve = sub.add_parser("resolve", help="Resolve an exact approved name or alias; never fuzzy-match")
+    add_limit_options(resolve)
     resolve.add_argument("input", type=Path)
     resolve.add_argument("--language", required=True)
     resolve.add_argument("--name", required=True)
     args = parser.parse_args(argv)
+    original_limits = (MAX_BYTES, MAX_CHARACTERS, MAX_ALIASES, MAX_LANGUAGES)
     try:
+        if args.no_safety_limits:
+            args.max_file_bytes = args.max_characters = args.max_aliases = args.max_languages = 0
+        if min(args.max_file_bytes, args.max_characters, args.max_aliases, args.max_languages) < 0:
+            raise ValueError("Configured limits must be non-negative; 0 disables the corresponding cap")
+        MAX_BYTES, MAX_CHARACTERS, MAX_ALIASES, MAX_LANGUAGES = (args.max_file_bytes, args.max_characters, args.max_aliases, args.max_languages)
         if args.command == "init":
             report = init_database(args.out, args.series_id, args.series_name,
                                    args.source_language, args.target_language)
@@ -352,6 +377,8 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+    finally:
+        MAX_BYTES, MAX_CHARACTERS, MAX_ALIASES, MAX_LANGUAGES = original_limits
 
 
 if __name__ == "__main__":

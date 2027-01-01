@@ -20,8 +20,10 @@ from typing import Any
 DEFAULT_SAMPLE_RATE = 16_000
 DEFAULT_WINDOW_SECONDS = 0.96
 DEFAULT_HOP_SECONDS = 0.48
+DEFAULT_HOP_SECONDS = 0.48
 DEFAULT_MAX_WINDOWS = 10_000
 DEFAULT_MAX_DURATION = 6 * 60 * 60
+MEDIA_FORMATS = "mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
 
 
 class EventError(ValueError):
@@ -147,11 +149,13 @@ def load_model(model: Path, label_count: int, requested_samples: int):
     return interpreter, runtime_name, detail, score_candidates[0], sample_count
 
 
-def extract_audio(source: Path, output: Path, ffmpeg: str, timeout: float) -> None:
+def extract_audio(source: Path, output: Path, ffmpeg: str, timeout: float, max_duration: float = 0) -> None:
     if not math.isfinite(timeout) or timeout < 0:
         raise EventError("FFmpeg timeout must be finite and non-negative; zero disables the inner timeout.")
     command = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error",
-               "-protocol_whitelist", "file", "-i", str(source), "-vn", "-sn", "-dn",
+               "-protocol_whitelist", "file", "-format_whitelist", MEDIA_FORMATS, "-i", str(source)]
+    if max_duration: command += ["-t", str(max_duration)]
+    command += ["-vn", "-sn", "-dn",
                "-ac", "1", "-ar", str(DEFAULT_SAMPLE_RATE), "-c:a", "pcm_s16le",
                "-f", "wav", "-n", str(output)]
     try:
@@ -163,6 +167,12 @@ def extract_audio(source: Path, output: Path, ffmpeg: str, timeout: float) -> No
         raise EventError("FFmpeg could not be started.") from exc
     if result.returncode or not output.is_file():
         raise EventError(f"FFmpeg audio preparation failed ({result.returncode}).")
+
+
+def hop_samples(window_samples: int) -> int:
+    if window_samples <= 0:
+        raise EventError("Model window length must be positive.")
+    return max(1, min(window_samples, int(round(DEFAULT_HOP_SECONDS * DEFAULT_SAMPLE_RATE))))
 
 
 def model_scores(interpreter, input_detail, output_detail, samples):
@@ -180,7 +190,8 @@ def model_scores(interpreter, input_detail, output_detail, samples):
 
 
 def analyze(args: argparse.Namespace) -> dict[str, Any]:
-    if args.max_duration < 0 or args.max_windows < 0 or args.top_k < 1:
+    if (not math.isfinite(args.max_duration) or args.max_duration < 0
+            or args.max_windows < 0 or args.top_k < 1):
         raise EventError("Duration/window limits must be non-negative and top-k must be positive.")
     if not math.isfinite(args.threshold) or not 0 <= args.threshold <= 1:
         raise EventError("Threshold must be finite and within [0, 1].")
@@ -200,7 +211,7 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
         raise EventError("FFmpeg is unavailable; automatic installation is disabled.")
     with tempfile.TemporaryDirectory(prefix="subtitlecraft-yamnet-") as td:
         wav_path = Path(td) / "audio-16k-mono.wav"
-        extract_audio(source, wav_path, ffmpeg, args.ffmpeg_timeout)
+        extract_audio(source, wav_path, ffmpeg, args.ffmpeg_timeout, args.max_duration)
         try:
             with wave.open(str(wav_path), "rb") as wav:
                 if (wav.getnchannels() != 1 or wav.getframerate() != DEFAULT_SAMPLE_RATE
@@ -211,16 +222,15 @@ def analyze(args: argparse.Namespace) -> dict[str, Any]:
                 if args.max_duration and duration > args.max_duration:
                     duration = args.max_duration
                     total_samples = min(total_samples, int(duration * DEFAULT_SAMPLE_RATE))
-                hop = max(1, window // 2)
-                starts = list(range(0, total_samples, hop))
-                starts = [start for start in starts if start < total_samples]
-                if args.max_windows and len(starts) > args.max_windows:
-                    raise EventError(f"Audio requires {len(starts)} windows; configured cap is {args.max_windows}.")
+                hop = hop_samples(window)
+                window_count = (total_samples + hop - 1) // hop
+                if args.max_windows and window_count > args.max_windows:
+                    raise EventError(f"Audio requires {window_count} windows; configured cap is {args.max_windows}.")
                 frames = []
                 merged: dict[str, list[dict[str, float]]] = {}
                 categories = ["Music", "Speech", "Conversation", "Singing", "Laughter",
                               "Crying, sobbing", "Shout", "Whispering"]
-                for start in starts:
+                for start in range(0, total_samples, hop):
                     wav.setpos(start)
                     raw = wav.readframes(window)
                     values = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768.0
@@ -294,8 +304,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--out", required=True)
     p.add_argument("--ffmpeg")
     p.add_argument("--ffmpeg-timeout", type=float, default=900)
-    p.add_argument("--max-duration", type=float, default=21_600, help="Seconds; 0 analyzes the full prepared audio.")
-    p.add_argument("--max-windows", type=int, default=DEFAULT_MAX_WINDOWS, help="Inference windows; 0 disables the cap.")
+    p.add_argument("--max-duration", type=float, default=21_600, help="Seconds; 0 is unlimited.")
+    p.add_argument("--max-windows", type=int, default=DEFAULT_MAX_WINDOWS, help="Windows; 0 off.")
     p.add_argument("--threshold", type=float, default=0.25)
     p.add_argument("--top-k", type=int, default=5)
     return p

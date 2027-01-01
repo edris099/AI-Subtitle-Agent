@@ -1,6 +1,6 @@
 # Agensi Packaging and Submission Rules
 
-This document records Agensi public requirements rechecked on 2026-12-27. Recheck the live documentation before every submission because limits and policies may change.
+This document records Agensi public requirements rechecked on 2027-01-01. Recheck the live documentation before every submission because limits and policies may change.
 
 ## Product status references
 
@@ -73,3 +73,12 @@ Official references:
 - https://www.agensi.io/security
 - https://www.agensi.io/docs/creator-quickstart
 - https://www.agensi.io/docs/submit-on-the-website
+
+
+## SubtitleCraft 0.2.1 package layout and validation
+
+**Marketplace status rechecked 2027-01-01:** Agensi reports version 0.2.0 as live and security-approved, with no pending update. The 0.2.1 candidate described below is repository-only, unsubmitted and not live.
+
+The current tested release candidate is branch `release/subtitlecraft-0.2.1-hardening-2027-01-01`, buyer-package source head `5cd2991db2b407567b49b576fbbbbc12f66eb74c`. Its inner buyer ZIP contains six Skills, 27 standalone Python scripts, three shared root text files (`README.md`, `LIMITS.md`, and `MODEL_COMPATIBILITY.md`), plus `MANIFEST.sha256`: 37 entries (36 payload files plus the manifest). Tests, development ledgers, CI workflows and repository-only architecture/security documents are not shipped. Exact-head CI run [53206062994](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53206062994) passed on Python 3.11–3.13 and in the FFmpeg-enabled job. Artifact `18427303998` was independently inspected: CRC passed, all 36 manifest hashes match, no symlinks or forbidden binaries were present, all 27 scripts compile and pass isolated `--help`, all six Skill versions are 0.2.1, and the largest script is 19,844 bytes. The inner ZIP is 168,730 bytes with SHA-256 `31d22a163474ac5f21d912759cdc3ba24106ea33c29b7cff31be8e46b33c9d14`; wrapper digest is `9f16b31bce454893e3b027c7d4c02168bf0c5eadfef5df931293e660d370d5d1`. Optional YAMNet/TFLite, YOLOX/ONNX, pyannote and Demucs model weights are not bundled. Demucs repository scanning has a 512-entry cap, YAML bags have a 256 KiB cap, checksum suffixes are validated, and only independently trusted PyTorch checkpoints may be loaded; PyTorch 2.6+ weights-only behaviour may reject some legacy checkpoints. Repository tests and archive validation do not constitute Agensi security approval, connected-Agent acceptance or model-quality validation.
+
+A package upload does not make an update live immediately. The current live version continues serving buyers until Agensi approves the submitted higher version; if rejected, the live version remains. Never withdraw or replace the live listing just to force an update. The upload/update should happen only after repo CI and local package validation pass. The current 0.2.1 candidate is not live until Agensi reports approval.

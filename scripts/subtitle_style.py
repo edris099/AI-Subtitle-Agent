@@ -108,10 +108,10 @@ def chunks(text: str) -> list[str]:
 def read_text(path: Path) -> str:
     if path.is_symlink() or not path.is_file():
         raise ValueError("Input must be an existing regular file, not a symbolic link")
-    if path.stat().st_size > MAX_INPUT_BYTES:
+    if MAX_INPUT_BYTES and path.stat().st_size > MAX_INPUT_BYTES:
         raise ValueError(f"Input exceeds the {MAX_INPUT_BYTES // (1024 * 1024)} MB safety limit")
     raw = path.read_bytes()
-    if len(raw) > MAX_INPUT_BYTES:
+    if MAX_INPUT_BYTES and len(raw) > MAX_INPUT_BYTES:
         raise ValueError(f"Input exceeds the {MAX_INPUT_BYTES // (1024 * 1024)} MB safety limit")
     for encoding in ("utf-8-sig", "utf-16"):
         try:
@@ -142,7 +142,7 @@ def parse_srt(text: str) -> Document:
         cues.append(Cue(start, end, "\n".join(rows[pos + 1:]).strip(), identifier, match.group(3) or ""))
     if not cues:
         raise ValueError("No subtitle cues found")
-    if len(cues) > MAX_CUES:
+    if MAX_CUES and len(cues) > MAX_CUES:
         raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     return Document("srt", cues, [], list(cues), warnings)
 
@@ -181,7 +181,7 @@ def parse_vtt(text: str) -> Document:
         blocks.append(cue)
     if not cues:
         raise ValueError("No WebVTT cues found")
-    if len(cues) > MAX_CUES:
+    if MAX_CUES and len(cues) > MAX_CUES:
         raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     return Document("vtt", cues, header, blocks, warnings)
 
@@ -370,7 +370,8 @@ def _paths_safe(source: Path, output: Path, report: Path | None) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Inspect or apply safe subtitle style metadata.")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--no-safety-limits", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
     inspect = sub.add_parser("inspect", help="Inspect existing formatting and presentation metadata")
     inspect.add_argument("input", type=Path)
@@ -384,7 +385,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    global MAX_INPUT_BYTES, MAX_CUES
     args = build_parser().parse_args(argv)
+    previous_limits = (MAX_INPUT_BYTES, MAX_CUES)
+    if args.no_safety_limits: MAX_INPUT_BYTES = MAX_CUES = 0
     try:
         doc = load_document(args.input)
         if args.command == "inspect":
@@ -393,7 +397,7 @@ def main(argv: list[str] | None = None) -> int:
                 if args.report.is_symlink() or args.report.expanduser().resolve() == args.input.expanduser().resolve():
                     raise ValueError("Report path must be a new, non-symlink path distinct from source")
                 report_path = args.report.expanduser().resolve()
-                report["report_file"] = str(report_path)
+                report["report_file"] = report_path.name
                 write_new_output(report_path, json.dumps(report, ensure_ascii=False, indent=2) + "\n")
             print(json.dumps(report, ensure_ascii=False, indent=2))
             return 0
@@ -402,9 +406,9 @@ def main(argv: list[str] | None = None) -> int:
         if output.suffix.lower() not in (".vtt", ".webvtt"):
             raise ValueError("Styled WebVTT output must use .vtt or .webvtt extension")
         styled, report = apply_profile(doc, args.profile)
-        report["output"] = str(output.expanduser().resolve())
+        report["output"] = output.name
         if args.report:
-            report["report_file"] = str(args.report.expanduser().resolve())
+            report["report_file"] = args.report.name
         if args.report:
             write_new_output(args.report, json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         try:
@@ -418,6 +422,8 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+    finally:
+        MAX_INPUT_BYTES, MAX_CUES = previous_limits
 
 
 if __name__ == "__main__":

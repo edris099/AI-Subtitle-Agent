@@ -3,6 +3,7 @@ import argparse,importlib,inspect,json,math,re,shutil,subprocess,sys,tempfile,un
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+F = "mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
 @dataclass(frozen=True)
 class Media:
     duration:float
@@ -51,7 +52,7 @@ def command(args,timeout:float,limit:int=2_000_000):
         raise PipelineError("Bad args.")
     try:
         with tempfile.TemporaryFile()as out,tempfile.TemporaryFile()as err:
-            result=subprocess.run(list(args),stdin=subprocess.DEVNULL,stdout=out,stderr=err,timeout=timeout,shell=False,check=False)
+            result=subprocess.run(list(args),stdin=subprocess.DEVNULL,stdout=out,stderr=err,timeout=timeout or None,shell=False,check=False)
             if out.tell()+err.tell()>limit:raise PipelineError("Output too large.")
             out.seek(0);stdout=out.read(limit+1).decode("utf-8","replace")
             if result.returncode:
@@ -63,10 +64,10 @@ def command(args,timeout:float,limit:int=2_000_000):
                         detail=detail.replace(argument,candidate.name or "<local-path>")
                 raise PipelineError(f"{Path(args[0]).name} failed ({result.returncode}): {detail}")
     except subprocess.TimeoutExpired as exc:raise PipelineError(f"{Path(args[0]).name} timed out.")from exc
-    except OSError as exc:raise PipelineError(f"Could not start {Path(args[0]).name}.")from exc
+    except OSError as exc:raise PipelineError("Start failed.")from exc
     return subprocess.CompletedProcess(args,result.returncode,stdout,"")
 def probe(path:Path,ffprobe:str)->Media:
-    args=[ffprobe,"-v","error","-protocol_whitelist","file","-show_entries","format=duration,format_name:stream=index,codec_type,codec_name","-of","json",str(path)]
+    args=[ffprobe,"-v","error","-protocol_whitelist","file","-format_whitelist",F,"-show_entries","format=duration,format_name:stream=index,codec_type,codec_name","-of","json",str(path)]
     try:
         data=json.loads(command(args,60).stdout)
         duration=float(data["format"]["duration"])
@@ -80,7 +81,7 @@ def probe(path:Path,ffprobe:str)->Media:
     return Media(duration,str(data["format"].get("format_name","unknown")),index,str(audio.get("codec_name","unknown")))
 def chunks_for(duration:float,seconds:float,overlap:float,limit:int=1000)->list[Chunk]:
     if not math.isfinite(duration)or duration<=0:raise PipelineError("Invalid media duration.")
-    if not math.isfinite(seconds)or seconds<=0:raise PipelineError("Bad chunk size.")
+    if not math.isfinite(seconds)or seconds<=0:raise PipelineError("Bad chunk.")
     if not math.isfinite(overlap)or not 0<=overlap<seconds:raise PipelineError("Bad overlap.")
     result=[];start=0.0
     while start<duration:
@@ -103,9 +104,9 @@ def load_model(value:str,threads:int,device:str="auto")->Any:
     except PipelineError:raise
     except(ImportError,AttributeError)as exc:
         raise PipelineError("faster-whisper unavailable.")from exc
-    except Exception as exc:raise PipelineError(f"Model load failed ({type(exc).__name__}).")from exc
+    except Exception as exc:raise PipelineError("Model load failed.")from exc
 def extract(ffmpeg:str,source:Path,stream:int,chunk:Chunk,output:Path,timeout:float)->None:
-    args=[ffmpeg,"-nostdin","-hide_banner","-loglevel","error","-protocol_whitelist","file","-ss",f"{chunk.start:.3f}","-i",str(source),"-t",f"{chunk.end-chunk.start:.3f}","-map",f"0:{stream}","-vn","-sn","-dn","-ac","1","-ar","16000","-c:a","pcm_s16le","-n",str(output)]
+    args=[ffmpeg,"-nostdin","-hide_banner","-loglevel","error","-protocol_whitelist","file","-format_whitelist",F,"-ss",f"{chunk.start:.3f}","-i",str(source),"-t",f"{chunk.end-chunk.start:.3f}","-map",f"0:{stream}","-vn","-sn","-dn","-ac","1","-ar","16000","-c:a","pcm_s16le","-n",str(output)]
     command(args,timeout,12_000)
     if not output.is_file()or output.stat().st_size<=44:raise PipelineError(f"No audio in chunk {chunk.index}.")
 def cues_from(segments:Any,chunk:Chunk,duration:float)->list[Cue]:
@@ -222,14 +223,15 @@ def render(cues:list[Cue],fmt:str)->str:
 def write_new(path:Path,content:str)->None:
     try:
         with path.open("x",encoding="utf-8",newline="\n")as f:f.write(content)
-    except FileExistsError as exc:raise PipelineError(f"Refusing to overwrite {path.name}.")from exc
+    except FileExistsError as exc:raise PipelineError("Refuse overwrite.")from exc
     except OSError as exc:raise PipelineError(f"Could not write {path.name}.")from exc
 def run(args):
     source=local_path(args.input,"Input media");out=local_path(args.output_dir,"Output directory",True)
     if not math.isfinite(args.max_duration)or args.max_duration<0:raise PipelineError("Bad duration limit.")
+    if not math.isfinite(args.ffmpeg_timeout)or args.ffmpeg_timeout<0:raise PipelineError("Bad timeout.")
     ffprobe,ffmpeg=executable(args.ffprobe,"ffprobe"),executable(args.ffmpeg,"ffmpeg")
     media=probe(source,ffprobe)
-    if args.max_duration and media.duration>args.max_duration:raise PipelineError("Media exceeds duration limit.")
+    if args.max_duration and media.duration>args.max_duration:raise PipelineError("Too long.")
     chunks=chunks_for(media.duration,args.chunk_seconds,args.overlap_seconds,getattr(args,"max_chunks",1000))
     max_cue_duration=getattr(args,"max_cue_duration",6.0)
     max_cpl=getattr(args,"max_cpl",42)
@@ -280,7 +282,16 @@ def run(args):
     final,removed=reconcile(all_cues,chunks)
     scores=[{"cue":i,"mean":round(sum(c.probabilities)/len(c.probabilities),6)if c.probabilities else None,"min":round(min(c.probabilities),6)if c.probabilities else None,"words":len(c.probabilities)}for i,c in enumerate(final,1)]
     status="success"if final and not failures else"partial"if final else"failed"
-    report={"schema":"anime-subtitle.pipeline-report.v1","version":"0.1.0","status":status,"input":{"filename":source.name,"duration_seconds":round(media.duration,3),"format":media.format,"audio_codec":media.audio_codec,"audio_stream_index":media.audio_index},"processing":{"engine":"faster-whisper","model":Path(args.model_dir).name,"device":str(getattr(getattr(model,"model",None),"device",device)),"compute_type":str(getattr(getattr(model,"model",None),"compute_type","auto")),"language_override":args.language,"beam_size":args.beam_size,"chunk_seconds":args.chunk_seconds,"overlap_seconds":args.overlap_seconds,"limits":{"duration":args.max_duration,"chunks":getattr(args,"max_chunks",1000)},"chunk_count":len(chunks),"completed_chunks":len(chunks)-len(failures),"failed_chunks":failures,"boundary_duplicates_removed":removed,"languages_by_chunk":languages,"word_timestamps_requested":word_timestamps,"cue_segmentation":segmentation_stats,"segmentation_limits":{"max_cue_duration_seconds":max_cue_duration,"max_characters_per_line":max_cpl,"max_lines":max_lines,"max_characters_per_second":max_cps,"max_inter_word_gap_seconds":max_word_gap},"network_transfer":False,"package_installation":False,"model_download":False},"output":{"format":args.format,"cue_count":len(final)},"cue_confidence":{"source":"Faster-Whisper word.probability","calibrated":False,"scores":scores},"limitations":["Inference has no timeout; FFmpeg commands are bounded.","Uncalibrated word scores.","Review fallbacks."]}
+    report={"schema":"anime-subtitle.pipeline-report.v1","version":"0.2.1","status":status,
+ "input":{"filename":source.name,"duration_seconds":round(media.duration,3),"audio_codec":media.audio_codec,"audio_stream_index":media.audio_index},
+ "processing":{"engine":"faster-whisper","model":Path(args.model_dir).name,"device":str(getattr(getattr(model,"model",None),"device",device)),"compute_type":str(getattr(getattr(model,"model",None),"compute_type","auto")),"language_override":args.language,"beam_size":args.beam_size,"chunk_seconds":args.chunk_seconds,"overlap_seconds":args.overlap_seconds,"limits":{"duration":args.max_duration,"chunks":getattr(args,"max_chunks",1000)},
+ "chunk_count":len(chunks),"completed_chunks":len(chunks)-len(failures),"failed_chunks":failures,"boundary_duplicates_removed":removed,
+ "languages_by_chunk":languages,"word_timestamps_requested":word_timestamps,
+ "cue_segmentation":segmentation_stats,"segmentation_limits":{"max_cue_duration_seconds":max_cue_duration,"max_characters_per_line":max_cpl,"max_lines":max_lines,"max_characters_per_second":max_cps,"max_inter_word_gap_seconds":max_word_gap},
+ "network_transfer":False,"package_installation":False,"model_download":False},
+ "output":{"cue_count":len(final)},
+ "cue_confidence":{"source":"Faster-Whisper word.probability","calibrated":False,"scores":scores},
+ "limitations":["ASR timeout is Agent-controlled.","FFmpeg timeout 0 disables inner timeout.","Uncalibrated word scores.","Review."]}
     if final:
         name="subtitles.srt"if args.format=="srt"else"subtitles.vtt"
         write_new(work/name,render(final,args.format));report["output"]["subtitle_file"]=name
@@ -312,7 +323,6 @@ def parser():
 def main(argv=None):
     args=parser().parse_args(argv)
     if min(args.cpu_threads,args.max_chunks)<0 or args.beam_size<1:raise SystemExit("Bad limits.")
-    if not 0<args.ffmpeg_timeout<=3600:raise SystemExit("Invalid FFmpeg timeout.")
     try:
         result=run(args);print(json.dumps(result,ensure_ascii=False,indent=2))
         return 0 if result["status"]=="success"else 3 if result["status"]=="partial"else 2

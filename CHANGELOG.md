@@ -1,11 +1,83 @@
-## 2027-01-01 — Adaptive runtime and general-purpose buyer support
+## 2027-01-02 — exact-head PyTorch/Demucs safety verification
 
-- Reworked the primary Anime-Subtitle workflow to route across native agent media capabilities, optional local processing, and connected external providers when available.
+- Documented the PyTorch checkpoint trust boundary: upstream Demucs calls `torch.load`; PyTorch warns against untrusted checkpoints. The `weights_only=True` default from PyTorch 2.6 may reject some legacy serialized checkpoints; do not weaken protections for unknown files.
+- Model repositories now have hard limits of 512 entries and 256 KiB per YAML bag. Checksummed local `.th` filenames require a non-empty lowercase hexadecimal SHA-256 prefix (1–64 characters).
+- Diarization output and CLI summary report `partial` when the six-hour duration cap truncates the recording; timeout controls cover FFprobe/FFmpeg only.
+- Exact-head CI run [53206062994](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53206062994) passed: 382 tests + 65 subtests on each of Python 3.11/3.12/3.13 (four FFmpeg-dependent skips per matrix job), and 386 tests + 65 subtests in the FFmpeg-enabled job.
+- Artifact `18427303998` was independently inspected: 37 ZIP entries, CRC and all 36 manifest hashes passed, six Skills at 0.2.1, 27 scripts compile and pass isolated `--help`, no symlinks/forbidden binaries, maximum script 19,844 bytes. Inner ZIP: 168,730 bytes; SHA-256 `31d22a163474ac5f21d912759cdc3ba24106ea33c29b7cff31be8e46b33c9d14`.
+- All 54 approved capabilities remain partial; live connected-Agent workflow, anime-domain quality/RTL evaluation and Agensi submission remain outstanding.
+
+## 2027-01-02 — Demucs checkpoint hardening and exact-head package verification
+
+- Bounded Demucs model-repository scans to 512 entries and each YAML bag to 256 KiB; both are hard limits. Checksummed `.th` filenames now require a non-empty lowercase hexadecimal SHA-256 prefix (1–64 characters).
+- Added an explicit warning that Demucs delegates `.th` loading to PyTorch `torch.load`; only independently trusted, licensed checkpoints may be used. A filename checksum does not authenticate source provenance.
+- Diarization reports and CLI summaries now both return `partial` when the six-hour duration cap truncates the recording. The CLI timeout covers FFprobe/FFmpeg, not in-process pyannote inference; the outer Agent runtime remains the effective limit.
+- Exact-head CI run [53205586205](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53205586205) passed: 382 tests + 65 subtests on each of Python 3.11/3.12/3.13 (four FFmpeg-dependent skips in each matrix job), and 386 tests + 65 subtests in the FFmpeg-enabled job.
+- Artifact `18428340697` was independently inspected: 37 ZIP entries, CRC and all 36 manifest hashes passed, six Skills at 0.2.1, 27 scripts compile and pass isolated `--help`, no symlinks/forbidden binaries, maximum script 19,844 bytes. Inner ZIP: 168,459 bytes; SHA-256 `404f0b428bb20471747dd1120f7c6246b1729d1231a459ba4f1228a73e8b9b57`.
+- All 54 approved capabilities remain partial; live connected-Agent workflow, anime-domain quality/RTL evaluation and Agensi submission remain outstanding.
+
+## 2027-01-01 — subtitle input hardening and current 27-script package verification
+
+- Fixed subtitle validation order so subtitle_delivery.py checks its 100 MiB input cap before reading burn/preview subtitle content.
+- Added a 32 MiB hard size cap to media_visual_review.py subtitle-reference input; oversize files are rejected by stat() before read_text.
+- Added regression tests proving both oversized subtitle paths reject before file contents are read.
+- Exact-head CI run [53198043743](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53198043743) passed: 378 tests + 65 subtests on each of Python 3.11/3.12/3.13 (four FFmpeg-dependent skips per matrix job), and 382 tests + 65 subtests in the FFmpeg-enabled job.
+- Artifact 18423604268 was independently inspected: 37 ZIP entries, CRC and all 36 manifest hashes passed, six Skills at 0.2.1, 27 scripts compile and pass isolated --help, no symlinks/forbidden binaries, maximum script 19,899 bytes. Inner ZIP: 167,277 bytes; SHA-256 42eaec6bb6821b882a63bfa9aae35b02a0039c95f77d4eafd1f2c5676a2a49a8.
+- The product remains a partial prototype: all 54 capabilities remain partial, no live connected-Agent workflow or anime-domain quality/RTL evaluation has been accepted, and 0.2.1 has not been submitted.
+
+## 2027-01-01 — Demucs/YAMNet hardening and 27-script package verification (previous)
+
+- Fixed Demucs local model selection to accept the official `signature-checksum.th` filename form, while rejecting duplicate signatures and malformed filenames.
+- Changed Demucs diagnostics to be drained and capped while the process runs; added a default 4 GiB combined stem-output cap monitored during execution. Explicit `--max-diagnostic-bytes 0`, `--max-output-bytes 0`, and `--timeout 0` disable their local caps.
+- Added regression tests for checksummed model weights, YAML bags, duplicate signatures, live process termination on timeout/output caps, and output-cap opt-out.
+- Corrected YAMNet event scoring to use a 0.48-second hop for its sliding-window inference and added regression tests.
+- Exact-head CI run [53193272306](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53193272306) passed: 376 tests + 65 subtests on each of Python 3.11/3.12/3.13 (four FFmpeg-dependent skips per matrix job), and 380 tests + 65 subtests in the FFmpeg-enabled job.
+- Artifact `18422499742` was independently inspected: 37 ZIP entries, CRC and all 36 manifest hashes passed, six Skills at 0.2.1, 27 scripts compile and pass isolated `--help`, no symlinks/forbidden binaries, maximum script 19,899 bytes. The updated buyer ZIP (including the model-compatibility guide and README) is 167,104 bytes; SHA-256 `82bc0fabaae2a1543c246cd1450e66e20a59fa1e700353f3635b23ed1baef5bb`.
+- This remains a partial local prototype. The 54 capabilities remain 54 partial, 0 planned, 0 complete. No live Agensi buyer-Agent test, anime-domain Japanese ASR/Persian RTL benchmark, or Agensi review has been completed.
+
+## 2027-01-01 — A12 local source-separation foundation (0.2.1 candidate)
+
+- Added `media_separate.py`, an opt-in local Demucs adapter requiring a pre-installed package and an explicitly selected local model repository.
+- The wrapper always passes Demucs `--repo` to use its local model loader; it does not download model weights, install dependencies, transfer media or overwrite source files.
+- Generic model stems and vocals-versus-rest are estimates only. Dialogue/music/effect separation is not validated for anime; A12 remains partial pending labelled evaluation.
+- Added mocked tests for offline routing, local model path validation, symlinks, no-overwrite, timeout and failure reporting.
+
+## 2027-01-01 — Earlier 27-script release verification (superseded by the hardening run above)
+
+- Current PR #17 branch head: `9e0b8811936eb975bc63c202abe6354519b2afda`; GitHub Actions run [53189440224](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53189440224) passed on Python 3.11, 3.12 and 3.13 plus the FFmpeg-enabled security job.
+- Each Python matrix job reported 369 passed, 4 skipped and 65 subtests; FFmpeg-enabled job reported 373 passed and 65 subtests.
+- The current buyer ZIP contains six Skills, 27 standalone scripts, three shared root documents and `MANIFEST.sha256`: 37 entries. Independent inspection confirmed CRC, all 36 manifest hashes, all six Skill versions 0.2.1, compilation of every script, no symlinks, and a maximum script size of 19,899 bytes.
+- Inner ZIP size: 165,672 bytes; SHA-256: `e592bb1c4731a90ced9817703c6c6663766123ccab5ac1b2a306df7ddfdd2e04`. All 27 scripts passed isolated `--help`; the Demucs model inference remains mocked in tests.
+- The 54 approved capabilities remain partial, not complete or Agensi-verified. No live connected-Agent test, Agensi security review, Japanese/Persian anime benchmark or RTL/player validation has passed. Version 0.2.1 is not submitted or live.
+
+## 2027-01-01 — Earlier 26-script hardening candidate (historical; superseded)
+
+- Current release branch: `release/subtitlecraft-0.2.1-hardening-2027-01-01`, head `14b7c076bab705c02fd895f61c675ec2cdf1e153`.
+- This historical candidate contained six Skills, 26 standalone scripts, three shared root documents and `MANIFEST.sha256`: 36 entries total. Its artifact does not validate the current 27-script release branch.
+- The current additions include offline local diarization, generic YAMNet event scoring, generic YOLOX character-presence/frame review, temporal transcript-coverage flags, and human-reviewed visible/off-screen evidence mapping. None proves character identity, speech/music separation, semantic omission, lip-sync or anime-domain accuracy.
+- `media_diarize.py` is a partial optional local adapter. It requires an already-present user-selected pyannote pipeline and keeps recording-local overlapping speaker turns; no model weights are bundled or downloaded.
+- At that point in the project, 53 capabilities were partial and A12 source separation remained planned; the current 27-script candidate adds only a partial Demucs foundation. No capability is Agensi-verified.
+- Historical exact-head GitHub Actions run [53183529189](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53183529189) passed: Python 3.11, 3.12 and 3.13 each reported 361 passed, 4 skipped and 65 subtests passed; the FFmpeg-enabled security job reported 365 passed and 65 subtests passed.
+- Independently inspected the downloaded package: inner ZIP has 36 entries, valid CRCs, all 35 manifest hashes match, all six Skills declare version 0.2.1, all 26 scripts compile, no symlinks were present, and the largest script is 19,899 bytes. Inner ZIP size: 160,259 bytes; SHA-256: `9f1f299ca36ba76f578206295d8854613336609de06f090aff37d6458de30e5c`.
+- CI/package verification is not Agensi security approval, live connected-Agent execution, Japanese/Persian anime quality validation, RTL player rendering, or proof of output delivery. Version 0.2.1 has not been submitted or published.
+
+## 2027-01-01 — Release audit and safety-cap controls
+
+- Added explicit per-command resource-cap overrides and documented global `--no-safety-limits` opt-outs; batch manifests record the mode and preserve compatibility with legacy manifests.
+- Hardened private batch and speaker-map file creation, required human approval against an explicit character database, and rejected duplicate JSON keys in batch, delivery and reprocessing reports.
+- Added per-recording speaker-to-character mapping candidates with evidence references; no automatic voice/visual identity claim is made.
+- Corrected the media pipeline report version and CLI documentation; compute type remains backend-selected and is not exposed as a CLI override.
+- Verified the 21-script, 6-Skill candidate on Python 3.11–3.13: 301 tests + 65 subtests per job, one FFmpeg integration skip. The 31-entry CI artifact passed ZIP CRC and all 30 manifest hashes.
+- Repository verification is not Agensi security review, live connected-Agent acceptance or anime-domain quality validation. Capability status remains 52 partial, 2 planned and 0 complete; the candidate has not been submitted or delivered.
+
+## 2027-01-01 — Initial no-incremental-cost draft (superseded)
+
+- Reworked the primary Anime-Subtitle workflow to use only no-extra-charge native Agent capabilities, local tools/models already available, or user-supplied transcripts.
 - Removed creator-specific assumptions about operating system, hardware, model, language, agent, and budget. The local runtime probe is now optional and does not block native-agent or subtitle-only workflows.
-- Added buyer-directed privacy and cost handling: external media transfer and paid processing require provider/destination/data-handling disclosure and explicit approval; no silent setup, transfer, or charges.
+- Removed paid/hosted provider adapters and quote/run/poll instructions from the buyer-facing Skill. Third-party media transfer, paid processing and additional per-use charges are excluded, not consent-gated options.
 - Made the local CTranslate2 path explicitly optional and hardware-adaptive; CPU, CUDA, and experimental MPS are not imposed on buyers.
-- Aligned all six Skill frontmatter versions to 0.2.0 and updated product requirements, decisions, runtime evidence, capability status, and roadmap.
-- This release changes orchestration and product policy, not the underlying ASR model or the 54 capability implementations. Live Agensi execution, provider availability, anime-domain accuracy, and output delivery still require real-agent validation.
+- Aligned all six Skill frontmatter versions to 0.2.1 and updated product requirements, decisions, runtime evidence, capability status, and roadmap.
+- The initial strict no-incremental-cost draft did not make unavailable transcription possible. The current policy instead prefers local/native processing and permits an external route only when actually exposed by the buyer's Agent after exact privacy/cost disclosure and explicit approval; if no route is approved or available, use a user-supplied transcript. Live Agensi execution, anime-domain accuracy and output delivery still require real-agent validation.
 
 ## 2026-12-31 — Hardware-adaptive transcription and full-window OCR
 
@@ -236,3 +308,41 @@ All entries describe changes that have been committed and inspected. Test status
 - Added durable project context, product scope, roadmap, architecture, competitor snapshot, Agensi packaging rules, security requirements, and decision register.
 - Confirmed the repository is separate from Anime-Subtitle.
 - No application code existed at this point; no runtime test suite was run.
+
+
+## 2027-01-01 — Paid-provider route removal and manual speaker map
+
+- Removed all paid/hosted ASR adapters, tool quote/run/poll instructions and third-party media-transfer workflows from the buyer-facing Skill.
+- Kept Agensi marketplace tool descriptions only as platform research; the buyer package does not attach or call them.
+- Added a standalone manual per-recording speaker-to-character mapping file workflow, requiring cue/frame evidence and explicit human approval against an approved A24 character record. It does not diarize audio or identify characters automatically.
+- Reclassified diarization, audio emotion/delivery and vocal-event detection as planned/unavailable in the zero-cost package.
+
+
+## 2027-01-01 — FFmpeg demuxer isolation and nested-playlist hardening
+
+- Added explicit media/subtitle demuxer allowlists to FFprobe and all FFmpeg media-input commands.
+- Validated burn/preview subtitle files and blocked nested HLS/concat/DASH, remote and `file://` references from the subtitle filter.
+- Added integration coverage for an HLS playlist that points to an unselected local media file and a dedicated CI job with FFmpeg installed.
+- Made project character-database byte/record caps explicitly disableable without disabling schema, path, symlink or relationship-approval validation.
+
+## 2027-01-01 — Optional offline audio-event and visual presence review
+
+- Added a local YAMNet-compatible TFLite audio-event scorer for candidate music/speech/singing and vocal-event windows. The model and class map must already exist locally; output scores are uncalibrated and not anime-domain validated.
+- Added a local single-class YOLOX-s ONNX generic character-presence and cue-midpoint frame review tool. Only local ONNX providers are allowed; it does not identify character names, perform diarization or measure lip sync.
+- Applied FFmpeg/FFprobe file-protocol and demuxer allowlists; frame/audio extraction keeps media local and bounded by explicit caps.
+- Expanded the package from 21 to 23 standalone scripts and added model-mocked tests. These features remain partial local foundations pending anime-domain evaluation and live Agent validation.
+
+
+## 2027-01-01 — Generic local audio events and visual presence
+
+- Added `media_event_detect.py` using a selected local YAMNet-compatible TFLite model and matching class map to score generic AudioSet event windows.
+- Added `media_visual_review.py` using a selected local single-class YOLOX-s ONNX model to propose generic character-presence boxes and cue-midpoint frame evidence.
+- Restricted ONNX execution providers to local providers and FFmpeg/FFprobe media inputs to approved demuxers; added sampling/memory and extraction-duration safeguards.
+- The models/weights are not bundled, installed, downloaded or uploaded. These outputs are uncalibrated candidates and not anime-domain accuracy, diarization, identity recognition, source separation or lip-sync claims.
+
+## 2027-01-01 — Offline local speaker diarization foundation
+
+- Added `media_diarize.py`, an opt-in runner for an explicitly selected local pyannote pipeline directory.
+- Enabled Hugging Face/Transformers offline flags before import; no token, model download, package installation or hosted inference is used.
+- Preserved overlapping speaker turns, normalized recording-local IDs and added duration/symlink/output safety checks.
+- Added mocked tests for local-only behavior and diarization interval handling. Anime-domain diarization accuracy remains unvalidated.

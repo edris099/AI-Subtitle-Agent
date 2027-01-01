@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install test dependency
-        run: python -m pip install pytest
+        run: python -m pip install pytest numpy
       - name: Compile scripts, tests and tools
         run: python -m compileall -q scripts tests tools
       - name: Run unit tests
@@ -39,3 +39,24 @@ jobs:
           path: ${{ runner.temp }}/subtitlecraft-suite.zip
           if-no-files-found: error
           retention-days: 7
+
+  ffmpeg-security:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg and test dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install pytest numpy
+      - name: Compile scripts, tests and tools
+        run: python -m compileall -q scripts tests tools
+      - name: Run full suite with FFmpeg enabled
+        run: python -m pytest -q
+      - name: Build and verify Agensi skill pack
+        run: python tools/build_skill_pack.py --output "$RUNNER_TEMP/subtitlecraft-suite.zip"

@@ -56,7 +56,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Test representative Japanese, English, Persian, and multilingual anime audio; automated tests do not prove semantic accuracy.
 - [ ] Benchmark realistic file sizes, duration, memory, timeouts, and chunk-boundary behavior.
 - [ ] Add automatic language detection and multilingual/code-switch handling where the chosen engine supports them.
-- [ ] Evaluate speaker diarization separately from speech recognition; preserve uncertainty labels.
+- [ ] Benchmark optional local pyannote and approved provider diarization separately from ASR; measure speaker-turn error, overlap recovery, speaker consistency and uncertainty on licensed, human-labelled anime samples.
 - [ ] Evaluate music and sound-event detection as a separate optional pipeline.
 
 ## Phase 5 — Subtitle generation and localization workflow
@@ -68,15 +68,16 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Add an A30 local JSON preference manager with explicit opt-in, revision history, default/per-project overrides and reset; real Skill/Agensi preference application remains unverified.
 - [x] Add approved-only glossary and character-reference integration plus configurable structural readability checks. Linguistic style profiles and semantic localization QA remain pending.
 - [ ] Add human-review flags for uncertain speech, names, songs, overlapping speakers, and low-confidence segments.
-- [ ] Provide repeatable project reports and safe batch processing.
+- [x] Add a unified stage-report utility and sequential selected-file batch processing with file-boundary checkpoints and strict resume validation; live-Agent delivery and interruption tests remain pending.
 - [ ] Add cautious character-to-voice association only when contextual evidence supports it.
 - [x] Implement local FFmpeg scene-change candidate sampling and Tesseract OCR with uniform full-window frame distribution, configurable frame caps, accurate coverage reporting, installed-language checks and no auto-download.
 - [x] Add signal-level audio preflight for mean/peak volume and silence regions; do not claim music/speech/effect classification from these statistics.
 - [ ] Verify the media-analysis script, frame access, OCR languages, and generated-report delivery in a real Agensi agent.
 - [ ] Add semantic visual-text classification and visual synchronization only when the agent can inspect retained sampled frames.
-- [ ] Implement speaker diarization, music/effect classification and speech/music separation only through existing, demonstrably available local models/tools.
+- [x] Add an opt-in offline pyannote speaker-turn adapter that preserves overlap and uses only a user-selected existing local model; C03/A08 remain partial pending accuracy benchmarks.
+- [ ] Validate sound-event classification beyond generic candidate scores and speech/music source separation only if a compatible, licensed, demonstrably available route is found; do not claim isolation from generic event labels.
 - [ ] Add story-context-aware localization without inventing unavailable plot facts.
-- [ ] Preserve series-level names, terminology, character, and style continuity across episodes using explicit project state.
+- [x] Add explicit file-based project context with evidence-linked facts, episode summaries, character facts, terms and human-approved relationships; cross-episode reuse and conflict behavior remain to be validated.
 - [x] Add a local WebVTT style inspector and three allowlisted presentation profiles; preserve existing custom style blocks and cue settings.
 - [ ] Verify font availability, rendering, color contrast, and cue placement in representative subtitle players; global embedded styling remains unavailable in SRT.
 - [ ] Add iterative correction with traceable changes and uncertainty-based human-review flags.
@@ -116,15 +117,15 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Verify A22 visual results across target players and available font families; SRT supports preserved inline markup only.
 - [x] Add standalone SRT/WebVTT collision detection and conservative repair: trim earlier cue ends only when minimum duration is preserved; report unresolved collisions.
 - [ ] Verify collision repair on representative anime subtitles, including intentional simultaneous dialogue and source-audio synchronization.
-- [ ] Evaluate ASS export, dubbing-script preparation, and styling preservation.
+- [x] Add basic ASS export and a human-completable dubbing CSV worksheet; advanced ASS styling, pronunciation/delivery data and player compatibility remain unverified.
 - [x] A23 partial local foundation — maintain a portable series glossary with stable IDs, canonical terms, aliases, accepted target aliases, notes, category, and candidate/approved/rejected review state; only approved terms enter glossary QA, and all edits write new versions.
 - [ ] Verify multi-episode glossary continuity in a real agent workflow and add optional safe import/export/merge with conflict review.
 - [x] A24 partial local foundation — maintain portable, human-reviewed character records with stable IDs, per-language canonical names/aliases, kind, description, notes and candidate/approved/rejected states; exact resolution uses approved records only and candidate matches require review.
 - [ ] Verify explicit character-database reuse across multiple episodes in a real agent workflow; do not infer visible-character identity or voice association from these records.
-- [ ] Evaluate A25 supported project memory, translation comparison, targeted reprocessing, interruption recovery, batch processing, and user preference profiles.
+- [x] Add partial local foundations for A25 project context, A26 translation comparison, A27 targeted reprocessing, A28 file-boundary recovery, A29 sequential batch processing and A30 opt-in preference profiles; real-agent workflows and acceptance tests remain pending.
 - [x] Implement local intelligent cue segmentation using genuine word timestamps; segment-time fallback is truthful but may exceed word-level duration/layout limits and is explicitly reported (A19).
-- [ ] Evaluate multi-engine comparison, genuine per-cue confidence, omission detection, visual sync review, preview/editing, hard-subtitle rendering, and embedded subtitle tracks.
-- [ ] Ensure every stage uses existing permitted Agensi capabilities; do not build/train a model, introduce paid services, or claim unsupported functionality.
+- [x] Add partial local foundations for A31 comparison, A32 uncalibrated per-cue indicators, A33 temporal coverage flags against an independent transcript, A34 human-reviewed visible/off-screen evidence, A35 preview, A36 hash-locked editing, A37 hard-burn and A38 mux. Semantic omission certainty, automatic lip-sync and quality/playback validation remain pending.
+- [ ] Ensure every stage uses existing permitted Agensi capabilities; do not build/train a model, introduce paid services without buyer disclosure and explicit approval, or claim unsupported functionality.
 
 
 ## Phase 0A — Agensi runtime evidence and live probe
@@ -138,3 +139,36 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Verify file access, Python, subprocess permissions, FFmpeg/FFprobe, ASR prerequisites, output delivery, and runtime limits using a small user-approved sample.
 - [x] Implement a local-first pipeline with explicit runtime/model gates and no install/download behavior.
 - [ ] Do not claim Agensi compatibility or run the pipeline there until the live probe determines which capabilities actually work.
+
+
+## Phase 8 — Integrated local workflow suite (v0.2.1)
+
+- [x] Integrate the tested standalone subtitle-delivery toolkit (ASS export, dubbing CSV, mux, hard-burn and short preview) without replacing the adaptive primary Skill.
+- [x] Add hash-locked human cue-edit prepare/apply flow with source preservation and regression coverage.
+- [x] Add evidence-backed revisioned project-context JSON with candidate/approved/rejected states and duplicate-key rejection.
+- [x] Add unified stage report with explicit not-run/unreported/partial/failed states and hashes of selected artifacts.
+- [x] Add sequential selected-file batch workflow with file-boundary checkpoints and exact-selection resume validation.
+- [x] Add selected time-range re-transcription with source-timeline offset restoration; keep range output separate for human merge review.
+- [x] Add opt-in FFmpeg FFT denoising that writes a new audio copy and is explicitly not marketed as AI separation.
+- [x] Add strict `subtitlecraft.transcript.v1` to SRT/WebVTT conversion with duplicate-key, timestamp, cue-ID and word-bound checks.
+- [x] Add optional read-only CTranslate2 compute-backend discovery to the local runtime probe.
+- [x] Add opt-in local YAMNet-compatible TFLite event scoring with explicit model/class-map paths, contiguous output-index validation, bounded windows and no download/install fallback; A11 remains partial because generic music scores do not isolate background music.
+- [x] Add opt-in YOLOX-s generic character-presence and subtitle cue-midpoint visual review with exact 1x3x640x640 input validation; A14/A34 remain partial and do not infer names, speakers or lip-sync.
+- [x] Add four optional model adapters plus temporal-coverage and human-reviewed visibility tools to the 27-script packer, standalone `--help` checks and usage/limits/compatibility documentation.
+- [x] Extend the FFmpeg-enabled security regression to reject HLS/playlist references in diarization, range reprocessing and burn/preview paths while preserving normal MP4/SRT processing.
+- [x] Run the earlier 21-script candidate through CI and independently inspect its archive (historical evidence only; it predates the current multimodal adapters and evidence tools).
+- [x] Pass full CI on Python 3.11, 3.12 and 3.13 plus the FFmpeg-enabled security job for exact buyer-package source head `5cd2991db2b407567b49b576fbbbbc12f66eb74c`; run [53206062994](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53206062994) passed with 382 tests + 65 subtests per Python job (four FFmpeg-dependent skips in each matrix job) and 386 tests + 65 subtests in the FFmpeg-enabled job. Independently inspect the exact 37-entry inner ZIP: CRC and all 36 manifest hashes passed, six Skill versions are 0.2.1, all 27 scripts compile and pass isolated `--help`, no symlinks or forbidden binaries, maximum script 19,844 bytes. Inner ZIP SHA-256: `31d22a163474ac5f21d912759cdc3ba24106ea33c29b7cff31be8e46b33c9d14`; size 168,730 bytes. Includes Demucs model-repository/YAML hard caps, trusted-checkpoint and PyTorch-version warnings, diarization truncation status, and subtitle input pre-read caps. This is not Agensi runtime or anime-quality validation.
+- [ ] Complete a controlled connected-Agent capability probe, including script execution, selected-file access, native/optional route availability and actual output attachment delivery.
+- [ ] Verify quality on user-permitted anime audio/video with Japanese dialogue and Persian localization/RTL review; do not substitute English audiobook benchmark results.
+- [ ] Test audio/video timing and rendered subtitles on representative target players/codecs and resource-constrained runtimes.
+- [ ] Confirm remaining 54-capability acceptance gates; do not announce full product completion while any required capability remains planned or unverified.
+- [ ] Submit the 0.2.1 Agensi update only after repo CI/package/security review; keep the currently live 0.2.0 version serving buyers until Agensi approves 0.2.1.
+
+
+## A12 — optional local source-separation foundation
+
+- [x] Add an offline-only Demucs adapter requiring the exact pre-installed package and explicitly selected local `.th`/`.yaml` repository; prohibit download/install/network fallback and keep output separate.
+- [x] Add unit coverage for local repository routing, symlinks, no-overwrite, timeout and failure behavior.
+- [ ] Evaluate stem leakage, speech preservation and transcription impact on licensed human-labelled anime clips. Generic Demucs stems are not a validated dialogue/music/effect separator.
+
+

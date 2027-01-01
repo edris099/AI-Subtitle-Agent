@@ -63,8 +63,6 @@ def test_analyze_uses_only_selected_local_files_and_writes_report(tmp_path, monk
     model.write_bytes(b"local model")
     labels = tmp_path / "labels.csv"
     labels.write_text("index,display_name\n0,Music\n1,Speech\n2,Singing\n", encoding="utf-8")
-    monkeypatch.setattr(module, "create_interpreter",
-                        lambda path: (FakeInterpreter(str(path)), "fake", *module.load_model.__globals__.get("_unused", ())) )
     # Inject a ready interpreter via a deterministic loader override.
     monkeypatch.setattr(module, "load_model", lambda model, count, samples: (
         FakeInterpreter(str(model)), "mock", {"index": 0, "shape": [15360], "shape_signature": [-1],
@@ -72,13 +70,15 @@ def test_analyze_uses_only_selected_local_files_and_writes_report(tmp_path, monk
         {"index": 0, "shape": [1, count], "dtype": __import__("numpy").float32, "quantization": (0.0, 0)}, 15360
     ))
     monkeypatch.setattr(module.shutil, "which", lambda value: "/usr/bin/ffmpeg")
-    def fake_extract(source_path, output, ffmpeg, timeout):
+    extracted = {}
+    def fake_extract(source_path, output, ffmpeg, timeout, max_duration=0):
+        extracted["max_duration"] = max_duration
         write_wav(output, seconds=2)
     monkeypatch.setattr(module, "extract_audio", fake_extract)
     out = tmp_path / "events.json"
     args = module.parser().parse_args([
         str(source), "--model", str(model), "--labels", str(labels), "--out", str(out),
-        "--max-windows", "0"
+        "--max-windows", "0", "--max-duration", "1"
     ])
     result = module.analyze(args)
     saved = json.loads(out.read_text(encoding="utf-8"))
@@ -86,6 +86,7 @@ def test_analyze_uses_only_selected_local_files_and_writes_report(tmp_path, monk
     assert saved["event_segments"][0]["label"] == "Music"
     assert saved["input"]["filename"] == "episode.mp4"
     assert saved["network_transfer"] is False
+    assert extracted["max_duration"] == 1
 
 
 def test_class_map_requires_unique_display_names(tmp_path):
@@ -110,3 +111,35 @@ def test_selected_local_model_and_report_paths_reject_symlinks_and_overwrite(tmp
     with pytest.raises(module.EventError, match="overwrite"):
         module.new_output(str(report))
     assert report.read_text() == "keep"
+
+
+def test_ffmpeg_audio_extract_uses_file_protocol_and_demuxer_allowlist(tmp_path, monkeypatch):
+    source, output = tmp_path / "media.mp4", tmp_path / "audio.wav"
+    source.write_bytes(b"selected")
+    seen = {}
+    def fake_run(command, **kwargs):
+        seen["command"] = command
+        output.write_bytes(b"wav")
+        return types.SimpleNamespace(returncode=0)
+    monkeypatch.setattr(module.subprocess, "run", fake_run)
+    module.extract_audio(source, output, "ffmpeg", 5, 12)
+    command = seen["command"]
+    assert command[command.index("-protocol_whitelist") + 1] == "file"
+    assert command[command.index("-format_whitelist") + 1] == module.MEDIA_FORMATS
+    assert command[command.index("-t") + 1] == "12"
+
+
+def test_event_model_files_are_explicit_and_class_map_is_not_silently_downloaded(tmp_path):
+    model = tmp_path / "selected.tflite"
+    labels = tmp_path / "selected.csv"
+    model.write_bytes(b"model")
+    labels.write_text("index,display_name\n0,Music\n", encoding="utf-8")
+    assert module.selected_file(str(model), "model") == model.resolve()
+    assert module.class_names(labels) == ["Music"]
+
+
+
+def test_yamnet_fixed_and_dynamic_windows_use_official_480ms_hop():
+    assert module.hop_samples(15360) == 7680
+    assert module.hop_samples(15600) == 7680
+    assert module.hop_samples(4000) == 4000

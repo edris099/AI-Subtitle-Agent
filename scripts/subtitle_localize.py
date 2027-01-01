@@ -83,17 +83,17 @@ def read_text(path: Path) -> tuple[str, bytes]:
         raise ValueError("Input must not be a symbolic link")
     if not path.is_file():
         raise ValueError(f"Not a regular file: {path}")
-    if path.stat().st_size > MAX_INPUT_BYTES:
-        raise ValueError("Input is larger than the 20 MB safety limit")
+    if MAX_INPUT_BYTES and path.stat().st_size > MAX_INPUT_BYTES:
+        raise ValueError("Input exceeds 20 MiB")
     raw = path.read_bytes()
-    if len(raw) > MAX_INPUT_BYTES:
+    if MAX_INPUT_BYTES and len(raw) > MAX_INPUT_BYTES:
         raise ValueError("Input is larger than the 20 MB safety limit")
     for encoding in ("utf-8-sig", "utf-16"):
         try:
             return raw.decode(encoding).replace("\r\n", "\n").replace("\r", "\n"), raw
         except UnicodeDecodeError:
             continue
-    raise ValueError("Unsupported encoding; use UTF-8 or UTF-16")
+    raise ValueError("Use UTF-8 or UTF-16")
 
 
 def timing(line: str) -> tuple[float, float, str]:
@@ -120,13 +120,13 @@ def parse(path: Path) -> tuple[Document, str]:
             start, end, settings = timing(lines[pos])
             identifier = next((line.strip() for line in reversed(lines[:pos]) if line.strip()), "")
             cues.append(Cue(start, end, "\n".join(lines[pos + 1:]).strip(), identifier, settings))
-            if len(cues) > MAX_CUES:
+            if MAX_CUES and len(cues) > MAX_CUES:
                 raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
         if not cues:
             raise ValueError("No SRT cues found")
         return Document("srt", cues, [], list(cues)), hashlib.sha256(raw).hexdigest()
     if fmt != "vtt":
-        raise ValueError("Only .srt and .vtt source files are supported")
+        raise ValueError("Only SRT/VTT source files are supported")
     normalized = text.lstrip("\ufeff").rstrip()
     lines = normalized.splitlines()
     if not lines or not re.fullmatch(r"WEBVTT(?:[ \t].*)?", lines[0]) or "-->" in lines[0]:
@@ -146,14 +146,14 @@ def parse(path: Path) -> tuple[Document, str]:
             blocks.append(block)
             continue
         if len(positions) != 1 or positions[0] not in (0, 1):
-            raise ValueError(f"WebVTT block {number} is malformed")
+            raise ValueError(f"Malformed WebVTT block {number}")
         pos = positions[0]
         start, end, settings = timing(rows[pos])
         identifier = rows[0].strip() if pos == 1 else ""
         cue = Cue(start, end, "\n".join(rows[pos + 1:]).strip(), identifier, settings)
         cues.append(cue)
         blocks.append(cue)
-        if len(cues) > MAX_CUES:
+        if MAX_CUES and len(cues) > MAX_CUES:
             raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     if not cues:
         raise ValueError("No WebVTT cues found")
@@ -188,7 +188,7 @@ def safe_write(source: Path, destination: Path, content: str, force: bool) -> Pa
         raise ValueError("Output must be a different file from the source")
     dst.parent.mkdir(parents=True, exist_ok=True)
     if dst.exists() and not force:
-        raise FileExistsError(f"Output exists; choose a new path or use --force: {dst}")
+        raise FileExistsError(f"Output exists: {dst}; use --force")
     temporary = None
     try:
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n", dir=dst.parent,
@@ -248,10 +248,10 @@ def prepare(source: Path, output: Path, batch_size: int, context: int, target: s
             "batch_size": batch_size, "batches": batches,
             "agent_instructions": [
                 "Translate source_text only; use context_before/context_after only as context.",
-                "Return one translation for every cue ID, exactly once, in the same IDs.",
-                "Do not edit cue IDs, timestamps, order, speaker labels, placeholders, or markup.",
-                "Follow the user's glossary and locale/style guide. Do not invent missing content.",
-                "Return JSON with schema subtitlecraft.translations.v1, source_sha256 copied exactly, target_language, and translations [{id, text}]."
+                "Return exactly one translation per cue ID; add or omit none.",
+                "Preserve cue IDs, timestamps, order, speaker labels, placeholders and markup.",
+                "Follow the supplied glossary/style; do not invent missing content.",
+                "Return schema, source_sha256, target_language and translations [{id,text}]."
             ]}
 
 
@@ -267,7 +267,7 @@ def apply(source: Path, translations_path: Path, output: Path, force: bool) -> d
     if not isinstance(payload, dict) or payload.get("schema") != "subtitlecraft.translations.v1":
         raise ValueError("Unexpected translation JSON schema")
     if payload.get("source_sha256") != digest:
-        raise ValueError("Source fingerprint mismatch; the source subtitle changed after batch preparation")
+        raise ValueError("Source fingerprint changed after prep")
     entries = payload.get("translations")
     if not isinstance(entries, list):
         raise ValueError("translations must be a JSON array")
@@ -275,7 +275,7 @@ def apply(source: Path, translations_path: Path, output: Path, force: bool) -> d
     found = {}
     for index, entry in enumerate(entries, 1):
         if not isinstance(entry, dict) or not isinstance(entry.get("id"), str) or not isinstance(entry.get("text"), str):
-            raise ValueError(f"Translation item {index} must contain string id and text fields")
+            raise ValueError(f"Invalid translation item {index}")
         cue_id, translated = entry["id"], entry["text"]
         if cue_id not in expected:
             raise ValueError(f"Unexpected cue ID: {cue_id}")
@@ -300,12 +300,12 @@ def apply(source: Path, translations_path: Path, output: Path, force: bool) -> d
         doc.cues[index].text = found[cue_id]
     rendered = serialize(doc)
     if translations_path.resolve() == output.expanduser().resolve():
-        raise ValueError("Output must not replace the translation JSON file")
+        raise ValueError("Output cannot replace translation JSON")
     expected_suffix = ".vtt" if doc.fmt == "vtt" else ".srt"
     if output.suffix.lower() != expected_suffix:
         raise ValueError(f"Output extension must match the source format ({expected_suffix})")
     path = safe_write(source, output, rendered, force)
-    return {"status": "written", "output": str(path), "source_sha256": digest,
+    return {"status": "written", "output": path.name, "source_sha256": digest,
             "translated_cues": len(found), "target_language": payload.get("target_language"),
             "timings_preserved_from_source": True}
 
@@ -348,30 +348,34 @@ def compare_versions(source_path: Path, version_a_path: Path, version_b_path: Pa
             "labels":{"a":label_a.strip(),"b":label_b.strip()},"time_tolerance_seconds":float(time_tolerance),
             "source":{"file":source_path.name,"sha256":hs},"version_a":{"file":version_a_path.name,"format":a.fmt,"sha256":ha},
             "version_b":{"file":version_b_path.name,"format":b.fmt,"sha256":hb},"summary":counts,"differences":details,
-            "limitations":["Position alignment can drift after insertions/deletions; text comparison is literal, not semantic.",
-                           "Timing is compared with source; details cap at 1,000 and previews at 200 characters."]}
+            "limitations":["Position alignment may drift after cue insertions/deletions; comparison is literal.",
+                           "Timing checked against source; 1,000 details, 200-character previews."]}
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Create subtitle translation batches and safely apply translations.")
+    global MAX_INPUT_BYTES, MAX_CUES
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--no-safety-limits", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
-    exp = sub.add_parser("prepare", help="Export stable-ID translation batches")
+    exp = sub.add_parser("prepare")
     exp.add_argument("source", type=Path)
     exp.add_argument("--out", type=Path, required=True)
     exp.add_argument("--batch-size", type=int, default=40)
     exp.add_argument("--context", type=int, default=1)
     exp.add_argument("--target-language", default="")
-    imp = sub.add_parser("apply", help="Apply a complete translation JSON to the unchanged source file")
+    imp = sub.add_parser("apply")
     imp.add_argument("source", type=Path)
     imp.add_argument("translations", type=Path)
     imp.add_argument("--out", type=Path, required=True)
     imp.add_argument("--force", action="store_true")
-    cmp = sub.add_parser("compare", help="Compare translations")
+    cmp = sub.add_parser("compare")
     for name in ("source", "version_a", "version_b"): cmp.add_argument(name, type=Path)
     cmp.add_argument("--out", type=Path, required=True)
     cmp.add_argument("--label-a", default="A")
     cmp.add_argument("--label-b", default="B")
     cmp.add_argument("--time-tolerance", type=float, default=0.0)
     args = parser.parse_args(argv)
+    previous_limits = (MAX_INPUT_BYTES, MAX_CUES)
+    if args.no_safety_limits: MAX_INPUT_BYTES = MAX_CUES = 0
     try:
         if args.command == "compare":
             report = compare_versions(args.source, args.version_a, args.version_b,
@@ -379,14 +383,14 @@ def main(argv: list[str] | None = None) -> int:
             if args.out.expanduser().resolve() in {p.expanduser().resolve() for p in (args.source,args.version_a,args.version_b)}:
                 raise ValueError("Report output must differ from inputs")
             rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
-            if len(rendered.encode("utf-8")) > MAX_INPUT_BYTES: raise ValueError("Report exceeds the 20 MB limit")
+            if MAX_INPUT_BYTES and len(rendered.encode("utf-8")) > MAX_INPUT_BYTES: raise ValueError("Report too large")
             path = safe_write(args.source, args.out, rendered, False)
-            print(json.dumps({"status":"written","output":str(path),"summary":report["summary"]},ensure_ascii=False,indent=2))
+            print(json.dumps({"status":"written","output":path.name,"summary":report["summary"]},ensure_ascii=False,indent=2))
         elif args.command == "prepare":
             data = prepare(args.source, args.out, args.batch_size, args.context, args.target_language.strip())
             rendered = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
             path = safe_write(args.source, args.out, rendered, False)
-            print(json.dumps({"status": "prepared", "output": str(path), "cue_count": data["cue_count"],
+            print(json.dumps({"status": "prepared", "output": path.name, "cue_count": data["cue_count"],
                               "batch_count": len(data["batches"]), "source_sha256": data["source_sha256"]},
                              ensure_ascii=False, indent=2))
         else:
@@ -396,6 +400,8 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+    finally:
+        MAX_INPUT_BYTES, MAX_CUES = previous_limits
 
 
 if __name__ == "__main__":

@@ -21,8 +21,8 @@ class PreferenceProfileTests(unittest.TestCase):
 
     def test_defaults_and_project_overrides_resolve_with_project_precedence(self):
         one = prefs.set_preference(self.profile, self.root / "defaults.json", "tone", "formal")
-        two = prefs.set_preference(Path(one["output"]), self.root / "project.json", "tone", "casual", "episode-01")
-        data = prefs.load_profile(Path(two["output"]))
+        two = prefs.set_preference(self.root / one["output"], self.root / "project.json", "tone", "casual", "episode-01")
+        data = prefs.load_profile(self.root / two["output"])
         self.assertEqual(prefs.resolve_profile(data, "episode-01")["tone"], "casual")
         self.assertEqual(prefs.resolve_profile(data)["tone"], "formal")
         self.assertEqual(prefs.resolve_profile(data)["max_cpl"], 42)
@@ -30,9 +30,9 @@ class PreferenceProfileTests(unittest.TestCase):
 
     def test_language_style_and_numeric_preferences_validate(self):
         one = prefs.set_preference(self.profile, self.root / "one.json", "target_language", "Persian")
-        two = prefs.set_preference(Path(one["output"]), self.root / "two.json", "style_profile", "compact")
-        three = prefs.set_preference(Path(two["output"]), self.root / "three.json", "max_cps", 17.5)
-        values = prefs.resolve_profile(prefs.load_profile(Path(three["output"])))
+        two = prefs.set_preference(self.root / one["output"], self.root / "two.json", "style_profile", "compact")
+        three = prefs.set_preference(self.root / two["output"], self.root / "three.json", "max_cps", 17.5)
+        values = prefs.resolve_profile(prefs.load_profile(self.root / three["output"]))
         self.assertEqual(values["target_language"], "Persian")
         self.assertEqual(values["style_profile"], "compact")
         self.assertEqual(values["max_cps"], 17.5)
@@ -49,14 +49,14 @@ class PreferenceProfileTests(unittest.TestCase):
 
     def test_reset_project_and_reset_all_are_versioned(self):
         one = prefs.set_preference(self.profile, self.root / "one.json", "tone", "casual", "ep-1")
-        two = prefs.set_preference(Path(one["output"]), self.root / "two.json", "tone", "formal", "ep-2")
-        three = prefs.reset_profile(Path(two["output"]), self.root / "three.json", "ep-1")
-        data = prefs.load_profile(Path(three["output"]))
+        two = prefs.set_preference(self.root / one["output"], self.root / "two.json", "tone", "formal", "ep-2")
+        three = prefs.reset_profile(self.root / two["output"], self.root / "three.json", "ep-1")
+        data = prefs.load_profile(self.root / three["output"])
         self.assertNotIn("ep-1", data["projects"])
         self.assertIn("ep-2", data["projects"])
         self.assertEqual(data["revision"], 4)
-        four = prefs.reset_profile(Path(three["output"]), self.root / "four.json")
-        reset = prefs.load_profile(Path(four["output"]))
+        four = prefs.reset_profile(self.root / three["output"], self.root / "four.json")
+        reset = prefs.load_profile(self.root / four["output"])
         self.assertEqual(reset["defaults"], prefs.initial_profile()["defaults"])
         self.assertEqual(reset["projects"], {})
         self.assertEqual(reset["revision"], 5)
@@ -116,6 +116,18 @@ class PreferenceProfileTests(unittest.TestCase):
         ])
         self.assertEqual(result, 2)
         self.assertFalse(output.exists())
+
+
+    def test_project_count_and_file_size_limits_can_be_disabled_from_cli(self):
+        data = prefs.initial_profile()
+        data["projects"] = {f"project-{i}": {"tone": "formal"} for i in range(501)}
+        large = self.root / "many-projects.json"
+        large.write_text(json.dumps(data), encoding="utf-8")
+        self.assertEqual(prefs.main(["validate", str(large), "--max-projects", "0"]), 0)
+        self.assertEqual(prefs.main(["--no-safety-limits", "validate", str(large)]), 0)
+
+        self.assertEqual(prefs.main(["validate", str(self.profile), "--max-file-bytes", "0"]), 0)
+        self.assertEqual(prefs.main(["validate", str(self.profile), "--max-file-bytes", "1"]), 2)
 
 if __name__ == "__main__":
     unittest.main()

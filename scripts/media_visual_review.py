@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Local YOLOX anime-character presence review at selected video/cue timestamps."""
-from __future__ import annotations
 
 import argparse
 import hashlib
@@ -15,18 +13,21 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-
 class VisualError(ValueError):
     pass
 
-
+MEDIA_FORMATS = "mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
+MAX_SUBTITLE_BYTES = 32 * 1024 * 1024
+LOCAL_PROVIDERS = {"CPUExecutionProvider", "CUDAExecutionProvider", "CoreMLExecutionProvider",
+                   "ROCMExecutionProvider", "OpenVINOExecutionProvider", "DmlExecutionProvider",
+                   "TensorrtExecutionProvider", "MIGraphXExecutionProvider", "NnapiExecutionProvider",
+                   "ACLExecutionProvider", "ArmNNExecutionProvider", "XNNPACKExecutionProvider"}
 TIMING = re.compile(
-    r"(?P<start>\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})\s*-->\s*"
-    r"(?P<end>\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})"
+    r"(?P<start>(?:\d{1,2}:)?\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*"
+    r"(?P<end>(?:\d{1,2}:)?\d{1,2}:\d{2}[,.]\d{1,3})"
 )
 
-
-def selected_file(value: str, label: str) -> Path:
+def selected_file(value, label):
     raw = Path(value).expanduser()
     if raw.is_symlink():
         raise VisualError(f"{label} must not be a symbolic link.")
@@ -38,8 +39,7 @@ def selected_file(value: str, label: str) -> Path:
         raise VisualError(f"{label} must be a regular file.")
     return path
 
-
-def new_directory(value: str) -> Path:
+def new_directory(value):
     raw = Path(value).expanduser()
     if raw.exists() or raw.is_symlink():
         raise VisualError("Refusing to overwrite an existing output directory.")
@@ -51,30 +51,31 @@ def new_directory(value: str) -> Path:
         raise VisualError("Invalid output directory.")
     return parent / raw.name
 
-
-def digest(path: Path) -> str:
+def digest(path):
     h = hashlib.sha256()
     with path.open("rb") as handle:
         for block in iter(lambda: handle.read(1024 * 1024), b""):
             h.update(block)
     return h.hexdigest()
 
+def parse_timestamp(value):
+    parts=value.replace(",", ".").split(":")
+    if len(parts)==2: h,m,rest=0,*parts
+    elif len(parts)==3: h,m,rest=parts
+    else: raise VisualError("Invalid subtitle time.")
+    sec,millis=rest.split(".")
+    if int(m)>=60 or int(sec)>=60: raise VisualError("Invalid subtitle time.")
+    return int(h)*3600+int(m)*60+int(sec)+int(millis.ljust(3,"0"))/1000
 
-def parse_timestamp(value: str) -> float:
-    h, m, rest = value.replace(",", ".").split(":")
-    sec, millis = rest.split(".")
-    if int(m) >= 60 or int(sec) >= 60:
-        raise VisualError("Invalid subtitle time.")
-    return int(h) * 3600 + int(m) * 60 + int(sec) + int(millis.ljust(3, "0")) / 1000
-
-
-def parse_subtitle_midpoints(path: Path) -> list[dict[str, Any]]:
+def parse_subtitle_midpoints(path):
     if path.suffix.lower() not in {".srt", ".vtt"}:
         raise VisualError("Visual review supports SRT and WebVTT cue timing.")
     try:
+        if path.stat().st_size > MAX_SUBTITLE_BYTES:
+            raise VisualError("Subtitle file exceeds the configured size limit.")
         text = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeError) as exc:
-        raise VisualError("Selected subtitle file must be readable UTF-8.") from exc
+        raise VisualError("Bad subtitle file.") from exc
     blocks = re.split(r"\r?\n[ \t]*\r?\n", text.strip())
     cues = []
     for block in blocks:
@@ -95,46 +96,44 @@ def parse_subtitle_midpoints(path: Path) -> list[dict[str, Any]]:
         raise VisualError("No timed subtitle cues were found.")
     return cues
 
-
-def sample_points(duration: float, *, start: float, end: float, interval: float,
-                  max_frames: int, cues: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+def sample_points(duration, *, start, end, interval, max_frames, cues=None):
     if not all(math.isfinite(x) for x in (duration, start, end, interval)):
-        raise VisualError("Sampling times must be finite.")
+        raise VisualError("Bad sampling time.")
     if duration <= 0 or start < 0 or end <= start or end > duration:
-        raise VisualError("Selected sampling interval is outside the video duration.")
+        raise VisualError("Interval outside video.")
     if interval <= 0 or max_frames < 0:
-        raise VisualError("Frame interval must be positive and frame cap non-negative.")
+        raise VisualError("Bad frame interval/cap.")
     if cues is not None:
         points = [{"timestamp": c["midpoint"], "cue_indices": [c["cue_index"]],
                    "cue_ids": [c["cue_id"]] if c["cue_id"] else []}
                   for c in cues if start <= c["midpoint"] <= end]
     else:
-        points = []
-        value = start
-        while value <= end:
-            points.append({"timestamp": value, "cue_indices": [], "cue_ids": []})
-            value += interval
-        if not points or points[-1]["timestamp"] < end:
-            points.append({"timestamp": end, "cue_indices": [], "cue_ids": []})
+        count = int((end - start) // interval) + 1
+        if start + (count - 1) * interval < end: count += 1
+        if max_frames and count > max_frames:
+            stamps = [(start + end) / 2] if max_frames == 1 else [start + (end - start) * i / (max_frames - 1) for i in range(max_frames)]
+        else:
+            stamps = [start + i * interval for i in range(count - 1)]
+            stamps.append(end)
+        points = [{"timestamp": x, "cue_indices": [], "cue_ids": []} for x in stamps]
     points.sort(key=lambda x: x["timestamp"])
     if max_frames and len(points) > max_frames:
         if max_frames == 1:
-            indices = [len(points) // 2]
+            indices = [0]
         else:
             indices = [round(i * (len(points) - 1) / (max_frames - 1))
                        for i in range(max_frames)]
         points = [points[i] for i in sorted(set(indices))]
     return points
 
-
-def ffprobe_duration(source: Path, ffprobe: str, timeout: float) -> float:
-    args = [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-show_entries",
+def ffprobe_duration(source, ffprobe, timeout):
+    args = [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-format_whitelist", MEDIA_FORMATS, "-show_entries",
             "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(source)]
     try:
         result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.DEVNULL, shell=False, timeout=timeout or None)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        raise VisualError("FFprobe could not inspect the selected video.") from exc
+        raise VisualError("FFprobe failed.") from exc
     if result.returncode or len(result.stdout) > 4096:
         raise VisualError("FFprobe failed or returned excessive metadata.")
     try:
@@ -145,51 +144,52 @@ def ffprobe_duration(source: Path, ffprobe: str, timeout: float) -> float:
         raise VisualError("Video duration must be finite and positive.")
     return duration
 
-
-def extract_frame(source: Path, timestamp: float, ffmpeg: str, timeout: float):
+def extract_frame(source, timestamp, ffmpeg, timeout):
     try:
         cv2 = __import__("cv2")
         np = __import__("numpy")
     except Exception as exc:
         raise VisualError("OpenCV and NumPy must already be installed for local image decoding.") from exc
     args = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error",
-            "-protocol_whitelist", "file", "-ss", f"{timestamp:.3f}", "-i", str(source),
+            "-protocol_whitelist", "file", "-format_whitelist", MEDIA_FORMATS, "-ss", f"{timestamp:.3f}", "-i", str(source),
             "-frames:v", "1", "-vf", "scale=1920:1080:force_original_aspect_ratio=decrease",
             "-q:v", "3", "-f", "image2pipe", "-vcodec", "mjpeg", "pipe:1"]
     try:
         result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.DEVNULL, shell=False, timeout=timeout or None)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        raise VisualError("FFmpeg could not extract the selected frame.") from exc
+        raise VisualError("Frame extraction failed.") from exc
     if result.returncode or not result.stdout or len(result.stdout) > 12 * 1024 * 1024:
-        raise VisualError("FFmpeg frame extraction failed or exceeded its output limit.")
+        raise VisualError("Frame extraction failed or too large.")
     image = cv2.imdecode(np.frombuffer(result.stdout, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None or image.ndim != 3 or image.shape[2] != 3:
-        raise VisualError("Extracted frame could not be decoded.")
+        raise VisualError("Frame decode failed.")
     return image, cv2, np
 
-
-def create_session(model: Path, providers: list[str] | None):
+def create_session(model, providers=None):
     try:
         ort = __import__("onnxruntime")
         np = __import__("numpy")
         cv2 = __import__("cv2")
     except Exception as exc:
-        raise VisualError("ONNX Runtime, NumPy and OpenCV must already be installed; no packages were installed.") from exc
+        raise VisualError("Local ONNX/OpenCV packages unavailable.") from exc
     try:
-        session = ort.InferenceSession(str(model), providers=providers or ort.get_available_providers())
+        available = ort.get_available_providers()
+        selected = providers or [x for x in available if x in LOCAL_PROVIDERS]
+        if not selected or any(x not in LOCAL_PROVIDERS or x not in available for x in selected):
+            raise VisualError("Local provider unavailable.")
+        session = ort.InferenceSession(str(model), providers=selected)
     except Exception as exc:
-        raise VisualError("Selected local ONNX model could not be loaded.") from exc
+        raise VisualError("ONNX model load failed.") from exc
     inputs = session.get_inputs()
     if len(inputs) != 1:
-        raise VisualError("Character detector must expose exactly one image input.")
+        raise VisualError("Bad model input.")
     input_shape = inputs[0].shape
     if len(input_shape) != 4 or input_shape[1] not in (3, "3"):
-        raise VisualError("Selected ONNX model has an incompatible image input.")
+        raise VisualError("Bad model shape.")
     return session, inputs[0].name, ort, np, cv2
 
-
-def letterbox(image, height: int, width: int, cv2, np):
+def letterbox(image, height, width, cv2, np):
     ratio = min(height / image.shape[0], width / image.shape[1])
     resized = cv2.resize(image, (int(image.shape[1] * ratio), int(image.shape[0] * ratio)),
                          interpolation=cv2.INTER_LINEAR)
@@ -198,8 +198,7 @@ def letterbox(image, height: int, width: int, cv2, np):
     blob = np.ascontiguousarray(canvas.transpose(2, 0, 1)[None, ...], dtype=np.float32)
     return blob, ratio
 
-
-def nms(boxes, scores, threshold: float, np):
+def nms(boxes, scores, threshold, np):
     order = scores.argsort()[::-1]
     keep = []
     while order.size:
@@ -221,14 +220,12 @@ def nms(boxes, scores, threshold: float, np):
         order = rest[overlap <= threshold]
     return keep
 
-
-def decode_yolox(raw, ratio: float, original_shape, score_threshold: float,
-                 nms_threshold: float, np):
+def decode_yolox(raw, ratio, original_shape, score_threshold, nms_threshold, np):
     output = np.asarray(raw)
     if output.ndim == 3 and output.shape[0] == 1:
         output = output[0]
     if output.ndim != 2 or output.shape[1] != 6:
-        raise VisualError("Model output must be YOLOX-s with one generic character class.")
+        raise VisualError("Expected one generic YOLOX-s character class.")
     count = output.shape[0]
     strides = [8, 16, 32]
     grid_data = []
@@ -238,7 +235,7 @@ def decode_yolox(raw, ratio: float, original_shape, score_threshold: float,
         grid_data.append(np.stack((xx, yy), axis=-1).reshape(-1, 2))
     grids = np.concatenate(grid_data, axis=0)
     if len(grids) != count:
-        raise VisualError("Model output size does not match the documented 640x640 YOLOX-s layout.")
+        raise VisualError("Bad YOLOX-s output size.")
     decoded = output.astype(np.float32, copy=True)
     strides_array = np.repeat(np.asarray(strides, dtype=np.float32),
                               [80 * 80, 40 * 40, 20 * 20])
@@ -267,7 +264,6 @@ def decode_yolox(raw, ratio: float, original_shape, score_threshold: float,
                            "box": [round(float(x), 1) for x in box.tolist()]})
     return detections
 
-
 def annotate(image, detections, cv2):
     result = image.copy()
     for detection in detections:
@@ -278,25 +274,24 @@ def annotate(image, detections, cv2):
                     (255, 255, 255), 2)
     return result
 
-
-def review(args: argparse.Namespace) -> dict[str, Any]:
+def review(args):
     if not math.isfinite(args.interval) or args.interval <= 0:
-        raise VisualError("Sampling interval must be finite and positive.")
-    if args.max_frames < 0 or args.max_duration < 0:
-        raise VisualError("Frame/duration caps must be non-negative; zero disables the cap.")
+        raise VisualError("Bad sampling interval.")
+    if args.max_frames < 0 or not math.isfinite(args.max_duration) or args.max_duration < 0:
+        raise VisualError("Bad frame/duration cap.")
     if not math.isfinite(args.score_threshold) or not 0 <= args.score_threshold <= 1:
-        raise VisualError("Score threshold must be in [0, 1].")
+        raise VisualError("Bad score threshold.")
     if not math.isfinite(args.nms_threshold) or not 0 < args.nms_threshold <= 1:
-        raise VisualError("NMS threshold must be in (0, 1].")
+        raise VisualError("Bad NMS threshold.")
     if not math.isfinite(args.ffmpeg_timeout) or args.ffmpeg_timeout < 0:
-        raise VisualError("FFmpeg timeout must be finite and non-negative.")
+        raise VisualError("Bad FFmpeg timeout.")
     source = selected_file(args.input, "Selected video")
     model = selected_file(args.model, "ONNX character model")
     subtitles = selected_file(args.subtitles, "Selected subtitles") if args.subtitles else None
     output = new_directory(args.out_dir)
     ffmpeg, ffprobe = shutil.which(args.ffmpeg or "ffmpeg"), shutil.which(args.ffprobe or "ffprobe")
     if not ffmpeg or not ffprobe:
-        raise VisualError("FFmpeg and FFprobe must already be available; automatic installation is disabled.")
+        raise VisualError("FFmpeg/FFprobe unavailable.")
     duration = ffprobe_duration(source, ffprobe, args.ffmpeg_timeout)
     end = duration if not args.max_duration else min(duration, args.start + args.max_duration)
     if subtitles:
@@ -306,7 +301,7 @@ def review(args: argparse.Namespace) -> dict[str, Any]:
     points = sample_points(duration, start=args.start, end=end, interval=args.interval,
                            max_frames=args.max_frames, cues=cues)
     if not points:
-        raise VisualError("No frame timestamps fall inside the selected interval.")
+        raise VisualError("No frames in interval.")
     session, input_name, _, np, cv2 = create_session(model, args.providers)
     input_shape = session.get_inputs()[0].shape
     target_height, target_width = 640, 640
@@ -325,7 +320,7 @@ def review(args: argparse.Namespace) -> dict[str, Any]:
             if path.exists() or path.is_symlink():
                 raise VisualError("Generated frame filename already exists.")
             if not cv2.imwrite(str(path), annotate(frame, detections, cv2)):
-                raise VisualError("Could not save reviewed frame.")
+                raise VisualError("Frame save failed.")
             results.append({"frame_ref": f"frame:{filename}@{timestamp:.3f}",
                             "timestamp": round(timestamp, 3),
                             "cue_indices": point["cue_indices"], "cue_ids": point["cue_ids"],
@@ -369,8 +364,7 @@ def review(args: argparse.Namespace) -> dict[str, Any]:
         shutil.rmtree(output, ignore_errors=True)
         raise
 
-
-def parser() -> argparse.ArgumentParser:
+def parser():
     p = argparse.ArgumentParser(description="Local anime-character presence and subtitle-frame review.")
     p.add_argument("input")
     p.add_argument("--model", required=True, help="Explicit local character.onnx YOLOX-s model.")
@@ -388,8 +382,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--providers", nargs="*")
     return p
 
-
-def main(argv: list[str] | None = None) -> int:
+def main(argv=None):
     args = parser().parse_args(argv)
     try:
         result = review(args)
@@ -400,7 +393,6 @@ def main(argv: list[str] | None = None) -> int:
     except (VisualError, OSError, RuntimeError, ValueError) as exc:
         print(json.dumps({"status": "failed", "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

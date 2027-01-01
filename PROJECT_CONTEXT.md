@@ -11,7 +11,7 @@ The primary job is not merely subtitle-file cleanup. It is to help a user turn a
 ## Required end-to-end product workflow
 1. Accept a user-selected anime/video file and confirm supported input and output locations.
 2. Extract audio and inspect media duration using an explicitly available, safe media-processing capability.
-3. Transcribe speech with timestamps using the best compatible native-agent, local, or explicitly approved connected-provider route available in the buyer's environment.
+3. Transcribe speech with timestamps using an already-included native Agent capability, an already-available local model, or (only with buyer-directed disclosure and explicit approval) an external provider exposed by the connected Agent; a user-supplied transcript is always a fallback.
 4. Support long media through bounded/chunked processing, overlap handling, cancellation where available, and recovery/reporting for partial failures.
 5. Reconcile chunk boundaries and validate timestamped segments.
 6. Generate SRT and WebVTT outputs.
@@ -23,7 +23,7 @@ A user should be able to request the main job in ordinary language, not manually
 
 ## Approved expanded product scope
 
-The owner has approved all capabilities in `PRODUCT_REQUIREMENTS.md`. Approval records product scope; it does not imply implementation or runtime availability. The canonical feature-by-feature implementation state and next acceptance gates are in `CAPABILITY_STATUS.md`. A subset is now implemented locally (video/audio extraction, local ASR adapter, audio/visual preflight, OCR, word-time cue segmentation, subtitle utilities and structural QA). Most expanded language, diarization, sound-event, character/story, localization, continuity, preview and delivery capabilities remain planned or partial. See `CAPABILITY_STATUS.md` for the item-by-item product state and acceptance gates, `ROADMAP.md` for delivery order, and `AGENSI_CAPABILITY_MATRIX.md` for Agensi evidence.
+The owner has approved all capabilities in `PRODUCT_REQUIREMENTS.md`. Approval records product scope; it does not imply implementation or runtime availability. The canonical feature-by-feature implementation state and next acceptance gates are in `CAPABILITY_STATUS.md`. A subset is now implemented locally (video/audio extraction, adaptive local ASR adapter, audio/visual preflight, OCR, word-time cue segmentation, subtitle utilities, structural QA, delivery/mux/burn/preview, hash-locked editing, project context, unified reports, batch/resume, range reprocessing and optional FFT denoising). New workflow capabilities remain partial until they pass fresh CI and real-runtime/domain acceptance; core semantic/audio-visual capabilities such as diarization, separation, character recognition/voice identity, story understanding and omission detection remain partial or planned. See `CAPABILITY_STATUS.md` for the item-by-item product state and acceptance gates, `ROADMAP.md` for delivery order, and `AGENSI_CAPABILITY_MATRIX.md` for Agensi evidence.
 
 ## Functional parity with the original Anime-Subtitle
 The original repository currently documents and implements video-to-audio extraction through FFmpeg/FFprobe; overlapping audio chunking; offline Faster-Whisper transcription with model, language, CPU/CUDA, and compute-type choices; Cloudflare Workers AI Whisper as an optional online engine; segment normalization, overlap reconciliation, diagnostics, progress/cancellation hooks; SRT and WebVTT export; and a Windows GUI/CLI.
@@ -31,9 +31,9 @@ The Agensi product must preserve the **core video-to-subtitle outcome**, not cop
 
 ## Non-negotiable product principles
 1. **Maximum practical quality:** prioritize reliable results, robust edge-case handling, and useful workflows over superficial feature count.
-2. **Buyer-directed cost:** do not silently incur charges. Free/local routes may be preferred when suitable, but do not impose the creator's budget on buyers. Disclose provider and exact price and obtain explicit approval before paid processing.
+2. **Local-first, consent-aware boundary:** prefer local tools/model weights already available, included native Agent capabilities, and user-supplied transcript/subtitle files. An external or paid provider may be used only when genuinely exposed by the buyer's connected Agent, after provider, destination, purpose, known data handling/retention and exact price are disclosed and explicit approval is obtained. Never transfer media or incur costs silently.
 3. **No quality theater:** do not advertise unimplemented features, untested behavior, or unsupported accuracy claims.
-4. **User-directed privacy:** explain local and external routes accurately. Do not impose local-only processing; any external media transfer requires clear disclosure and explicit user consent. No hidden telemetry or transfers.
+4. **Local privacy:** keep media on the selected local/native Agent route. Do not transfer media to third-party providers. No hidden telemetry, uploads or external processing.
 5. **Explicit consent:** do not install dependencies, download model weights, contact external services, overwrite user files, or delete user data without clear permission.
 6. **Agensi-native design:** design for actual Skill instructions, temporary script execution, available agent tools, file handling, runtime limits, and security review. Do not assume desktop GUI, persistent package folders, arbitrary shell access, installed FFmpeg, or installed ML libraries.
 7. **Separate repositories:** keep this implementation independent. Do not modify the original Anime-Subtitle repository without explicit permission.
@@ -53,7 +53,7 @@ The current `main` branch now includes:
 - A portable A30 preference JSON file with typed subtitle/localization defaults, per-project overrides, monotonic revisions, validation and reset; it is user-managed, opt-in and not automatic Agensi memory.
 - An A31 standalone SRT/WebVTT output comparator for two user-selected ASR results, with temporal-overlap matching, split/merge reporting, unmatched cues, transcript hashes and optional user-supplied engine metadata; it never runs engines or claims measured accuracy.
 - An A32 per-cue confidence report built from Faster-Whisper word-level probabilities; mean/min are emitted only when all word values in a cue are valid, fallback values are unavailable, and every score is explicitly uncalibrated.
-- A six-Skill/twelve-script packager with a conservative 20,000-byte per-script limit, SHA-256 manifest, and CI validation.
+- Historical 0.1.x baseline: a six-Skill/twelve-script packager with a 20,000-byte per-script limit and SHA-256 manifest. The current 0.2.1 candidate has 27 scripts and a 37-entry buyer ZIP; see the verified candidate ledger below.
 
 This is **implemented locally, not end-to-end verified**. Faster-Whisper inference against real speech is not yet validated; CI mocks the model and media tools. The connected Agensi runtime, model availability, accuracy, permissions, resource limits, and output delivery remain unverified. Most approved expanded capabilities are still pending. Do not present this prototype as a finished Agensi product.
 
@@ -82,7 +82,7 @@ The owner has approved 38 additional capabilities listed in `PRODUCT_REQUIREMENT
 
 
 ## Agensi public runtime review
-The official public documentation review is recorded in AGENSI_CAPABILITY_MATRIX.md. Agensi Skills are delivered to and executed by the buyer's connected agent; scripts run as standalone temporary files, and bundled dependencies/binaries are not permitted. Local media processing is therefore agent-specific and must be proven with a live capability probe. Agensi hosted tools may be paid per use, so they are optional routes that require exact price disclosure and explicit buyer approval. We use the connected agent's existing model for reasoning/localization; we do not build or train a model. No real Agensi video-to-subtitle run has been verified yet.
+The official public documentation review is recorded in AGENSI_CAPABILITY_MATRIX.md. Agensi Skills are delivered to and executed by the buyer's connected agent; scripts run as standalone temporary files, and bundled dependencies/binaries are not permitted. Local media processing is agent-specific and must be proven with a live capability probe. Paid Agensi tools are not baseline dependencies. A connected Agent may expose optional paid/external routes only after provider, destination, purpose, data handling/retention and exact price are disclosed and the buyer explicitly approves; we do not build or train a model. No real Agensi video-to-subtitle run has been verified yet.
 
 
 ## Runtime probe
@@ -93,4 +93,39 @@ A read-only Agensi Runtime Capability Probe is included in this repository to he
 
 - The last code-bearing baseline is commit `a5a10140788753223d61e88be602b9a10be39c15`; CI run `52163374512` passed on Python 3.11/3.12/3.13 with 199 tests plus 62 subtests per job, compilation and package validation. The verified Skill ZIP is 84,708 bytes with SHA-256 `a617c8eea7f8d7f70ae9451caff293067ec12b5891812c9e3dc8b64e35f46db4`.
 - Documentation-only synchronization commits `9a32965de944a8c706ce228f80dadf6c02fc96c7` and `2dc701e888f4dad07d0afb99b5758276be01319f` each passed their CI runs (`52163861675` and `52164054871`); each matrix job passed compilation, 199 tests plus 62 subtests, and package validation. No product code or package inputs were changed by those documentation commits.
-- `main` is currently unprotected; there are no open PRs or issues. No LICENSE has been selected. Real Faster-Whisper inference, trusted-subtitle accuracy, connected-Agent/Agensi execution and output delivery remain unverified. No listing publication or payout action has been taken.
+- `main` is currently unprotected. PR #17 is the active Draft release candidate; earlier integration/release PRs remain open and are not release approvals. No LICENSE has been selected. Real Faster-Whisper inference, trusted-subtitle accuracy, connected-Agent/Agensi execution and output delivery remain unverified. No 0.2.1 listing publication or update has been submitted.
+
+
+## Integrated candidate status — 2027-01-01
+
+The current Draft release candidate is branch `release/subtitlecraft-0.2.1-hardening-2027-01-01`, PR #17. Exact buyer-package source head `5cd2991db2b407567b49b576fbbbbc12f66eb74c` was verified in CI and includes six Skills, 27 standalone scripts, three shared root text files and a SHA-256 manifest (37 inner ZIP entries total).
+
+Exact package-source GitHub Actions run [53206062994](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53206062994) passed on Python 3.11, 3.12 and 3.13 (382 tests + 65 subtests per matrix job, four FFmpeg-dependent skips) and in the FFmpeg-enabled security job (386 tests + 65 subtests). Artifact `18427303998` was independently unpacked and inspected: 37 entries, CRC passed, all 36 manifest hashes match, six Skill versions 0.2.1, all 27 scripts compile and pass isolated `--help`, no symlinks/forbidden binaries and maximum script size 19,844 bytes. Inner ZIP SHA-256: `31d22a163474ac5f21d912759cdc3ba24106ea33c29b7cff31be8e46b33c9d14`. The Demucs model-repo/YAML limits, trusted-checkpoint warning and PyTorch weights-only compatibility boundary are included in this tested candidate.
+
+The current capability ledger records 54 partial, 0 planned and 0 complete across the 54 approved requirements. This is repository/CI/package evidence only. No 0.2.1 update has been submitted; no real connected-Agent run, Agensi security review, Japanese/Persian anime-domain benchmark or target-player RTL/rendering validation has been completed. Agensi 0.2.0 remains live and security-approved.
+
+## 0.2.1 local-first, consent-aware product boundary — 2027-01-01
+
+The release candidate prefers already-included native Agent capabilities, local dependencies/model weights already present, and user-supplied transcripts/subtitles. An external or hosted provider is optional and may be used only if the route is actually exposed by the buyer's connected Agent; provider, destination, purpose, known data handling/retention and exact price must be disclosed and explicitly approved before transfer or use. No upload, installation or paid call is automatic.
+
+
+## 0.2.1 optional local event and frame review
+
+The buyer package includes two optional offline tools: generic YAMNet-compatible audio-event scoring and generic YOLOX-s frame presence review. Both require exact user-selected local model assets and preinstalled dependencies; there are no downloads. Their output is candidate evidence only. They do not implement diarization, named-character recognition, speech/music separation or lip-sync measurement.
+
+## 0.2.1 additional optional local models
+
+The package includes generic TFLite audio-event scoring and YOLOX-s character-presence/cue-frame review. These are opt-in, local only, use pre-existing models and dependencies, and require model provenance/licence checks. Outputs are candidates, not diarization, named identity, separation or sync accuracy.
+
+## Current 27-script package status — 2027-01-01
+
+The hardening branch `release/subtitlecraft-0.2.1-hardening-2027-01-01` contains 27 standalone scripts and six Skills, including generic audio-event scoring, generic visual-presence review, offline diarization, Demucs stem estimates, temporal coverage audit and human-reviewed visibility evidence. Exact-head CI and independent ZIP/manifest inspection have passed; connected-Agent execution, Agensi security approval and anime-domain evaluation remain outstanding. The product remains unsubmitted.
+
+## 0.2.1 offline diarization foundation
+
+The buyer workflow now includes `media_diarize.py`, an optional offline runner for a user-selected local pyannote pipeline. It does not bundle or download model assets, install packages, use a token or send media to a hosted service. It preserves overlapping turns and uses recording-local IDs. This raises C03 to partial implementation only; anime/dub accuracy and real connected-Agent execution remain unverified. The release ledger currently records 54 partial, 0 planned and 0 complete requirements.
+
+
+## 0.2.1 Demucs and YAMNet hardening — 2027-01-01
+
+The Demucs adapter now accepts standard checksum-suffixed local `.th` filenames and locally selected YAML bags, continuously drains and caps process diagnostics, and monitors combined stem output against a default 4 GiB limit. `--timeout 0`, `--max-diagnostic-bytes 0` and `--max-output-bytes 0` are explicit per-cap opt-outs. Model execution is mocked in tests; no trusted, licensed model checkpoint or anime audio is bundled. YAMNet's local event scorer uses a 0.48-second scoring hop. Both capabilities remain partial evidence adapters, not anime-domain validated stages.
