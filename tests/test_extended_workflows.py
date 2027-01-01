@@ -326,6 +326,22 @@ def test_batch_global_safety_limit_opt_out_is_recorded(monkeypatch):
     assert batch.options_from(args, "pipeline-hash", Path("model"), Path("out"))["no_safety_limits"] is True
 
 
+def test_batch_read_manifest_migrates_legacy_safety_mode(tmp_path):
+    options = {"pipeline_sha256": "a" * 64, "format": "srt"}
+    old_hash = hashlib.sha256(json.dumps(options, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    path = tmp_path / "legacy-manifest.json"
+    path.write_text(json.dumps({
+        "schema": batch.SCHEMA, "revision": 1, "options": options,
+        "options_sha256": old_hash, "files": [],
+    }), encoding="utf-8")
+    migrated = batch.read_manifest(path)
+    assert migrated["options"]["no_safety_limits"] is False
+    expected = hashlib.sha256(
+        json.dumps(migrated["options"], sort_keys=True, ensure_ascii=False).encode()
+    ).hexdigest()
+    assert migrated["options_sha256"] == expected
+
+
 def test_batch_manifest_rejects_duplicate_json_keys(tmp_path):
     manifest = tmp_path / "duplicate.json"
     manifest.write_text(
