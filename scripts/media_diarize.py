@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import hashlib
 import importlib
 import json
@@ -122,12 +123,26 @@ def extract_audio(source: Path, output: Path, ffmpeg: str,
         raise DiarizeError("Could not prepare the selected audio segment.")
 
 
+@contextmanager
+def offline_environment():
+    flags = {
+        "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
+        "HF_HUB_DISABLE_TELEMETRY": "1", "PYANNOTE_METRICS_ENABLED": "0",
+        "HF_HUB_DISABLE_IMPLICIT_TOKEN": "1",
+    }
+    previous = {key: os.environ.get(key) for key in flags}
+    try:
+        os.environ.update(flags)
+        yield
+    finally:
+        for key, value in previous.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+
 def load_pipeline(model_dir: Path):
-    os.environ["HF_HUB_OFFLINE"] = "1"
-    os.environ["TRANSFORMERS_OFFLINE"] = "1"
-    os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
-    os.environ["PYANNOTE_METRICS_ENABLED"] = "0"
-    os.environ["HF_HUB_DISABLE_IMPLICIT_TOKEN"] = "1"
     try:
         module = importlib.import_module("pyannote.audio")
         pipeline = module.Pipeline.from_pretrained(str(model_dir))
@@ -180,23 +195,25 @@ def analyze(args: argparse.Namespace) -> dict:
         raise DiarizeError("FFmpeg and FFprobe must already be available; installation is disabled.")
     duration = probe_audio(audio, ffprobe, args.timeout)
     processed = min(duration, args.max_duration) if args.max_duration else duration
-    pipeline = load_pipeline(model)
     with tempfile.TemporaryDirectory(prefix="subtitlecraft-diarize-") as td:
         source = audio
         if processed < duration:
             source = Path(td) / "audio-limited.wav"
             extract_audio(audio, source, ffmpeg, processed, args.timeout)
-        try:
-            result = pipeline(str(source))
-        except Exception as exc:
-            raise DiarizeError("Local speaker diarization failed.") from exc
-        turns = collect_turns(result, processed)
+        with offline_environment():
+            pipeline = load_pipeline(model)
+            try:
+                result = pipeline(str(source))
+            except Exception as exc:
+                raise DiarizeError("Local speaker diarization failed.") from exc
+            turns = collect_turns(result, processed)
     config = model / "config.yaml"
     report = {
         "schema": "subtitlecraft.speaker-diarization.v1",
-        "status": "success",
+        "status": "partial" if processed < duration else "success",
         "input": {"filename": audio.name, "sha256": digest(audio),
                   "duration_seconds": round(duration, 3)},
+        "truncated": processed < duration,
         "pipeline": {"directory": model.name, "config_sha256": digest(config)},
         "processed_duration_seconds": round(processed, 3),
         "speaker_count": len({x["speaker"] for x in turns}),
@@ -253,10 +270,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         args = parser().parse_args(argv)
         report = analyze(args)
-        print(json.dumps({"status": "success", "report": Path(args.out).name,
+        print(json.dumps({"status": report["status"], "report": Path(args.out).name,
                           "speakers": report["speaker_count"], "turns": report["turn_count"]},
                          ensure_ascii=False))
-        return 0
+        return 3 if report["status"] == "partial" else 0
     except (DiarizeError, OSError, ValueError, RuntimeError) as exc:
         print(json.dumps({"status": "failed", "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
