@@ -11,6 +11,7 @@ import hashlib
 import importlib
 import json
 import math
+import math
 import os
 import re
 import shutil
@@ -169,15 +170,16 @@ def separate(args: argparse.Namespace) -> dict[str, Any]:
     source = selected_file(args.input, "Input media")
     checkpoint = selected_file(args.checkpoint, "Bandit checkpoint")
     parent, destination = output_location(args.out_dir)
-    if args.max_duration < 0 or args.timeout < 0:
-        raise SeparationError("Duration and timeout limits must be non-negative; 0 disables the local subprocess cap.")
+    if (not math.isfinite(args.max_duration) or not math.isfinite(args.timeout)
+            or args.max_duration < 0 or args.timeout < 0):
+        raise SeparationError("Duration and timeout limits must be finite and non-negative; 0 disables the local subprocess cap.")
     if not re.fullmatch(r"(?:auto|cpu|cuda|cuda:\d+)", args.device):
         raise SeparationError("Device must be auto, cpu, cuda, or cuda:N.")
     verify_checkpoint(checkpoint)
     ffmpeg, ffprobe = shutil.which("ffmpeg"), shutil.which("ffprobe")
     if not ffmpeg or not ffprobe:
         raise SeparationError("FFmpeg and FFprobe must already be installed; no installation was attempted.")
-    duration, channels = probe_audio(source, ffprobe, args.timeout or 3600)
+    duration, channels = probe_audio(source, ffprobe, args.timeout)
     processed = min(duration, args.max_duration) if args.max_duration else duration
     truncated = processed < duration
     try:
@@ -191,7 +193,7 @@ def separate(args: argparse.Namespace) -> dict[str, Any]:
         with tempfile.TemporaryDirectory(prefix="subtitlecraft-bandit-") as temp:
             work = Path(temp)
             mix_path = work / "selected-audio-48k.wav"
-            extract_audio(source, mix_path, ffmpeg, channels, processed, args.timeout or 3600)
+            extract_audio(source, mix_path, ffmpeg, channels, processed, args.timeout)
             audio = read_audio(mix_path, channels)
             session = session_type(MODEL, family="v2", device=args.device,
                                    checkpoint_path=checkpoint,
