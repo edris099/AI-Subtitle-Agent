@@ -150,3 +150,7 @@ The paid platform capabilities described above are research evidence only. They 
 ## Product policy overlay — SubtitleCraft 0.2.1
 
 This matrix preserves factual evidence about Agensi marketplace tools and their billing model. That platform evidence does **not** make paid tools product dependencies or authorize their use. The buyer-facing SubtitleCraft 0.2.1 package must not attach, quote, call, or rely on paid Agensi tools, paid APIs, hosted ASR, subscriptions or third-party media uploads. The permitted routes are an already-included native Agent capability with no extra charge, local tools/model weights already available, or user-supplied transcript/subtitle data. Paid marketplace listings are historical/research evidence only and remain excluded from the product integration.
+
+## New local foundations for 0.2.1
+
+The package includes optional TFLite YAMNet-compatible audio-event scoring and ONNX YOLOX-s generic character-presence/cue-frame review. These are local-only, user-selected model routes with no included weights or downloads. They do not turn the public Agensi marketplace research into paid dependencies and do not establish anime-domain accuracy.
