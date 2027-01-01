@@ -368,6 +368,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     global MAX_INPUT_BYTES, MAX_CUES, MAX_ACTIVE_CUES
     args = build_parser().parse_args(argv)
+    previous_limits = (MAX_INPUT_BYTES, MAX_CUES, MAX_ACTIVE_CUES)
     if args.no_safety_limits: MAX_INPUT_BYTES = MAX_CUES = MAX_ACTIVE_CUES = 0
     try:
         doc = load_document(args.input)
@@ -411,6 +412,9 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+
+    finally:
+        MAX_INPUT_BYTES, MAX_CUES, MAX_ACTIVE_CUES = previous_limits
 
 
 if __name__ == "__main__":
