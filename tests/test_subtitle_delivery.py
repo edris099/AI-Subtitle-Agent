@@ -140,3 +140,23 @@ def test_burn_handles_subtitle_path_with_filter_special_characters(tmp_path):
     assert result.returncode == 0, result.stderr
     assert output.exists() and output.stat().st_size > 0
     assert media.exists() and subtitle.exists()
+
+
+def test_patch_rejects_blank_lines_in_inserted_and_replacement_cues():
+    cues = [{"id": "", "start": 1.0, "end": 2.0, "text": "original", "settings": ""}]
+    with pytest.raises(sd.DeliveryError, match="blank lines"):
+        sd.patch_cues(cues, {"operations": [{"op": "replace", "cue": 1, "text": "one\n\ntwo"}]})
+    with pytest.raises(sd.DeliveryError, match="blank lines"):
+        sd.patch_cues(cues, {"operations": [{"op": "insert", "after": 1,
+            "start": "00:00:02,000", "end": "00:00:03,000", "text": "one\n\ntwo"}]})
+
+
+def test_delivery_timeout_zero_disables_inner_timeout():
+    import sys
+    sd.run_ffmpeg([sys.executable, "-c", "pass"], 0)
+
+
+def test_edit_patch_size_limit_can_be_disabled_explicitly():
+    args = sd.parser().parse_args(["edit", "input.srt", "--patch", "patch.json",
+                                   "--out", "output.srt", "--max-patch-bytes", "0"])
+    assert args.max_patch_bytes == 0
