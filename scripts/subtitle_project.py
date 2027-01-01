@@ -220,7 +220,7 @@ def update_item(args: argparse.Namespace) -> None:
     if index is None:
         raise ProjectError("Project item was not found.")
     try:
-        item = json.loads(args.item_json)
+        item = json.loads(args.item_json, object_pairs_hook=unique_object)
     except json.JSONDecodeError as exc:
         raise ProjectError("Updated item must be valid JSON.") from exc
     if not isinstance(item, dict) or item.get("id") != args.item_id:
