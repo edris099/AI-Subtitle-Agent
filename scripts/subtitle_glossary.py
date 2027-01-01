@@ -12,6 +12,7 @@ from pathlib import Path
 
 MAX_INPUT_BYTES = 20 * 1024 * 1024
 MAX_CUES = 100_000
+MAX_ENTRIES = 500
 STAMP = r"(?:\d{2,}:)?\d{2}:\d{2}[,.]\d{1,3}"
 TIMING = re.compile(r"^\s*(" + STAMP + r")\s+-->\s+(" + STAMP + r")(?:\s+.*)?$")
 CJK = re.compile(r"[\u2e80-\u2eff\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
@@ -131,7 +132,7 @@ def load_glossary(path: Path, target_language: str = "") -> list[dict]:
             if declared.strip().casefold() != target_language.strip().casefold():
                 raise ValueError("Glossary target_language does not match the requested language")
         entries = payload.get("entries")
-        if not isinstance(entries, list) or len(entries) > 500:
+        if not isinstance(entries, list) or (MAX_ENTRIES and len(entries) > MAX_ENTRIES):
             raise ValueError("Series glossary entries must be an array of at most 500 items")
         normalized = []
         seen_ids: set[str] = set()
@@ -276,7 +277,7 @@ def audit(source_path: Path, translated_path: Path, glossary_path: Path,
 
 
 def main(argv: list[str] | None = None) -> int:
-    global MAX_INPUT_BYTES, MAX_CUES
+    global MAX_INPUT_BYTES, MAX_CUES, MAX_ENTRIES
     parser = argparse.ArgumentParser(description="Check glossary and subtitle timing.")
     parser.add_argument("--no-safety-limits", action="store_true")
     parser.add_argument("source", type=Path)
@@ -286,8 +287,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--time-tolerance", type=float, default=0.0)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args(argv)
-    previous_limits = (MAX_INPUT_BYTES, MAX_CUES)
-    if args.no_safety_limits: MAX_INPUT_BYTES = MAX_CUES = 0
+    previous_limits = (MAX_INPUT_BYTES, MAX_CUES, MAX_ENTRIES)
+    if args.no_safety_limits: MAX_INPUT_BYTES = MAX_CUES = MAX_ENTRIES = 0
     try:
         report = audit(args.source, args.translated, args.glossary,
                        args.target_language, args.time_tolerance)
@@ -305,7 +306,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     finally:
-        MAX_INPUT_BYTES, MAX_CUES = previous_limits
+        MAX_INPUT_BYTES, MAX_CUES, MAX_ENTRIES = previous_limits
 
 
 if __name__ == "__main__":
