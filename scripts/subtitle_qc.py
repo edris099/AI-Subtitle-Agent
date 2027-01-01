@@ -74,7 +74,7 @@ def _read_text(path: Path) -> str:
     if not path.is_file():
         raise ValueError(f"Input is not a regular file: {path}")
     size = path.stat().st_size
-    if size > MAX_INPUT_BYTES:
+    if MAX_INPUT_BYTES and size > MAX_INPUT_BYTES:
         raise ValueError(f"Input exceeds the {MAX_INPUT_BYTES // (1024 * 1024)} MB safety limit")
     raw = path.read_bytes()
     for encoding in ("utf-8-sig", "utf-16"):
@@ -112,7 +112,7 @@ def parse_srt(text: str) -> Document:
             warnings.append(f"Block {block_no}: extra text before timing line")
         cue_text = "\n".join(lines[pos + 1:]).strip()
         cues.append(Cue(start, end, cue_text, identifier, settings))
-        if len(cues) > MAX_CUES:
+        if MAX_CUES and len(cues) > MAX_CUES:
             raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     if not cues:
         raise ValueError("No subtitle cues found")
@@ -152,7 +152,7 @@ def parse_vtt(text: str) -> Document:
         cue = Cue(start, end, cue_text, identifier, settings)
         cues.append(cue)
         blocks.append(cue)
-        if len(cues) > MAX_CUES:
+        if MAX_CUES and len(cues) > MAX_CUES:
             raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     if not cues:
         raise ValueError("No WebVTT cues found")
@@ -359,9 +359,10 @@ def _output_arg(args, suffix: str) -> Path:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Inspect, validate, convert, and retime SRT/WebVTT subtitles.")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--no-safety-limits", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
-    qa = sub.add_parser("audit", help="Run structural and optional reading-layout checks")
+    qa = sub.add_parser("audit")
     qa.add_argument("input", type=Path)
     qa.add_argument("--format", choices=("srt", "vtt"))
     qa.add_argument("--max-cpl", type=int)
@@ -369,13 +370,13 @@ def build_parser() -> argparse.ArgumentParser:
     qa.add_argument("--max-cps", type=float)
     qa.add_argument("--overlap-tolerance", type=float, default=0.0)
     qa.add_argument("--report", type=Path)
-    cv = sub.add_parser("convert", help="Convert between SRT and WebVTT")
+    cv = sub.add_parser("convert")
     cv.add_argument("input", type=Path)
     cv.add_argument("--to", choices=("srt", "vtt"), required=True)
     cv.add_argument("--out", type=Path)
     cv.add_argument("--force", action="store_true")
     for name in ("shift", "scale"):
-        cmd = sub.add_parser(name, help="Adjust subtitle timecodes")
+        cmd = sub.add_parser(name)
         cmd.add_argument("input", type=Path)
         cmd.add_argument("--out", type=Path)
         cmd.add_argument("--force", action="store_true")
@@ -388,7 +389,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    global MAX_INPUT_BYTES, MAX_CUES
     args = build_parser().parse_args(argv)
+    previous_limits = (MAX_INPUT_BYTES, MAX_CUES)
+    if args.no_safety_limits: MAX_INPUT_BYTES = MAX_CUES = 0
     try:
         doc = load_document(args.input, getattr(args, "format", None))
         if args.command == "audit":
@@ -424,12 +428,14 @@ def main(argv: list[str] | None = None) -> int:
         output, warnings = serialize(doc, fmt)
         destination = _output_arg(args, suffix)
         result_path = write_output(args.input, destination, output, getattr(args, "force", False))
-        print(json.dumps({"status": "written", "output": str(result_path), "format": fmt,
+        print(json.dumps({"status": "written", "output": result_path.name, "format": fmt,
                           "cue_count": len(doc.cues), "warnings": warnings}, ensure_ascii=False, indent=2))
         return 0
     except (OSError, ValueError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+    finally:
+        MAX_INPUT_BYTES, MAX_CUES = previous_limits
 
 
 if __name__ == "__main__":

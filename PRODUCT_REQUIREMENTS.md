@@ -114,3 +114,8 @@ A38. **Embedded subtitle track output** — optionally mux subtitles as a separa
 - SDH subtitle output (proposal item 19): **not approved**.
 
 All items above are approved as product requirements only. They are not claims of current implementation or Agensi availability.
+
+
+## v0.2.1 implementation note
+
+The 54 approved requirements remain the product scope; v0.2.1 does not mark them all complete. The current capability ledger records exact evidence for every requirement. The release adds partial local foundations for output delivery, human editing, evidence-backed episode context, reporting, file batches and recovery, targeted range reprocessing, optional conventional noise reduction, and canonical transcript conversion. These workflow tools do not themselves implement missing ML capabilities such as speaker diarization, music/speech separation, visual character recognition, voice/character association, semantic omission detection, or story understanding. The acceptance criteria still require real runtime and domain validation. A user can choose native-agent, local, or connected-provider routes; no creator-specific hardware, OS, language or budget is imposed. External media transfer and paid usage remain disclosure- and approval-gated.

@@ -1,6 +1,6 @@
 # Agensi Packaging and Submission Rules
 
-This document records Agensi public requirements rechecked on 2026-12-27. Recheck the live documentation before every submission because limits and policies may change.
+This document records Agensi public requirements rechecked on 2027-01-01. Recheck the live documentation before every submission because limits and policies may change.
 
 ## Product status references
 
@@ -73,3 +73,12 @@ Official references:
 - https://www.agensi.io/security
 - https://www.agensi.io/docs/creator-quickstart
 - https://www.agensi.io/docs/submit-on-the-website
+
+
+## SubtitleCraft 0.2.1 package layout and validation
+
+**Marketplace status rechecked 2027-01-01:** Agensi reports version 0.2.0 as live and security-approved, with no pending update. The 0.2.1 candidate described below is repository-only, unsubmitted and not live.
+
+The 0.2.1 candidate contains six Skills, twenty-one standalone Python scripts, three shared root text files (`README.md`, `LIMITS.md`, and `MODEL_COMPATIBILITY.md`), plus `MANIFEST.sha256`: 31 ZIP entries (30 source files plus the manifest). Tests, development ledgers, CI workflows and repository-only architecture/security documents are not shipped. The builder executes every script's `--help` from an isolated temporary file, checks the 20 KB script ceiling and internal size budgets, portable non-symlink paths, ZIP CRC and every manifest hash. Push run [53170971344](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53170971344) passed on Python 3.11–3.13 with 324 tests + 65 subtests per job and one FFmpeg-dependent skip. Artifact 18414133615 was independently inspected: outer wrapper 134,744 bytes (SHA-256 `14d319682fec22ba1a54cc545f053bf293e1c94fbea5db3a63cb310232b89d06`); inner ZIP 136,486 bytes (SHA-256 `ce7c771cc2fdeb82ad2bbbd595b4926081da4db0603f324487fc5e56d6df69ae`), 31 entries, 30/30 manifest hashes match, CRC passes, no symlinks or oversized scripts. This is repository evidence, not Agensi security approval or live Agent acceptance.
+
+A package upload does not make an update live immediately. The current live version continues serving buyers until Agensi approves the submitted higher version; if rejected, the live version remains. Never withdraw or replace the live listing just to force an update. The upload/update should happen only after repo CI and local package validation pass. The current 0.2.1 candidate is not live until Agensi reports approval.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import importlib.util
 import json
 import os
@@ -33,6 +34,13 @@ MODULES = (
     "transformers",
     "easyocr",
     "paddleocr",
+    "df",
+    "demucs",
+    "tensorflow",
+    "tensorflow_hub",
+    "tflite_runtime",
+    "ultralytics",
+    "scenedetect",
 )
 COMMANDS = ("ffmpeg", "ffprobe", "whisper-cli", "yt-dlp", "tesseract")
 VERSION_TIMEOUT_SECONDS = 8
@@ -56,12 +64,12 @@ def run_command(args: list[str], timeout: int, include_output: bool = False) -> 
                 args, stdin=subprocess.DEVNULL, stdout=stdout_file, stderr=stderr_file,
                 timeout=timeout, check=False, shell=False,
             )
-            if stdout_file.tell() + stderr_file.tell() > COMMAND_OUTPUT_LIMIT_BYTES:
+            if COMMAND_OUTPUT_LIMIT_BYTES and stdout_file.tell() + stderr_file.tell() > COMMAND_OUTPUT_LIMIT_BYTES:
                 return {"status": "output_limit_exceeded", "returncode": result.returncode}
             stdout_file.seek(0)
-            stdout = stdout_file.read(COMMAND_OUTPUT_LIMIT_BYTES + 1).decode("utf-8", "replace")
+            stdout = stdout_file.read(COMMAND_OUTPUT_LIMIT_BYTES + 1 if COMMAND_OUTPUT_LIMIT_BYTES else -1).decode("utf-8", "replace")
             stderr_file.seek(0)
-            stderr = stderr_file.read(COMMAND_OUTPUT_LIMIT_BYTES + 1).decode("utf-8", "replace")
+            stderr = stderr_file.read(COMMAND_OUTPUT_LIMIT_BYTES + 1 if COMMAND_OUTPUT_LIMIT_BYTES else -1).decode("utf-8", "replace")
     except subprocess.TimeoutExpired:
         return {"status": "timeout", "returncode": None}
     except PermissionError:
@@ -211,6 +219,42 @@ def inspect_model(path_text: str) -> dict[str, Any]:
                 "detail": type(exc).__name__}
 
 
+
+def inspect_compute_backends() -> dict[str, Any]:
+    """Query CTranslate2 backend capabilities without loading a model or model cache."""
+    if not module_available("ctranslate2"):
+        return {"status": "package_unavailable", "backends": {}}
+    try:
+        ct2 = importlib.import_module("ctranslate2")
+    except Exception as exc:
+        return {"status": "import_failed", "error_type": type(exc).__name__, "backends": {}}
+    backends: dict[str, Any] = {}
+    for device in ("cpu", "cuda", "mps"):
+        item: dict[str, Any] = {}
+        try:
+            values = ct2.get_supported_compute_types(device)
+            item["compute_types"] = sorted(str(value) for value in values)
+            item["status"] = "available" if item["compute_types"] else "no_supported_compute_types"
+        except Exception as exc:
+            item.update(status="unavailable_or_unsupported", error_type=type(exc).__name__)
+        if device in ("cuda", "mps"):
+            counter = getattr(ct2, "get_cuda_device_count" if device == "cuda" else "get_mps_device_count", None)
+            if not callable(counter):
+                item["device_count_status"] = "not_exposed_by_installed_version"
+            else:
+                try:
+                    count = counter()
+                    item["device_count"] = count if isinstance(count, int) and count >= 0 else None
+                    item["device_count_status"] = "reported" if item["device_count"] is not None else "invalid_result"
+                    if item["device_count"] == 0:
+                        item["status"] = "no_visible_device"
+                except Exception as exc:
+                    item["device_count_status"] = "check_failed"
+                    item["device_count_error_type"] = type(exc).__name__
+        backends[device] = item
+    return {"status": "queried", "version": str(getattr(ct2, "__version__", "unknown")),
+            "backends": backends, "model_loaded": False, "model_cache_scanned": False}
+
 def build_report(media: str | None = None, model_dir: str | None = None) -> dict[str, Any]:
     commands = {name: shutil.which(name) for name in COMMANDS}
     subprocess_check = run_command(
@@ -240,6 +284,7 @@ def build_report(media: str | None = None, model_dir: str | None = None) -> dict
             "logical_cpu_count": os.cpu_count(),
         },
         "python_modules": {name: module_available(name) for name in MODULES},
+        "compute_backend_probe": inspect_compute_backends(),
         "commands": tool_report,
         "subprocess_check": subprocess_check,
         "temporary_directory_write_check": check_temp_writing(),
@@ -260,6 +305,7 @@ def build_report(media: str | None = None, model_dir: str | None = None) -> dict
             "whether the agent can return an output file to the user",
             "whether an unselected model cache contains a compatible model",
             "whether model loading and actual transcription succeed",
+            "sustained accelerator inference, memory use or runtime fit",
             "actual transcription accuracy or audio decoding quality",
             "frame extraction, OCR, diarization and sound-event model quality",
             "agent-specific execution time, memory and file-size limits",
@@ -269,9 +315,12 @@ def build_report(media: str | None = None, model_dir: str | None = None) -> dict
 
 
 def main(argv: list[str] | None = None) -> int:
+    global COMMAND_OUTPUT_LIMIT_BYTES
     parser = argparse.ArgumentParser(
         description="Inspect local Agensi-agent capabilities without installing, downloading or uploading."
     )
+    parser.add_argument("--no-safety-limits", action="store_true", help="Disable the diagnostic command-output cap.")
+    parser.add_argument("--max-output-bytes", type=int, default=COMMAND_OUTPUT_LIMIT_BYTES, help="Combined stdout/stderr cap per command; 0 disables it.")
     parser.add_argument(
         "--media", type=str, default=None,
         help="Optional path to a user-selected local media file; ffprobe reads metadata only.",
@@ -279,7 +328,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model-dir", type=str, default=None,
                         help="Optional exact user-selected CTranslate2 model directory; checks required files only.")
     args = parser.parse_args(argv)
+    previous_limit = COMMAND_OUTPUT_LIMIT_BYTES
     try:
+        if args.max_output_bytes < 0:
+            raise ValueError("Output-size limit must be non-negative; 0 disables it.")
+        COMMAND_OUTPUT_LIMIT_BYTES = 0 if args.no_safety_limits else args.max_output_bytes
         report = build_report(args.media, args.model_dir)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
@@ -290,6 +343,8 @@ def main(argv: list[str] | None = None) -> int:
             "error_type": type(exc).__name__,
         }, ensure_ascii=False, indent=2))
         return 2
+    finally:
+        COMMAND_OUTPUT_LIMIT_BYTES = previous_limit
 
 
 if __name__ == "__main__":

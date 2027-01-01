@@ -12,6 +12,9 @@ from pathlib import Path
 
 MAX_INPUT_BYTES = 20 * 1024 * 1024
 MAX_CUES = 100_000
+MAX_ENTRIES = 500
+MAX_ALIASES = 20
+MAX_TERM_CHARS = 200
 STAMP = r"(?:\d{2,}:)?\d{2}:\d{2}[,.]\d{1,3}"
 TIMING = re.compile(r"^\s*(" + STAMP + r")\s+-->\s+(" + STAMP + r")(?:\s+.*)?$")
 CJK = re.compile(r"[\u2e80-\u2eff\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
@@ -29,10 +32,10 @@ def _read(path: Path) -> str:
         raise ValueError(f"Input must not be a symbolic link: {path.name}")
     if not path.is_file():
         raise ValueError(f"Not a regular file: {path}")
-    if path.stat().st_size > MAX_INPUT_BYTES:
+    if MAX_INPUT_BYTES and path.stat().st_size > MAX_INPUT_BYTES:
         raise ValueError("Subtitle/glossary exceeds the 20 MB safety limit")
     raw = path.read_bytes()
-    if len(raw) > MAX_INPUT_BYTES:
+    if MAX_INPUT_BYTES and len(raw) > MAX_INPUT_BYTES:
         raise ValueError("Subtitle/glossary exceeds the 20 MB safety limit")
     for encoding in ("utf-8-sig", "utf-16"):
         try:
@@ -97,7 +100,7 @@ def parse_subtitles(path: Path) -> list[Cue]:
             raise ValueError(f"Cue {number} ends at or before it starts")
         cue_text = "\n".join(rows[pos + 1:]).strip()
         cues.append(Cue(start, end, cue_text))
-        if len(cues) > MAX_CUES:
+        if MAX_CUES and len(cues) > MAX_CUES:
             raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     if not cues:
         raise ValueError(f"No subtitle cues found in {path.name}")
@@ -131,7 +134,7 @@ def load_glossary(path: Path, target_language: str = "") -> list[dict]:
             if declared.strip().casefold() != target_language.strip().casefold():
                 raise ValueError("Glossary target_language does not match the requested language")
         entries = payload.get("entries")
-        if not isinstance(entries, list) or len(entries) > 500:
+        if not isinstance(entries, list) or (MAX_ENTRIES and len(entries) > MAX_ENTRIES):
             raise ValueError("Series glossary entries must be an array of at most 500 items")
         normalized = []
         seen_ids: set[str] = set()
@@ -147,14 +150,14 @@ def load_glossary(path: Path, target_language: str = "") -> list[dict]:
             if not isinstance(source, str) or not isinstance(target, str):
                 raise ValueError(f"Glossary entry {index} needs string source and target terms")
             source, target = source.strip(), target.strip()
-            if (not source or not target or len(source) > 200 or len(target) > 200
+            if (not source or not target or (MAX_TERM_CHARS and (len(source) > MAX_TERM_CHARS or len(target) > MAX_TERM_CHARS))
                     or any(char in source + target for char in "\r\n\0")):
                 raise ValueError(f"Glossary entry {index} has an invalid source or target")
             aliases = entry.get("aliases", [])
             target_aliases = entry.get("target_aliases", [])
             if (not isinstance(aliases, list) or not isinstance(target_aliases, list)
-                    or len(aliases) > 20 or len(target_aliases) > 20
-                    or any(not isinstance(item, str) or not item.strip() or len(item) > 200
+                    or (MAX_ALIASES and (len(aliases) > MAX_ALIASES or len(target_aliases) > MAX_ALIASES))
+                    or any(not isinstance(item, str) or not item.strip() or (MAX_TERM_CHARS and len(item) > MAX_TERM_CHARS)
                            or any(char in item for char in "\r\n\0") for item in aliases + target_aliases)):
                 raise ValueError(f"Glossary entry {entry_id} has invalid aliases")
             status = entry.get("status", "candidate")
@@ -186,7 +189,7 @@ def load_glossary(path: Path, target_language: str = "") -> list[dict]:
         if declared.strip().casefold() != target_language.strip().casefold():
             raise ValueError("Glossary target_language does not match the requested language")
     entries = payload.get("entries")
-    if not isinstance(entries, list) or not entries or len(entries) > 500:
+    if not isinstance(entries, list) or not entries or (MAX_ENTRIES and len(entries) > MAX_ENTRIES):
         raise ValueError("Glossary must contain 1 to 500 entries")
     normalized: list[dict] = []
     seen: set[tuple[str, bool, bool]] = set()
@@ -197,7 +200,7 @@ def load_glossary(path: Path, target_language: str = "") -> list[dict]:
         if not isinstance(source, str) or not isinstance(target, str):
             raise ValueError(f"Glossary entry {index} needs string source and target terms")
         source, target = source.strip(), target.strip()
-        if (not source or not target or len(source) > 200 or len(target) > 200
+        if (not source or not target or (MAX_TERM_CHARS and (len(source) > MAX_TERM_CHARS or len(target) > MAX_TERM_CHARS))
                 or any(char in source + target for char in "\r\n\0")):
             raise ValueError(f"Glossary entry {index} has an empty, overlong, or invalid term")
         case_sensitive = entry.get("case_sensitive", False)
@@ -276,7 +279,9 @@ def audit(source_path: Path, translated_path: Path, glossary_path: Path,
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check subtitle glossary consistency and timing preservation.")
+    global MAX_INPUT_BYTES, MAX_CUES, MAX_ENTRIES, MAX_ALIASES, MAX_TERM_CHARS
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--no-safety-limits", action="store_true")
     parser.add_argument("source", type=Path)
     parser.add_argument("translated", type=Path)
     parser.add_argument("--glossary", type=Path, required=True)
@@ -284,6 +289,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--time-tolerance", type=float, default=0.0)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args(argv)
+    previous_limits = (MAX_INPUT_BYTES, MAX_CUES, MAX_ENTRIES, MAX_ALIASES, MAX_TERM_CHARS)
+    if args.no_safety_limits: MAX_INPUT_BYTES = MAX_CUES = MAX_ENTRIES = MAX_ALIASES = MAX_TERM_CHARS = 0
     try:
         report = audit(args.source, args.translated, args.glossary,
                        args.target_language, args.time_tolerance)
@@ -299,6 +306,8 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+    finally:
+        MAX_INPUT_BYTES, MAX_CUES, MAX_ENTRIES, MAX_ALIASES, MAX_TERM_CHARS = previous_limits
 
 
 if __name__ == "__main__":

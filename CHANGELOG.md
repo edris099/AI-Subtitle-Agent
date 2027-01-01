@@ -1,3 +1,13 @@
+## 2027-01-01 — Release audit and safety-cap controls
+
+- Added explicit per-command resource-cap overrides and documented global `--no-safety-limits` opt-outs; batch manifests record the mode and preserve compatibility with legacy manifests.
+- Hardened private batch and speaker-map file creation, required human approval against an explicit character database, and rejected duplicate JSON keys in batch, delivery and reprocessing reports.
+- Added per-recording speaker-to-character mapping candidates with evidence references; no automatic voice/visual identity claim is made.
+- Corrected the media pipeline report version and CLI documentation; compute type remains backend-selected and is not exposed as a CLI override.
+- Verified the 21-script, 6-Skill candidate on Python 3.11–3.13: 324 tests + 65 subtests per job, one FFmpeg integration skip. The 31-entry CI artifact passed ZIP CRC and all 30 manifest hashes.
+- Project-context, edit and delivery text outputs now use owner-only POSIX file creation; regression tests cover their private permissions.
+- Repository verification is not Agensi security review, live connected-Agent acceptance or anime-domain quality validation. Capability status remains 52 partial, 2 planned and 0 complete; the candidate has not been submitted or delivered.
+
 ## 2027-01-01 — Adaptive runtime and general-purpose buyer support
 
 - Reworked the primary Anime-Subtitle workflow to route across native agent media capabilities, optional local processing, and connected external providers when available.
@@ -236,3 +246,9 @@ All entries describe changes that have been committed and inspected. Test status
 - Added durable project context, product scope, roadmap, architecture, competitor snapshot, Agensi packaging rules, security requirements, and decision register.
 - Confirmed the repository is separate from Anime-Subtitle.
 - No application code existed at this point; no runtime test suite was run.
+
+
+## 2027-01-01 — A24 character validation
+
+- Expose character-database file and record caps in project-context and speaker-map workflows; zero disables those local caps.
+- Require the current A24 database when creating, updating or approving character relationships.

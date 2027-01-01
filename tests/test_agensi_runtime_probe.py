@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch, call
 import subprocess
+import pytest
 
 SCRIPTS = Path(__file__).parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -23,7 +24,8 @@ class RuntimeProbeTests(unittest.TestCase):
 
     def test_optional_diarization_and_ocr_engines_are_discovered_without_importing(self):
         expected = {"pyannote.audio", "speechbrain", "whisperx", "torchaudio",
-                    "transformers", "easyocr", "paddleocr"}
+                    "transformers", "easyocr", "paddleocr", "df", "demucs",
+                    "tensorflow", "tensorflow_hub", "tflite_runtime", "ultralytics", "scenedetect"}
         self.assertTrue(expected.issubset(set(probe.MODULES)))
         with patch.object(probe.importlib.util, "find_spec", return_value=None) as find_spec:
             self.assertFalse(probe.module_available("pyannote.audio"))
@@ -185,6 +187,17 @@ class RuntimeProbeTests(unittest.TestCase):
         self.assertFalse(report["privacy_and_cost"]["user_files_modified"])
         self.assertEqual(report["media_probe"]["status"], "not_requested")
 
+    def test_cli_can_disable_output_cap_and_restores_default(self):
+        from io import StringIO
+        output = StringIO()
+        with patch.object(probe, "build_report", side_effect=lambda media, model_dir: {
+            "output_cap": probe.COMMAND_OUTPUT_LIMIT_BYTES
+        }), patch("sys.stdout", output):
+            code = probe.main(["--no-safety-limits"])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(output.getvalue())["output_cap"], 0)
+        self.assertEqual(probe.COMMAND_OUTPUT_LIMIT_BYTES, 1_000_000)
+
     def test_cli_prints_machine_readable_report(self):
         from io import StringIO
         output = StringIO()
@@ -198,3 +211,48 @@ class RuntimeProbeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+def test_compute_backend_probe_is_read_only_and_reports_supported_types(monkeypatch):
+    from types import SimpleNamespace
+    fake = SimpleNamespace(
+        __version__="test-version",
+        get_supported_compute_types=lambda device: {"float32", "int8"} if device == "cpu" else {"float16"},
+        get_cuda_device_count=lambda: 1,
+        get_mps_device_count=lambda: 0,
+    )
+    monkeypatch.setitem(sys.modules, "ctranslate2", fake)
+    monkeypatch.setattr(probe, "module_available", lambda name: True)
+    result = probe.inspect_compute_backends()
+    assert result["status"] == "queried"
+    assert result["model_loaded"] is False
+    assert result["model_cache_scanned"] is False
+    assert result["backends"]["cpu"]["compute_types"] == ["float32", "int8"]
+    assert result["backends"]["cuda"]["device_count"] == 1
+    assert result["backends"]["mps"]["status"] == "no_visible_device"
+
+
+def test_compute_backend_probe_reports_missing_package(monkeypatch):
+    monkeypatch.setattr(probe, "module_available", lambda name: False)
+    result = probe.inspect_compute_backends()
+    assert result == {"status": "package_unavailable", "backends": {}}
+
+
+def test_probe_cli_can_disable_command_output_caps_and_restores_default():
+    original = probe.COMMAND_OUTPUT_LIMIT_BYTES
+    captured = []
+    def fake_report(media=None, model_dir=None):
+        captured.append(probe.COMMAND_OUTPUT_LIMIT_BYTES)
+        return {"schema": probe.SCHEMA}
+    with patch.object(probe, "build_report", side_effect=fake_report):
+        assert probe.main(["--no-safety-limits"]) == 0
+        assert probe.main(["--max-output-bytes", "0"]) == 0
+    assert captured == [0, 0]
+    assert probe.COMMAND_OUTPUT_LIMIT_BYTES == original
+
+
+def test_probe_cli_rejects_negative_command_output_cap():
+    previous = probe.COMMAND_OUTPUT_LIMIT_BYTES
+    assert probe.main(["--max-output-bytes", "-1"]) == 2
+    assert probe.COMMAND_OUTPUT_LIMIT_BYTES == previous
