@@ -129,6 +129,10 @@ Normalize provider output into this internal structure before subtitle creation:
 ```
 Use only actual timestamps returned by the provider. If only word-level entries are returned, group them into readable cues using their actual times and punctuation/pauses; never estimate timestamps. Speaker labels identify voices only within that file and must not be converted into character names. Preserve event tags as distinct non-dialogue cues when the requested output format and user instructions allow them. Run subtitle QA and report provider, model, language, timing granularity, speaker/event metadata, cost, and transfer status.
 
+## Workload-cap controls
+
+Local tools use conservative size/count defaults. Buyers can use supported individual `--max-* 0` settings or `--no-safety-limits` before the subcommand for the scripts listed in `LIMITS.md`. These are optional workload controls, not requirements based on the creator's hardware or budget. Never disable integrity or file-safety checks. The batch resume manifest contains selected absolute input/model/output paths; it is private local state and must not be uploaded or attached without explicit buyer approval.
+
 ## 4. Local media pipeline
 
 The included `scripts/media_pipeline.py` is an optional local adapter, not a required execution route. Use it only when Python, FFmpeg/FFprobe, Faster-Whisper, and a compatible CTranslate2 model are actually available.
@@ -138,7 +142,7 @@ The included `scripts/media_pipeline.py` is an optional local adapter, not a req
 - The pipeline defaults to `--device auto`, `compute_type=auto`, and library-managed CPU threads. Let CTranslate2 choose a supported backend/precision. Use explicit overrides only when the user requests them or a measured compatibility issue requires them.
 - Do not hard-code CPU/int8, a particular GPU vendor, a model size, chunk size, language, or machine profile as universal defaults.
 - Model weights are never bundled. If a suitable model is missing, explain options; download/install only after informed user consent. A local-only load must remain local-only.
-- The default duration/chunk safeguards are configurable. Adjust them to observed agent limits and disclose any truncation. Do not silently disable safeguards or claim unprocessed media was analyzed.
+- Duration/chunk controls are configurable. For local subtitle QC/localization/glossary/style/collision/engine comparison and explicit glossary/character/preference stores, `--no-safety-limits` before the subcommand opts out of local size/count caps. This never bypasses path validation, symlink checks, source/output separation, no-overwrite rules, schema/timestamp validation or the hosting Agent's quotas. Use only when the buyer chooses it and the runtime can support the workload.
 - Preserve actual model timestamps. Use word-level timestamps when available; otherwise use genuine segment times and flag the fallback. Never synthesize word times.
 - Reconcile chunk boundaries conservatively and retain repeated speech unless evidence supports a duplicate.
 
