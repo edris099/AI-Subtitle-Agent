@@ -22,9 +22,8 @@ A Skill cannot override limits imposed by the connected Agent host: execution ti
 | media_analysis.py scene candidate count | 500 | --max-scenes |
 | subtitle_delivery.py subtitle input | 100 MiB | --max-input-bytes 0 disables the byte cap |
 | subtitle_delivery.py cue count | 250,000 | --max-cues 0 disables the cue cap |
-| subtitle_delivery.py JSON patch | 5 MiB |
-| subtitle_edit.py JSON review patch | 5 MiB |
-| transcript_to_subtitle.py | 50 MiB input; 250,000 segments | Both configurable to 0 to disable the local cap | --max-patch-bytes 0 disables the patch-size cap |
+| subtitle_delivery.py JSON patch | 5 MiB | --max-patch-bytes 0 disables the patch-size cap |
+| subtitle_edit.py JSON review patch | 5 MiB | Fixed safety cap; no CLI override currently |
 | subtitle_delivery.py FFmpeg timeout | 3,600 seconds | --timeout 0 disables the inner timeout; the outer Agent may still stop the job |
 | subtitle_project.py project JSON | 10 MiB | --max-file-bytes 0 disables the file cap |
 | subtitle_job_report.py each stage report | 20 MiB | --max-stage-bytes 0 disables the per-report cap |
