@@ -193,7 +193,7 @@ After human review, approve or reject an item in a new version:
 
 Update or remove a project item into a new version. Content edits require reapproval:
 
-    python scripts/subtitle_project.py update-item series.project.v4.json --item-id a-trusts-b --item-json '{"id":"a-trusts-b","kind":"relationship","from_character_id":"character-a","to_character_id":"character-b","relation":"trusts","text":"A trusts B after the rescue.","evidence":["episode-03 cue 220"]}' --out series.project.v5.json
+    python scripts/subtitle_project.py update-item series.project.v4.json --item-id a-trusts-b --characters characters.v2.json --item-json '{"id":"a-trusts-b","kind":"relationship","from_character_id":"character-a","to_character_id":"character-b","relation":"trusts","text":"A trusts B after the rescue.","evidence":["episode-03 cue 220"]}' --out series.project.v5.json
     python scripts/subtitle_project.py remove-item series.project.v5.json --item-id a-trusts-b --out series.project.v6.json
 
 Resolve only approved context:
@@ -201,7 +201,7 @@ Resolve only approved context:
     python scripts/subtitle_project.py resolve series.project.v4.json --query "artifact" --characters characters.v2.json
     python scripts/subtitle_project.py list series.project.v4.json --status candidate
 
-New items always start as candidates and require non-empty evidence references. Relationship endpoints are checked against the explicitly selected A24 database and must both be approved; resolve excludes relationships unless --characters is supplied. Project JSON defaults to 10 MiB; use --max-file-bytes 0 to disable this safety bound when the Agent can handle the larger file. The store does not infer plot facts or relationships. It is a user-managed JSON file, not an Agensi memory service; explicitly retain/reuse it across episodes and sessions. Every mutation writes a new file, increments the revision, refuses overwrite, and keeps the original unchanged.
+New items always start as candidates and require non-empty evidence references. Relationship endpoints are checked against the explicitly selected A24 database and must both be approved; resolve excludes relationships unless --characters is supplied. Project JSON defaults to 10 MiB; A24 character databases default to 2 MiB and 300 records. Use --max-file-bytes 0, --max-character-file-bytes 0 and --max-characters 0 to disable these local caps. Relationship additions, updates and approvals require the current A24 database; relationship edits are re-reviewed as candidates. The store does not infer plot facts or relationships. It is a user-managed JSON file, not an Agensi memory service; explicitly retain/reuse it across episodes and sessions. Every mutation writes a new file, increments the revision, refuses overwrite, and keeps the original unchanged.
 
 
 ## subtitle_job_report.py (C16)
