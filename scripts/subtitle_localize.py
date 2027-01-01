@@ -83,10 +83,10 @@ def read_text(path: Path) -> tuple[str, bytes]:
         raise ValueError("Input must not be a symbolic link")
     if not path.is_file():
         raise ValueError(f"Not a regular file: {path}")
-    if path.stat().st_size > MAX_INPUT_BYTES:
+    if MAX_INPUT_BYTES and path.stat().st_size > MAX_INPUT_BYTES:
         raise ValueError("Input is larger than the 20 MB safety limit")
     raw = path.read_bytes()
-    if len(raw) > MAX_INPUT_BYTES:
+    if MAX_INPUT_BYTES and len(raw) > MAX_INPUT_BYTES:
         raise ValueError("Input is larger than the 20 MB safety limit")
     for encoding in ("utf-8-sig", "utf-16"):
         try:
@@ -120,7 +120,7 @@ def parse(path: Path) -> tuple[Document, str]:
             start, end, settings = timing(lines[pos])
             identifier = next((line.strip() for line in reversed(lines[:pos]) if line.strip()), "")
             cues.append(Cue(start, end, "\n".join(lines[pos + 1:]).strip(), identifier, settings))
-            if len(cues) > MAX_CUES:
+            if MAX_CUES and len(cues) > MAX_CUES:
                 raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
         if not cues:
             raise ValueError("No SRT cues found")
@@ -153,7 +153,7 @@ def parse(path: Path) -> tuple[Document, str]:
         cue = Cue(start, end, "\n".join(rows[pos + 1:]).strip(), identifier, settings)
         cues.append(cue)
         blocks.append(cue)
-        if len(cues) > MAX_CUES:
+        if MAX_CUES and len(cues) > MAX_CUES:
             raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     if not cues:
         raise ValueError("No WebVTT cues found")
@@ -352,21 +352,21 @@ def compare_versions(source_path: Path, version_a_path: Path, version_b_path: Pa
                            "Timing is compared to source; details are limited."]}
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Translate subtitles.")
+    parser = argparse.ArgumentParser(description="Translate.")
     parser.add_argument("--no-safety-limits", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
-    exp = sub.add_parser("prepare", help="Export stable-ID translation batches")
+    exp = sub.add_parser("prepare", )
     exp.add_argument("source", type=Path)
     exp.add_argument("--out", type=Path, required=True)
     exp.add_argument("--batch-size", type=int, default=40)
     exp.add_argument("--context", type=int, default=1)
     exp.add_argument("--target-language", default="")
-    imp = sub.add_parser("apply", help="Apply a complete translation JSON to the unchanged source file")
+    imp = sub.add_parser("apply", )
     imp.add_argument("source", type=Path)
     imp.add_argument("translations", type=Path)
     imp.add_argument("--out", type=Path, required=True)
     imp.add_argument("--force", action="store_true")
-    cmp = sub.add_parser("compare", help="Compare translations")
+    cmp = sub.add_parser("compare", )
     for name in ("source", "version_a", "version_b"): cmp.add_argument(name, type=Path)
     cmp.add_argument("--out", type=Path, required=True)
     cmp.add_argument("--label-a", default="A")
