@@ -22,6 +22,7 @@ MAX_PAIR_CHECKS = 250000
 MAX_DETAILS = 1000
 MAX_REPORT_BYTES = 10 * 1024 * 1024
 MAX_PREVIEW = 300
+MAX_PREVIEW = 300
 METADATA_KEYS = {"engine", "model", "language", "device", "elapsed_seconds", "peak_memory_mb", "cpu_seconds", "cpu_percent"}
 
 
@@ -284,7 +285,7 @@ def compare_cues(a: list[Cue], b: list[Cue], tolerance: float,
             "A cue present in only one output is unmatched, not proof that the other engine omitted audible speech.",
             "Performance metadata is user-supplied and is not measured or independently verified by this tool.",
             "No engine is ranked and no automatic winner is selected.",
-            "Only the first 1,000 difference groups are expanded; text previews are limited to 300 characters.",
+            "Difference details and text previews are capped by default; --no-safety-limits disables these caps.",
         ],
     }
 
