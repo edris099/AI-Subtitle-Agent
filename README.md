@@ -40,6 +40,8 @@ Optional paid dubbing routes are also documented for the next Agensi update: Fis
 
 The normalized transcript converter validates cue/word timestamps, segment order, identifiers and data shape; it refuses malformed timestamps rather than estimating them. Word-level timestamps are validated and retained in the source/report metadata, while subtitle cue times come from the supplied segment boundaries. It does not adapt arbitrary provider-specific JSON without an explicit mapping step.
 
+The candidate also has optional local multimodal-review foundations: generic YAMNet-compatible audio-event scoring, YOLOX-s generic character-presence frame review, a human-approved per-cue visible/offscreen evidence map, and an independent transcript-to-subtitle time-coverage audit. These require buyer-selected local model assets where applicable and do not claim anime-trained audio understanding, named character identity, lip-sync correctness or proven omission detection.
+
 ## Relationship to the original project
 
 The original Windows application documents and implements FFmpeg/FFprobe audio extraction, overlapping audio chunks, offline Faster-Whisper, optional Cloudflare Workers AI Whisper, overlap reconciliation, diagnostics, and SRT/WebVTT export. The Agensi version must preserve the core video-to-subtitle outcome while adapting to the actual agent runtime; it should not attempt to copy the Windows GUI.
