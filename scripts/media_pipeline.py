@@ -32,7 +32,7 @@ class PipelineError(RuntimeError):
     pass
 def local_path(value:str,label:str,directory:bool=False)->Path:
     raw=Path(value).expanduser()
-    if raw.is_symlink():raise PipelineError(f"{label}: symlink rejected.")
+    if raw.is_symlink():raise PipelineError(f"{label} must not be a symbolic link.")
     try:path=raw.resolve(strict=True)
     except(OSError,RuntimeError)as exc:raise PipelineError(f"{label}: unavailable.")from exc
     if directory:

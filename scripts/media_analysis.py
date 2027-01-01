@@ -34,7 +34,7 @@ class MediaInfo:
 def selected_file(value: str) -> Path:
     path = Path(value).expanduser()
     if path.is_symlink():
-        raise AnalysisError("Media symlink rejected.")
+        raise AnalysisError("Input media must not be a symbolic link.")
     try:
         resolved = path.resolve(strict=True)
     except (OSError, RuntimeError) as exc:
@@ -51,7 +51,7 @@ def selected_file(value: str) -> Path:
 def selected_directory(value: str) -> Path:
     path = Path(value).expanduser()
     if path.is_symlink():
-        raise AnalysisError("Output symlink rejected.")
+        raise AnalysisError("Output directory must not be a symbolic link.")
     try:
         resolved = path.resolve(strict=True)
     except (OSError, RuntimeError) as exc:
@@ -67,7 +67,7 @@ def run_command(args: Sequence[str], timeout: float, output_limit: int | None = 
     output_limit = MAX_OUTPUT_BYTES if output_limit is None else output_limit
     if not args or any(not isinstance(arg, str) or "\x00" in arg for arg in args):
         raise AnalysisError("Invalid arguments.")
-    if Path(args[0]).name.lower().startswith("ffmpeg"):
+    if Path(args[0]).name.lower().startswith("ffmpeg") and "-i" in args:
         args = list(args); pos = args.index("-i"); args[pos:pos] = ["-format_whitelist", F]
     try:
         with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
