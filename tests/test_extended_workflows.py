@@ -221,9 +221,9 @@ def test_edit_preserves_webvtt_header_metadata_and_identifiers(tmp_path):
 def test_edit_accepts_webvtt_cue_ids_starting_with_reserved_words(tmp_path):
     source = tmp_path / "reserved-ids.vtt"
     source.write_text(
-        "WEBVTT\\n\\nNOTEBOOK\\n00:00.000 --> 00:01.000\\nOne\\n\\n"
-        "STYLEGUIDE\\n00:01.000 --> 00:02.000\\nTwo\\n\\n"
-        "REGION_NAME\\n00:02.000 --> 00:03.000\\nThree\\n",
+        "WEBVTT\n\nNOTEBOOK\n00:00.000 --> 00:01.000\nOne\n\n"
+        "STYLEGUIDE\n00:01.000 --> 00:02.000\nTwo\n\n"
+        "REGION_NAME\n00:02.000 --> 00:03.000\nThree\n",
         encoding="utf-8",
     )
     _, _, cues = edit.parse_document(source, 0, 0)
@@ -232,18 +232,18 @@ def test_edit_accepts_webvtt_cue_ids_starting_with_reserved_words(tmp_path):
 
 def test_edit_rejects_blank_lines_in_edited_cue_text(tmp_path):
     source = tmp_path / "source.srt"
-    source.write_text("1\\n00:00:01,000 --> 00:00:02,000\\nHello\\n", encoding="utf-8")
+    source.write_text("1\n00:00:01,000 --> 00:00:02,000\nHello\n", encoding="utf-8")
     review = tmp_path / "review.json"
     edit.prepare(edit.parser().parse_args(["prepare", str(source), "--out", str(review)]))
     patch = json.loads(review.read_text(encoding="utf-8"))
-    patch["cues"][0]["text"] = "First line\\n\\nThird line"
+    patch["cues"][0]["text"] = "First line\n\nThird line"
     patch_file = tmp_path / "edited.json"
     patch_file.write_text(json.dumps(patch), encoding="utf-8")
     output = tmp_path / "bad.srt"
     with pytest.raises(edit.EditError, match="blank lines"):
         edit.apply(edit.parser().parse_args(["apply", str(source), str(patch_file), "--out", str(output)]))
     assert not output.exists()
-    assert source.read_text(encoding="utf-8").endswith("Hello\\n")
+    assert source.read_text(encoding="utf-8").endswith("Hello\n")
 
 
 def test_edit_configurable_input_and_cue_caps(tmp_path):
