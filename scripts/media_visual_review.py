@@ -52,6 +52,13 @@ def new_directory(value: str) -> Path:
     return parent / raw.name
 
 
+def create_private_directory(path: Path) -> Path:
+    if path.exists() or path.is_symlink():
+        raise VisualError("Refusing to overwrite an existing output directory.")
+    os.mkdir(path, 0o700)
+    return path
+
+
 def digest(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as handle:
@@ -314,7 +321,7 @@ def review(args: argparse.Namespace) -> dict[str, Any]:
         shutil.rmtree(output, ignore_errors=True)
         raise VisualError("Selected ONNX model must use the documented NCHW 640x640 input.")
     target_height, target_width = 640, 640
-    os.mkdir(output, 0o700)
+    create_private_directory(output)
     results = []
     try:
         for index, point in enumerate(points, 1):
