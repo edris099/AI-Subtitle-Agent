@@ -289,3 +289,12 @@ Run only when the user selects a local single-class YOLOX-s ONNX model and ONNX 
     python scripts/media_visual_review.py episode.mp4 --model /selected/character.onnx --out-dir /selected/new-review
 
 Add `--subtitles episode.srt` to sample cue midpoints. The output contains candidate generic character boxes and reviewed frame images; it does not identify character names, speakers, faces or voice associations and does not score lip-sync. Only installed local ONNX providers are allowed; Azure/remote execution providers are rejected. No model or package is downloaded. Defaults are a 30-minute window and 30 frames; `--max-duration 0 --max-frames 0` removes those caps. Frame sampling is bounded before frame extraction. Media and model stay local.
+
+
+## media_diarize.py — offline local speaker diarization
+
+Run only when the selected local pyannote pipeline directory (including `config.yaml` and all model assets), pyannote.audio, FFmpeg and FFprobe are already available:
+
+    python scripts/media_diarize.py episode.wav --pipeline /selected/local-pyannote-pipeline --out speaker-turns.json
+
+The tool enables Hugging Face/Transformers offline mode before importing pyannote, uses no token, and does not download or install anything. It keeps overlapping turns and assigns recording-local IDs. `--max-duration 0` processes the full recording; default cap is six hours. The model must be licensed for the user's use. Speaker turns are estimates and need human review; no word transcription or character identity is produced.
