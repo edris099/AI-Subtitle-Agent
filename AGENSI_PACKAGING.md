@@ -1,6 +1,6 @@
 # Agensi Packaging and Submission Rules
 
-This document records Agensi public requirements rechecked on 2026-12-27. Recheck the live documentation before every submission because limits and policies may change.
+This document records Agensi public requirements rechecked on 2027-01-01. Recheck the live documentation before every submission because limits and policies may change.
 
 ## Product status references
 
@@ -73,3 +73,31 @@ Official references:
 - https://www.agensi.io/security
 - https://www.agensi.io/docs/creator-quickstart
 - https://www.agensi.io/docs/submit-on-the-website
+
+
+## SubtitleCraft 0.2.1 package layout and validation
+
+**Marketplace status rechecked 2027-01-01:** Agensi reports version 0.2.0 as live and security-approved, with no pending update. The 0.2.1 candidate described below is repository-only, unsubmitted and not live.
+
+The 0.2.1 candidate contains six Skills, twenty-four standalone Python scripts, three shared root text files (`README.md`, `LIMITS.md`, and `MODEL_COMPATIBILITY.md`), plus `MANIFEST.sha256`: 34 ZIP entries (33 source files plus the manifest). Tests, development ledgers, CI workflows and repository-only architecture/security documents are not shipped. The builder executes every script's `--help` from an isolated temporary file, checks the 20 KB script ceiling and internal size budgets, portable non-symlink paths, ZIP CRC and every manifest hash. Those CI runs and artifact hashes belong to earlier 21/23-script audit candidates and are historical only; a fresh CI matrix, FFmpeg-enabled integration run and newly built artifact are required for this 24-script reconciled candidate. A repository pass does not equal Agensi security approval or live-Agent acceptance.
+
+A package upload does not make an update live immediately. The current live version continues serving buyers until Agensi approves the submitted higher version; if rejected, the live version remains. Never withdraw or replace the live listing just to force an update. The upload/update should happen only after repo CI and local package validation pass. The current 0.2.1 candidate is not live until Agensi reports approval.
+
+
+## External-provider consent boundary
+
+The package does not depend on paid tools or external ASR providers. A connected Agent may offer an optional external route only when it is actually available to the buyer; before any media transfer or paid call, disclose provider, destination, purpose, known data handling/retention and exact price, then obtain explicit approval. Never call or upload silently. If no approved route is available, use existing local tools/model weights or user-supplied transcript/subtitle data. Platform marketplace listings in the capability matrix are research evidence, not proof of access.
+
+## 0.2.1 security verification
+
+The FFmpeg workflow uses file-protocol and demuxer allowlists. Burn/preview rejects nested playlist references. A dedicated CI job installs FFmpeg on the runner and tests that an HLS playlist cannot read an unselected local file. This is repository-side validation; it does not imply that FFmpeg is installed in every buyer Agent.
+
+## Optional local model tools (0.2.1)
+
+The package includes generic offline TFLite audio-event scoring and YOLOX-s generic character-presence review as optional tools. Model files and runtime dependencies are not bundled or downloaded. Buyers must select existing local model assets with suitable licences. Reports identify them as candidate outputs requiring human review; they do not claim transcription, diarization, named identity or synchronization accuracy.
+
+The audio-event and visual-review scripts are optional local-only tools. Their model files and runtime dependencies are not included in the ZIP; buyers must already have a compatible local model and runtime, and verify licence terms.
+
+## Offline diarization packaging
+
+The 0.2.1 buyer ZIP includes the standalone `media_diarize.py` script only. It does not bundle pyannote, model weights or third-party packages. Buyers must already have pyannote.audio and a complete local pipeline directory; the script loads it offline without a token or download. Model use remains subject to the selected model's license/terms, and anime-domain accuracy requires separate validation.

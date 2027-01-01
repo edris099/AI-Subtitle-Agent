@@ -2,7 +2,7 @@
 name: Subtitle QA Inspector
 description: Audit SRT and WebVTT subtitles for structural errors, timing overlaps, reading speed, line length, duplicate cues, and sequence problems.
 summary: A local subtitle quality audit with measurable findings and a machine-readable report.
-version: 0.2.0
+version: 0.2.1
 tags:
   - subtitles
   - quality-assurance
@@ -87,3 +87,8 @@ The report lists existing STYLE/REGION blocks, cue identifiers/settings, and inl
 Show cue number/ID, severity, measured value, and suggested action. Do not modify the input automatically. Apply only user-approved repairs through the separate timing toolkit, write to a new path, and re-audit.
 
 A structural pass does not prove linguistic correctness, synchronization to actual audio, accessibility, or full broadcaster compliance. Semantic review requires the source dialogue and a competent reviewer.
+
+
+## Unified processing report
+
+When a workflow has multiple JSON stage reports, use `scripts/subtitle_job_report.py` with exact `--stage name=report.json` arguments and optional explicit input/output files. Use `--not-run stage` for known stages that did not execute. The unified report hashes selected files, carries stage reports and reports partial/failed/unreported states; it does not perform processing or turn missing evidence into success.

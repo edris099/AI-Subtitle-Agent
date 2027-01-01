@@ -42,7 +42,7 @@ The primary Anime-Subtitle Skill interprets ordinary-language requests, checks m
 Use only verified media tools. Inspect duration/streams, extract audio, and split long audio into bounded overlapping chunks. Use safe argument arrays, timeouts/cancellation where available, isolated temporary paths, and no-overwrite output behavior. Preserve source media.
 
 ### 3. Speech-to-text engine
-Select the best compatible route among native agent media models, optional local ASR such as Faster-Whisper, and connected external providers. Discover actual runtime capabilities instead of assuming one host or model. Local processing is a privacy option, not a universal requirement. Any installation, model download, external media transfer, or paid provider call requires clear disclosure and the relevant user consent. Quote paid tools before execution and respect the buyer's configured approval mode.
+Select only among already-included native Agent media capabilities that incur no additional per-use charge, local ASR such as Faster-Whisper when its packages and model weights are already available, or user-supplied transcript/subtitle files. Discover actual runtime capabilities instead of assuming one host or model. Local processing is the zero-cost default. Paid Agensi tools, paid APIs, hosted transcription services and third-party media transfers are outside the product scope and must never be invoked. Do not install packages or download model weights automatically.
 
 ### 4. Segment reconciliation and subtitle generation
 Normalize timestamped segments and word alignments, validate finite/non-negative ranges and non-empty text, segment cues at sentence/pause boundaries within configurable readability limits, reconcile overlapping chunk outputs, and report fallback/failed chunks. Generate SRT/WebVTT without silently replacing existing files.
@@ -52,6 +52,22 @@ Use the agent's available model to translate when requested. Preserve cue IDs, t
 
 ### 6. Deterministic support scripts
 Existing standalone scripts provide SRT/WebVTT parsing and conversion, time operations, translation batch integrity, glossary checks, and QA. They are supporting components in the main workflow, not a substitute for video ingestion and speech recognition.
+
+
+### 7. Expanded standalone workflow utilities (v0.2.1)
+
+Twenty standalone scripts are included in the package. The additional local workflow layer provides:
+
+- `subtitle_batch.py`: sequential selected-input batch jobs, SHA-256 manifest, per-file checkpoint and explicit resume after reselecting the same inputs in order.
+- `subtitle_reprocess.py`: selected time-range re-transcription with timestamps restored to the original source timeline; output remains separate for review.
+- `media_enhance.py`: opt-in FFmpeg `afftdn` FFT denoising to a new WAV copy; not neural enhancement or speech/music separation.
+- `subtitle_edit.py`: human cue editing through a source-hash-locked JSON patch; writes a new subtitle file and is not a GUI editor.
+- `subtitle_project.py`: revisioned evidence-backed project facts/relationships. New facts are candidates until explicit human approval; this is portable file state, not implicit Agent memory.
+- `subtitle_job_report.py`: combines explicitly selected JSON stage reports and output hashes; missing/unrun stages are not success.
+- `subtitle_delivery.py`: basic ASS export, dubbing worksheet CSV, selected subtitle-track mux, hard-burn and short preview. Rendering depends on FFmpeg build, codecs, fonts and player.
+- `transcript_to_subtitle.py`: strict conversion from canonical `subtitlecraft.transcript.v1` into SRT/WebVTT. It validates actual segment/word times and never estimates missing timestamps or accepts provider-specific raw formats without explicit mapping.
+
+These tools are optional workflow components. Their presence in the ZIP does not prove that the connected agent can execute local scripts, access media or deliver outputs. They do not implement or validate the remaining semantic/audio-visual ML capabilities.
 
 ## Explicit user-managed preferences (A30)
 
@@ -80,10 +96,23 @@ The owner has additionally approved 38 capabilities documented in `PRODUCT_REQUI
 ## Agensi runtime capability gate — public documentation findings
 The product capability status ledger and acceptance gates are maintained in `CAPABILITY_STATUS.md`; Agensi runtime evidence and source links are maintained in `AGENSI_CAPABILITY_MATRIX.md`. Current official documentation establishes that Skill scripts run unchanged from temporary files in the buyer's agent session, are removed afterward, and cannot rely on bundled dependencies or persistent package directories. Agensi package delivery is text-focused and each script should remain below 20 KB. This is compatible with independent support scripts but does not prove shell, Python, FFmpeg, file-path, frame, or output-attachment support in every connected agent.
 
-**Adaptive runtime architecture:** use the buyer's connected agent and available capabilities rather than imposing the creator's device, OS, model, language, or budget. Consider native agent media models, optional local processing, and explicitly approved connected providers. Agensi tools are optional paid routes; disclose destination, data handling, and exact quoted price, and respect ask-first/automatic approval settings. If media transcription is unavailable, continue with an existing transcript or subtitle for localization and QA. No model or capability is assumed to be universally available.
+**Zero-cost adaptive runtime architecture:** use only native Agent media capabilities already included without additional per-use charges, local processing when required tools and model weights are already available, or a user-supplied transcript/subtitle. Do not call paid Agensi tools, paid APIs, hosted inference providers or third-party media-upload services. If media transcription is unavailable, continue with an existing transcript or subtitle for localization and QA. No model or capability is assumed to be universally available.
 
 A public Agensi marketplace Skill, Video Transcriber, documents a local FFmpeg + Whisper workflow, which is useful evidence that a local path exists for at least one command-capable setup. It is not proof of compatibility for our target agent and its code must not be copied. A real-agent probe remains mandatory before implementation claims.
 
 
 ## Runtime diagnostic gate
 Before selecting an audio-transcription implementation, use the supporting Anime-Subtitle Runtime Capability Probe Skill. Its standalone script checks the local OS/Python, child-process availability, temporary-file write access, FFmpeg/FFprobe discovery and selected package metadata. An explicitly selected media path can be inspected with FFprobe for container and stream metadata using only the local file protocol. It does not install or download dependencies, inspect model caches, upload media, or prove transcription/output-delivery support. The probe must be run in the actual connected agent; CI tests of the script are not a substitute.
+
+
+## Zero-cost provider boundary (0.2.1)
+
+Connected paid transcription/diarization adapters are not included in the buyer Skill. Agensi tool schemas or marketplace listings may be recorded as platform research, but must never be called or treated as product dependencies. The only permitted live route is an already-included no-additional-charge native Agent capability; otherwise use already-present local tools or user-supplied transcript data.
+
+## Zero-cost product boundary (0.2.1)
+
+Only already-included native Agent capabilities with no additional per-use charge, local tools/model weights already present, and user-supplied transcript/subtitle files are permitted. Paid Agensi tools, paid APIs, hosted ASR, subscriptions and third-party media-transfer routes are excluded. Agensi marketplace listings that incur per-use charges may appear in the capability matrix as platform research but are not product integrations.
+
+## Optional local audio-event and frame review
+
+The local-first package adds two opt-in local stages after media preflight. `media_event_detect.py` scores generic YAMNet-compatible TFLite classes over audio windows. `media_visual_review.py` uses a local single-class YOLOX-s ONNX model for generic character-presence candidates and optional cue-midpoint frame references. Both require pre-existing, user-selected model assets and preinstalled local dependencies. They do not download models, use remote ONNX providers, transcribe speech, diarize speakers, name characters, separate sources or measure lip-sync. Their scores/boxes are candidate evidence, not calibrated accuracy claims.

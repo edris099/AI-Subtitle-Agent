@@ -210,7 +210,7 @@ class CharacterStoreTests(unittest.TestCase):
         previous = store.MAX_BYTES
         store.MAX_BYTES = 1
         try:
-            with self.assertRaisesRegex(ValueError, "2 MB safety limit"):
+            with self.assertRaisesRegex(ValueError, "configured file-size limit"):
                 store.write_new(self.root / "oversized.json", self.base)
         finally:
             store.MAX_BYTES = previous
@@ -226,6 +226,40 @@ class CharacterStoreTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate JSON key"):
             store.add_character(self.source, self.root / "duplicate-record.json",
                                 '{"id":"character-a","id":"character-b"}')
+
+
+    def test_character_update_rejects_duplicate_json_keys(self):
+        added = self.root / "added.json"
+        store.add_character(self.source, added, json.dumps(self.record()))
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON key"):
+            store.update_character(
+                added, self.root / "updated.json", "character-naruto",
+                '{"id":"character-naruto","id":"other"}',
+            )
+
+
+    def test_character_and_alias_limits_can_be_disabled_from_cli(self):
+        payload = json.loads(json.dumps(self.base))
+        payload["characters"] = [
+            self.record(id=f"character-{i:03d}")
+            for i in range(301)
+        ]
+        source = self.root / "large-characters.json"
+        source.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "at most 300"):
+            store.validate_payload(payload)
+        self.assertEqual(store.main(["validate", str(source), "--max-characters", "0"]), 0)
+        self.assertEqual(store.main(["--no-safety-limits", "validate", str(source)]), 0)
+
+        aliases = json.loads(json.dumps(self.base))
+        record = self.record()
+        record["names"]["ja"]["aliases"] = [f"alias-{i}" for i in range(21)]
+        aliases["characters"] = [record]
+        alias_source = self.root / "many-character-aliases.json"
+        alias_source.write_text(json.dumps(aliases, ensure_ascii=False), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "at most 20"):
+            store.validate_payload(aliases)
+        self.assertEqual(store.main(["validate", str(alias_source), "--max-aliases", "0"]), 0)
 
 if __name__ == "__main__":
     unittest.main()
