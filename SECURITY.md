@@ -62,3 +62,13 @@ Before submission:
 
 - Batch checkpoint manifests contain absolute selected media/model/output paths. They are created with owner-only POSIX mode 0600; atomic checkpoints preserve private temporary-file permissions. Treat them as private local state and never attach/upload without explicit user approval.
 - `subtitle_speaker_map.py` writes new mapping revisions with owner-only POSIX mode 0600. Evidence references must be cue/frame identifiers rather than local file paths. A mapping only resolves a character after a human approves it against the currently selected A24 character database.
+
+
+## Local multimodal model and evidence safeguards
+
+- The audio-event and visual-review scripts use only explicitly selected local model files and already-installed runtimes. They have no model-download, network-inference or dependency-install fallback.
+- ONNX/TFLite model files and PyTorch checkpoints are executable or complex parser inputs. Use trusted model artifacts; validate checksums/provenance when the source provides them. Do not accept model files from untrusted sources as harmless data.
+- `media_visual_review.py` stores annotated video frames in a new owner-only POSIX directory (mode 0700); the frame images and reports may depict people or copyrighted content. Keep them local/private and do not upload or attach without explicit user approval. Windows security follows the host user's ACL policy.
+- `media_event_detect.py` and `subtitle_coverage_audit.py` create owner-only POSIX JSON reports (mode 0600). Coverage reports may contain full reference transcript text; handle them as sensitive user data.
+- The visibility map only stores cue/frame references, not local file paths, and is tied to the same recording/series and current approved speaker map/A24 record. No detection is never treated as proof of an offscreen speaker.
+- Event scores, generic bounding boxes and temporal gaps are candidate signals. They must not be promoted into identity, emotion, missing-dialogue or synchronization facts without human/evidence review.
