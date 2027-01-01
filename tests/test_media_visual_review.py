@@ -41,7 +41,7 @@ def test_timestamp_selection_rejects_out_of_range_and_bad_interval():
 
 
 def test_model_output_validation_accepts_only_generic_one_class_yolox_layout():
-    import numpy as np
+    np = pytest.importorskip("numpy")
     raw = np.zeros((1, 8400, 6), dtype=np.float32)
     detections = module.decode_yolox(raw, 1.0, (640, 640, 3), 0.3, 0.45, np)
     assert detections == []
