@@ -26,6 +26,8 @@ SCRIPT_PATHS = (
     "scripts/agensi_runtime_probe.py",
     "scripts/media_pipeline.py",
     "scripts/media_analysis.py",
+    "scripts/media_event_detect.py",
+    "scripts/media_visual_review.py",
     "scripts/subtitle_collision.py",
     "scripts/subtitle_style.py",
     "scripts/subtitle_glossary_store.py",
