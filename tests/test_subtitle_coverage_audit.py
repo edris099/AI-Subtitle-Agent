@@ -55,6 +55,15 @@ def test_overlapping_target_cues_are_counted_once(tmp_path):
     assert result["possible_omission_count"] == 0
 
 
+def test_pair_budget_blocks_dense_reference_cue_matrix():
+    reference = [{"index": i, "start": 0, "end": 10, "text": "x"} for i in range(3)]
+    cues = [{"index": i, "start": 0, "end": 10, "text": "x"} for i in range(4)]
+    with pytest.raises(module.CoverageError, match="configured limit"):
+        module.audit(reference, cues, 0.5, max_pairs=11)
+    report = module.audit(reference, cues, 0.5, max_pairs=0)
+    assert report["comparison_count"] == 12
+
+
 def test_duplicate_reference_json_keys_and_bad_threshold_are_rejected(tmp_path):
     ref=tmp_path/"duplicate.json"
     ref.write_text('{"schema":"subtitlecraft.transcript.v1","schema":"bad","language":"ja","segments":[]}',encoding="utf-8")
