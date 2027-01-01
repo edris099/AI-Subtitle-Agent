@@ -122,3 +122,7 @@ The 0.2.1 optional local-model test coverage also checks TFLite class-map shape/
 ## Latest 23-script verification
 
 A fresh CI run is required after the final audio-event/visual-review integration, documentation updates, and expanded FFmpeg nested-playlist tests. The dedicated FFmpeg job must exercise the same HLS fixture against both newly added scripts.
+
+## Local diarization tests
+
+`test_media_diarize.py` uses a fake pyannote pipeline and synthetic interval annotations. It verifies offline environment flags, local-only pipeline selection, recording-local speaker ID normalization, concurrent interval preservation, duration truncation, symlink rejection, malformed timestamp rejection and output no-overwrite. It does not claim real model accuracy; representative anime/dub evaluation remains a release acceptance task.
