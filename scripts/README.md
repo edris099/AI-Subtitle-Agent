@@ -307,3 +307,12 @@ Run only when the selected local pyannote pipeline directory (including `config.
     python scripts/media_diarize.py episode.wav --pipeline /selected/local-pyannote-pipeline --out speaker-turns.json
 
 The tool enables Hugging Face/Transformers offline mode before importing pyannote, uses no token, and does not download or install anything. It keeps overlapping turns and assigns recording-local IDs. `--max-duration 0` processes the full recording; default cap is six hours. The model must be licensed for the user's use. Speaker turns are estimates and need human review; no word transcription or character identity is produced.
+
+
+## media_source_separate.py — offline Demucs music stems
+
+Run only when Demucs/PyTorch and the exact local model checkpoint repository are already present:
+
+    python scripts/media_source_separate.py episode.mp4 --repo /selected/demucs-models --model htdemucs --out separated
+
+The repository must contain the selected `<model>.th` checkpoint or `<model>.yaml` model bag plus its referenced `.th` files. The runner passes the selected path through Demucs `--repo`, converts the source through FFmpeg with file-protocol/demuxer allowlists, and writes WAV stems to a new output directory. It never uses the remote Demucs repo or downloads/installs anything. Default duration cap is 30 minutes; `--max-duration 0` disables it. This is music-stem separation, not dialogue/music/effect separation. Check the selected checkpoint's license and listen to the output.
