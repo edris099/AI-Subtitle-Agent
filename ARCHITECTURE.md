@@ -108,3 +108,7 @@ Before selecting an audio-transcription implementation, use the supporting Anime
 ## Zero-cost provider boundary (0.2.1)
 
 Connected paid transcription/diarization adapters are not included in the buyer Skill. Agensi tool schemas or marketplace listings may be recorded as platform research, but must never be called or treated as product dependencies. The only permitted live route is an already-included no-additional-charge native Agent capability; otherwise use already-present local tools or user-supplied transcript data.
+
+## Zero-cost product boundary (0.2.1)
+
+Only already-included native Agent capabilities with no additional per-use charge, local tools/model weights already present, and user-supplied transcript/subtitle files are permitted. Paid Agensi tools, paid APIs, hosted ASR, subscriptions and third-party media-transfer routes are excluded. Agensi marketplace listings that incur per-use charges may appear in the capability matrix as platform research but are not product integrations.
