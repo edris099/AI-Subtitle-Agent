@@ -56,7 +56,7 @@ Existing standalone scripts provide SRT/WebVTT parsing and conversion, time oper
 
 ### 7. Expanded standalone workflow utilities (v0.2.1)
 
-Twenty-one standalone scripts are included in the package. The additional local workflow layer provides:
+Twenty-two standalone scripts are included in the package. The additional local workflow layer provides:
 
 - `subtitle_batch.py`: sequential selected-input batch jobs, SHA-256 manifest, per-file checkpoint and explicit resume after reselecting the same inputs in order.
 - `subtitle_reprocess.py`: selected time-range re-transcription with timestamps restored to the original source timeline; output remains separate for review.
@@ -67,6 +67,7 @@ Twenty-one standalone scripts are included in the package. The additional local 
 - `subtitle_delivery.py`: basic ASS export, dubbing worksheet CSV, selected subtitle-track mux, hard-burn and short preview. Rendering depends on FFmpeg build, codecs, fonts and player.
 - `transcript_to_subtitle.py`: strict conversion from canonical `subtitlecraft.transcript.v1` into SRT/WebVTT. It validates actual segment/word times and never estimates missing timestamps or accepts provider-specific raw formats without explicit mapping.
 - `media_separate.py`: optional local Demucs music-stem separation using a buyer-selected local model repository only. No remote model fallback/download; its vocals stem is not reliable anime-dialogue isolation.
+- `subtitle_speaker_map.py`: per-recording, evidence-backed mapping from diarization speaker IDs to approved character records. Mappings are candidates until a human approves them; no voice/visual identity inference is performed.
 
 These tools are optional workflow components. Their presence in the ZIP does not prove that the connected agent can execute local scripts, access media or deliver outputs. They do not implement or validate the remaining semantic/audio-visual ML capabilities.
 
