@@ -84,6 +84,8 @@ def test_local_pipeline_runs_offline_and_preserves_overlapping_speakers(tmp_path
         {"start": 0.5, "end": 1.4, "speaker": "speaker_2"},
         {"start": 2.0, "end": 2.5, "speaker": "speaker_1"},
     ]
+    assert report["status"] == "success"
+    assert report["truncated"] is False
     assert report["network_transfer"] is False
     assert report["model_download"] is False
 
@@ -110,6 +112,9 @@ def test_duration_cap_uses_a_temporary_local_wav(tmp_path, monkeypatch):
     report = module.analyze(args)
     assert seen["duration"] == 2.5
     assert report["processed_duration_seconds"] == 2.5
+    assert report["status"] == "partial"
+    assert report["truncated"] is True
+    assert any("remaining audio was not diarized" in item for item in report["limitations"])
     assert calls and calls[0] != audio
     assert not calls[0].exists()
 
