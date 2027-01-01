@@ -136,7 +136,7 @@ The public documentation supports designing a Skill that delegates local process
 
 ## v0.2.1 workflow expansion (2027-01-01)
 
-The integration candidate is built on the already-approved adaptive runtime architecture, not the outdated local-only branch. It adds eight standalone workflow utilities, taking the product from 12 to 20 standalone scripts. Local foundations now include sequential batch processing with file-boundary resume, targeted interval transcription, optional FFT denoising, hash-locked human cue editing, evidence-backed project context, unified stage reporting, ASS/dubbing/mux/burn/preview delivery functions, and a strict normalized transcript-to-SRT/VTT converter. See the corresponding entries in `CAPABILITY_STATUS.md` for their boundaries and next acceptance gate.
+The integration candidate is built on the already-approved adaptive runtime architecture, not the outdated local-only branch. It adds fourteen standalone workflow utilities, taking the product from 12 to 26 standalone scripts. Local foundations now include sequential batch processing with file-boundary resume, targeted interval transcription, optional FFT denoising, hash-locked human cue editing, evidence-backed project context, unified stage reporting, ASS/dubbing/mux/burn/preview delivery functions, and a strict normalized transcript-to-SRT/VTT converter. See the corresponding entries in `CAPABILITY_STATUS.md` for their boundaries and next acceptance gate.
 
 Agensi's current official packaging documentation was rechecked on 2027-01-01. It still documents a 50 MB ZIP, 1,000 files, 50 skills, 20 KB per-script guideline, up to 100 files / 5 MB via agent upload, 6 million characters per listing, and standalone execution from temporary files. Official references: https://www.agensi.io/docs/packaging and https://www.agensi.io/docs/updates. A submitted update does not replace the live version until approved.
 
@@ -161,3 +161,13 @@ The candidate adds `subtitle_speaker_map.py`, a local, per-recording JSON workfl
 - `subtitle_coverage_audit.py` compares an independently timestamped transcript with target cue intervals and flags low time coverage; it does not compare semantic text or prove omissions.
 
 These are optional model-assisted and human-review foundations. No weights are packaged/downloaded and no paid external tool is invoked automatically. Their domain acceptance gates remain in `CAPABILITY_STATUS.md`.
+
+
+## Audio-event, visual-presence, synchronization and omission-review foundations
+
+- `media_event_detect.py` optionally scores generic AudioSet/YAMNet-compatible classes from a local TFLite model and class-map CSV. It supplies uncalibrated candidate event intervals, not anime-specific sound understanding.
+- `media_visual_review.py` optionally runs a local YOLOX-s ONNX model for a generic `character` class at selected frame times or subtitle cue midpoints. It does not identify characters or speakers.
+- `subtitle_visibility_map.py` records a human-approved visible/offscreen decision for a speaker/character at one cue, with sampled-frame evidence. It enforces the same recording and series speaker map and currently approved A24 character.
+- `subtitle_coverage_audit.py` measures temporal cue coverage against an independently generated timestamped transcript; low coverage is a review flag, not proof of missing dialogue.
+
+These additions support partial evidence for A05, A06, A11, A14, A15, A33 and A34. No model weights are bundled or downloaded; no model-based result is described as complete or anime-validated. The capability ledger now records 54 partial entries and zero complete entries.
