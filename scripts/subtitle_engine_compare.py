@@ -381,6 +381,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         report = compare_files(args.engine_a, args.engine_b, args.label_a, args.label_b,
                                args.time_tolerance, args.start, args.end, args.metadata_a, args.metadata_b)
+        report["safety_limits_disabled"] = args.no_safety_limits
         path = write_report(args.out, report,
                             [args.engine_a, args.engine_b, args.metadata_a, args.metadata_b])
         print(json.dumps({"status": "written", "output": path.name, "summary": report["summary"]},
