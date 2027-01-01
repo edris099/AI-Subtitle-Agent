@@ -122,6 +122,23 @@ def read_manifest(path: Path, max_bytes: int = 50 * 1024 * 1024, max_files: int 
         raise ProjectError("Unsupported project manifest schema.")
     if max_files and len(data["files"]) > max_files:
         raise ProjectError("Project manifest contains too many file records.")
+    options = data.get("options")
+    if not isinstance(options, dict):
+        raise ProjectError("Project manifest options are missing or invalid.")
+    if "no_safety_limits" not in options:
+        options = dict(options)
+        options["no_safety_limits"] = False
+        data["options"] = options
+        data["options_sha256"] = hashlib.sha256(
+            json.dumps(options, sort_keys=True, ensure_ascii=False).encode()
+        ).hexdigest()
+    if not isinstance(options.get("no_safety_limits"), bool):
+        raise ProjectError("Project manifest safety-limit mode is invalid.")
+    expected_options_hash = hashlib.sha256(
+        json.dumps(options, sort_keys=True, ensure_ascii=False).encode()
+    ).hexdigest()
+    if data.get("options_sha256") != expected_options_hash:
+        raise ProjectError("Project manifest processing options failed their integrity check.")
     required = {"source_path", "source_name", "source_sha256", "status", "attempts"}
     allowed_status = {"pending", "running", "success", "partial", "failed", "interrupted", "stale_input", "missing_input"}
     for item in data["files"]:
