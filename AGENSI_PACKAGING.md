@@ -91,3 +91,7 @@ The 0.2.1 buyer package excludes paid tool integrations. Do not attach or invoke
 ## 0.2.1 security verification
 
 The FFmpeg workflow uses file-protocol and demuxer allowlists. Burn/preview rejects nested playlist references. A dedicated CI job installs FFmpeg on the runner and tests that an HLS playlist cannot read an unselected local file. This is repository-side validation; it does not imply that FFmpeg is installed in every buyer Agent.
+
+## Optional local model tools (0.2.1)
+
+The package includes generic offline TFLite audio-event scoring and YOLOX-s generic character-presence review as optional tools. Model files and runtime dependencies are not bundled or downloaded. Buyers must select existing local model assets with suitable licences. Reports identify them as candidate outputs requiring human review; they do not claim transcription, diarization, named identity or synchronization accuracy.
