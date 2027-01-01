@@ -197,7 +197,7 @@ def init_map(args: argparse.Namespace) -> None:
 def add_mapping(args: argparse.Namespace) -> None:
     data = read_payload(args.input, args.max_file_bytes)
     validate(data)
-    approved = approved_character_ids(args.characters, args.max_character_file_bytes, args.max_characters)
+    approved = approved_character_ids(args.characters, getattr(args, "max_character_file_bytes", MAX_FILE_BYTES), getattr(args, "max_characters", 300))
     if args.character_id not in approved:
         raise MapError("New mappings must reference an approved character in the selected A24 database.")
     if any(x["id"] == args.mapping_id for x in data["mappings"]):
