@@ -131,8 +131,8 @@ def sample_points(duration: float, *, start: float, end: float, interval: float,
 
 
 def ffprobe_duration(source: Path, ffprobe: str, timeout: float) -> float:
-    args = [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-show_entries",
-            "format=duration", "-format_whitelist", MEDIA_FORMATS, "-of", "default=noprint_wrappers=1:nokey=1", str(source)]
+    args = [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-format_whitelist", MEDIA_FORMATS, "-show_entries",
+            "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(source)]
     try:
         result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.DEVNULL, shell=False, timeout=timeout or None)
@@ -150,11 +150,6 @@ def ffprobe_duration(source: Path, ffprobe: str, timeout: float) -> float:
 
 
 def extract_frame(source: Path, timestamp: float, ffmpeg: str, timeout: float):
-    try:
-        cv2 = __import__("cv2")
-        np = __import__("numpy")
-    except Exception as exc:
-        raise VisualError("OpenCV and NumPy must already be installed for local image decoding.") from exc
     args = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error",
             "-protocol_whitelist", "file", "-format_whitelist", MEDIA_FORMATS, "-ss", f"{timestamp:.3f}", "-i", str(source),
             "-frames:v", "1", "-vf", "scale=1920:1080:force_original_aspect_ratio=decrease",
@@ -166,6 +161,11 @@ def extract_frame(source: Path, timestamp: float, ffmpeg: str, timeout: float):
         raise VisualError("FFmpeg could not extract the selected frame.") from exc
     if result.returncode or not result.stdout or len(result.stdout) > 12 * 1024 * 1024:
         raise VisualError("FFmpeg frame extraction failed or exceeded its output limit.")
+    try:
+        cv2 = __import__("cv2")
+        np = __import__("numpy")
+    except Exception as exc:
+        raise VisualError("OpenCV and NumPy must already be installed for local image decoding.") from exc
     image = cv2.imdecode(np.frombuffer(result.stdout, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None or image.ndim != 3 or image.shape[2] != 3:
         raise VisualError("Extracted frame could not be decoded.")
