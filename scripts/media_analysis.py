@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Offline audio preflight, scene-change sampling and optional local OCR."""
 from __future__ import annotations
 
 import argparse
@@ -14,6 +13,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
 
+
+F="mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
 
 class AnalysisError(RuntimeError):
     pass
@@ -69,6 +70,10 @@ def executable(name: str) -> str | None:
 def run_command(args: Sequence[str], timeout: float, output_limit: int = 2_000_000) -> subprocess.CompletedProcess[str]:
     if not args or any(not isinstance(arg, str) or "\x00" in arg for arg in args):
         raise AnalysisError("Invalid subprocess arguments.")
+    args = list(args)
+    if Path(args[0]).name.lower().startswith("ffmpeg") and "-i" in args:
+        args.insert(args.index("-i"), "-format_whitelist")
+        args.insert(args.index("-i"), F)
     try:
         with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
             result = subprocess.run(list(args), stdin=subprocess.DEVNULL, stdout=out,
@@ -93,7 +98,7 @@ def run_command(args: Sequence[str], timeout: float, output_limit: int = 2_000_0
     return subprocess.CompletedProcess(args,result.returncode,stdout,stderr)
 
 def probe_media(path: Path, ffprobe: str) -> MediaInfo:
-    args = [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-show_entries",
+    args = [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-format_whitelist", F, "-show_entries",
             "format=duration,format_name:stream=index,codec_type,codec_name,width,height",
             "-of", "json", str(path)]
     try:
