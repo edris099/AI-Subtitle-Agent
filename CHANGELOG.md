@@ -1,3 +1,11 @@
+## 2027-01-01 — Expanded QA evidence workflows (0.2.1 candidate)
+
+- Added optional offline local pyannote speaker diarization with overlap-preserving, recording-local speaker turns and private output reports.
+- Added temporal subtitle-coverage audit against an independently selected timed transcript; results are review flags, not proof of missing dialogue.
+- Added a human-reviewed per-recording visible/off-screen map tied to approved character/speaker records and retained-frame references.
+- Extended FFmpeg HLS/demuxer security tests across diarization, selected-range reprocessing and burn/preview, with positive MP4/SRT regression coverage.
+- All additions remain partial; model accuracy, semantic omission detection and automated lip-sync/synchronization are not claimed.
+
 ## 2027-01-01 — Full-audit multimodal foundations
 
 - Added an opt-in YAMNet-compatible TFLite event-scoring adapter using explicitly selected local model and class-map files. It validates contiguous output indices and score bounds, reports timestamped generic AudioSet candidates, and never downloads models or packages.
