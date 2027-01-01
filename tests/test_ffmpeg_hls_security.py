@@ -27,6 +27,7 @@ delivery=load("subtitle_delivery")
 enhance=load("media_enhance")
 events=load("media_event_detect")
 visual=load("media_visual_review")
+separate=load("media_source_separate")
 
 @pytest.fixture(scope="module")
 def media_files(tmp_path_factory):
@@ -65,6 +66,10 @@ def test_hls_cannot_read_unselected_local_segment(media_files,tmp_path):
         visual.ffprobe_duration(hls,media_files.ffprobe,20)
     with pytest.raises(visual.VisualError):
         visual.extract_frame(hls,0.5,media_files.ffmpeg,20)
+    with pytest.raises(separate.SeparationError):
+        separate.probe_audio(hls,media_files.ffprobe,20)
+    with pytest.raises(separate.SeparationError):
+        separate.extract_audio(hls,tmp_path/"separate.wav",media_files.ffmpeg,2,1,20)
     with pytest.raises(pipeline.PipelineError):
         pipeline.probe(hls,media_files.ffprobe)
     with pytest.raises(pipeline.PipelineError):
@@ -108,6 +113,11 @@ def test_normal_mp4_audio_and_srt_paths_remain_supported(media_files,tmp_path):
     events.extract_audio(media_files.mp4,event_audio,media_files.ffmpeg,30)
     assert event_audio.is_file() and event_audio.stat().st_size>44
     assert visual.ffprobe_duration(media_files.mp4,media_files.ffprobe,20)>0
+    duration,channels=separate.probe_audio(media_files.mp4,media_files.ffprobe,20)
+    assert duration>0 and channels==2
+    separated_audio=tmp_path/"source-separation.wav"
+    separate.extract_audio(media_files.mp4,separated_audio,media_files.ffmpeg,channels,1,20)
+    assert separated_audio.is_file() and separated_audio.stat().st_size>44
     metadata=analysis.probe_media(media_files.mp4,media_files.ffprobe)
     assert analysis.audio_preflight(media_files.ffmpeg,media_files.mp4,metadata,1)["status"]=="success"
     assert analysis.scene_changes(media_files.ffmpeg,media_files.mp4,metadata,1,0.35,10)["status"]=="success"
