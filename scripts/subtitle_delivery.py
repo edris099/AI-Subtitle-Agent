@@ -24,6 +24,14 @@ DEFAULT_MAX_CUES = 250_000
 class DeliveryError(ValueError):
     pass
 
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise DeliveryError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
 def selected_file(value: str, label: str) -> Path:
     raw = Path(value).expanduser()
     if raw.is_symlink():
@@ -225,8 +233,8 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
     return result
 
 def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] = (), cwd: Path | None = None) -> None:
-    if not math.isfinite(timeout) or timeout <= 0:
-        raise DeliveryError("FFmpeg timeout must be finite and positive.")
+    if not math.isfinite(timeout) or timeout < 0:
+        raise DeliveryError("FFmpeg timeout must be finite and non-negative; zero disables it.")
     try:
         process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                    stderr=subprocess.PIPE, shell=False, cwd=str(cwd) if cwd else None)
@@ -255,7 +263,7 @@ def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] =
     reader = threading.Thread(target=drain, daemon=True)
     reader.start()
     try:
-        process.wait(timeout=timeout)
+        process.wait(timeout=timeout or None)
     except subprocess.TimeoutExpired as exc:
         process.kill()
         process.wait()
@@ -275,7 +283,6 @@ def ffmpeg_input(path: Path) -> str:
     return str(path)
 
 def subtitle_filter_path(path: Path) -> str:
-    # Use only a safe, generated basename; the caller runs FFmpeg inside its temp directory.
     if path.name != path.as_posix() or not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", path.name):
         raise DeliveryError("Subtitle filter path must be a safe generated relative filename.")
     return "subtitles=filename='" + path.name + "'"
@@ -298,8 +305,6 @@ def media_command(args: argparse.Namespace) -> None:
         if args.action == "preview":
             if not math.isfinite(args.seek) or not math.isfinite(args.duration) or args.seek < 0 or args.duration <= 0:
                 raise DeliveryError("Preview seek must be non-negative and duration must be positive.")
-        # FFmpeg's filter grammar has nested escaping rules. Never interpolate a user path
-        # into the subtitles filter; stage an exact local copy under a generated basename.
         with tempfile.TemporaryDirectory(prefix="subtitlecraft-") as temp_name:
             temp_dir = Path(temp_name)
             safe_subtitle = temp_dir / ("subtitle" + (sub.suffix.lower() or ".srt"))
@@ -336,6 +341,7 @@ def parser() -> argparse.ArgumentParser:
             p.add_argument("--font-size", type=float, default=48)
         elif name == "edit":
             p.add_argument("--patch", required=True)
+            p.add_argument("--max-patch-bytes", type=int, default=MAX_PATCH_BYTES, help="Maximum JSON patch bytes; 0 disables this limit.")
     for name in ("mux", "burn", "preview"):
         p = sub.add_parser(name)
         p.add_argument("media")
@@ -375,9 +381,11 @@ def main(argv: list[str] | None = None) -> int:
                                          "delivery": "", "source_text": cue["text"], "translated_text": ""})
             else:
                 patch_path = selected_file(args.patch, "Patch file")
-                if patch_path.stat().st_size > MAX_PATCH_BYTES:
-                    raise DeliveryError("Patch file exceeds the 5 MiB safety limit.")
-                patch = json.loads(patch_path.read_text(encoding="utf-8"))
+                if args.max_patch_bytes < 0:
+                    raise DeliveryError("Patch byte limit must be non-negative; 0 disables it.")
+                if args.max_patch_bytes and patch_path.stat().st_size > args.max_patch_bytes:
+                    raise DeliveryError("Patch file exceeds the configured byte limit.")
+                patch = json.loads(patch_path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
                 write_new(out, render_subtitles(patch_cues(cues, patch), fmt))
             print(json.dumps({"status": "success", "operation": args.action, "input_format": fmt,
                               "cue_count": len(cues), "output": out.name,
