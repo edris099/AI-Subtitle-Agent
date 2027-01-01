@@ -1,11 +1,21 @@
-## 2027-01-01 — Adaptive runtime and general-purpose buyer support
+## 2026-12-31 — Configurable project-context size and resource transparency
 
-- Reworked the primary Anime-Subtitle workflow to route across native agent media capabilities, optional local processing, and connected external providers when available.
-- Removed creator-specific assumptions about operating system, hardware, model, language, agent, and budget. The local runtime probe is now optional and does not block native-agent or subtitle-only workflows.
-- Added buyer-directed privacy and cost handling: external media transfer and paid processing require provider/destination/data-handling disclosure and explicit approval; no silent setup, transfer, or charges.
-- Made the local CTranslate2 path explicitly optional and hardware-adaptive; CPU, CUDA, and experimental MPS are not imposed on buyers.
-- Aligned all six Skill frontmatter versions to 0.2.0 and updated product requirements, decisions, runtime evidence, capability status, and roadmap.
-- This release changes orchestration and product policy, not the underlying ASR model or the 54 capability implementations. Live Agensi execution, provider availability, anime-domain accuracy, and output delivery still require real-agent validation.
+- Made the project-context JSON file-size guard configurable on every subcommand; the default is 10 MiB and --max-file-bytes 0 disables it explicitly.
+- Added tests for both the configured limit and explicit no-limit operation.
+- Added LIMITS.md inventory of per-stage workload defaults, configurable overrides, fixed text/store/algorithm caps, and host Agent boundaries.
+- Added optional local model compatibility notes; no model weights are bundled or automatically downloaded.
+
+## 2026-12-31 — Subtitle delivery, project continuity and runtime probing (draft PR #6)
+
+- Added standalone subtitle_delivery.py for SRT/WebVTT-to-ASS export, timed dubbing worksheets, explicit cue-edit patches, separate-track mux, hard-subtitle burn-in and short previews.
+- Delivery parser uses configurable default safeguards of 100 MiB and 250,000 cues; zero disables either bound explicitly. Malformed untimed blocks are rejected, and valid WebVTT cue IDs such as NOTEBOOK, STYLEGUIDE and REGION_NAME are not mistaken for metadata.
+- FFmpeg diagnostics redact selected input/output file paths; a regression test covers that behavior.
+- Added standalone subtitle_project.py for revisioned, evidence-linked episode/project facts, summaries, character facts, terms and relationships. Items start as candidates, require human approval before use, and become candidates again after content edits. Updates/removals write new versions.
+- Runtime probe now queries CTranslate2 CPU/CUDA/MPS compute types and visible devices without loading model weights or searching model caches.
+- Package builder, manifest, tests and primary Skill include the two new scripts; total package inventory is 6 Skills and 14 standalone scripts.
+- CI run 648 passed 243 tests plus 65 subtests on Python 3.11, 3.12 and 3.13; the package builder validated 6 Skills, 15 scripts, a 101,722-byte ZIP, manifest and CRC. The uploaded wrapper artifact is 100,418 bytes (artifact ID 18354826672; SHA-256 fe97324ec499fcb630e8a65d87f2136761ae1aafb8b83f3cdcfbda4d0eeb1b4c). This validates the branch code and package, not live Agent execution or ASR quality.
+- The synthetic FFmpeg smoke test passed burn, mux and preview on the isolated development sandbox. This is not target-player or Agensi evidence.
+- All new capabilities remain partial local implementations until the live Agent runtime and feature-specific accuracy/rendering acceptance tests pass. No model/package was installed or downloaded and no user media was uploaded.
 
 ## 2026-12-31 — Hardware-adaptive transcription and full-window OCR
 
@@ -236,3 +246,15 @@ All entries describe changes that have been committed and inspected. Test status
 - Added durable project context, product scope, roadmap, architecture, competitor snapshot, Agensi packaging rules, security requirements, and decision register.
 - Confirmed the repository is separate from Anime-Subtitle.
 - No application code existed at this point; no runtime test suite was run.
+
+
+## 2026-12-31 — SubtitleCraft 0.2.0 integrated candidate
+
+- Preserved PR #6's richer project-context store, ASS/dubbing/video delivery operations, unified job report, hardware/backend runtime probe, adaptive CTranslate2 ASR, and their tests.
+- Integrated four additional standalone tools from the separate feature branch: sequential batch/checkpoint/resume, targeted time-range reprocessing, opt-in FFmpeg afftdn noise cleanup, and source-hash-locked cue editing.
+- Renamed the batch runner to subtitle_batch.py to avoid overwriting the richer subtitle_project.py project-memory/context store. Kept the richer versioned context implementation and discarded the redundant simpler context prototype.
+- Added input/cue safeguards to the cue-edit helper with independent zero-means-unlimited overrides.
+- Updated the six Skills and product docs for version 0.2.0; package builder and tests target 19 scripts.
+- These local changes are a candidate only. Real Agensi-connected Agent execution, model inference on the buyer's runtime, file delivery, broad anime-language accuracy, and player-specific rendering remain release gates.
+
+- The 0.2.0 candidate allows `--ffmpeg-timeout 0` to disable the inner timeout; Agent-host execution limits remain authoritative.

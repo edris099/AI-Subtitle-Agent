@@ -11,7 +11,7 @@ The primary job is not merely subtitle-file cleanup. It is to help a user turn a
 ## Required end-to-end product workflow
 1. Accept a user-selected anime/video file and confirm supported input and output locations.
 2. Extract audio and inspect media duration using an explicitly available, safe media-processing capability.
-3. Transcribe speech with timestamps using the best compatible native-agent, local, or explicitly approved connected-provider route available in the buyer's environment.
+3. Transcribe speech with timestamps, prioritizing a zero-paid-cost local/offline route where the Agensi runtime genuinely supports it.
 4. Support long media through bounded/chunked processing, overlap handling, cancellation where available, and recovery/reporting for partial failures.
 5. Reconcile chunk boundaries and validate timestamped segments.
 6. Generate SRT and WebVTT outputs.
@@ -31,9 +31,9 @@ The Agensi product must preserve the **core video-to-subtitle outcome**, not cop
 
 ## Non-negotiable product principles
 1. **Maximum practical quality:** prioritize reliable results, robust edge-case handling, and useful workflows over superficial feature count.
-2. **Buyer-directed cost:** do not silently incur charges. Free/local routes may be preferred when suitable, but do not impose the creator's budget on buyers. Disclose provider and exact price and obtain explicit approval before paid processing.
+2. **Zero paid development cost:** do not add paid APIs, subscriptions, model endpoints, or hosted services. A free/local route is preferred. Clearly disclose any optional online route and its privacy/cost implications.
 3. **No quality theater:** do not advertise unimplemented features, untested behavior, or unsupported accuracy claims.
-4. **User-directed privacy:** explain local and external routes accurately. Do not impose local-only processing; any external media transfer requires clear disclosure and explicit user consent. No hidden telemetry or transfers.
+4. **Privacy by default:** source media stays local where possible. Any upload or external processing requires clear disclosure and user consent; no hidden telemetry or transfers.
 5. **Explicit consent:** do not install dependencies, download model weights, contact external services, overwrite user files, or delete user data without clear permission.
 6. **Agensi-native design:** design for actual Skill instructions, temporary script execution, available agent tools, file handling, runtime limits, and security review. Do not assume desktop GUI, persistent package folders, arbitrary shell access, installed FFmpeg, or installed ML libraries.
 7. **Separate repositories:** keep this implementation independent. Do not modify the original Anime-Subtitle repository without explicit permission.
@@ -78,11 +78,11 @@ Never say tests passed unless actually executed and observed. Never call code pr
 Agensi approval, ranking, sales volume, conversion, and income are not guaranteed. Verify platform terms, creator eligibility, payout requirements, technical limits, and marketplace rules before submission.
 
 ## Additional owner-approved requirements
-The owner has approved 38 additional capabilities listed in `PRODUCT_REQUIREMENTS.md`. The two excluded suggestions are bilingual subtitle output and SDH subtitle output. These are Skill orchestration requirements using existing models/tools available in Agensi; the project is not intended to create or train an AI model. All capabilities remain subject to verified runtime support, buyer-directed privacy and cost consent, testing, and honest status reporting.
+The owner has approved 38 additional capabilities listed in `PRODUCT_REQUIREMENTS.md`. The two excluded suggestions are bilingual subtitle output and SDH subtitle output. These are Skill orchestration requirements using existing models/tools available in Agensi; the project is not intended to create or train an AI model. All capabilities remain subject to verified runtime support, zero-paid-cost constraints, privacy, consent, testing, and honest status reporting.
 
 
 ## Agensi public runtime review
-The official public documentation review is recorded in AGENSI_CAPABILITY_MATRIX.md. Agensi Skills are delivered to and executed by the buyer's connected agent; scripts run as standalone temporary files, and bundled dependencies/binaries are not permitted. Local media processing is therefore agent-specific and must be proven with a live capability probe. Agensi hosted tools may be paid per use, so they are optional routes that require exact price disclosure and explicit buyer approval. We use the connected agent's existing model for reasoning/localization; we do not build or train a model. No real Agensi video-to-subtitle run has been verified yet.
+The official public documentation review is recorded in AGENSI_CAPABILITY_MATRIX.md. Agensi Skills are delivered to and executed by the buyer's connected agent; scripts run as standalone temporary files, and bundled dependencies/binaries are not permitted. Local media processing is therefore agent-specific and must be proven with a live capability probe. Agensi hosted tools are paid per use, so they are excluded from the zero-paid-cost baseline. We use the connected agent's existing model for reasoning/localization; we do not build or train a model. No real Agensi video-to-subtitle run has been verified yet.
 
 
 ## Runtime probe
@@ -93,4 +93,13 @@ A read-only Agensi Runtime Capability Probe is included in this repository to he
 
 - The last code-bearing baseline is commit `a5a10140788753223d61e88be602b9a10be39c15`; CI run `52163374512` passed on Python 3.11/3.12/3.13 with 199 tests plus 62 subtests per job, compilation and package validation. The verified Skill ZIP is 84,708 bytes with SHA-256 `a617c8eea7f8d7f70ae9451caff293067ec12b5891812c9e3dc8b64e35f46db4`.
 - Documentation-only synchronization commits `9a32965de944a8c706ce228f80dadf6c02fc96c7` and `2dc701e888f4dad07d0afb99b5758276be01319f` each passed their CI runs (`52163861675` and `52164054871`); each matrix job passed compilation, 199 tests plus 62 subtests, and package validation. No product code or package inputs were changed by those documentation commits.
-- `main` is currently unprotected; there are no open PRs or issues. No LICENSE has been selected. Real Faster-Whisper inference, trusted-subtitle accuracy, connected-Agent/Agensi execution and output delivery remain unverified. No listing publication or payout action has been taken.
+- `main` remains unprotected and no LICENSE has been selected. As of 2026-12-31, PRs #6 and #7 contain earlier 0.2.0 work; draft PR #8 consolidates the richer PR #6 base with selected PR #7 workflows. PR #8 has green CI, but it is not merged. The live Agensi listing remains 0.1.1. Real Faster-Whisper inference in a connected Agensi Agent, trusted-subtitle accuracy and downloadable output delivery remain unverified.
+
+
+## Integrated 0.2.0 candidate status — 2026-12-31
+
+The richer PR #6 implementation is the retained base: six Skills, hardware-adaptive CTranslate2 pipeline, runtime backend/device probe, advanced subtitle delivery, human-reviewed versioned project context, unified job report, 15 original standalone scripts and their tests. Four new stand-alone workflows are added: subtitle_batch.py (sequential batch and file-level resume), subtitle_reprocess.py (selected range transcription with source-timeline timestamps), media_enhance.py (optional classical FFmpeg afftdn denoising), and subtitle_edit.py (source-SHA-256-locked human edits). The package builder and test suite are updated for 19 scripts.
+
+The product remains local-first and public/general: CTranslate2 auto-selects the supported backend/precision per connected Agent host; no creator-laptop hardware profile is imposed. All model weights/software remain preinstalled/user-approved only; no hidden media upload or paid service is introduced. Script limits are not confused with agent host quotas. Batch resumes only at file boundaries; range outputs remain separate; denoising is conventional filtering; cue edits require the exact unmodified source.
+
+Release blocker: no live, connected Agensi Agent execution or downloadable subtitle/report delivery has been verified. In the current assistant container, the 300.096-second uploaded Test.mp3 is accessible to FFmpeg but faster_whisper and ctranslate2 are not installed; no transcription, package installation or model download was attempted. Product code and CI can be prepared, but the product must not be claimed end-to-end complete until the actual Agent accepts the media, loads an already-approved model, performs inference and returns the SRT/VTT plus report. Anime-domain Japanese/Persian accuracy, GPU/MPS support, audio-sync accuracy and RTL/player validation also remain open.

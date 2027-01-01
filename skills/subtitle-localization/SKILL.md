@@ -102,3 +102,8 @@ Use `.vtt` inputs when appropriate. The report lists cue-position text differenc
 - Never silently drop cue IDs, WebVTT identifiers/settings, header fields, NOTE, STYLE, or REGION blocks.
 - If translation JSON is incomplete or its fingerprint does not match, do not produce a final file.
 - Recommend human review for names, jokes, idioms, lyrics, legal/medical content, and culturally sensitive dialogue.
+
+
+## Optional project continuity context
+
+When the user explicitly selects or creates a project context JSON, use the primary \`scripts/subtitle_project.py\` project-context workflow to resolve only approved evidence-linked episode summaries, facts, character facts, terms and relationships. New entries start as candidates and require human approval. Edited approved records return to candidate status and must be reapproved. Project context is explicit file-based continuity, not automatic Agent memory. Never invent story facts or use unreviewed candidates as established truth.
