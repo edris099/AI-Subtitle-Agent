@@ -104,7 +104,7 @@ def create_manifest(path: Path, payload: dict[str, Any], max_bytes: int = 50 * 1
     fd = None
     try:
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as handle:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
             fd = None
             handle.write(rendered)
             handle.flush()
