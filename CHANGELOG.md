@@ -1,3 +1,11 @@
+## 2027-01-01 — SubtitleCraft 0.2.1 zero-cost product boundary
+
+- Restricted buyer-facing processing to no-extra-charge native Agent capabilities, local tools/model weights already available, or user-supplied transcript/subtitle files.
+- Removed paid/hosted transcription adapter instructions, provider-specific upload routes and quote/run/poll tool workflows from the primary Skill.
+- Added 21 standalone scripts, including transcript-to-subtitle conversion and a manual, evidence-backed per-recording speaker map. Speaker mapping does not perform diarization or automatic character recognition.
+- Reclassified diarization, audio-emotion and vocal-event classification as planned/unavailable in the zero-cost package; paid research listings are not product dependencies.
+- Preserved all 54 approved requirements without claiming they are complete. The product remains pending fresh CI and controlled no-extra-charge connected-Agent validation.
+
 ## 2027-01-01 — Release audit and safety-cap controls
 
 - Added explicit per-command resource-cap overrides and documented global `--no-safety-limits` opt-outs; batch manifests record the mode and preserve compatibility with legacy manifests.
@@ -7,14 +15,14 @@
 - Verified the 21-script, 6-Skill candidate on Python 3.11–3.13: 301 tests + 65 subtests per job, one FFmpeg integration skip. The 31-entry CI artifact passed ZIP CRC and all 30 manifest hashes.
 - Repository verification is not Agensi security review, live connected-Agent acceptance or anime-domain quality validation. Capability status remains 52 partial, 2 planned and 0 complete; the candidate has not been submitted or delivered.
 
-## 2027-01-01 — Adaptive runtime and general-purpose buyer support
+## 2027-01-01 — Zero-cost buyer workflow correction
 
-- Reworked the primary Anime-Subtitle workflow to route across native agent media capabilities, optional local processing, and connected external providers when available.
+- Reworked the primary Anime-Subtitle workflow to use only no-extra-charge native Agent capabilities, local tools/models already available, or user-supplied transcripts.
 - Removed creator-specific assumptions about operating system, hardware, model, language, agent, and budget. The local runtime probe is now optional and does not block native-agent or subtitle-only workflows.
-- Added buyer-directed privacy and cost handling: external media transfer and paid processing require provider/destination/data-handling disclosure and explicit approval; no silent setup, transfer, or charges.
+- Removed paid/hosted provider adapters and quote/run/poll instructions from the buyer-facing Skill. Third-party media transfer, paid processing and additional per-use charges are excluded, not consent-gated options.
 - Made the local CTranslate2 path explicitly optional and hardware-adaptive; CPU, CUDA, and experimental MPS are not imposed on buyers.
-- Aligned all six Skill frontmatter versions to 0.2.0 and updated product requirements, decisions, runtime evidence, capability status, and roadmap.
-- This release changes orchestration and product policy, not the underlying ASR model or the 54 capability implementations. Live Agensi execution, provider availability, anime-domain accuracy, and output delivery still require real-agent validation.
+- Aligned all six Skill frontmatter versions to 0.2.1 and updated product requirements, decisions, runtime evidence, capability status, and roadmap.
+- The zero-cost rule does not make unavailable transcription possible: if neither included native Agent media processing nor an already-available local ASR route exists, the Skill must stop transcription and use a user-supplied transcript for downstream tasks. Live Agensi execution, anime-domain accuracy and output delivery still require real-agent validation.
 
 ## 2026-12-31 — Hardware-adaptive transcription and full-window OCR
 
