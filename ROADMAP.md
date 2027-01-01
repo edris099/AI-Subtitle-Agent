@@ -157,7 +157,7 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [x] Add three optional model adapters plus temporal-coverage and human-reviewed visibility tools to the 27-script packer, standalone `--help` checks and usage/limits/compatibility documentation.
 - [x] Extend the FFmpeg-enabled security regression to reject HLS/playlist references in diarization, range reprocessing and burn/preview paths while preserving normal MP4/SRT processing.
 - [x] Run the earlier 21-script candidate through CI and independently inspect its archive (historical evidence only; it predates the current multimodal adapters and evidence tools).
-- [ ] Pass fresh full CI on Python 3.11, 3.12 and 3.13 plus the FFmpeg-enabled security job for the exact 27-script release head; build the exact ZIP, independently verify its 36 entries, CRC and manifest hashes. Do not use the older archive as current release evidence.
+- [ ] Pass fresh full CI on Python 3.11, 3.12 and 3.13 plus the FFmpeg-enabled security job for the exact 27-script release head; build the exact ZIP, independently verify its 37 entries, CRC and manifest hashes. Do not use the older archive as current release evidence.
 - [ ] Complete a controlled connected-Agent capability probe, including script execution, selected-file access, native/optional route availability and actual output attachment delivery.
 - [ ] Verify quality on user-permitted anime audio/video with Japanese dialogue and Persian localization/RTL review; do not substitute English audiobook benchmark results.
 - [ ] Test audio/video timing and rendered subtitles on representative target players/codecs and resource-constrained runtimes.
@@ -172,8 +172,3 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Evaluate stem leakage, speech preservation and transcription impact on licensed human-labelled anime clips. Generic Demucs stems are not a validated dialogue/music/effect separator.
 
 
-## A12 — optional local source-separation foundation
-
-- [x] Add an offline-only Demucs adapter requiring the exact pre-installed package and explicitly selected local `.th`/`.yaml` repository; prohibit download/install/network fallback and keep output separate.
-- [x] Add unit coverage for local repository routing, symlinks, no-overwrite, timeout and failure behavior.
-- [ ] Evaluate stem leakage, speech preservation and transcription impact on licensed human-labelled anime clips. Generic Demucs stems are not a validated dialogue/music/effect separator.
