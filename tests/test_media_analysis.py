@@ -303,3 +303,32 @@ def test_analysis_accepts_short_media_and_large_explicit_sampling_settings(tmp_p
     assert report["analysis_window"]["truncated"] is False
     assert report["analysis"]["ocr"]["status"] == "not_requested"
 
+
+
+def test_zero_frame_and_scene_caps_are_explicitly_unbounded(tmp_path, monkeypatch):
+    source = tmp_path / "clip.mp4"
+    source.write_bytes(b"selected media")
+    work = tmp_path / "frames"
+    work.mkdir()
+    media = ma.MediaInfo(10, "mp4", 0, 0, "aac", "h264", 1280, 720)
+    seen = {}
+
+    def fake_run(args, timeout, output_limit=2_000_000):
+        seen["args"] = list(args)
+        for index in range(2):
+            (work / f"frame-{index:03}.jpg").write_bytes(b"frame")
+        return None
+
+    monkeypatch.setattr(ma, "run_command", fake_run)
+    frames = ma.extract_frames("ffmpeg", source, media, work, 1.0, 10, 0)
+    assert len(frames) == 2
+    assert "-frames:v" not in seen["args"]
+
+    monkeypatch.setattr(
+        ma, "run_command",
+        lambda *args: type("Result", (), {"stderr": "pts_time:1.000\\npts_time:2.000\\n"})(),
+    )
+    scenes = ma.scene_changes("ffmpeg", source, media, 10, 0.35, 0)
+    assert scenes["scene_change_count"] == 2
+    assert scenes["timestamps_seconds"] == [1.0, 2.0]
+    assert scenes["truncated"] is False
