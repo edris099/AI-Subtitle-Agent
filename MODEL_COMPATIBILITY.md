@@ -31,7 +31,7 @@ SubtitleCraft uses adaptive, local-first capability routing. The primary Skill p
 
 ## Release boundary
 
-The listed model candidates are compatibility research, not implemented features in this repository. Diarization, sound-event classification, source separation, character identification and voice-to-character matching must remain marked partial/planned until adapters, model handling, licence review, representative evaluation data and live-Agent tests are complete.
+The table above is a compatibility/research guide, not a list of complete product features. Partial local adapters now exist for pyannote speaker-turn estimation (C03), generic YAMNet event scoring (A11), generic YOLOX character-presence review (A14), and Demucs source-stem estimates (A12). These adapters require explicitly selected, pre-existing model assets and compatible local dependencies. Their inference quality and anime-domain behavior remain unvalidated. Named-character recognition, automatic voice-to-character matching, semantic speech/music/effect separation and lip-sync remain unimplemented or unverified. No requirement may be marked complete until representative evaluation and live-Agent acceptance pass.
 
 
 ## Implemented lightweight denoising option
@@ -75,7 +75,7 @@ The speaker IDs emitted by this utility are local to one recording. Concurrent t
 
 ## Optional local source separation (A12 — partial)
 
-`scripts/media_separate.py` is an opt-in wrapper around an already installed Demucs package. It requires an explicitly selected local model repository with Demucs `.th` model weights and/or a `.yaml` model bag, plus the model's referenced local weights. The wrapper always supplies `--repo`; Demucs then constructs a `LocalRepo` rather than the default remote repository. Missing models fail locally; no model or package is downloaded.
+`scripts/media_separate.py` is an opt-in wrapper around an already installed Demucs package. It requires an explicitly selected local model repository with Demucs `.th` model weights and/or a `.yaml` model bag, plus the model's referenced local weights. The wrapper always supplies `--repo`; Demucs then constructs a `LocalRepo` rather than the default remote repository. It accepts standard `signature-checksum.th` local weight filenames and YAML model bags. Missing models fail locally; no model or package is downloaded. By default, the child process is limited to six hours, combined stdout/stderr diagnostics to 2 MiB, and total generated stem files to 4 GiB. Use `--timeout 0`, `--max-diagnostic-bytes 0` or `--max-output-bytes 0` to remove an individual local cap after considering runtime and storage consequences.
 
 Demucs provides generic source stems such as vocals, drums, bass and other, or a vocals-versus-rest estimate. It is not an anime-dialogue separator and does not isolate sound effects. Singing can be included in vocals, dialogue can leak into accompaniment, and music/effects can leak into every stem. Do not treat these files as corrected speech or use them without listening and review. Only use model checkpoints from a trusted source, verify their provenance/licence and do not redistribute weights in the Skill ZIP.
 

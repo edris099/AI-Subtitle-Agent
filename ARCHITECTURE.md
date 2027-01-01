@@ -116,3 +116,9 @@ The default path is already-included native Agent capabilities, local tools/mode
 ## Optional local audio-event and frame review
 
 The local-first package adds two opt-in local stages after media preflight. `media_event_detect.py` scores generic YAMNet-compatible TFLite classes over audio windows. `media_visual_review.py` uses a local single-class YOLOX-s ONNX model for generic character-presence candidates and optional cue-midpoint frame references. Both require pre-existing, user-selected model assets and preinstalled local dependencies. They do not download models, use remote ONNX providers, transcribe speech, diarize speakers, name characters, separate sources or measure lip-sync. Their scores/boxes are candidate evidence, not calibrated accuracy claims.
+
+## Optional local source-stem estimation (A12)
+
+`media_separate.py` is an opt-in local adapter after audio extraction. It requires an already installed Demucs package and an explicitly selected local model repository; the adapter passes `--repo` so Demucs uses its `LocalRepo` lookup, including checksum-suffixed `.th` weights and YAML model bags. No model download, installation, media upload or source overwrite occurs. Child diagnostics are capped while running, and stem output is monitored against a default 4 GiB cap; each cap has an explicit zero-value opt-out. Generic stems/vocals-versus-rest are model estimates, not verified dialogue/music/effect separation. The stage does not infer which stem is clean dialogue and must not auto-replace the original transcription input without human review.
+
+The YAMNet event scorer uses a 0.48-second window hop for local candidate scoring. Event classes and scores remain generic, uncalibrated evidence and are not a substitute for source separation or dialogue transcription.

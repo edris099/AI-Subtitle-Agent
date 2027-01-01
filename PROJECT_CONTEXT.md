@@ -93,14 +93,14 @@ A read-only Agensi Runtime Capability Probe is included in this repository to he
 
 - The last code-bearing baseline is commit `a5a10140788753223d61e88be602b9a10be39c15`; CI run `52163374512` passed on Python 3.11/3.12/3.13 with 199 tests plus 62 subtests per job, compilation and package validation. The verified Skill ZIP is 84,708 bytes with SHA-256 `a617c8eea7f8d7f70ae9451caff293067ec12b5891812c9e3dc8b64e35f46db4`.
 - Documentation-only synchronization commits `9a32965de944a8c706ce228f80dadf6c02fc96c7` and `2dc701e888f4dad07d0afb99b5758276be01319f` each passed their CI runs (`52163861675` and `52164054871`); each matrix job passed compilation, 199 tests plus 62 subtests, and package validation. No product code or package inputs were changed by those documentation commits.
-- `main` is currently unprotected; there are no open PRs or issues. No LICENSE has been selected. Real Faster-Whisper inference, trusted-subtitle accuracy, connected-Agent/Agensi execution and output delivery remain unverified. No listing publication or payout action has been taken.
+- `main` is currently unprotected. PR #17 is the active Draft release candidate; earlier integration/release PRs remain open and are not release approvals. No LICENSE has been selected. Real Faster-Whisper inference, trusted-subtitle accuracy, connected-Agent/Agensi execution and output delivery remain unverified. No 0.2.1 listing publication or update has been submitted.
 
 
 ## Integrated candidate status — 2027-01-01
 
-The current release candidate is branch `release/subtitlecraft-0.2.1-hardening-2027-01-01`, head `fc8b9e8e2a7b4cbd84531a44e2997bfe3b7c989f` at the time of the verified package build. It contains 27 standalone scripts across six Skills, three shared root text files and a SHA-256 manifest (37 inner ZIP entries total).
+The current Draft release candidate is branch `release/subtitlecraft-0.2.1-hardening-2027-01-01`, PR #17 head `37337b95380bc3ef186c22b042b638b6c2514c80`. Its tested buyer-package input tree is `72c034df37b29c472668c09ac991249c01c60f4f`; the later head change is documentation-only and does not change files in the buyer ZIP. It contains 27 standalone scripts across six Skills, three shared root text files and a SHA-256 manifest (37 inner ZIP entries total).
 
-Exact-head GitHub Actions run [53188785918](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53188785918) passed on Python 3.11, 3.12 and 3.13 (369 tests + 65 subtests per matrix job, four FFmpeg-dependent skips) and in the FFmpeg-enabled security job (373 tests + 65 subtests). The downloaded inner ZIP was independently inspected: 37 entries, CRC passed, all 36 manifest hashes match, six Skill versions 0.2.1, all 27 scripts compile, no symlinks and maximum script size 19,899 bytes. Inner ZIP SHA-256: `fe7e449d0b108836e09800f5a828cdb52b1c8bd246395474520e0ad9240ffedc`.
+Exact package-source GitHub Actions run [53192629883](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53192629883) passed on Python 3.11, 3.12 and 3.13 (376 tests + 65 subtests per matrix job, four FFmpeg-dependent skips) and in the FFmpeg-enabled security job (380 tests + 65 subtests). Artifact `18423341186` was independently unpacked and inspected: 37 entries, CRC passed, all 36 manifest hashes match, six Skill versions 0.2.1, all 27 scripts compile and pass isolated `--help`, no symlinks/forbidden binaries and maximum script size 19,899 bytes. Inner ZIP SHA-256: `ef5409f315b2adaa2e5499d03ef742b3a0727df3289e2694ca74721f4226d0ee`.
 
 The current capability ledger records 54 partial, 0 planned and 0 complete across the 54 approved requirements. This is repository/CI/package evidence only. No 0.2.1 update has been submitted; no real connected-Agent run, Agensi security review, Japanese/Persian anime-domain benchmark or target-player RTL/rendering validation has been completed. Agensi 0.2.0 remains live and security-approved.
 
@@ -124,3 +124,8 @@ The hardening branch `release/subtitlecraft-0.2.1-hardening-2027-01-01` contains
 ## 0.2.1 offline diarization foundation
 
 The buyer workflow now includes `media_diarize.py`, an optional offline runner for a user-selected local pyannote pipeline. It does not bundle or download model assets, install packages, use a token or send media to a hosted service. It preserves overlapping turns and uses recording-local IDs. This raises C03 to partial implementation only; anime/dub accuracy and real connected-Agent execution remain unverified. The release ledger currently records 54 partial, 0 planned and 0 complete requirements.
+
+
+## 0.2.1 Demucs and YAMNet hardening — 2027-01-01
+
+The Demucs adapter now accepts standard checksum-suffixed local `.th` filenames and locally selected YAML bags, continuously drains and caps process diagnostics, and monitors combined stem output against a default 4 GiB limit. `--timeout 0`, `--max-diagnostic-bytes 0` and `--max-output-bytes 0` are explicit per-cap opt-outs. Model execution is mocked in tests; no trusted, licensed model checkpoint or anime audio is bundled. YAMNet's local event scorer uses a 0.48-second scoring hop. Both capabilities remain partial evidence adapters, not anime-domain validated stages.
