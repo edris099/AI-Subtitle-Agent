@@ -15,6 +15,7 @@ from pathlib import Path
 SCHEMA = "subtitlecraft.media-separation-report.v1"
 DEFAULT_TIMEOUT = 6 * 60 * 60
 DEFAULT_DIAGNOSTIC_BYTES = 2 * 1024 * 1024
+DEFAULT_MAX_OUTPUT_BYTES = 4 * 1024 * 1024 * 1024
 MODEL_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 AUDIO_EXTENSIONS = {
     ".aac", ".aiff", ".alac", ".flac", ".m4a", ".mka", ".mp3",
@@ -108,8 +109,24 @@ def _write_private_report(path: Path, report: dict) -> None:
         handle.write("\n")
 
 
+def _output_bytes(root: Path) -> int:
+    total = 0
+    for current, directories, files in os.walk(root, followlinks=False):
+        base = Path(current)
+        for name in directories + files:
+            path = base / name
+            if path.is_symlink():
+                raise SeparationError("Demucs output unexpectedly contains a symbolic link.")
+            if name in files:
+                if not path.is_file():
+                    raise SeparationError("Demucs output contains a non-regular file.")
+                total += path.stat().st_size
+    return total
+
+
 def _run_demucs(command: list[str], env: dict[str, str], timeout: int,
-               max_diagnostic_bytes: int) -> tuple[str, int, int]:
+               max_diagnostic_bytes: int, output_dir: Path,
+               max_output_bytes: int) -> tuple[str, int, int, int]:
     """Drain both child pipes continuously and terminate on the configured byte cap."""
     process = subprocess.Popen(
         command,
@@ -121,7 +138,8 @@ def _run_demucs(command: list[str], env: dict[str, str], timeout: int,
     )
     total = [0]
     lock = threading.Lock()
-    cap_reached = threading.Event()
+    diagnostic_cap_reached = threading.Event()
+    output_cap_reached = threading.Event()
 
     def drain(pipe) -> None:
         try:
@@ -132,7 +150,7 @@ def _run_demucs(command: list[str], env: dict[str, str], timeout: int,
                 with lock:
                     total[0] += len(chunk)
                     if max_diagnostic_bytes and total[0] > max_diagnostic_bytes:
-                        cap_reached.set()
+                        diagnostic_cap_reached.set()
         finally:
             pipe.close()
 
@@ -151,15 +169,28 @@ def _run_demucs(command: list[str], env: dict[str, str], timeout: int,
 
     deadline = time.monotonic() + timeout if timeout else None
     timed_out = False
+    output_bytes = 0
     while process.poll() is None:
-        if cap_reached.is_set():
+        try:
+            output_bytes = _output_bytes(output_dir)
+        except (OSError, SeparationError):
+            terminate_child()
+            process.wait()
+            for reader in readers:
+                reader.join()
+            raise
+        if diagnostic_cap_reached.is_set():
+            terminate_child()
+            break
+        if max_output_bytes and output_bytes > max_output_bytes:
+            output_cap_reached.set()
             terminate_child()
             break
         if deadline is not None and time.monotonic() >= deadline:
             timed_out = True
             terminate_child()
             break
-        time.sleep(0.02)
+        time.sleep(0.1)
 
     try:
         return_code = process.wait(timeout=5)
@@ -169,16 +200,19 @@ def _run_demucs(command: list[str], env: dict[str, str], timeout: int,
 
     for reader in readers:
         reader.join()
-    if cap_reached.is_set():
-        return "output_cap", return_code, total[0]
+    output_bytes = _output_bytes(output_dir)
+    if diagnostic_cap_reached.is_set():
+        return "diagnostic_cap", return_code, total[0], output_bytes
+    if output_cap_reached.is_set() or (max_output_bytes and output_bytes > max_output_bytes):
+        return "output_cap", return_code, total[0], output_bytes
     if timed_out:
-        return "timeout", return_code, total[0]
-    return "completed", return_code, total[0]
+        return "timeout", return_code, total[0], output_bytes
+    return "completed", return_code, total[0], output_bytes
 
 
 def separate(args) -> dict:
-    if args.timeout < 0 or args.max_diagnostic_bytes < 0:
-        raise SeparationError("Timeout and diagnostic-byte limits must be non-negative.")
+    if args.timeout < 0 or args.max_diagnostic_bytes < 0 or args.max_output_bytes < 0:
+        raise SeparationError("Timeout and byte limits must be non-negative.")
     if args.segment is not None and args.segment <= 0:
         raise SeparationError("Demucs segment length must be a positive integer.")
     source = selected_audio(args.input)
@@ -216,8 +250,9 @@ def separate(args) -> dict:
         env.pop(key, None)
 
     try:
-        run_status, return_code, diagnostic_bytes = _run_demucs(
-            command, env, args.timeout, args.max_diagnostic_bytes
+        run_status, return_code, diagnostic_bytes, output_bytes = _run_demucs(
+            command, env, args.timeout, args.max_diagnostic_bytes,
+            output, args.max_output_bytes
         )
     except OSError as exc:
         raise SeparationError("Could not start the local Demucs process.") from exc
@@ -226,8 +261,10 @@ def separate(args) -> dict:
     failure = None
     if run_status == "timeout":
         failure = "Demucs exceeded the configured timeout."
-    elif run_status == "output_cap":
+    elif run_status == "diagnostic_cap":
         failure = "Demucs diagnostics exceeded the configured output cap; the child process was terminated."
+    elif run_status == "output_cap":
+        failure = "Demucs stem files exceeded the configured output-size cap; the child process was terminated."
     elif return_code != 0:
         failure = (
             f"Demucs exited with status {return_code}; process diagnostics were not copied into the report."
@@ -239,6 +276,7 @@ def separate(args) -> dict:
             "model": {"name": args.model, "source": "selected_local_repository"},
             "error": failure,
             "diagnostic_bytes_seen": diagnostic_bytes,
+            "output_bytes_seen": output_bytes,
             "network_transfer": False, "model_download": False,
         }
         _write_private_report(report_path, report)
@@ -263,8 +301,10 @@ def separate(args) -> dict:
             "device": args.device,
             "segment_seconds": args.segment,
             "timeout_seconds": args.timeout,
+            "max_output_bytes": args.max_output_bytes,
         },
         "diagnostic_bytes_seen": diagnostic_bytes,
+        "output_bytes_seen": output_bytes,
         "stem_files": stems,
         "review": [
             "Stems are model estimates and may contain leakage or artifacts.",
@@ -294,7 +334,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--segment", type=int, help="Optional positive Demucs segment length in seconds.")
     p.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT, help="Child timeout in seconds; 0 disables.")
     p.add_argument("--max-diagnostic-bytes", type=int, default=DEFAULT_DIAGNOSTIC_BYTES,
-                   help="Combined stdout/stderr cap checked after process exit; 0 disables.")
+                   help="Combined stdout/stderr cap enforced while the child runs; 0 disables.")
+    p.add_argument("--max-output-bytes", type=int, default=DEFAULT_MAX_OUTPUT_BYTES,
+                   help="Combined stem-file output cap, default 4 GiB; 0 disables.")
     return p
 
 
