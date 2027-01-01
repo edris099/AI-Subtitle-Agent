@@ -15,6 +15,7 @@ from typing import Any
 TIME = re.compile(r"^(?:(\d+):)?(\d{2}):(\d{2})[,.](\d{3})$")
 TIMING = re.compile(r"^\s*(\S+)\s+-->\s+(\S+)(.*)$")
 SCHEMA = "subtitlecraft.edit.v1"
+MAX_PATCH_BYTES = 5 * 1024 * 1024
 
 
 class EditError(ValueError):
@@ -163,10 +164,14 @@ def apply(args: argparse.Namespace) -> dict:
     patch_path = selected_file(args.patch, "Edit JSON")
     destination = new_output(args.out, source.suffix.lower())
     report_path = new_output(args.report, ".json") if args.report else None
-    if patch_path.stat().st_size > 5 * 1024 * 1024:
-        raise EditError("Edit JSON exceeds the 5 MiB safety limit.")
+    if args.max_patch_bytes < 0:
+        raise EditError("Patch byte limit cannot be negative.")
     try:
-        patch = json.loads(patch_path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+        with patch_path.open("rb") as handle:
+            raw = handle.read(args.max_patch_bytes + 1 if args.max_patch_bytes else -1)
+        if args.max_patch_bytes and len(raw) > args.max_patch_bytes:
+            raise EditError("Edit JSON exceeds the configured byte limit.")
+        patch = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError, EditError) as exc:
         raise EditError("Edit JSON is invalid or unreadable.") from exc
     if not isinstance(patch, dict) or set(patch) != {"schema", "source_file", "source_format", "source_sha256", "instructions", "cues"} or patch.get("schema") != SCHEMA:
@@ -232,6 +237,8 @@ def parser() -> argparse.ArgumentParser:
     edit.add_argument("--out", required=True); edit.add_argument("--report")
     edit.add_argument("--max-input-bytes", type=int, default=20 * 1024 * 1024)
     edit.add_argument("--max-cues", type=int, default=100_000)
+    edit.add_argument("--max-patch-bytes", type=int, default=MAX_PATCH_BYTES,
+                      help="Maximum edit JSON bytes; 0 disables this safety limit.")
     return root
 
 
