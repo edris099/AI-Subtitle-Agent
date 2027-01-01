@@ -35,3 +35,7 @@
 - Initial listing price, after a buyer-journey test and comparison refresh.
 
 | D-022 | Speaker-to-character association is a per-recording, human-reviewed mapping from diarization labels to approved A24 character IDs; never infer identity from a speaker label or provider confidence alone. | Accepted | Explicit cue/frame evidence and current character approval are required. Candidate mappings do not resolve until a human approves them. |
+
+| D-023 | Treat TFLite audio-event scores and YOLOX character boxes as generic candidate evidence only; do not infer anime-specific sound meaning, named identity, speaker identity or lip-sync from them. | Accepted | The selected local models are generic and uncalibrated; no anime-domain evaluation is available. |
+| D-024 | Per-cue visible/offscreen observations must be human-reviewed and bound to the same recording/series speaker map, approved A24 character and explicit frame/cue evidence. | Accepted | No detection does not imply offscreen; a model box does not prove a character is speaking. |
+| D-025 | Subtitle coverage warnings require an independently produced timed transcript and measure cue-time overlap only. | Accepted | A low coverage ratio is a review flag, not proof of omitted words; semantic matching and audio recall are out of scope. |
