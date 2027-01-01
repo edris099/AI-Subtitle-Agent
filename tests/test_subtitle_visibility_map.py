@@ -36,7 +36,7 @@ def test_candidate_visibility_does_not_resolve_until_human_approval(tmp_path):
 
 
 def test_visibility_validation_requires_frame_evidence_and_rejects_paths():
-    data={"schema":module.SCHEMA,"revision":1,"recording_id":"episode-1",
+    data={"schema":module.SCHEMA,"revision":1,"recording_id":"episode-1","series_name":"Demo",
           "observations":[{"id":"obs-1","speaker_id":"speaker_1","character_id":"hero",
           "mapping_id":"sp-map","cue_ref":"cue:12","visibility":"visible",
           "evidence":["C:\\\\private\\\\frame.jpg"],"notes":"reviewed","status":"candidate"}]}
