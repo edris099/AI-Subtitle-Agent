@@ -26,10 +26,10 @@ class FakeSession:
         })
         self.checkpoint_path = Path(checkpoint_path)
 
-    def cache_info(self):
-        return {"path": self.checkpoint_path, "exists": True, "verified": True}
-
     def load(self):
+        digest = hashlib.sha256(self.checkpoint_path.read_bytes()).hexdigest()
+        if digest != self.calls[-1]["sha256"]:
+            raise ValueError("checkpoint checksum mismatch")
         return self
 
     def infer(self, audio, *, sample_rate):
@@ -92,6 +92,7 @@ def test_separate_uses_exact_direct_checkpoint_and_returns_three_float_wavs(tmp_
     assert result["network_transfer"] is False
     assert result["model_download"] is False
     assert result["package_installation"] is False
+    assert result["checkpoint_sha256_verified"] is True
     assert set(result["outputs"]) == {"speech", "music", "effects"}
     assert FakeSession.calls == [{
         "model": "v2-multi", "family": "v2", "device": "cpu",
@@ -104,6 +105,9 @@ def test_separate_uses_exact_direct_checkpoint_and_returns_three_float_wavs(tmp_
         assert int.from_bytes(data[22:24], "little") == 2
         assert int.from_bytes(data[24:28], "little") == 48000
     assert json.loads((output / "separation-report.json").read_text())["model_weights_license"] == "CC BY-SA 4.0"
+    report = json.loads((output / "separation-report.json").read_text())
+    assert "Watcharasupat" in report["model_attribution"]
+    assert report["model_weight_record"].endswith("12701995")
 
 
 def test_duration_cap_reports_partial_and_zero_timeout_is_unbounded(tmp_path, monkeypatch):
@@ -119,20 +123,35 @@ def test_duration_cap_reports_partial_and_zero_timeout_is_unbounded(tmp_path, mo
     assert result["processed_duration_seconds"] == 0.5
 
 
-def test_wrong_checkpoint_hash_blocks_before_runtime_or_ffmpeg(tmp_path, monkeypatch):
+def test_wrong_checkpoint_hash_is_rejected_by_direct_loader(tmp_path, monkeypatch):
     source = tmp_path / "episode.mp4"
     source.write_bytes(b"selected media")
     checkpoint = tmp_path / module.CHECKPOINT_NAME
     checkpoint.write_bytes(b"wrong bytes")
     monkeypatch.setattr(module, "CHECKPOINT_BYTES", checkpoint.stat().st_size)
     monkeypatch.setattr(module, "CHECKPOINT_SHA256", "0" * 64)
-    monkeypatch.setattr(module.shutil, "which", lambda name: None)
+    monkeypatch.setattr(module.shutil, "which", lambda name: name)
+    monkeypatch.setattr(module, "probe_audio", lambda *a: (1.0, 2))
+    monkeypatch.setattr(module, "extract_audio", lambda *a: None)
+    monkeypatch.setattr(module, "read_audio", lambda *a: np.zeros((2, 48000), dtype=np.float32))
+
+    class RejectingSession:
+        def __init__(self, model, *, family, device, checkpoint_path, checkpoint_sha256):
+            assert Path(checkpoint_path) == checkpoint
+            assert checkpoint_sha256 == "0" * 64
+        def load(self):
+            raise ValueError("checkpoint checksum mismatch")
+        def infer(self, *args, **kwargs):
+            pytest.fail("inference must not run after a checksum failure")
+        def close(self):
+            return None
+
     monkeypatch.setitem(sys.modules, "bandit_infer",
-                        types.SimpleNamespace(BanditSession=lambda *a, **k: pytest.fail("runtime must not load")))
+                        types.SimpleNamespace(BanditSession=RejectingSession))
     args = module.parser().parse_args([
         str(source), "--checkpoint", str(checkpoint), "--out-dir", str(tmp_path / "out")
     ])
-    with pytest.raises(module.SeparationError, match="SHA-256"):
+    with pytest.raises(module.SeparationError, match="rejected"):
         module.separate(args)
     assert not (tmp_path / "out").exists()
 
