@@ -163,3 +163,8 @@ The product adds a local-only pyannote runner that can load a fully materialized
 ## Offline music-stem separation note — 0.2.1
 
 The buyer package includes an optional Demucs wrapper for an already-installed local Demucs runtime and a user-selected local `.th` or `.yaml` repository. It explicitly passes `--repo` to force local model loading and does not use the default remote model repository. It separates music into model-defined stems only; it is not a dialogue/music/effect separator for anime and must not be described as such. No model weights are included or fetched.
+
+
+## Offline audio-emotion model note — 0.2.1
+
+The buyer package includes a local-only optional Transformers audio-emotion scorer. It requires a user-selected pre-existing local model folder and loads with `local_files_only=True`; no Agensi paid tool, API or hosted model is called. Scores are generic and uncalibrated and must not be marketed as reliable character-emotion inference. A04 is partial pending anime/dub evaluation.
