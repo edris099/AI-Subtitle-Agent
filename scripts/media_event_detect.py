@@ -66,12 +66,20 @@ def digest(path: Path) -> str:
 def class_names(path: Path) -> list[str]:
     try:
         with path.open("r", encoding="utf-8-sig", newline="") as handle:
-            rows = list(csv.DictReader(handle))
+            reader = csv.DictReader(handle)
+            if not {"index", "display_name"}.issubset(reader.fieldnames or []):
+                raise EventError("Class-map CSV requires index and display_name columns.")
+            rows = list(reader)
     except (OSError, UnicodeError, csv.Error) as exc:
         raise EventError("Class-map CSV is unreadable.") from exc
+    try:
+        indices = [int(row["index"]) for row in rows]
+    except (KeyError, TypeError, ValueError) as exc:
+        raise EventError("Class-map indices must be integers in output order.") from exc
     names = [str(row.get("display_name", "")).strip() for row in rows]
-    if not names or any(not name for name in names) or len(set(names)) != len(names):
-        raise EventError("Class-map CSV must contain unique non-empty display_name values.")
+    if (indices != list(range(len(rows))) or not names or any(not name for name in names)
+            or len(set(names)) != len(names)):
+        raise EventError("Class-map indices must be contiguous; display names must be unique and non-empty.")
     return names
 
 
@@ -175,8 +183,9 @@ def model_scores(interpreter, input_detail, output_detail, samples):
     interpreter.invoke()
     raw = interpreter.get_tensor(output_detail["index"])
     scores = dequantize_output(raw, output_detail).reshape(-1)
-    if scores.size != int(output_detail["shape"][-1]) or not np.all(np.isfinite(scores)):
-        raise EventError("Model returned invalid class scores.")
+    if (scores.size != int(output_detail["shape"][-1]) or not np.all(np.isfinite(scores))
+            or np.any(scores < 0) or np.any(scores > 1)):
+        raise EventError("Model returned invalid class scores outside [0, 1].")
     return scores
 
 
