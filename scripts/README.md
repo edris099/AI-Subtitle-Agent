@@ -254,3 +254,8 @@ Prepare a review file, let the user edit cue text or times, then apply it to a n
 Application verifies the source SHA-256, exact cue IDs/order, cue count and time validity; it rejects stale/altered review data and does not overwrite the source. It supports SRT/WebVTT and preserves WebVTT cue identifiers/settings and metadata blocks in tested cases. It is a file-based workflow, not an interactive GUI. The default 20 MiB input and 100,000 cue caps can be independently disabled with --max-input-bytes 0 and --max-cues 0; actual Agent resource limits still apply.
 
 All four utilities are standalone and must be fetched/executed exactly as shipped. Do not import sibling scripts or assume the package is unpacked in a persistent folder.
+
+
+## Explicit resource-cap override
+
+For the local tools listed in `LIMITS.md`, the root-level `--no-safety-limits` flag must appear before the subcommand. Use it only when the user explicitly requests removing local file/count/diagnostic caps; disclose the resource risk. It does not bypass path, symlink, validation or no-overwrite protections. The outer Agent may still impose its own limits.
