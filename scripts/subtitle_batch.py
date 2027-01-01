@@ -324,6 +324,7 @@ def parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     global MAX_MANIFEST_BYTES, MAX_FILES, MAX_DIAGNOSTIC_BYTES
     args = parser().parse_args(argv)
+    previous_limits = (MAX_MANIFEST_BYTES, MAX_FILES, MAX_DIAGNOSTIC_BYTES)
     if args.no_safety_limits:
         MAX_MANIFEST_BYTES = MAX_FILES = MAX_DIAGNOSTIC_BYTES = 0
         args.max_manifest_bytes = args.max_files = 0
@@ -337,5 +338,7 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as exc:
         print(json.dumps({"status": "failed", "error_type": type(exc).__name__}, ensure_ascii=False), file=sys.stderr)
         return 3
+    finally:
+        MAX_MANIFEST_BYTES, MAX_FILES, MAX_DIAGNOSTIC_BYTES = previous_limits
 if __name__ == "__main__":
     raise SystemExit(main())
