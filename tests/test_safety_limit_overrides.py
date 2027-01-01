@@ -1,0 +1,98 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from scripts import (
+    subtitle_collision as collision,
+    subtitle_engine_compare as engine_compare,
+    subtitle_glossary as glossary,
+    subtitle_qc as qc,
+    subtitle_style as style,
+)
+
+
+SRT = (
+    "1\n00:00:01,000 --> 00:00:02,000\nFirst line.\n\n"
+    "2\n00:00:03,000 --> 00:00:04,000\nSecond line.\n"
+)
+
+
+def write(path: Path, value: str) -> Path:
+    path.write_text(value, encoding="utf-8")
+    return path
+
+
+def test_qc_no_safety_limits_disables_only_local_parse_caps(tmp_path, monkeypatch):
+    source = write(tmp_path / "two-cues.srt", SRT)
+    monkeypatch.setattr(qc, "MAX_INPUT_BYTES", 1)
+    monkeypatch.setattr(qc, "MAX_CUES", 1)
+    assert qc.main(["--no-safety-limits", "audit", str(source)]) == 0
+    assert qc.MAX_INPUT_BYTES == 1
+    assert qc.MAX_CUES == 1
+
+
+def test_collision_no_safety_limits_disables_input_and_active_cue_caps(tmp_path, monkeypatch):
+    source = write(tmp_path / "two-cues.srt", SRT)
+    monkeypatch.setattr(collision, "MAX_INPUT_BYTES", 1)
+    monkeypatch.setattr(collision, "MAX_CUES", 1)
+    monkeypatch.setattr(collision, "MAX_ACTIVE_CUES", 1)
+    assert collision.main(["--no-safety-limits", "audit", str(source)]) == 0
+    assert collision.MAX_INPUT_BYTES == 1
+    assert collision.MAX_CUES == 1
+    assert collision.MAX_ACTIVE_CUES == 1
+
+
+def test_glossary_no_safety_limits_disables_input_and_cue_caps(tmp_path, monkeypatch):
+    source = write(tmp_path / "source.srt", SRT)
+    translated = write(tmp_path / "translated.srt", SRT)
+    glossary_file = tmp_path / "glossary.json"
+    glossary_file.write_text(json.dumps({
+        "schema": "subtitlecraft.glossary.v1",
+        "target_language": "English",
+        "entries": [],
+    }), encoding="utf-8")
+    monkeypatch.setattr(glossary, "MAX_INPUT_BYTES", 1)
+    monkeypatch.setattr(glossary, "MAX_CUES", 1)
+    assert glossary.main([
+        "--no-safety-limits", str(source), str(translated),
+        "--glossary", str(glossary_file), "--target-language", "English",
+    ]) == 0
+    assert glossary.MAX_INPUT_BYTES == 1
+    assert glossary.MAX_CUES == 1
+
+
+def test_style_no_safety_limits_disables_input_and_cue_caps(tmp_path, monkeypatch):
+    vtt = write(
+        tmp_path / "two-cues.vtt",
+        "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nFirst.\n\n"
+        "00:00:03.000 --> 00:00:04.000\nSecond.\n",
+    )
+    monkeypatch.setattr(style, "MAX_INPUT_BYTES", 1)
+    monkeypatch.setattr(style, "MAX_CUES", 1)
+    assert style.main(["--no-safety-limits", "inspect", str(vtt)]) == 0
+    assert style.MAX_INPUT_BYTES == 1
+    assert style.MAX_CUES == 1
+
+
+def test_engine_compare_no_safety_limits_disables_all_local_caps(tmp_path, monkeypatch):
+    first = write(tmp_path / "first.srt", SRT)
+    second = write(tmp_path / "second.srt", SRT.replace("First line.", "Different."))
+    output = tmp_path / "comparison.json"
+    for name in (
+        "MAX_INPUT_BYTES", "MAX_METADATA_BYTES", "MAX_CUES",
+        "MAX_PAIR_CHECKS", "MAX_DETAILS", "MAX_REPORT_BYTES",
+    ):
+        monkeypatch.setattr(engine_compare, name, 1)
+    assert engine_compare.main([
+        "--no-safety-limits", str(first), str(second), "--out", str(output),
+    ]) == 0
+    assert output.is_file()
+    assert engine_compare.MAX_INPUT_BYTES == 1
+    assert engine_compare.MAX_METADATA_BYTES == 1
+    assert engine_compare.MAX_CUES == 1
+    assert engine_compare.MAX_PAIR_CHECKS == 1
+    assert engine_compare.MAX_DETAILS == 1
+    assert engine_compare.MAX_REPORT_BYTES == 1
