@@ -152,6 +152,7 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [x] Add strict `subtitlecraft.transcript.v1` to SRT/WebVTT conversion with duplicate-key, timestamp, cue-ID and word-bound checks.
 - [x] Add optional read-only CTranslate2 compute-backend discovery to the local runtime probe.
 - [x] Add optional Demucs music-stem separation using a buyer-selected local model repository with no download/remote fallback.
+- [x] Add per-recording speaker-to-character mapping with approved A24 IDs, cue/frame evidence and mandatory human approval; no automatic voice identity claim.
 - [ ] Run fresh complete CI on Python 3.11, 3.12 and 3.13 and independently inspect the generated package artifact.
 - [ ] Complete a controlled connected-Agent capability probe, including script execution, selected-file access, native/optional route availability and actual output attachment delivery.
 - [ ] Verify quality on user-permitted anime audio/video with Japanese dialogue and Persian localization/RTL review; do not substitute English audiobook benchmark results.
@@ -160,3 +161,5 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Submit the 0.2.1 Agensi update only after repo CI/package/security review; keep 0.1.1 live until Agensi approval.
 
 - [ ] Validate Demucs vocals/music leakage and artifacts on licensed anime audio; do not claim dialogue/effect separation from music-stem models.
+
+- [ ] Validate the speaker-map review workflow with real provider diarization labels and human reviewers; no automatic identity inference is claimed.
