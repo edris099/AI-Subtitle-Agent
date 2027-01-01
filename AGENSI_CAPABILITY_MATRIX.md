@@ -146,3 +146,7 @@ Agensi's current official packaging documentation was rechecked on 2027-01-01. I
 ## Product exclusion notice — SubtitleCraft 0.2.1
 
 The paid platform capabilities described above are research evidence only. They are not packaged integrations and are excluded from the buyer-facing zero-cost workflow. A marketplace listing may mention platform capabilities without implying that SubtitleCraft uses them.
+
+## Product policy overlay — SubtitleCraft 0.2.1
+
+This matrix preserves factual evidence about Agensi marketplace tools and their billing model. That platform evidence does **not** make paid tools product dependencies or authorize their use. The buyer-facing SubtitleCraft 0.2.1 package must not attach, quote, call, or rely on paid Agensi tools, paid APIs, hosted ASR, subscriptions or third-party media uploads. The permitted routes are an already-included native Agent capability with no extra charge, local tools/model weights already available, or user-supplied transcript/subtitle data. Paid marketplace listings are historical/research evidence only and remain excluded from the product integration.
