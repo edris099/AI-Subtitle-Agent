@@ -159,9 +159,17 @@ def covered_seconds(start: float, end: float, cues: list[dict[str, Any]]) -> flo
 
 
 def audit(reference: list[dict[str, Any]], cues: list[dict[str, Any]],
-          min_coverage: float) -> dict[str, Any]:
+          min_coverage: float, max_pairs: int = 5_000_000) -> dict[str, Any]:
     if not math.isfinite(min_coverage) or not 0 <= min_coverage <= 1:
         raise CoverageError("Minimum coverage must be finite and within [0, 1].")
+    if max_pairs < 0:
+        raise CoverageError("Pair-check limit must be non-negative; 0 disables it.")
+    pair_checks = len(reference) * len(cues)
+    if max_pairs and pair_checks > max_pairs:
+        raise CoverageError(
+            f"Coverage audit would require {pair_checks} reference/cue checks; "
+            f"the configured limit is {max_pairs}. Reduce inputs or use --max-pairs 0."
+        )
     rows = []
     for item in reference:
         duration = item["end"] - item["start"]
@@ -178,8 +186,8 @@ def audit(reference: list[dict[str, Any]], cues: list[dict[str, Any]],
                      "text": item["text"]})
     gaps = [x for x in rows if x["possible_omission"]]
     return {"reference_segment_count": len(reference), "target_cue_count": len(cues),
-            "minimum_coverage": min_coverage, "possible_omission_count": len(gaps),
-            "segments": rows}
+            "comparison_count": pair_checks, "minimum_coverage": min_coverage,
+            "possible_omission_count": len(gaps), "segments": rows}
 
 
 def sha256(path: Path) -> str:
@@ -191,14 +199,14 @@ def sha256(path: Path) -> str:
 
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
-    if args.max_bytes < 0 or args.max_segments < 0:
+    if args.max_bytes < 0 or args.max_segments < 0 or args.max_pairs < 0:
         raise CoverageError("Input limits must be non-negative; 0 disables them.")
     reference_path = selected_file(args.reference, "Reference transcript", args.max_bytes)
     subtitle_path = selected_file(args.subtitles, "Target subtitles", args.max_bytes)
     output = new_output(args.out)
     language, reference = read_reference(reference_path, args.max_bytes, args.max_segments)
     cues = read_subtitles(subtitle_path, args.max_bytes, args.max_segments)
-    result = audit(reference, cues, args.min_coverage)
+    result = audit(reference, cues, args.min_coverage, args.max_pairs)
     report = {"schema": "subtitlecraft.subtitle-coverage-report.v1",
               "status": "partial" if result["possible_omission_count"] else "no_large_time_gaps_detected",
               "reference": {"filename": reference_path.name, "sha256": sha256(reference_path),
@@ -240,6 +248,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--min-coverage", type=float, default=0.5)
     p.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES, help="Per-input bytes; 0 disables.")
     p.add_argument("--max-segments", type=int, default=DEFAULT_MAX_SEGMENTS, help="Per-file cues; 0 disables.")
+    p.add_argument("--max-pairs", type=int, default=5_000_000,
+                   help="Maximum reference/cue comparisons; 0 disables this local complexity cap.")
     return p
 
 
