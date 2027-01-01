@@ -122,7 +122,7 @@ The package includes generic TFLite audio-event scoring and YOLOX-s character-pr
 
 ## Current 25-script package status — 2027-01-01
 
-The current working branch is `release/subtitlecraft-0.2.1-zero-cost-final`. It contains 25 standalone scripts and six Skills. Latest CI run 53176394769 passed on Python 3.11, 3.12 and 3.13 and the FFmpeg-enabled security job; the resulting ZIP passed the builder's script-size, manifest and CRC checks. A fresh run is still required after any further source/doc changes. The product remains unsubmitted pending controlled zero-cost connected-Agent execution, anime-domain evaluation and Agensi security review.
+The current working branch is `release/subtitlecraft-0.2.1-zero-cost-final`. It contains 27 standalone scripts and six Skills. Latest CI run 53176394769 passed on Python 3.11, 3.12 and 3.13 and the FFmpeg-enabled security job; the resulting ZIP passed the builder's script-size, manifest and CRC checks. A fresh run is still required after any further source/doc changes. The product remains unsubmitted pending controlled zero-cost connected-Agent execution, anime-domain evaluation and Agensi security review.
 
 ## 0.2.1 offline diarization foundation
 
@@ -137,3 +137,8 @@ The buyer package now includes `media_source_separate.py`, an optional music-ste
 ## 0.2.1 local audio-emotion foundation
 
 The buyer package now includes `media_emotion_detect.py`, an opt-in window-scoring workflow for an existing local Transformers audio-classification model. It uses `local_files_only=True`, offline flags and a temporary empty cache, with no token, download or installation. It returns generic uncalibrated emotion candidates, not reliable emotion facts or complete acting-delivery detection. A04 moves to partial local implementation; evaluation on labelled anime/dub audio remains pending.
+
+
+## 0.2.1 local emotion candidate foundation
+
+The buyer package now includes `media_emotion_detect.py`, an opt-in classifier for a pre-existing local Transformers audio model. It loads with `local_files_only=True`, offline flags and a temporary empty cache, and emits uncalibrated generic emotion labels by window. This raises A04 to partial local implementation only; validated emotion inference and acting-delivery detection on labelled anime/dub data remain pending.
