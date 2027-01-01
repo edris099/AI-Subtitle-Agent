@@ -127,3 +127,8 @@ The current working branch is `release/subtitlecraft-0.2.1-zero-cost-final`. It 
 ## 0.2.1 offline diarization foundation
 
 The buyer workflow now includes `media_diarize.py`, an optional offline runner for a user-selected local pyannote pipeline. It does not bundle or download model assets, install packages, use a token or send media to a hosted service. It preserves overlapping turns and uses recording-local IDs. This raises C03 to partial implementation only; anime/dub accuracy and real connected-Agent execution remain unverified. The release ledger currently records 52 partial, 2 planned and 0 complete requirements.
+
+
+## 0.2.1 music stem foundation
+
+The buyer package now includes `media_source_separate.py`, an optional music-stem utility for a pre-existing local Demucs model repository. It passes the local `--repo` explicitly, converts input through FFmpeg with file/demuxer allowlists, downloads nothing and performs no installation. The utility yields music stems only; it does not separate anime dialogue from background music or sound effects. A12 is partial, and real output quality/domain validation remains pending.
