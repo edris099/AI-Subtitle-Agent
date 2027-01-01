@@ -3,6 +3,7 @@ import argparse,importlib,inspect,json,math,re,shutil,subprocess,sys,tempfile,un
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+F="mov,matroska,avi,mpegts,mp3,wav,flac,ogg,aac"
 @dataclass(frozen=True)
 class Media:
     duration:float
@@ -66,7 +67,7 @@ def command(args,timeout:float,limit:int=2_000_000):
     except OSError as exc:raise PipelineError(f"Could not start {Path(args[0]).name}.")from exc
     return subprocess.CompletedProcess(args,result.returncode,stdout,"")
 def probe(path:Path,ffprobe:str)->Media:
-    args=[ffprobe,"-v","error","-protocol_whitelist","file","-show_entries","format=duration,format_name:stream=index,codec_type,codec_name","-of","json",str(path)]
+    args=[ffprobe,"-v","error","-protocol_whitelist","file","-format_whitelist",F,"-show_entries","format=duration,format_name:stream=index,codec_type,codec_name","-of","json",str(path)]
     try:
         data=json.loads(command(args,60).stdout)
         duration=float(data["format"]["duration"])
@@ -79,7 +80,7 @@ def probe(path:Path,ffprobe:str)->Media:
     if not math.isfinite(duration)or duration<=0 or index<0:raise PipelineError("Invalid stream.")
     return Media(duration,str(data["format"].get("format_name","unknown")),index,str(audio.get("codec_name","unknown")))
 def chunks_for(duration:float,seconds:float,overlap:float,limit:int=1000)->list[Chunk]:
-    if not math.isfinite(duration)or duration<=0:raise PipelineError("Invalid media duration.")
+    if not math.isfinite(duration)or duration<=0:raise PipelineError("Invalid duration.")
     if not math.isfinite(seconds)or seconds<=0:raise PipelineError("Bad chunk size.")
     if not math.isfinite(overlap)or not 0<=overlap<seconds:raise PipelineError("Bad overlap.")
     result=[];start=0.0
@@ -94,7 +95,7 @@ def load_model(value:str,threads:int,device:str="auto")->Any:
     for name in("config.json","model.bin","tokenizer.json"):
         file=path/name
         if file.is_symlink()or not file.is_file():
-            raise PipelineError(f"Model incomplete: {name} missing.")
+            raise PipelineError(f"Missing model: {name}.")
     try:
         cls=importlib.import_module("faster_whisper").WhisperModel
         if"local_files_only"not in inspect.signature(cls).parameters:
@@ -102,10 +103,10 @@ def load_model(value:str,threads:int,device:str="auto")->Any:
         return cls(str(path),device=device,compute_type="auto",cpu_threads=threads,num_workers=1,local_files_only=True)
     except PipelineError:raise
     except(ImportError,AttributeError)as exc:
-        raise PipelineError("faster-whisper unavailable.")from exc
-    except Exception as exc:raise PipelineError(f"Model load failed ({type(exc).__name__}).")from exc
+        raise PipelineError("ASR unavailable.")from exc
+    except Exception as exc:raise PipelineError(f"Load failed ({type(exc).__name__}).")from exc
 def extract(ffmpeg:str,source:Path,stream:int,chunk:Chunk,output:Path,timeout:float)->None:
-    args=[ffmpeg,"-nostdin","-hide_banner","-loglevel","error","-protocol_whitelist","file","-ss",f"{chunk.start:.3f}","-i",str(source),"-t",f"{chunk.end-chunk.start:.3f}","-map",f"0:{stream}","-vn","-sn","-dn","-ac","1","-ar","16000","-c:a","pcm_s16le","-n",str(output)]
+    args=[ffmpeg,"-nostdin","-hide_banner","-loglevel","error","-protocol_whitelist","file","-format_whitelist",F,"-ss",f"{chunk.start:.3f}","-i",str(source),"-t",f"{chunk.end-chunk.start:.3f}","-map",f"0:{stream}","-vn","-sn","-dn","-ac","1","-ar","16000","-c:a","pcm_s16le","-n",str(output)]
     command(args,timeout,12_000)
     if not output.is_file()or output.stat().st_size<=44:raise PipelineError(f"No audio in chunk {chunk.index}.")
 def cues_from(segments:Any,chunk:Chunk,duration:float)->list[Cue]:
@@ -209,7 +210,7 @@ def reconcile(cues:list[Cue],chunks:list[Chunk])->tuple[list[Cue],int]:
             removed+=1
     return sorted(kept,key=lambda c:(c.start,c.end)),removed
 def stamp(value:float,marker:str)->str:
-    if not math.isfinite(value)or value<0:raise PipelineError("Invalid subtitle time.")
+    if not math.isfinite(value)or value<0:raise PipelineError("Bad subtitle time.")
     ms=round(value*1000);h,ms=divmod(ms,3_600_000);m,ms=divmod(ms,60_000);s,ms=divmod(ms,1000)
     return f"{h:02}:{m:02}:{s:02}{marker}{ms:03}"
 def render(cues:list[Cue],fmt:str)->str:
@@ -226,11 +227,11 @@ def write_new(path:Path,content:str)->None:
     except OSError as exc:raise PipelineError(f"Could not write {path.name}.")from exc
 def run(args):
     source=local_path(args.input,"Input media");out=local_path(args.output_dir,"Output directory",True)
-    if not math.isfinite(args.max_duration)or args.max_duration<0:raise PipelineError("Bad duration limit.")
-    if not math.isfinite(args.ffmpeg_timeout)or args.ffmpeg_timeout<0:raise PipelineError("Bad FFmpeg timeout.")
+    if not math.isfinite(args.max_duration)or args.max_duration<0:raise PipelineError("Bad duration.")
+    if not math.isfinite(args.ffmpeg_timeout)or args.ffmpeg_timeout<0:raise PipelineError("Bad timeout.")
     ffprobe,ffmpeg=executable(args.ffprobe,"ffprobe"),executable(args.ffmpeg,"ffmpeg")
     media=probe(source,ffprobe)
-    if args.max_duration and media.duration>args.max_duration:raise PipelineError("Media exceeds duration limit.")
+    if args.max_duration and media.duration>args.max_duration:raise PipelineError("Media too long.")
     chunks=chunks_for(media.duration,args.chunk_seconds,args.overlap_seconds,getattr(args,"max_chunks",1000))
     max_cue_duration=getattr(args,"max_cue_duration",6.0)
     max_cpl=getattr(args,"max_cpl",42)
@@ -281,7 +282,7 @@ def run(args):
     final,removed=reconcile(all_cues,chunks)
     scores=[{"cue":i,"mean":round(sum(c.probabilities)/len(c.probabilities),6)if c.probabilities else None,"min":round(min(c.probabilities),6)if c.probabilities else None,"words":len(c.probabilities)}for i,c in enumerate(final,1)]
     status="success"if final and not failures else"partial"if final else"failed"
-    report={"schema":"anime-subtitle.pipeline-report.v1","version":"0.2.0","status":status,"input":{"filename":source.name,"duration_seconds":round(media.duration,3),"format":media.format,"audio_codec":media.audio_codec,"audio_stream_index":media.audio_index},"processing":{"engine":"faster-whisper","model":Path(args.model_dir).name,"device":str(getattr(getattr(model,"model",None),"device",device)),"compute_type":str(getattr(getattr(model,"model",None),"compute_type","auto")),"language_override":args.language,"beam_size":args.beam_size,"chunk_seconds":args.chunk_seconds,"overlap_seconds":args.overlap_seconds,"limits":{"duration":args.max_duration,"chunks":getattr(args,"max_chunks",1000)},"chunk_count":len(chunks),"completed_chunks":len(chunks)-len(failures),"failed_chunks":failures,"boundary_duplicates_removed":removed,"languages_by_chunk":languages,"word_timestamps_requested":word_timestamps,"cue_segmentation":segmentation_stats,"segmentation_limits":{"max_cue_duration_seconds":max_cue_duration,"max_characters_per_line":max_cpl,"max_lines":max_lines,"max_characters_per_second":max_cps,"max_inter_word_gap_seconds":max_word_gap},"network_transfer":False,"package_installation":False,"model_download":False},"output":{"format":args.format,"cue_count":len(final)},"cue_confidence":{"source":"Faster-Whisper word.probability","calibrated":False,"scores":scores},"limitations":["ASR timeout is Agent-controlled.","FFmpeg timeout 0 disables inner timeout.","Word scores uncalibrated."]}
+    report={"schema":"anime-subtitle.pipeline-report.v1","version":"0.2.0","status":status,"input":{"filename":source.name,"duration_seconds":round(media.duration,3),"format":media.format,"audio_codec":media.audio_codec,"audio_stream_index":media.audio_index},"processing":{"engine":"faster-whisper","model":Path(args.model_dir).name,"device":str(getattr(getattr(model,"model",None),"device",device)),"compute_type":str(getattr(getattr(model,"model",None),"compute_type","auto")),"language_override":args.language,"beam_size":args.beam_size,"chunk_seconds":args.chunk_seconds,"overlap_seconds":args.overlap_seconds,"limits":{"duration":args.max_duration,"chunks":getattr(args,"max_chunks",1000)},"chunk_count":len(chunks),"completed_chunks":len(chunks)-len(failures),"failed_chunks":failures,"boundary_duplicates_removed":removed,"languages_by_chunk":languages,"word_timestamps_requested":word_timestamps,"cue_segmentation":segmentation_stats,"segmentation_limits":{"max_cue_duration_seconds":max_cue_duration,"max_characters_per_line":max_cpl,"max_lines":max_lines,"max_characters_per_second":max_cps,"max_inter_word_gap_seconds":max_word_gap},"network_transfer":False,"package_installation":False,"model_download":False},"output":{"format":args.format,"cue_count":len(final)},"cue_confidence":{"source":"Faster-Whisper word.probability","calibrated":False,"scores":scores},"limitations":["ASR host timeout.","FFmpeg 0 disables inner timeout.","Scores uncalibrated.]}
     if final:
         name="subtitles.srt"if args.format=="srt"else"subtitles.vtt"
         write_new(work/name,render(final,args.format));report["output"]["subtitle_file"]=name
