@@ -184,3 +184,18 @@ def test_project_rejects_duplicate_json_keys(tmp_path):
     )
     with pytest.raises(sp.ProjectError, match="Duplicate"):
         sp.read_json(str(path))
+
+
+def test_character_database_caps_can_be_disabled_from_project_cli(tmp_path, capsys):
+    data = make_project()
+    data["items"] = [relationship_item()]
+    project_path = tmp_path / "project.json"
+    project_path.write_text(json.dumps(data), encoding="utf-8")
+    chars = character_database(tmp_path / "characters.json")
+    sp.MAX_CHARACTER_DB_BYTES = 1
+    sp.MAX_CHARACTER_RECORDS = 1
+    output = tmp_path / "approved.json"
+    assert sp.main(["--no-safety-limits", "set-status", str(project_path),
+                    "--item-id", "friendship", "--status", "approved",
+                    "--characters", str(chars), "--out", str(output)]) == 0
+    assert json.loads(output.read_text(encoding="utf-8"))["items"][0]["status"] == "approved"
