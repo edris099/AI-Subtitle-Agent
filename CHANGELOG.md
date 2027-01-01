@@ -1,11 +1,18 @@
-## 2027-01-01 — SubtitleCraft 0.2.1 release-candidate hardening
+## 2027-01-01 — A12 local source-separation foundation (0.2.1 candidate)
+
+- Added `media_separate.py`, an opt-in local Demucs adapter requiring a pre-installed package and an explicitly selected local model repository.
+- The wrapper always passes Demucs `--repo` to use its local model loader; it does not download model weights, install dependencies, transfer media or overwrite source files.
+- Generic model stems and vocals-versus-rest are estimates only. Dialogue/music/effect separation is not validated for anime; A12 remains partial pending labelled evaluation.
+- Added mocked tests for offline routing, local model path validation, symlinks, no-overwrite, timeout and failure reporting.
+
+## 2027-01-01 — Earlier 26-script hardening candidate (historical; superseded)
 
 - Current release branch: `release/subtitlecraft-0.2.1-hardening-2027-01-01`, head `14b7c076bab705c02fd895f61c675ec2cdf1e153`.
-- The buyer ZIP contains six Skills, 26 standalone scripts, three shared root documents and `MANIFEST.sha256`: 36 entries total.
+- This historical candidate contained six Skills, 26 standalone scripts, three shared root documents and `MANIFEST.sha256`: 36 entries total. Its artifact does not validate the current 27-script release branch.
 - The current additions include offline local diarization, generic YAMNet event scoring, generic YOLOX character-presence/frame review, temporal transcript-coverage flags, and human-reviewed visible/off-screen evidence mapping. None proves character identity, speech/music separation, semantic omission, lip-sync or anime-domain accuracy.
 - `media_diarize.py` is a partial optional local adapter. It requires an already-present user-selected pyannote pipeline and keeps recording-local overlapping speaker turns; no model weights are bundled or downloaded.
-- The 54 approved requirements remain honestly classified as 53 partial, 1 planned and 0 complete. No capability is Agensi-verified.
-- Exact-head GitHub Actions run [53183529189](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53183529189) passed: Python 3.11, 3.12 and 3.13 each reported 361 passed, 4 skipped and 65 subtests passed; the FFmpeg-enabled security job reported 365 passed and 65 subtests passed.
+- At that point in the project, 53 capabilities were partial and A12 source separation remained planned; the current 27-script candidate adds only a partial Demucs foundation. No capability is Agensi-verified.
+- Historical exact-head GitHub Actions run [53183529189](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53183529189) passed: Python 3.11, 3.12 and 3.13 each reported 361 passed, 4 skipped and 65 subtests passed; the FFmpeg-enabled security job reported 365 passed and 65 subtests passed.
 - Independently inspected the downloaded package: inner ZIP has 36 entries, valid CRCs, all 35 manifest hashes match, all six Skills declare version 0.2.1, all 26 scripts compile, no symlinks were present, and the largest script is 19,899 bytes. Inner ZIP size: 160,259 bytes; SHA-256: `9f1f299ca36ba76f578206295d8854613336609de06f090aff37d6458de30e5c`.
 - CI/package verification is not Agensi security approval, live connected-Agent execution, Japanese/Persian anime quality validation, RTL player rendering, or proof of output delivery. Version 0.2.1 has not been submitted or published.
 
