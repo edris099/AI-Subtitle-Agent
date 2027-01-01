@@ -164,7 +164,7 @@ def _run_demucs(command: list[str], env: dict[str, str], timeout: int,
     try:
         return_code = process.wait(timeout=5)
     except subprocess.TimeoutExpired:
-        process.kill()
+        terminate_child()
         return_code = process.wait()
 
     for reader in readers:
@@ -197,11 +197,9 @@ def separate(args) -> dict:
         "--repo", str(model_root),
         "--name", args.model,
         "--out", str(output),
-        "--device", args.device if args.device != "auto" else "cpu",
     ]
-    if args.device == "auto":
-        command.pop()
-        command.pop()
+    if args.device != "auto":
+        command.extend(["--device", args.device])
     if args.mode == "vocals-vs-rest":
         command.extend(["--two-stems", "vocals"])
     if args.segment is not None:
@@ -265,8 +263,8 @@ def separate(args) -> dict:
             "device": args.device,
             "segment_seconds": args.segment,
             "timeout_seconds": args.timeout,
-            "diagnostic_bytes_seen": diagnostic_bytes,
         },
+        "diagnostic_bytes_seen": diagnostic_bytes,
         "stem_files": stems,
         "review": [
             "Stems are model estimates and may contain leakage or artifacts.",
