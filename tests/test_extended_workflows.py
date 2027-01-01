@@ -54,7 +54,7 @@ def test_batch_checkpoints_success_and_resume_requires_exact_reselection(tmp_pat
     manifest = tmp_path / "batch.json"
     calls = []
 
-    def successful_run(command, timeout):
+    def successful_run(command, timeout, max_diagnostic_bytes=2_000_000):
         calls.append((command, timeout))
         return 0, {"status": "success", "output": {"cue_count": 1}}, ""
 
