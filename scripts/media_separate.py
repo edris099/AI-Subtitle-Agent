@@ -264,7 +264,8 @@ def separate(args) -> dict:
             "mode": args.mode,
             "device": args.device,
             "segment_seconds": args.segment,
-            "timeout_seconds": args.timeout,\n            "diagnostic_bytes_seen": diagnostic_bytes,
+            "timeout_seconds": args.timeout,
+            "diagnostic_bytes_seen": diagnostic_bytes,
         },
         "stem_files": stems,
         "review": [
