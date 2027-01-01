@@ -126,3 +126,8 @@ A fresh CI run is required after the final audio-event/visual-review integration
 ## Local diarization tests
 
 `test_media_diarize.py` uses a fake pyannote pipeline and synthetic interval annotations. It verifies offline environment flags, local-only pipeline selection, recording-local speaker ID normalization, concurrent interval preservation, duration truncation, symlink rejection, malformed timestamp rejection and output no-overwrite. It does not claim real model accuracy; representative anime/dub evaluation remains a release acceptance task.
+
+
+## Local diarization tests
+
+`test_media_diarize.py` uses a fake pyannote pipeline and synthetic interval annotations. It verifies offline environment flags, local-only pipeline selection, recording-local speaker ID normalization, concurrent interval preservation, duration truncation, symlink rejection, malformed timestamp rejection and output no-overwrite. It does not claim real model accuracy; representative anime/dub evaluation remains a release acceptance task.
