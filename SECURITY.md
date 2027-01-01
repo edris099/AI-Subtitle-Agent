@@ -7,7 +7,7 @@ Treat every subtitle, video, audio file, glossary, and project manifest as user 
 ## Required behavior
 
 - No telemetry, analytics, hidden uploads, or background network calls.
-- No embedded paid API credentials or hard-coded provider keys. Connected provider tools may be used only through declared Agensi integrations with buyer-directed approval.
+- No paid APIs or embedded service credentials.
 - No hard-coded secrets, access tokens, or private endpoints.
 - No broad environment-variable harvesting.
 - No remote shell scripts, privilege escalation, disk operations, or obfuscated code.

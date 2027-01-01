@@ -6,11 +6,11 @@
 
 ## Executive conclusion
 
-Anime-Subtitle should be designed as an **agent-orchestrated, capability-adaptive Skill**, not as a hosted application and not as a new AI model. Local-first is a privacy-preserving option, not a universal buyer requirement.
+Anime-Subtitle should be designed as an **agent-orchestrated, local-first Skill**, not as a hosted application and not as a new AI model.
 
 Agensi documents that a Skill's instructions and text files are delivered to the connected buyer's agent. Scripts are run by that agent exactly as shipped from temporary files and then removed. Agensi does not run ordinary Skills on its own servers. Consequently, video processing depends on the connected agent's actual local execution capabilities.
 
-Agensi also offers file-processing tools that can accept media, and some uses are billed to the buyer's Agensi balance. These tools may be considered only when they are actually available and appropriate; disclose the provider, destination, data handling, and exact price and obtain explicit buyer approval before any paid processing.
+Agensi also offers file-processing tools that can accept media, but each tool use is billed to the buyer's Agensi balance. Those tools are excluded from the zero-paid-cost baseline. The Skill must not silently call them or trigger paid processing.
 
 ## Current Agensi execution model — rechecked 2026-12-31
 
@@ -22,7 +22,7 @@ Status meanings:
 - **Documented** — explicitly stated in current public Agensi documentation.
 - **Partially evidenced** — a public Agensi Skill demonstrates a workflow, but this does not prove availability in every agent.
 - **Unknown / must test** — public docs do not guarantee the capability for every connected agent.
-- **Optional / consent-gated** — technically available but may incur a charge or transfer data; disclose and obtain buyer approval.
+- **Excluded from baseline** — technically available in Agensi, but conflicts with the zero-paid-cost requirement.
 
 | Capability | Status | What is established | What remains to verify |
 |---|---|---|---|
@@ -40,11 +40,11 @@ Status meanings:
 | Hardware/backend selection | Implemented locally; target runtime unknown | The pipeline delegates default device and compute selection to CTranslate2 (auto), allows explicit CPU/CUDA/MPS selection, and leaves CPU thread choice to CTranslate2 when `--cpu-threads 0`. The MPS backend is experimental and is not selected automatically. | Verify the installed CTranslate2 build, device detection, supported precision, load/inference success, resource usage and device reporting in each target agent; do not infer accelerator availability from the skill's presence. |
 | Per-word ASR probability metadata | Implemented locally; target runtime unknown | Faster-Whisper exposes a native `Word.probability` value when word timestamps are enabled; our report aggregates mean/min per cue only when every word value is valid, and marks scores uncalibrated. | Verify actual word-probability availability in the target agent and calibrate usefulness against human-labelled multilingual audio. These indicators are not correctness percentages; segment fallback yields no score. |
 | Multi-engine transcript comparison | Implemented locally; target runtime unknown | Our standalone comparator reads two user-selected SRT/WebVTT outputs and produces heuristic temporal-alignment and literal-difference reports. It does not run or supply ASR engines. | Verify two independently available, permitted free engines in the target agent on an approved difficult segment; validate provenance, resource metrics and differences against audio or trusted reference without undisclosed transfer. |
-| Speaker diarization | Partially evidenced, target runtime unknown | Public listings describe optional local diarization using SpeakerKit or FluidAudio/Parakeet on Apple Silicon; another listing describes paid multi-provider diarization. | Treat these as separate implementations. Discover compatible routes for the buyer's OS and agent, disclose any paid route and test speaker-turn accuracy and overlap handling. |
+| Speaker diarization | Partially evidenced, target runtime unknown | Public listings describe optional local diarization using SpeakerKit or FluidAudio/Parakeet on Apple Silicon; another listing describes paid multi-provider diarization. | Treat these as separate implementations. Find a compatible free route for the target OS and agent, then test speaker-turn accuracy and overlap handling. Never use paid providers in the baseline. |
 | OCR / video-frame inspection | Partially evidenced, target runtime unknown | A public marketplace listing for Sonolytica describes a local CLI that extracts on-screen text/OCR, visual objects and shot boundaries from media. This is a third-party skill/tool claim, not an Agensi-native guarantee. | Verify its license, availability, OS/hardware requirements and local CLI behavior before considering it. Independently test safe frame extraction and OCR in the target agent. Do not copy its implementation. |
 | Audio event / music classification | Partially evidenced, target runtime unknown | The Sonolytica marketplace listing claims local music/acoustic profiling; the public docs do not provide a universal Agensi-native audio-event model. | Treat the listing as a research lead only. Verify license, runtime, models, accuracy and resource use; otherwise mark unsupported. |
-| Agensi media upload tools | Documented, optional / consent-gated | Agensi accepts up to 50 MB media uploads for tools; ChatGPT/Claude need an upload card and an ordinary chat attachment cannot simply be passed to a tool. Uploaded links last 7 days. | Use only when appropriate and after destination, data handling, and any price are disclosed and approved. |
-| Agensi tool execution and billing | Documented, optional / consent-gated | Tool use is quoted and charged to the buyer's balance at actual cost. | Never silently invoke paid tools; show the exact quote and obtain buyer approval. |
+| Agensi media upload tools | Documented, but excluded from baseline | Agensi accepts up to 50 MB media uploads for tools; ChatGPT/Claude need an upload card and an ordinary chat attachment cannot simply be passed to a tool. Uploaded links last 7 days. | Do not use in the zero-cost baseline. |
+| Agensi tool execution and billing | Excluded from baseline | Tool use is quoted and charged to the buyer's balance at actual cost. | No Agensi tool may be required or invoked unless the owner explicitly changes the zero-cost requirement. |
 | Output-file delivery from local scripts | Unknown / agent-specific | Agensi documents links for outputs created by Agensi tools, not a universal local-script attachment contract. | Test how each supported agent returns generated SRT/VTT files to its user. |
 | Long-running work / cancellation / checkpoints | Unknown / agent-specific | Agensi tool jobs can be tracked, but this does not establish local script job control. | Test timeouts, interruption recovery and safe checkpointing for local processing. |
 | User-managed project files and persistent episode/project memory | Unknown / agent-specific | No general Skill-owned persistent memory guarantee is established by the reviewed docs. A30 preference profiles, A23 glossaries and A24 character records are explicit user-managed JSON files, not agent memory. | Use only an exact user-selected file; do not search for, save or apply profiles automatically. Test file delivery and current-request override behavior in the target agent. |
@@ -75,33 +75,19 @@ The public **media-to-transcript** listing describes a local ASR workflow with o
 - **Video Subtitle Generator** describes an on-device workflow with FFmpeg, faster-whisper and local translation options; its local mode is listed for Intel Mac, Linux and Windows, requiring Python 3.10+ and FFmpeg. It lists no speaker labels and a limited language set. This strengthens the case for evaluating a Windows-compatible local route, but it does not prove our own implementation or target agent works.
 - **transcribe — Local transcription & speaker diarization** describes local FluidAudio/Parakeet processing and optional speaker diarization, but requires macOS 14+ on Apple Silicon; it is not a general Windows solution.
 - **Sonolytica** describes local CLI-based multimodal extraction including OCR, visual objects, shot boundaries, audio/music analysis and diarization. Its actual dependency/license/compatibility details must be checked before considering it; no implementation or package should be copied.
-- **audio transcription diarization** describes provider/API routing. It is an optional research lead; any paid use requires explicit buyer approval.
+- **audio transcription diarization** describes provider/API routing. It is not part of the zero-cost baseline.
 
 These are public marketplace descriptions, not independently tested tools or endorsements. They are research leads only.
 
-## Adaptive runtime architecture decision
+## Zero-cost architecture decision
 
-1. **Capability routing, not creator-machine assumptions.** At runtime, inspect native agent media abilities, local execution, available ASR/OCR/diarization tools, connected providers, file access, and output delivery. Select a compatible route; never require a buyer to match the creator's OS, CPU, GPU, RAM, language, model path, or provider.
-2. **Route choices.** Consider native agent transcription, local ASR, and connected external providers when actually available. If media transcription is unavailable, continue with a supplied transcript or existing subtitle file for localization and QA.
-3. **User-directed privacy.** Prefer local processing when suitable, but do not force it. Before external media transfer, disclose provider, destination, purpose, data handling/retention when known, and obtain explicit consent.
-4. **User-directed cost.** Do not silently invoke paid tools or APIs. Show the exact quoted price and obtain explicit approval. A free Skill listing does not imply that third-party model or provider usage is free.
-5. **No hidden setup.** Do not silently install packages, download model weights, or change system settings. Ask before setup; if declined, continue with another compatible route when possible.
-6. **Adaptive hardware.** The local CTranslate2 adapter uses automatic device/compute selection by default and does not hard-code CPU/int8 or assume an accelerator. Explicit overrides are optional, not required.
-7. **Truthful capability gating.** A tool's presence or package discovery does not prove successful inference, quality, or file delivery. Report each stage and blocker honestly.
-8. **Deterministic tools remain portable.** Keep subtitle parsing, timing, glossary validation, and QA scripts standalone and independent of sibling imports.
-
-## Optional Agensi transcription adapters — attached to the primary listing
-
-The live primary Skill now has four optional voice tools attached. This expands the route choices beyond local CPU/GPU execution; it does not make a tool mandatory or imply that the provider output is validated for anime.
-
-| Agensi tool ID | Capability established by its tool schema | Limits / caveats |
-|---|---|---|
-| `elevenlabs:v1.speech-to-text` | Scribe v2/v1 transcription, word timestamps, optional speaker diarization and audio-event tags; Scribe v2 lists 90+ languages. | HTTPS audio/video URL, up to 2 GB. Entity detection and keyterms are priced add-ons. |
-| `fishaudio:speech-to-text` | Transcript with detected language, optional word-level segments, speaker turns, emotion and vocal-event cues. | HTTPS URL, up to 20 MB and 60 minutes. Tool marked new; language/domain quality needs validation. |
-| `opusclip:speech-to-text` | Transcript, word timestamps, speaker IDs, and SRT/VTT outputs. | HTTPS URL, up to 100 MB and 10 hours; explicit language required from its 11-language list; diarization up to 15 minutes. |
-| `elevenlabs:v1.forced-alignment` | Word-level timing alignment for an existing transcript. | HTTPS audio URL, up to 20 MB; does not perform speech recognition. |
-
-All four are paid-per-use tools. Quote the exact request and disclose media routing before execution. The account may be configured for ask-first or automatic execution; the Skill must respect the returned quote state and the buyer's explicit instructions. If a file must be uploaded to obtain an HTTPS URL, disclose the temporary Agensi upload and provider relay before upload. These tool schemas and published features are evidence of availability, not a quality benchmark. Test Japanese, English, Persian, mixed-language anime, music-over-dialogue, proper names, timestamps, diarization and file delivery before making accuracy claims.
+1. **Baseline: local-first.** Run only on the user's own machine through a connected agent that demonstrably has file access, Python, safe subprocess execution, and the required local tools.
+2. **No paid Agensi tools by default.** Do not add a required paid Agensi tool, call a paid tool, upload media to a paid provider, or imply that a processing step is free merely because the Skill itself is free.
+3. **No silent installation or downloads.** Probe first. Ask explicit consent before installing packages or downloading model weights. A refusal must not trigger a paid fallback.
+4. **No external media transfer.** Keep media local for the baseline. Any future online route requires a separate owner-approved policy change and clear user consent; it is not part of this approved zero-cost scope.
+5. **Graceful capability gating.** If the agent cannot read the file, run FFmpeg, load a supported ASR engine, or return an output file, state the precise blocker. Never fake a transcript or claim the video was processed.
+6. **Agent model role.** Use the connected agent's existing model for orchestration, context-aware language work, translation when requested, and QA reasoning. The project does not build or train an AI model.
+7. **Separate deterministic tools.** Keep subtitle parsers, timing checks, glossary validation and report generation in self-contained scripts that can run independently from temporary files.
 
 ## Runtime probe utility
 
@@ -125,10 +111,25 @@ This is still outstanding. It must be run in at least one real Agensi-connected,
 6. Verify a short, user-approved sample can be processed into timestamped segments.
 7. Verify generated SRT/VTT files can be delivered back to the user.
 8. Record CPU/RAM/time and any execution/file-size limits.
-9. Record whether a paid Agensi tool was selected, the quoted and actual charge, provider/destination, consent state, and whether media left the user's machine.
+9. Confirm no paid Agensi tool was invoked and no media left the user's machine.
 
 Until that probe passes, all local execution items remain **unknown for our target runtime**.
 
 ## Decision
 
 The public documentation supports designing a Skill that delegates local processing to a command-capable connected agent, but it does **not** establish that the target agent can perform the complete workflow. The local video pipeline, media preflight/OCR, and A19 word-time segmentation are implemented and CI-verified; real Faster-Whisper inference and most expanded product capabilities remain pending. Per the agreed sequence, finish and review the local product first, then run one controlled real-agent probe. Do not interpret GitHub CI as Agensi compatibility evidence.
+
+## Draft branch implementation evidence — 2026-12-31 (PR #6)
+
+The completion branch adds standalone subtitle_delivery.py and subtitle_project.py and extends the runtime probe with CTranslate2 backend/device reporting. Local sandbox checks passed SRT/VTT/ASS/project API tests and synthetic FFmpeg burn/mux/preview operations. CI run 648 passed 243 tests plus 65 subtests on Python 3.11–3.13 and built a 101,722-byte ZIP with 6 Skills, 15 scripts, passing CRC and SHA-256 manifest. Its uploaded wrapper artifact is ID 18354826672 (100,418 bytes; SHA-256 fe97324ec499fcb630e8a65d87f2136761ae1aafb8b83f3cdcfbda4d0eeb1b4c). None of these checks is a connected-Agent execution test. Live Agensi Skill version remains 0.1.1 until a controlled real-agent test passes and a reviewed update is submitted.
+
+
+## Integrated 0.2.0 local workflows — 2026-12-31
+
+The preserved 15-script foundation plus four additional standalone scripts now provides local foundations for:
+- Sequential batch ASR with private path/hash manifest, per-file checkpoint and explicit same-input/order/options resume.
+- Explicit time-range re-transcription with source-timeline timestamp restoration, creating a separate output.
+- Optional FFmpeg afftdn noise filtering to a new WAV (not AI separation).
+- Hash-locked cue text/time review and application with stable cue IDs/order.
+
+These utilities still execute on the buyer Agent host. They do not create an Agensi cloud compute server. The current connector cannot establish the real buyer-Agent's temporary script runner, local FFmpeg/Python, model inference, file output/delivery, host quotas or runtime cancellation. The live skill is not updated until the real-agent acceptance gate passes.

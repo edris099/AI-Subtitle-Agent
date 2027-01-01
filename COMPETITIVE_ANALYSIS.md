@@ -49,7 +49,7 @@ This scope is an approved product direction, not a claim that the features are i
 - A script can deterministically verify file structure, timing, lengths and termbase matches. It cannot prove semantic translation quality or complete dialogue capture.
 - Translation and contextual reasoning use the connected agent's existing model. Quality, privacy and any underlying model-provider cost depend on the buyer's agent.
 - Local transcription accuracy varies with language, audio quality, speaker overlap, model size and the user's hardware.
-- Agensi hosted tools are billed per use and are optional buyer-selected routes; exact prices and data routing must be disclosed and approved before paid processing.
+- Agensi hosted tools are billed per use and are excluded from this project's zero-paid-cost baseline.
 - There is no guarantee of Agensi approval, product visibility, sales or revenue.
 
 ## Positioning hypothesis

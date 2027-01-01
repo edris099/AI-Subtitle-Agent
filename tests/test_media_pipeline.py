@@ -36,7 +36,7 @@ def test_local_paths_reject_symlinks(tmp_path):
     with pytest.raises(mp.PipelineError,match="symbolic link"): mp.local_path(str(link),"output",True)
 
 
-def test_subprocess_is_shell_free_bounded_and_timeout_limited(monkeypatch):
+def test_subprocess_is_shell_free_and_uses_configurable_timeout(monkeypatch):
     captured={}
     def fake(args,**kwargs):
         captured.update(kwargs); kwargs["stdout"].write(b"ok")
@@ -45,6 +45,17 @@ def test_subprocess_is_shell_free_bounded_and_timeout_limited(monkeypatch):
     assert mp.command(["ffmpeg","-i","file.mp4"],10).stdout=="ok"
     assert captured["shell"] is False and captured["stdin"]==subprocess.DEVNULL
     assert captured["timeout"]==10
+
+
+
+def test_zero_subprocess_timeout_disables_inner_timeout(monkeypatch):
+    captured={}
+    def fake(args,**kwargs):
+        captured.update(kwargs)
+        return subprocess.CompletedProcess(args,0,None,None)
+    monkeypatch.setattr(mp.subprocess,"run",fake)
+    mp.command(["ffmpeg","-version"],0)
+    assert captured["timeout"] is None
 
 
 
@@ -312,8 +323,7 @@ def test_pipeline_report_scopes_missing_timeout_to_model_inference(tmp_path,monk
     folder=out/report["output"]["directory_name"]
     saved=json.loads((folder/"report.json").read_text())
     limitation=saved["limitations"][0]
-    assert "Inference has no timeout" in limitation
-    assert "FFmpeg commands are bounded" in limitation
+    assert "ASR timeout is Agent-controlled" in limitation
     assert str(tmp_path) not in json.dumps(saved)
 
 def test_pipeline_all_chunks_failed_never_fabricates_subtitle(tmp_path,monkeypatch):

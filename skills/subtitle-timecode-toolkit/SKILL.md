@@ -68,3 +68,10 @@ Available profiles are `standard`, `high-contrast`, and `compact`. The tool pres
 ## After the operation
 
 Run Subtitle QA Inspector on the output. Report operation, input/output format, cue count, and conversion warnings. Never claim an offset is acoustically correct unless verified against actual audio/video.
+
+
+## Optional video delivery and selected-range repair
+
+For requested ASS styling, dubbing worksheets, subtitle-track mux, hard-burn or short preview, fetch \`scripts/subtitle_delivery.py\` and follow its exact CLI. Output is always a new media file; burn-in requires FFmpeg libass and installed fonts and re-encodes video.
+
+For a requested audio/time segment retry, fetch \`scripts/subtitle_reprocess.py\` together with \`scripts/media_pipeline.py\`. Use the explicitly selected start/end times and output directory. The tool writes a separate subtitle with timestamps rebased to the original source timeline; do not merge it into the full subtitle without review.

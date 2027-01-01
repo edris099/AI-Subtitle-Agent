@@ -1,6 +1,6 @@
 # Agensi Packaging and Submission Rules
 
-This document records Agensi public requirements rechecked on 2026-12-27. Recheck the live documentation before every submission because limits and policies may change.
+This document records Agensi public requirements rechecked on 2026-12-31. Recheck the live documentation before every submission because limits and policies may change.
 
 ## Product status references
 
@@ -73,3 +73,8 @@ Official references:
 - https://www.agensi.io/security
 - https://www.agensi.io/docs/creator-quickstart
 - https://www.agensi.io/docs/submit-on-the-website
+
+
+## Integrated 0.2.0 candidate inventory
+
+The candidate ZIP contains 6 Skills, 19 standalone Python scripts, the three required root text files and a SHA-256 manifest. The package builder enforces the published per-script byte ceiling with headroom, validates archive paths and symlink rejection, and verifies ZIP CRC/hash manifest before delivery. No dependencies, executables, compiled artifacts, media, model weights, credentials or user files are bundled. The candidate is not submitted to the live listing until connected-Agent testing and the remaining product acceptance gates pass.

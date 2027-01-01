@@ -87,3 +87,8 @@ The report lists existing STYLE/REGION blocks, cue identifiers/settings, and inl
 Show cue number/ID, severity, measured value, and suggested action. Do not modify the input automatically. Apply only user-approved repairs through the separate timing toolkit, write to a new path, and re-audit.
 
 A structural pass does not prove linguistic correctness, synchronization to actual audio, accessibility, or full broadcaster compliance. Semantic review requires the source dialogue and a competent reviewer.
+
+
+## Optional source-locked human cue review
+
+For user-requested cue edits, fetch \`scripts/subtitle_edit.py\`. First run \`prepare INPUT.srt --out review.json\`, then let the user review/edit that JSON. Apply via \`apply INPUT.srt review.json --out reviewed.srt\`. The edit file is bound to the exact source SHA-256 and all cue IDs/order; stale or structurally changed input is rejected. Run the QA audit again on the newly created subtitle. This is a file-based workflow, not a GUI editor.
