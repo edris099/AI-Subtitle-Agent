@@ -145,7 +145,7 @@ def require_approved_relationship_characters(item: dict[str, Any], path_text: st
     approved = approved_character_ids(path_text, max_file_bytes, max_characters)
     if any(not isinstance(item.get(k), str) or item[k] not in approved
            for k in ("from_character_id", "to_character_id")):
-        raise ProjectError("Both endpoints must be approved A24 IDs.")
+        raise ProjectError("Both endpoints must be approved character records (A24 IDs).")
 
 
 def check_relationship(args: argparse.Namespace, item: dict[str, Any]) -> None:
