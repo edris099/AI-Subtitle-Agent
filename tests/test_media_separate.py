@@ -206,7 +206,7 @@ def test_duplicate_checksummed_model_signatures_are_rejected(tmp_path):
 def test_local_yaml_bag_can_resolve_checksummed_component_weights(tmp_path):
     repo = tmp_path / "bag-models"
     repo.mkdir()
-    (repo / "htdemucs.yaml").write_text("models:\\n  - 955717e8\\n", encoding="utf-8")
+    (repo / "htdemucs.yaml").write_text("models:\n  - 955717e8\n", encoding="utf-8")
     (repo / "955717e8-deadbeef.th").write_bytes(b"trusted model")
     assert module.selected_model_repo(str(repo), "htdemucs") == repo.resolve()
 
