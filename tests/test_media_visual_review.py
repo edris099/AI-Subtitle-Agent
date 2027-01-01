@@ -109,3 +109,17 @@ def test_webvtt_optional_hour_timestamp_and_srt_forms(tmp_path):
     cues = module.parse_subtitle_midpoints(source)
     assert cues[0]["cue_id"] == "cue-a"
     assert cues[0]["midpoint"] == 1.75
+
+
+
+def test_visual_review_subtitle_size_limit_is_checked_before_read(tmp_path, monkeypatch):
+    source = tmp_path / "oversized.srt"
+    with source.open("wb") as handle:
+        handle.truncate(module.MAX_SUBTITLE_BYTES + 1)
+
+    def forbidden_read(*args, **kwargs):
+        pytest.fail("Oversized subtitle must be rejected before reading.")
+
+    monkeypatch.setattr(Path, "read_text", forbidden_read)
+    with pytest.raises(module.VisualError, match="size limit"):
+        module.parse_subtitle_midpoints(source)
