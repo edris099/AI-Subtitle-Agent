@@ -366,6 +366,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    global MAX_INPUT_BYTES, MAX_CUES, MAX_ACTIVE_CUES
     args = build_parser().parse_args(argv)
     if args.no_safety_limits: MAX_INPUT_BYTES = MAX_CUES = MAX_ACTIVE_CUES = 0
     try:
