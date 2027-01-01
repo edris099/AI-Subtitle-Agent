@@ -72,11 +72,13 @@ def atomic_json(path: Path, payload: dict[str, Any]) -> None:
         raise ProjectError("Project manifest must not be a symbolic link.")
     temp = None
     try:
+        rendered = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+        if MAX_MANIFEST_BYTES and len(rendered.encode("utf-8")) > MAX_MANIFEST_BYTES:
+            raise ProjectError("Manifest exceeds the configured size limit.")
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n", dir=path.parent,
                                          prefix=".subtitlecraft-project-", suffix=".tmp", delete=False) as handle:
             temp = Path(handle.name)
-            json.dump(payload, handle, ensure_ascii=False, indent=2)
-            handle.write("\n")
+            handle.write(rendered)
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temp, path)
@@ -91,7 +93,6 @@ def create_manifest(path: Path, payload: dict[str, Any]) -> None:
             raise ProjectError("Manifest exceeds the configured size limit.")
         with path.open("x", encoding="utf-8", newline="\n") as handle:
             handle.write(rendered)
-            handle.write("\n")
             handle.flush()
             os.fsync(handle.fileno())
     except FileExistsError as exc:
