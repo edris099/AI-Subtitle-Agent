@@ -388,7 +388,10 @@ def test_batch_manifest_caps_can_be_disabled(tmp_path):
                 "source_sha256": "0" * 64, "status": "pending", "attempts": 0}
                for i in range(2)]
     path = tmp_path / "manifest.json"
-    path.write_text(json.dumps({"schema": batch.SCHEMA, "files": records}), encoding="utf-8")
+    options = {"no_safety_limits": False}
+    options_hash = hashlib.sha256(json.dumps(options, sort_keys=True).encode()).hexdigest()
+    path.write_text(json.dumps({"schema": batch.SCHEMA, "files": records,
+        "options": options, "options_sha256": options_hash}), encoding="utf-8")
     with pytest.raises(batch.ProjectError):
         batch.read_manifest(path, max_bytes=0, max_files=1)
     assert len(batch.read_manifest(path, max_bytes=0, max_files=0)["files"]) == 2
