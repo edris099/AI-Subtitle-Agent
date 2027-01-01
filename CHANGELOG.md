@@ -291,3 +291,11 @@ All entries describe changes that have been committed and inspected. Test status
 - Enabled Hugging Face/Transformers offline flags before import; no token, model download, package installation or hosted inference is used.
 - Preserved overlapping speaker turns, normalized recording-local IDs and added duration/symlink/output safety checks.
 - Added mocked tests for local-only behavior and diarization interval handling. Anime-domain diarization accuracy remains unvalidated.
+
+
+## 2027-01-01 — Local Demucs music-stem separation foundation
+
+- Added `media_source_separate.py`, an opt-in runner that uses an explicitly selected local Demucs model repository and checkpoint.
+- The input is converted to a temporary WAV through FFmpeg's file-protocol/demuxer allowlists before Demucs reads it. The runner passes the local repository explicitly and has no remote model fallback.
+- Added mocked tests for selected local model checks, stem output, duration caps, and output safety; extended FFmpeg playlist security integration coverage.
+- This is music-stem separation, not anime dialogue/music/effect separation. A12 remains partial, not complete.
