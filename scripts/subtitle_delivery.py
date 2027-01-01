@@ -1,6 +1,4 @@
-#!/usr/bin/env python3
 """Safe, standalone subtitle export, editing and FFmpeg delivery utilities."""
-from __future__ import annotations
 import argparse
 import csv
 import html
@@ -20,6 +18,9 @@ ARROW = re.compile(r"^\s*(\S+)\s+-->\s+(\S+)(?:\s+(.*))?$")
 MAX_PATCH_BYTES = 5 * 1024 * 1024
 DEFAULT_MAX_INPUT_BYTES = 100 * 1024 * 1024
 DEFAULT_MAX_CUES = 250_000
+MEDIA_FORMATS = "mov,matroska,avi,mp3,wav,flac,ogg,mpegts,mpeg,asf,flv,mxf,ac3,aac"
+SUBTITLE_FORMATS = "srt,webvtt,ass,ssa"
+MAX_FFMPEG_DIAGNOSTIC_BYTES = 2 * 1024 * 1024
 
 class DeliveryError(ValueError):
     pass
@@ -78,7 +79,7 @@ def stamp(value: float, separator: str = ",") -> str:
 def parse_subtitles(path: Path, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES,
                     max_cues: int = DEFAULT_MAX_CUES) -> tuple[str, list[dict[str, Any]]]:
     if max_input_bytes < 0 or max_cues < 0:
-        raise DeliveryError("Input and cue limits must be non-negative; 0 disables the selected limit.")
+        raise DeliveryError("Negative input/cue limit.")
     if max_input_bytes and path.stat().st_size > max_input_bytes:
         raise DeliveryError(f"Subtitle input exceeds the configured {max_input_bytes}-byte limit.")
     raw = path.read_text(encoding="utf-8-sig")
@@ -116,7 +117,7 @@ def parse_subtitles(path: Path, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES,
     previous = -1.0
     for cue in cues:
         if cue["start"] < previous:
-            raise DeliveryError("Cues are not in chronological order.")
+            raise DeliveryError("Cues out of order.")
         previous = cue["start"]
     return fmt, cues
 
@@ -230,12 +231,12 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
         if cue["end"] <= cue["start"] or not cue["text"].strip():
             raise DeliveryError("Patch produced an invalid cue.")
     if any(result[i]["start"] < result[i - 1]["start"] for i in range(1, len(result))):
-        raise DeliveryError("Patch must leave cues in chronological order.")
+        raise DeliveryError("Patched cues out of order.")
     return result
 
 def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] = (), cwd: Path | None = None) -> None:
-    if not math.isfinite(timeout) or timeout <= 0:
-        raise DeliveryError("FFmpeg timeout must be finite and positive.")
+    if not math.isfinite(timeout) or timeout < 0:
+        raise DeliveryError("FFmpeg timeout must be finite and non-negative.")
     try:
         process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                    stderr=subprocess.PIPE, shell=False, cwd=str(cwd) if cwd else None)
@@ -243,15 +244,15 @@ def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] =
         raise DeliveryError("FFmpeg could not be started.") from exc
     captured = bytearray()
     overflow = [False]
-    limit = 2 * 1024 * 1024
+    limit = MAX_FFMPEG_DIAGNOSTIC_BYTES
     def drain() -> None:
         assert process.stderr is not None
         while True:
             block = process.stderr.read(65536)
             if not block:
                 break
-            room = limit - len(captured)
-            if len(block) > room:
+            room = limit - len(captured) if limit else len(block)
+            if limit and len(block) > room:
                 if room > 0:
                     captured.extend(block[:room])
                 overflow[0] = True
@@ -264,15 +265,15 @@ def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] =
     reader = threading.Thread(target=drain, daemon=True)
     reader.start()
     try:
-        process.wait(timeout=timeout)
+        process.wait(timeout=timeout or None)
     except subprocess.TimeoutExpired as exc:
         process.kill()
         process.wait()
         reader.join()
-        raise DeliveryError("FFmpeg timed out; any partial output is not a valid result.") from exc
+        raise DeliveryError("FFmpeg timed out; partial output is invalid.") from exc
     reader.join()
     if overflow[0]:
-        raise DeliveryError("FFmpeg error output exceeded the 2 MiB safety limit.")
+        raise DeliveryError("FFmpeg diagnostics exceeded the configured limit.")
     if process.returncode:
         detail = re.sub(r"\s+", " ", captured.decode("utf-8", "replace"))
         for path in redact_paths:
@@ -289,17 +290,31 @@ def subtitle_filter_path(path: Path) -> str:
         raise DeliveryError("Subtitle filter path must be a safe generated relative filename.")
     return "subtitles=filename='" + path.name + "'"
 
+def validate_filter_subtitle(path: Path) -> None:
+    if path.stat().st_size > DEFAULT_MAX_INPUT_BYTES: raise DeliveryError("Subtitle exceeds byte limit.")
+    value = path.read_text(encoding="utf-8-sig")
+    if re.search(r"(?im)^\\s*(?:#extm3u|#ext-x-|#extinf:|ffconcat version|file\\s+['\\\"]|<mpd|(?:file|concat|https?)://)", value):
+        raise DeliveryError("Nested references blocked.")
+    suffix = path.suffix.lower()
+    if suffix in {".srt", ".vtt"}:
+        parse_subtitles(path)
+        return
+    if suffix not in {".ass", ".ssa"} or not re.search(r"(?im)^\\[events\\]$", value) or not re.search(r"(?im)^dialogue\\s*:", value):
+        raise DeliveryError("Invalid subtitle.")
+
+
 def media_command(args: argparse.Namespace) -> None:
     media = selected_file(args.media, "Media input")
     sub = selected_file(args.subtitle, "Subtitle input")
     out = output_path(args.out)
+    if args.action != "mux": validate_filter_subtitle(sub)
     ffmpeg = shutil.which(args.ffmpeg or "ffmpeg")
     if not ffmpeg:
         raise DeliveryError("FFmpeg is unavailable; no installation will be attempted.")
     if args.action == "mux":
         cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n",
-               "-protocol_whitelist", "file", "-i", ffmpeg_input(media),
-               "-protocol_whitelist", "file", "-i", ffmpeg_input(sub),
+               "-protocol_whitelist", "file", "-format_whitelist", MEDIA_FORMATS, "-i", ffmpeg_input(media),
+               "-protocol_whitelist", "file", "-format_whitelist", SUBTITLE_FORMATS, "-i", ffmpeg_input(sub),
                "-map", "0", "-map", "1:0", "-c", "copy", "-c:s", args.subtitle_codec,
                "-metadata:s:s:0", "language=" + args.language, str(out)]
         run_ffmpeg(cmd, args.timeout, (media, sub, out))
@@ -319,7 +334,7 @@ def media_command(args: argparse.Namespace) -> None:
             cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n"]
             if args.action == "preview":
                 cmd += ["-ss", str(args.seek)]
-            cmd += ["-protocol_whitelist", "file", "-i", ffmpeg_input(media)]
+            cmd += ["-protocol_whitelist", "file", "-format_whitelist", MEDIA_FORMATS, "-i", ffmpeg_input(media)]
             if args.action == "preview":
                 cmd += ["-t", str(args.duration)]
             cmd += ["-vf", subtitle_filter_path(Path(safe_subtitle.name)), "-c:v", args.video_codec,
@@ -338,8 +353,8 @@ def parser() -> argparse.ArgumentParser:
         p = sub.add_parser(name)
         p.add_argument("input")
         p.add_argument("--out", required=True)
-        p.add_argument("--max-input-bytes", type=int, default=DEFAULT_MAX_INPUT_BYTES, help="Maximum subtitle input bytes; 0 disables this safety limit.")
-        p.add_argument("--max-cues", type=int, default=DEFAULT_MAX_CUES, help="Maximum parsed cues; 0 disables this safety limit.")
+        p.add_argument("--max-input-bytes", type=int, default=DEFAULT_MAX_INPUT_BYTES, help="Input bytes; 0 disables.")
+        p.add_argument("--max-cues", type=int, default=DEFAULT_MAX_CUES, help="Cue count; 0 disables.")
         if name == "to-ass":
             p.add_argument("--font", default="Arial")
             p.add_argument("--font-size", type=float, default=48)
@@ -352,7 +367,9 @@ def parser() -> argparse.ArgumentParser:
         p.add_argument("subtitle")
         p.add_argument("--out", required=True)
         p.add_argument("--ffmpeg")
-        p.add_argument("--timeout", type=float, default=3600)
+        p.add_argument("--timeout", type=float, default=3600, help="Timeout; 0 disables.")
+        p.add_argument("--max-diagnostic-bytes", type=int, default=MAX_FFMPEG_DIAGNOSTIC_BYTES,
+                       help="Diagnostic bytes; 0 disables.")
         if name == "mux":
             p.add_argument("--subtitle-codec", default="copy")
             p.add_argument("--language", default="und")
@@ -395,6 +412,8 @@ def main(argv: list[str] | None = None) -> int:
                               "cue_count": len(cues), "output": out.name,
                               "source_preserved": True}, ensure_ascii=False))
         else:
+            if args.max_diagnostic_bytes < 0: raise DeliveryError("Negative diagnostic limit.")
+            MAX_FFMPEG_DIAGNOSTIC_BYTES = args.max_diagnostic_bytes
             media_command(args)
         return 0
     except (DeliveryError, OSError, UnicodeError, json.JSONDecodeError) as exc:
