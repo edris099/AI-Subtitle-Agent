@@ -1,7 +1,7 @@
 ---
 name: Anime-Subtitle Runtime Capability Probe
 description: Inspect optional local Python and media-processing capabilities for the adaptive Anime-Subtitle workflow.
-summary: A read-only diagnostic for local execution; native agent and connected-provider routes do not depend on this probe.
+summary: A read-only diagnostic for local execution; included native Agent routes and transcript-only tasks do not depend on this probe.
 version: 0.2.1
 tags:
   - video
@@ -20,7 +20,7 @@ use_cases:
 
 # Anime-Subtitle Runtime Capability Probe
 
-This probe is optional. Run it only when considering the local Python/FFmpeg/ASR route. Do not run it as a mandatory gate for native agent transcription, connected providers, or subtitle-only tasks.
+This probe is optional. Run it only when considering the local Python/FFmpeg/ASR route. Do not run it as a mandatory gate for included native Agent transcription or subtitle-only tasks.
 
 ## Safety
 
@@ -53,7 +53,7 @@ If the agent cannot access the supplied attachment or path, report that limitati
 
 For each local capability, report **available (basic check passed)**, **unavailable**, or **not tested**. A positive check is not proof that inference will succeed or that the local route is the best choice.
 
-Compare local findings with actual native agent capabilities and any connected providers. Choose a route based on quality, compatibility, resource fit, privacy, cost, and the user's stated priorities. Never require local execution when another compatible route is available.
+Compare local findings with already-included native Agent capabilities. Choose only a route with no additional per-use charge. Do not call paid tools/APIs or upload media to a third-party service. If local execution and an included native route are unavailable, use a transcript supplied by the user.
 
 If a local dependency or model is missing, do not treat that as a global blocker. Explain the local route's gap and continue evaluating other routes. Installation or model download requires explicit informed user consent. External media transfer or paid processing requires disclosure of provider, destination, data handling, known retention terms, and exact cost, followed by explicit consent.
 
