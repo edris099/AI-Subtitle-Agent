@@ -93,7 +93,7 @@ def read_text(path: Path) -> tuple[str, bytes]:
             return raw.decode(encoding).replace("\r\n", "\n").replace("\r", "\n"), raw
         except UnicodeDecodeError:
             continue
-    raise ValueError("Unsupported encoding; use UTF-8 or UTF-16")
+    raise ValueError("Unsupported encoding")
 
 
 def timing(line: str) -> tuple[float, float, str]:
@@ -267,7 +267,7 @@ def apply(source: Path, translations_path: Path, output: Path, force: bool) -> d
     if not isinstance(payload, dict) or payload.get("schema") != "subtitlecraft.translations.v1":
         raise ValueError("Unexpected translation JSON schema")
     if payload.get("source_sha256") != digest:
-        raise ValueError("Source fingerprint mismatch; the source subtitle changed after batch preparation")
+        raise ValueError("Source fingerprint mismatch")
     entries = payload.get("translations")
     if not isinstance(entries, list):
         raise ValueError("translations must be a JSON array")
@@ -353,8 +353,8 @@ def compare_versions(source_path: Path, version_a_path: Path, version_b_path: Pa
 
 def main(argv: list[str] | None = None) -> int:
     global MAX_INPUT_BYTES, MAX_CUES
-    parser = argparse.ArgumentParser(description="Create subtitle translation batches and safely apply translations.")
-    parser.add_argument("--no-safety-limits", action="store_true", help="Disable input, cue and report caps.")
+    parser = argparse.ArgumentParser(description="Prepare and apply subtitle translations.")
+    parser.add_argument("--no-safety-limits", action="store_true", help="Disable size and cue caps.")
     sub = parser.add_subparsers(dest="command", required=True)
     exp = sub.add_parser("prepare", help="Export stable-ID translation batches")
     exp.add_argument("source", type=Path)
@@ -382,7 +382,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.out.expanduser().resolve() in {p.expanduser().resolve() for p in (args.source,args.version_a,args.version_b)}:
                 raise ValueError("Report output must differ from inputs")
             rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
-            if MAX_INPUT_BYTES and len(rendered.encode("utf-8")) > MAX_INPUT_BYTES: raise ValueError("Report exceeds the 20 MB limit")
+            if MAX_INPUT_BYTES and len(rendered.encode("utf-8")) > MAX_INPUT_BYTES: raise ValueError("Report too large")
             path = safe_write(args.source, args.out, rendered, False)
             print(json.dumps({"status":"written","output":str(path),"summary":report["summary"]},ensure_ascii=False,indent=2))
         elif args.command == "prepare":
