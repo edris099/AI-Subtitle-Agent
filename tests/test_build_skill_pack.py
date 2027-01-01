@@ -37,14 +37,9 @@ class PackageBuilderTests(unittest.TestCase):
         self.assertIn("scripts/subtitle_reprocess.py", report["script_sizes"])
         self.assertIn("scripts/media_enhance.py", report["script_sizes"])
         self.assertIn("scripts/media_separate.py", report["script_sizes"])
-        self.assertIn("scripts/subtitle_speaker_map.py", "scripts/media_event_detect.py",
-                             "scripts/media_visual_review.py", "scripts/subtitle_visibility_map.py",
-                             "scripts/subtitle_coverage_audit.py", "scripts/subtitle_visibility_map.py",
-                             "scripts/subtitle_coverage_audit.py", report["script_sizes"])
+        self.assertIn("scripts/subtitle_speaker_map.py", report["script_sizes"])
         self.assertIn("scripts/media_event_detect.py", report["script_sizes"])
         self.assertIn("scripts/media_visual_review.py", report["script_sizes"])
-        self.assertIn("scripts/subtitle_visibility_map.py", report["script_sizes"])
-        self.assertIn("scripts/subtitle_coverage_audit.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_visibility_map.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_coverage_audit.py", report["script_sizes"])
         self.assertIn("scripts/subtitle_edit.py", report["script_sizes"])
@@ -92,8 +87,10 @@ class PackageBuilderTests(unittest.TestCase):
                 for path in ("scripts/subtitle_delivery.py", "scripts/subtitle_project.py",
                              "scripts/subtitle_job_report.py", "scripts/subtitle_batch.py",
                              "scripts/subtitle_reprocess.py", "scripts/media_enhance.py", "scripts/media_separate.py",
-                             "scripts/subtitle_speaker_map.py",
-                             "scripts/subtitle_edit.py", "scripts/transcript_to_subtitle.py"):
+                             "scripts/subtitle_speaker_map.py", "scripts/subtitle_edit.py",
+                             "scripts/transcript_to_subtitle.py", "scripts/media_event_detect.py",
+                             "scripts/media_visual_review.py", "scripts/subtitle_visibility_map.py",
+                             "scripts/subtitle_coverage_audit.py"):
                     self.assertIn(path, names)
                     self.assertIn(path, manifest)
                 self.assertIn("scripts/media_pipeline.py", manifest)
