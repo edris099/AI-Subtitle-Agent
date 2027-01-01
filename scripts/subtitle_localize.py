@@ -83,10 +83,10 @@ def read_text(path: Path) -> tuple[str, bytes]:
         raise ValueError("Input must not be a symbolic link")
     if not path.is_file():
         raise ValueError(f"Not a regular file: {path}")
-    if path.stat().st_size > MAX_INPUT_BYTES:
+    if MAX_INPUT_BYTES and path.stat().st_size > MAX_INPUT_BYTES:
         raise ValueError("Input is larger than the 20 MB safety limit")
     raw = path.read_bytes()
-    if len(raw) > MAX_INPUT_BYTES:
+    if MAX_INPUT_BYTES and len(raw) > MAX_INPUT_BYTES:
         raise ValueError("Input is larger than the 20 MB safety limit")
     for encoding in ("utf-8-sig", "utf-16"):
         try:
@@ -120,7 +120,7 @@ def parse(path: Path) -> tuple[Document, str]:
             start, end, settings = timing(lines[pos])
             identifier = next((line.strip() for line in reversed(lines[:pos]) if line.strip()), "")
             cues.append(Cue(start, end, "\n".join(lines[pos + 1:]).strip(), identifier, settings))
-            if len(cues) > MAX_CUES:
+            if MAX_CUES and len(cues) > MAX_CUES:
                 raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
         if not cues:
             raise ValueError("No SRT cues found")
@@ -153,7 +153,7 @@ def parse(path: Path) -> tuple[Document, str]:
         cue = Cue(start, end, "\n".join(rows[pos + 1:]).strip(), identifier, settings)
         cues.append(cue)
         blocks.append(cue)
-        if len(cues) > MAX_CUES:
+        if MAX_CUES and len(cues) > MAX_CUES:
             raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     if not cues:
         raise ValueError("No WebVTT cues found")
@@ -352,7 +352,9 @@ def compare_versions(source_path: Path, version_a_path: Path, version_b_path: Pa
                            "Timing is compared with source; details cap at 1,000 and previews at 200 characters."]}
 
 def main(argv: list[str] | None = None) -> int:
+    global MAX_INPUT_BYTES, MAX_CUES
     parser = argparse.ArgumentParser(description="Create subtitle translation batches and safely apply translations.")
+    parser.add_argument("--no-safety-limits", action="store_true", help="Disable local caps.")
     sub = parser.add_subparsers(dest="command", required=True)
     exp = sub.add_parser("prepare", help="Export stable-ID translation batches")
     exp.add_argument("source", type=Path)
@@ -372,6 +374,7 @@ def main(argv: list[str] | None = None) -> int:
     cmp.add_argument("--label-b", default="B")
     cmp.add_argument("--time-tolerance", type=float, default=0.0)
     args = parser.parse_args(argv)
+    if args.no_safety_limits: MAX_INPUT_BYTES = MAX_CUES = 0
     try:
         if args.command == "compare":
             report = compare_versions(args.source, args.version_a, args.version_b,
@@ -379,7 +382,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.out.expanduser().resolve() in {p.expanduser().resolve() for p in (args.source,args.version_a,args.version_b)}:
                 raise ValueError("Report output must differ from inputs")
             rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
-            if len(rendered.encode("utf-8")) > MAX_INPUT_BYTES: raise ValueError("Report exceeds the 20 MB limit")
+            if MAX_INPUT_BYTES and len(rendered.encode("utf-8")) > MAX_INPUT_BYTES: raise ValueError("Report exceeds the 20 MB limit")
             path = safe_write(args.source, args.out, rendered, False)
             print(json.dumps({"status":"written","output":path.name,"summary":report["summary"]},ensure_ascii=False,indent=2))
         elif args.command == "prepare":
