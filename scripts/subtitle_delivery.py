@@ -4,6 +4,7 @@ import csv
 import html
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
@@ -138,7 +139,7 @@ def render_subtitles(cues, fmt):
 
 def write_new(path, content):
     try:
-        with path.open("x", encoding="utf-8", newline="\n") as handle:
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8", newline="\n") as handle:
             handle.write(content)
     except FileExistsError as exc:
         raise DeliveryError("Refusing to overwrite an existing file.") from exc
@@ -395,7 +396,7 @@ def main(argv=None):
             if args.action == "to-ass":
                 write_new(out, to_ass(cues, args.font, args.font_size))
             elif args.action == "dubbing-csv":
-                with out.open("x", encoding="utf-8-sig", newline="") as handle:
+                with os.fdopen(os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8-sig", newline="") as handle:
                     writer = csv.DictWriter(handle, fieldnames=["cue", "start", "end", "duration", "speaker", "delivery", "source_text", "translated_text"])
                     writer.writeheader()
                     for i, cue in enumerate(cues, 1):
