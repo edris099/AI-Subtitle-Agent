@@ -224,6 +224,7 @@ def test_project_cli_no_safety_limits_disables_character_db_caps(tmp_path):
 def test_update_relationship_requires_current_character_database(tmp_path):
     data = make_project()
     item = relationship_item()
+    item["status"] = "candidate"
     data["items"] = [item]
     source = tmp_path / "project.json"
     source.write_text(json.dumps(data), encoding="utf-8")
