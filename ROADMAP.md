@@ -56,7 +56,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Test representative Japanese, English, Persian, and multilingual anime audio; automated tests do not prove semantic accuracy.
 - [ ] Benchmark realistic file sizes, duration, memory, timeouts, and chunk-boundary behavior.
 - [ ] Add automatic language detection and multilingual/code-switch handling where the chosen engine supports them.
-- [ ] Evaluate speaker diarization separately from speech recognition; preserve uncertainty labels.
+- [ ] Benchmark optional local pyannote and approved provider diarization separately from ASR; measure speaker-turn error, overlap recovery, speaker consistency and uncertainty on licensed, human-labelled anime samples.
 - [ ] Evaluate music and sound-event detection as a separate optional pipeline.
 
 ## Phase 5 — Subtitle generation and localization workflow
@@ -74,7 +74,8 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Add signal-level audio preflight for mean/peak volume and silence regions; do not claim music/speech/effect classification from these statistics.
 - [ ] Verify the media-analysis script, frame access, OCR languages, and generated-report delivery in a real Agensi agent.
 - [ ] Add semantic visual-text classification and visual synchronization only when the agent can inspect retained sampled frames.
-- [ ] Implement speaker diarization, music/effect classification and speech/music separation only through existing, demonstrably available local models/tools.
+- [x] Add an opt-in offline pyannote speaker-turn adapter that preserves overlap and uses only a user-selected existing local model; C03/A08 remain partial pending accuracy benchmarks.
+- [ ] Validate sound-event classification beyond generic candidate scores and speech/music source separation only if a compatible, licensed, demonstrably available route is found; do not claim isolation from generic event labels.
 - [ ] Add story-context-aware localization without inventing unavailable plot facts.
 - [x] Add explicit file-based project context with evidence-linked facts, episode summaries, character facts, terms and human-approved relationships; cross-episode reuse and conflict behavior remain to be validated.
 - [x] Add a local WebVTT style inspector and three allowlisted presentation profiles; preserve existing custom style blocks and cue settings.
@@ -123,7 +124,7 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Verify explicit character-database reuse across multiple episodes in a real agent workflow; do not infer visible-character identity or voice association from these records.
 - [x] Add partial local foundations for A25 project context, A26 translation comparison, A27 targeted reprocessing, A28 file-boundary recovery, A29 sequential batch processing and A30 opt-in preference profiles; real-agent workflows and acceptance tests remain pending.
 - [x] Implement local intelligent cue segmentation using genuine word timestamps; segment-time fallback is truthful but may exceed word-level duration/layout limits and is explicitly reported (A19).
-- [x] Add partial local foundations for A31 comparison, A32 uncalibrated per-cue indicators, A35 preview, A36 hash-locked editing, A37 hard-burn and A38 mux. A33 omission detection and A34 visual synchronization review remain planned; quality/playback validation remains pending.
+- [x] Add partial local foundations for A31 comparison, A32 uncalibrated per-cue indicators, A33 temporal coverage flags against an independent transcript, A34 human-reviewed visible/off-screen evidence, A35 preview, A36 hash-locked editing, A37 hard-burn and A38 mux. Semantic omission certainty, automatic lip-sync and quality/playback validation remain pending.
 - [ ] Ensure every stage uses existing permitted Agensi capabilities; do not build/train a model, introduce paid services, or claim unsupported functionality.
 
 
@@ -153,9 +154,10 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [x] Add optional read-only CTranslate2 compute-backend discovery to the local runtime probe.
 - [x] Add opt-in local YAMNet-compatible TFLite event scoring with explicit model/class-map paths, contiguous output-index validation, bounded windows and no download/install fallback; A11 remains partial because generic music scores do not isolate background music.
 - [x] Add opt-in YOLOX-s generic character-presence and subtitle cue-midpoint visual review with exact 1x3x640x640 input validation; A14/A34 remain partial and do not infer names, speakers or lip-sync.
-- [x] Add the two adapters to the 23-script packer, standalone `--help` checks, declared test dependencies and usage/limits/compatibility documentation.
-- [x] Extend the FFmpeg-enabled security regression to reject HLS/playlist references in the two new entrypoints while preserving normal MP4 processing.
-- [x] Run fresh complete CI on Python 3.11, 3.12 and 3.13 and independently inspect the generated package artifact. Head `a7a17647628396d3a1fad153e67d2dd51a861347`, run [53170971344](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53170971344): 324 tests + 65 subtests per matrix job, 1 FFmpeg skip; artifact 18414133615 independently passed ZIP CRC and all 30 manifest hashes.
+- [x] Add three optional model adapters plus temporal-coverage and human-reviewed visibility tools to the 26-script packer, standalone `--help` checks and usage/limits/compatibility documentation.
+- [x] Extend the FFmpeg-enabled security regression to reject HLS/playlist references in diarization, range reprocessing and burn/preview paths while preserving normal MP4/SRT processing.
+- [x] Run the earlier 21-script candidate through CI and independently inspect its archive (historical evidence only; it predates the current multimodal adapters and evidence tools).
+- [ ] Pass fresh full CI on Python 3.11, 3.12 and 3.13 plus the FFmpeg-enabled security job for the exact 26-script integration head; build the exact ZIP, independently verify its 36 entries, CRC and manifest hashes. Do not use the older archive as current release evidence.
 - [ ] Complete a controlled connected-Agent capability probe, including script execution, selected-file access, native/optional route availability and actual output attachment delivery.
 - [ ] Verify quality on user-permitted anime audio/video with Japanese dialogue and Persian localization/RTL review; do not substitute English audiobook benchmark results.
 - [ ] Test audio/video timing and rendered subtitles on representative target players/codecs and resource-constrained runtimes.
