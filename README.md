@@ -53,10 +53,10 @@ Agensi's actual support for video/audio attachments, filesystem access, subproce
 
 - No packages or model weights are installed/downloaded without explicit user consent.
 - No media is uploaded to an external service without clear disclosure and consent.
-- Paid tools or hosted services are optional routes only; they require disclosure and explicit approval before use.
+- Paid tools and hosted services are excluded from this product and must never be invoked.
 - Never claim offline transcription or end-to-end support until a real compatible Agensi agent test proves it.
 
-The 0.2.1 buyer package contains no cloud transcription adapters, API credentials, paid-service integrations or provider-specific media upload flows. Voice-to-character association remains a manually reviewed mapping step, not automated recognition. Its 23 standalone scripts include a per-recording speaker-map utility that accepts only evidence-backed human review; it does not perform diarization.
+The 0.2.1 buyer package contains no cloud transcription adapters, API credentials, paid-service integrations or provider-specific media upload flows. Voice-to-character association remains a manually reviewed mapping step, not automated recognition. Its 23 standalone scripts also include optional local TFLite audio-event scoring and YOLOX-s generic visual-presence/cue-frame review; they produce candidate evidence only and do not perform diarization or identify character names.
 
 ## Development and validation
 
