@@ -20,7 +20,7 @@ class PackageBuilderTests(unittest.TestCase):
         self.assertIn("Current implementation boundary", primary)
         self.assertIn("Truthful results", primary)
         self.assertIn("Obtain explicit consent", primary)
-        self.assertIn("partial or planned", primary)
+        self.assertIn("All 54 approved capabilities remain partial", primary)
         self.assertIn("zero-incremental-cost", primary)
         self.assertIn("Use only these routes", primary)
         self.assertNotIn("quote_tool", primary)
