@@ -29,10 +29,10 @@ def _read(path: Path) -> str:
         raise ValueError(f"Input must not be a symbolic link: {path.name}")
     if not path.is_file():
         raise ValueError(f"Not a regular file: {path}")
-    if path.stat().st_size > MAX_INPUT_BYTES:
+    if MAX_INPUT_BYTES and path.stat().st_size > MAX_INPUT_BYTES:
         raise ValueError("Subtitle/glossary exceeds the 20 MB safety limit")
     raw = path.read_bytes()
-    if len(raw) > MAX_INPUT_BYTES:
+    if MAX_INPUT_BYTES and len(raw) > MAX_INPUT_BYTES:
         raise ValueError("Subtitle/glossary exceeds the 20 MB safety limit")
     for encoding in ("utf-8-sig", "utf-16"):
         try:
@@ -97,7 +97,7 @@ def parse_subtitles(path: Path) -> list[Cue]:
             raise ValueError(f"Cue {number} ends at or before it starts")
         cue_text = "\n".join(rows[pos + 1:]).strip()
         cues.append(Cue(start, end, cue_text))
-        if len(cues) > MAX_CUES:
+        if MAX_CUES and len(cues) > MAX_CUES:
             raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     if not cues:
         raise ValueError(f"No subtitle cues found in {path.name}")
@@ -276,7 +276,8 @@ def audit(source_path: Path, translated_path: Path, glossary_path: Path,
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check subtitle glossary consistency and timing preservation.")
+    parser = argparse.ArgumentParser(description="Check glossary and subtitle timing.")
+    parser.add_argument("--no-safety-limits", action="store_true")
     parser.add_argument("source", type=Path)
     parser.add_argument("translated", type=Path)
     parser.add_argument("--glossary", type=Path, required=True)
@@ -284,6 +285,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--time-tolerance", type=float, default=0.0)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args(argv)
+    if args.no_safety_limits: MAX_INPUT_BYTES = MAX_CUES = 0
     try:
         report = audit(args.source, args.translated, args.glossary,
                        args.target_language, args.time_tolerance)
