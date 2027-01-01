@@ -11,6 +11,8 @@ from typing import Any
 
 SCHEMA = "subtitlecraft.project-context.v1"
 MAX_FILE_BYTES = 10 * 1024 * 1024
+MAX_CHARACTER_DB_BYTES = 2 * 1024 * 1024
+MAX_CHARACTER_RECORDS = 300
 SLUG = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
 ITEM_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{0,79}$")
 KINDS = {"fact", "episode_summary", "character_fact", "relationship", "term", "note"}
@@ -93,10 +95,14 @@ def approved_character_ids(path_text: str) -> set[str]:
         path = raw.resolve(strict=True)
     except (OSError, RuntimeError) as exc:
         raise ProjectError("Selected character database is unavailable.") from exc
-    if not path.is_file() or path.stat().st_size > 2 * 1024 * 1024:
+    if not path.is_file() or (MAX_CHARACTER_DB_BYTES and path.stat().st_size > MAX_CHARACTER_DB_BYTES):
         raise ProjectError("Selected character database must be a regular JSON file up to 2 MiB.")
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+        with path.open("rb") as handle:
+            raw = handle.read(MAX_CHARACTER_DB_BYTES + 1 if MAX_CHARACTER_DB_BYTES else -1)
+        if MAX_CHARACTER_DB_BYTES and len(raw) > MAX_CHARACTER_DB_BYTES:
+            raise ProjectError("Character database exceeds the configured size limit.")
+        payload = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError, ProjectError) as exc:
         raise ProjectError("Selected character database is not valid UTF-8 JSON or contains duplicate keys.") from exc
     version = payload.get("version") if isinstance(payload, dict) else None
@@ -108,7 +114,7 @@ def approved_character_ids(path_text: str) -> set[str]:
         raise ProjectError("Character database has invalid series metadata.")
     source_language = series["source_language"]
     characters = payload.get("characters")
-    if not isinstance(characters, list) or len(characters) > 300:
+    if not isinstance(characters, list) or (MAX_CHARACTER_RECORDS and len(characters) > MAX_CHARACTER_RECORDS):
         raise ProjectError("Character database has an invalid character list.")
     seen: set[str] = set()
     approved: set[str] = set()
@@ -288,6 +294,7 @@ def add_file_limit(parser: argparse.ArgumentParser) -> None:
 
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description="Manage explicit, human-reviewed subtitle project continuity.")
+    root.add_argument("--no-safety-limits", action="store_true", help="Disable character database caps.")
     sub = root.add_subparsers(dest="command", required=True)
     p = sub.add_parser("init")
     add_file_limit(p)
@@ -340,7 +347,9 @@ def parser() -> argparse.ArgumentParser:
     return root
 
 def main(argv: list[str] | None = None) -> int:
+    global MAX_CHARACTER_DB_BYTES, MAX_CHARACTER_RECORDS
     args = parser().parse_args(argv)
+    if args.no_safety_limits: MAX_CHARACTER_DB_BYTES = MAX_CHARACTER_RECORDS = 0
     try:
         if args.command == "init":
             new_project(args)
