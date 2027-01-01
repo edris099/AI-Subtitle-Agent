@@ -22,6 +22,8 @@ analysis = load("media_analysis")
 reprocess = load("subtitle_reprocess")
 delivery = load("subtitle_delivery")
 enhance = load("media_enhance")
+events = load("media_event_detect")
+visual = load("media_visual_review")
 @pytest.fixture(scope="module")
 def clips(tmp_path_factory):
     ffmpeg, ffprobe = shutil.which("ffmpeg"), shutil.which("ffprobe")
@@ -67,6 +69,19 @@ def test_hls_playlist_cannot_read_unselected_local_media(clips, tmp_path):
         enhance.run(Namespace(input=str(hls), out=str(tmp_path / "bad.wav"), ffmpeg=clips.ffmpeg,
                               audio_stream=0, noise_reduction=12, noise_floor=-50,
                               track_noise=True, timeout=20))
+    with pytest.raises(events.EventError):
+        events.extract_audio(hls, tmp_path / "event.wav", clips.ffmpeg, 20, 0)
+    with pytest.raises(visual.VisualError):
+        visual.ffprobe_duration(hls, clips.ffprobe, 20)
+    import sys
+    import types
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setitem(sys.modules, "cv2", types.SimpleNamespace())
+    try:
+        with pytest.raises(visual.VisualError):
+            visual.extract_frame(hls, 0.5, clips.ffmpeg, 20)
+    finally:
+        monkeypatch.undo()
     assert not (tmp_path / "bad.wav").exists()
     mux_out = tmp_path / "bad-media.mkv"
     with pytest.raises(delivery.DeliveryError):
