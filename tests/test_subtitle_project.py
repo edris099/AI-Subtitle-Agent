@@ -191,7 +191,7 @@ def test_project_rejects_duplicate_character_database_keys(tmp_path):
         '{"schema":"subtitlecraft.character-database.v1","schema":"other"}',
         encoding="utf-8",
     )
-    with pytest.raises(sp.ProjectError, match="duplicate keys"):
+    with pytest.raises(sp.ProjectError, match="Duplicate JSON key"):
         sp.approved_character_ids(str(path))
 
 
