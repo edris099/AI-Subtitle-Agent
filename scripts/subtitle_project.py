@@ -105,7 +105,7 @@ def approved_character_ids(path_text, max_file_bytes=None, max_records=None):
         if max_file_bytes and len(raw) > max_file_bytes:
             raise ProjectError("Character database exceeds the configured size limit.")
         payload = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object)
-    except (OSError, UnicodeError, json.JSONDecodeError, ProjectError) as exc:
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ProjectError("Invalid character JSON.") from exc
     version = payload.get("version") if isinstance(payload, dict) else None
     if not isinstance(payload, dict) or payload.get("schema") != "subtitlecraft.character-database.v1" or isinstance(version, bool) or version != 1:
@@ -148,7 +148,7 @@ def require_approved_relationship_characters(item: dict[str, Any], path_text: st
     missing = [key for key in ("from_character_id", "to_character_id")
                if not isinstance(item.get(key), str) or item[key] not in approved]
     if missing:
-        raise ProjectError("Relationship endpoints must be approved A24 IDs.")
+        raise ProjectError("Relationship endpoints need approved character records.")
 
 
 def write_new(source_text: str | None, output_text: str, data: dict[str, Any],
