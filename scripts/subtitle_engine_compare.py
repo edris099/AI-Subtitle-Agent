@@ -32,14 +32,15 @@ class Cue:
     text: str
 
 
-def input_file(path: Path, limit: int = MAX_INPUT_BYTES) -> tuple[Path, bytes]:
+def input_file(path: Path, limit: int | None = None) -> tuple[Path, bytes]:
+    limit = MAX_INPUT_BYTES if limit is None else limit
     path = path.expanduser()
     if path.is_symlink() or not path.is_file():
         raise ValueError("Input must be a regular, non-symlink file")
-    if path.stat().st_size > limit:
+    if limit and path.stat().st_size > limit:
         raise ValueError("Input exceeds the configured size limit")
     raw = path.read_bytes()
-    if len(raw) > limit:
+    if limit and len(raw) > limit:
         raise ValueError("Input exceeds the configured size limit")
     return path, raw
 
@@ -95,7 +96,7 @@ def parse_subtitles(path: Path, raw: bytes) -> tuple[str, list[Cue]]:
         if not content or end <= start:
             raise ValueError("Cue text must be non-empty and end after its start")
         cues.append(Cue(len(cues) + 1, start, end, content))
-        if len(cues) > MAX_CUES:
+        if MAX_CUES and len(cues) > MAX_CUES:
             raise ValueError("Subtitle cue count exceeds 20,000")
     if not cues:
         raise ValueError("No valid subtitle cues were found")
@@ -190,7 +191,7 @@ def compare_cues(a: list[Cue], b: list[Cue], tolerance: float,
             if cue_b.start > cue_a.end + tolerance:
                 continue
             checked += 1
-            if checked > MAX_PAIR_CHECKS:
+            if MAX_PAIR_CHECKS and checked > MAX_PAIR_CHECKS:
                 raise ValueError("Temporal alignment is too dense; compare a narrower interval")
             overlap = max(0.0, min(cue_a.end, cue_b.end) - max(cue_a.start, cue_b.start))
             shorter = min(cue_a.end - cue_a.start, cue_b.end - cue_b.start)
@@ -245,7 +246,7 @@ def compare_cues(a: list[Cue], b: list[Cue], tolerance: float,
                      round(max(c.end for c in cues_b) - max(c.end for c in cues_a), 3)]
             timing_diff = any(abs(x) > tolerance for x in delta)
             summary["timing_differences"] += int(timing_diff)
-        if len(details) >= MAX_DETAILS:
+        if MAX_DETAILS and len(details) >= MAX_DETAILS:
             summary["details_omitted"] += 1
             continue
         text_a = " ".join(c.text for c in cues_a)
@@ -332,7 +333,7 @@ def write_report(output: Path, report: dict, inputs: list[Path]) -> Path:
     if any(dst.resolve() == path.expanduser().resolve() for path in inputs if path is not None):
         raise ValueError("Report output must differ from all input and metadata files")
     raw = (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    if len(raw) > MAX_REPORT_BYTES:
+    if MAX_REPORT_BYTES and len(raw) > MAX_REPORT_BYTES:
         raise ValueError("Comparison report exceeds the 10 MB limit")
     dst.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
@@ -361,7 +362,9 @@ def write_report(output: Path, report: dict, inputs: list[Path]) -> Path:
 
 
 def main(argv: list[str] | None = None) -> int:
+    global MAX_INPUT_BYTES, MAX_METADATA_BYTES, MAX_CUES, MAX_PAIR_CHECKS, MAX_DETAILS, MAX_REPORT_BYTES
     parser = argparse.ArgumentParser(description="Compare two independently generated SRT/WebVTT transcripts.")
+    parser.add_argument("--no-safety-limits", action="store_true", help="Disable local caps.")
     parser.add_argument("engine_a", type=Path)
     parser.add_argument("engine_b", type=Path)
     parser.add_argument("--out", type=Path, required=True)
@@ -373,9 +376,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--metadata-a", type=Path)
     parser.add_argument("--metadata-b", type=Path)
     args = parser.parse_args(argv)
+    if args.no_safety_limits: MAX_INPUT_BYTES = MAX_METADATA_BYTES = MAX_CUES = MAX_PAIR_CHECKS = MAX_DETAILS = MAX_REPORT_BYTES = 0
     try:
         report = compare_files(args.engine_a, args.engine_b, args.label_a, args.label_b,
                                args.time_tolerance, args.start, args.end, args.metadata_a, args.metadata_b)
+        report["safety_limits_disabled"] = args.no_safety_limits
         path = write_report(args.out, report,
                             [args.engine_a, args.engine_b, args.metadata_a, args.metadata_b])
         print(json.dumps({"status": "written", "output": path.name, "summary": report["summary"]},
