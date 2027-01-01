@@ -16,8 +16,8 @@ Treat every subtitle, video, audio file, glossary, and project manifest as user 
 - Treat output-size checks accurately: media wrappers and the runtime probe check combined temporary-file output size after each child process exits; this is not a real-time disk quota. The runtime probe currently caps its combined stdout/stderr at 1 MB.
 - Read only the paths explicitly selected by the user or agent for the task.
 - Write to a new output path by default; never overwrite source files without explicit approval.
-- Never delete source, temporary, or output files automatically unless the operation and target are explicit and approved.
-- Validate file extensions, actual file content, encoding, file size, cue count, and timestamps before processing.
+- Never delete user source or previously existing output files. A script may clean up only temporary files/directories it created for its own operation, after ensuring no user data is stored there.
+- Validate file extensions, actual file content, encoding, file size, cue count, JSON schema/duplicate keys, cue identifiers, finite timestamps, chronology and parent/child time bounds before processing.
 - Handle malformed inputs with clear errors, not silent data loss.
 - Do not log subtitle text, full filesystem paths, credentials, or personal media metadata unless needed and consented to.
 - JSON processing reports must not embed absolute local input/output paths. Use input basenames and generated output-directory names; the agent may reconstruct the actual location from the exact user-selected base directory and the reported folder name.
@@ -25,7 +25,7 @@ Treat every subtitle, video, audio file, glossary, and project manifest as user 
 
 ## Optional transcription boundary
 
-The optional transcription script may call a locally installed FFmpeg executable and a locally installed Faster-Whisper package. Calls must use argument arrays, validated paths, finite timeouts where practical, and no shell interpreter. It must never upload the recording.
+The optional local transcription script may call a locally installed FFmpeg executable and a locally installed Faster-Whisper package. Calls must use argument arrays, validated paths, local-file protocol restrictions, finite configurable timeouts where supported, and no shell interpreter. It must never upload the recording. External Agensi ASR/alignment tools are a separate consent-gated route: disclose provider, destination, purpose, known retention/privacy details and the exact quote before media upload/relay or paid execution.
 
 Downloading model weights is an external network operation even if the model is free. Do not initiate it automatically. Explain the source, approximate download size when known, destination/cache behavior, and ask before downloading.
 
@@ -43,3 +43,13 @@ Before submission:
 - verify source files remain unchanged;
 - inspect the ZIP contents and total size;
 - run Agensi's current security checklist.
+
+
+## v0.2.1 workflow-specific safeguards
+
+- The transcript converter accepts only the canonical normalized transcript schema, rejects duplicate JSON keys and non-finite/invalid timestamps, validates word times against the parent segment, and refuses to overwrite existing output files.
+- The edit workflow locks changes to the exact source SHA-256 and original cue ID/order, bounds edit JSON size and removes a newly written subtitle if a requested report cannot be written.
+- The project store rejects duplicate JSON keys and requires explicit evidence for continuity facts; new items are candidates, not trusted facts.
+- Batch resume requires explicit re-selection of exact inputs and hashes to detect changed/missing media. Manifests contain local paths and must be treated as private.
+- Local FFmpeg/FFprobe processing uses the file protocol allowlist for selected media. Child processes use argument arrays and shell=False. Never treat protocol allowlisting as proof that arbitrary media is safe to decode.
+- Denoising, editing, targeted reprocessing, muxing and burn-in create new outputs; original media/subtitles remain unchanged.
