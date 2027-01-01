@@ -101,7 +101,7 @@ def parse_subtitles(path: Path, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES,
             raise DeliveryError("Malformed cue timing line.")
         start, end = parse_time(match.group(1)), parse_time(match.group(2))
         if end <= start:
-            raise DeliveryError("Invalid cue timing.")
+            raise DeliveryError("Bad cue time.")
         identifier = lines[match_at - 1].strip() if match_at else ""
         if fmt == "srt" and identifier.isdigit():
             identifier = ""
@@ -230,7 +230,7 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
         elif kind == "set_time":
             start, end = parse_time(str(op.get("start", ""))), parse_time(str(op.get("end", "")))
             if end <= start:
-                raise DeliveryError("Invalid cue timing.")
+                raise DeliveryError("Bad cue time.")
             item["start"], item["end"] = start, end
         elif kind == "delete":
             result.pop(index - 1)
