@@ -182,7 +182,7 @@ def init_glossary(output: Path, series_id: str, series_name: str,
         "entries": [],
     }
     report = validate_payload(payload)
-    report["output"] = str(write_new(output, payload))
+    report["output"] = write_new(output, payload).name
     report["status"] = "created"
     return report
 
@@ -200,7 +200,7 @@ def add_entry(source: Path, output: Path, entry_json: str) -> dict:
     entry["status"] = "candidate"
     payload["entries"].append(entry)
     report = validate_payload(payload)
-    report["output"] = str(write_new(output, payload, source))
+    report["output"] = write_new(output, payload, source).name
     report["status"] = "entry-added"
     report["entry_id"] = entry.get("id")
     return report
@@ -215,7 +215,7 @@ def set_status(source: Path, output: Path, entry_id: str, status: str) -> dict:
         raise ValueError(f"Entry id not found: {entry_id}")
     matches[0]["status"] = status
     report = validate_payload(payload)
-    report["output"] = str(write_new(output, payload, source))
+    report["output"] = write_new(output, payload, source).name
     report["status"] = "status-updated"
     report["entry_id"] = entry_id
     report["new_entry_status"] = status
