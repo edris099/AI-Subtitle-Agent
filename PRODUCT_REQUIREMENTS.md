@@ -59,7 +59,7 @@ Passing unit tests or packaging checks alone does not satisfy this acceptance te
 
 ## Additional approved capabilities (38 items)
 
-The owner approved all 38 items below from the supplementary proposal. Proposal items 17 (bilingual subtitles) and 19 (SDH subtitles) were explicitly excluded. These are capabilities for the Skill to orchestrate using models, tools, and services already available and permitted in the Agensi agent runtime; this project does **not** build or train a new AI model. Each item remains subject to runtime feasibility, zero-paid-cost, privacy, consent, and truthful-reporting gates.
+The owner approved all 38 items below from the supplementary proposal. Proposal items 17 (bilingual subtitles) and 19 (SDH subtitles) were explicitly excluded. These are capabilities for the Skill to orchestrate using models, tools, and services already available and permitted in the Agensi agent runtime; this project does **not** build or train a new AI model. Each item remains subject to runtime feasibility, buyer-directed privacy/cost consent, and truthful-reporting gates.
 
 ### Story and dialogue intelligence
 A1. **Character relationship tracking** — maintain evidence-based relationships between recurring characters.
