@@ -54,7 +54,7 @@ def approved_characters(value: str, max_bytes: int, max_count: int) -> set[str]:
     if max_count < 0:
         raise VisibilityError("Character-count limit must be non-negative.")
     data = read_json(value, max_bytes)
-    if data.get("schema") != CHAR_SCHEMA or isinstance(data.get("version"), bool) or data.get("version") != 1:
+    if data.get("schema") != CHAR_SCHEMA or not isinstance(data.get("version"), int) or isinstance(data.get("version"), bool) or data.get("version") != 1:
         raise VisibilityError("Selected file is not a supported A24 character database.")
     series = data.get("series")
     if not isinstance(series, dict) or not isinstance(series.get("name"), str) or not series["name"].strip():
@@ -93,8 +93,9 @@ def approved_speaker_mapping(value: str, max_bytes: int, speaker_id: str,
     items = [x for x in data["mappings"] if isinstance(x, dict)
              and x.get("speaker_id") == speaker_id and x.get("character_id") == character_id
              and x.get("status") == "approved"]
-    if len(items) != 1:
-        raise VisibilityError("Visibility review requires exactly one approved speaker-to-character mapping.")
+    if (len(items) != 1 or not isinstance(items[0].get("id"), str)
+            or not ID.fullmatch(items[0]["id"])):
+        raise VisibilityError("Visibility review requires exactly one valid approved speaker-to-character mapping.")
     return items[0]["id"]
 
 
