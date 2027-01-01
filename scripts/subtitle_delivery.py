@@ -18,7 +18,7 @@ ARROW = re.compile(r"^\s*(\S+)\s+-->\s+(\S+)(?:\s+(.*))?$")
 MAX_PATCH_BYTES = 5 * 1024 * 1024
 DEFAULT_MAX_INPUT_BYTES = 100 * 1024 * 1024
 DEFAULT_MAX_CUES = 250_000
-MAX_FFMPEG_DIAGNOSTIC_BYTES = 2 * 1024 * 1024
+MAX_FFMPEG_DIAGNOSTIC_BYTES = 2 << 20
 
 class DeliveryError(ValueError):
     pass
@@ -81,7 +81,7 @@ def parse_subtitles(path: Path, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES,
     if max_input_bytes < 0 or max_cues < 0:
         raise DeliveryError("Limits must be non-negative.")
     if max_input_bytes and path.stat().st_size > max_input_bytes:
-        raise DeliveryError(f"Subtitle input exceeds the configured {max_input_bytes}-byte limit.")
+        raise DeliveryError(f"Subtitle input too large.")
     raw = path.read_text(encoding="utf-8-sig")
     fmt = "vtt" if path.suffix.lower() == ".vtt" else "srt"
     blocks = re.split(r"\r?\n\s*\r?\n", raw.strip())
@@ -217,7 +217,7 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
                 raise DeliveryError("Invalid inserted cue.")
             ident = op.get("id", "")
             if not isinstance(ident, str) or "-->" in ident or any(ord(ch) < 32 for ch in ident):
-                raise DeliveryError("Invalid WebVTT cue identifier.")
+                raise DeliveryError("Invalid cue ID.")
             item = {"id": ident.strip(), "start": start, "end": end, "text": text, "settings": ""}
             result.insert(after, item)
             continue
@@ -241,7 +241,7 @@ def patch_cues(cues: list[dict[str, Any]], patch: dict[str, Any]) -> list[dict[s
             raise DeliveryError("Patch produced an invalid cue.")
         cue["text"] = validate_cue_text(cue.get("text"))
     if any(result[i]["start"] < result[i - 1]["start"] for i in range(1, len(result))):
-        raise DeliveryError("Patch must leave cues in chronological order.")
+        raise DeliveryError("Cues must remain chronological.")
     return result
 
 def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] = (), cwd: Path | None = None) -> None:
@@ -283,7 +283,7 @@ def run_ffmpeg(args: list[str], timeout: float, redact_paths: tuple[Path, ...] =
         raise DeliveryError("FFmpeg timed out; partial output is invalid.") from exc
     reader.join()
     if overflow[0]:
-        raise DeliveryError("FFmpeg diagnostics exceeded the configured cap.")
+        raise DeliveryError("FFmpeg diagnostics too large.")
     if process.returncode:
         detail = re.sub(r"\s+", " ", captured.decode("utf-8", "replace"))
         for path in redact_paths:
@@ -358,9 +358,9 @@ def parser() -> argparse.ArgumentParser:
         p.add_argument("subtitle")
         p.add_argument("--out", required=True)
         p.add_argument("--ffmpeg")
-        p.add_argument("--timeout", type=float, default=3600, help="FFmpeg seconds; 0 disables.")
+        p.add_argument("--timeout", type=float, default=3600, help="Timeout; 0 disables.")
         p.add_argument("--max-diagnostic-bytes", type=int, default=MAX_FFMPEG_DIAGNOSTIC_BYTES,
-                       help="Diagnostic bytes; 0 disables.")
+                       help="Diag bytes; 0 disables.")
         if name == "mux":
             p.add_argument("--subtitle-codec", default="copy")
             p.add_argument("--language", default="und")
@@ -395,9 +395,9 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 patch_path = selected_file(args.patch, "Patch file")
                 if args.max_patch_bytes < 0:
-                    raise DeliveryError("Patch-size limit must be non-negative; 0 disables it.")
+                    raise DeliveryError("Invalid patch-size limit.")
                 if args.max_patch_bytes and patch_path.stat().st_size > args.max_patch_bytes:
-                    raise DeliveryError("Patch file exceeds the configured size limit.")
+                    raise DeliveryError("Patch file too large.")
                 patch = json.loads(patch_path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
                 write_new(out, render_subtitles(patch_cues(cues, patch), fmt))
             print(json.dumps({"status": "success", "operation": args.action, "input_format": fmt,
@@ -405,7 +405,7 @@ def main(argv: list[str] | None = None) -> int:
                               "source_preserved": True}, ensure_ascii=False))
         else:
             if args.max_diagnostic_bytes < 0:
-                raise DeliveryError("Diagnostic byte limit cannot be negative.")
+                raise DeliveryError("Negative diagnostic limit.")
             MAX_FFMPEG_DIAGNOSTIC_BYTES = args.max_diagnostic_bytes
             media_command(args)
         return 0
