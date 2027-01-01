@@ -77,7 +77,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Add an opt-in offline pyannote speaker-diarization runner that requires a user-selected local pipeline and preserves overlaps.
 - [ ] Validate speaker diarization on labelled anime/dub audio.
 - [x] Add a local Demucs music-stem separation runner that uses an explicitly selected checkpoint repository; it does not satisfy dialogue/music/effect separation.
-- [ ] Evaluate a free local dialogue/music/effect separator and audio emotion model before marking those requirements beyond partial/planned.
+- [ ] Validate offline local emotion-candidate scores and distinguish acting-delivery cues on human-labelled anime/dub data; validate dialogue/music/effect separation separately.
 - [ ] Add story-context-aware localization without inventing unavailable plot facts.
 - [x] Add explicit file-based project context with evidence-linked facts, episode summaries, character facts, terms and human-approved relationships; cross-episode reuse and conflict behavior remain to be validated.
 - [x] Add a local WebVTT style inspector and three allowlisted presentation profiles; preserve existing custom style blocks and cue settings.
