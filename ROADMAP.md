@@ -151,6 +151,10 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [x] Add opt-in FFmpeg FFT denoising that writes a new audio copy and is explicitly not marketed as AI separation.
 - [x] Add strict `subtitlecraft.transcript.v1` to SRT/WebVTT conversion with duplicate-key, timestamp, cue-ID and word-bound checks.
 - [x] Add optional read-only CTranslate2 compute-backend discovery to the local runtime probe.
+- [x] Add opt-in local YAMNet-compatible TFLite event scoring with explicit model/class-map paths, contiguous output-index validation, bounded windows and no download/install fallback; A11 remains partial because generic music scores do not isolate background music.
+- [x] Add opt-in YOLOX-s generic character-presence and subtitle cue-midpoint visual review with exact 1x3x640x640 input validation; A14/A34 remain partial and do not infer names, speakers or lip-sync.
+- [x] Add the two adapters to the 23-script packer, standalone `--help` checks, declared test dependencies and usage/limits/compatibility documentation.
+- [x] Extend the FFmpeg-enabled security regression to reject HLS/playlist references in the two new entrypoints while preserving normal MP4 processing.
 - [x] Run fresh complete CI on Python 3.11, 3.12 and 3.13 and independently inspect the generated package artifact. Head `a7a17647628396d3a1fad153e67d2dd51a861347`, run [53170971344](https://github.com/edris099/AI-Subtitle-Agent/actions/runs/53170971344): 324 tests + 65 subtests per matrix job, 1 FFmpeg skip; artifact 18414133615 independently passed ZIP CRC and all 30 manifest hashes.
 - [ ] Complete a controlled connected-Agent capability probe, including script execution, selected-file access, native/optional route availability and actual output attachment delivery.
 - [ ] Verify quality on user-permitted anime audio/video with Japanese dialogue and Persian localization/RTL review; do not substitute English audiobook benchmark results.
