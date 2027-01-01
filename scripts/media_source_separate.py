@@ -26,6 +26,8 @@ CHECKPOINT_NAME = "checkpoint-multi.ckpt"
 CHECKPOINT_BYTES = 446_680_129
 CHECKPOINT_SHA256 = "abcfccf65446752a057f4a302c941479a54b7560ebf8d7bca039d2ea98e64cfc"
 MODEL_LICENSE = "CC BY-SA 4.0"
+MODEL_ATTRIBUTION = "Karn N. Watcharasupat, Chih-Wei Wu and Iroro Orife"
+MODEL_RECORD = "https://zenodo.org/records/12701995"
 SAMPLE_RATE = 48_000
 STEMS = ("speech", "music", "effects")
 FORMATS = "mov,matroska,avi,mpegts,mpeg,asf,flv,mxf,mp3,wav,flac,ogg,ac3,aac"
@@ -213,6 +215,8 @@ def separate(args: argparse.Namespace) -> dict[str, Any]:
                 "checkpoint_sha256": CHECKPOINT_SHA256,
                 "checkpoint_sha256_verified": True,
                 "model_weights_license": MODEL_LICENSE,
+                "model_attribution": MODEL_ATTRIBUTION,
+                "model_weight_record": MODEL_RECORD,
                 "sample_rate": SAMPLE_RATE,
                 "channels": channels,
                 "source_duration_seconds": round(duration, 3),
