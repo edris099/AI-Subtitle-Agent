@@ -1,3 +1,10 @@
+## 2027-01-01 — A12 local source-separation foundation (0.2.1 candidate)
+
+- Added `media_separate.py`, an opt-in local Demucs adapter that requires a pre-installed package and an explicitly selected local model repository.
+- The wrapper always passes Demucs `--repo` to use its local model loader; no model download, dependency install, network transfer or source overwrite is performed.
+- Supports generic model stems or vocals-versus-rest estimates. This does not establish dialogue/music/effect separation, and A12 remains partial pending anime-domain artifact and speech-impact evaluation.
+- Added mocked tests for local-only routing, model path validation, symlink rejection, no-overwrite behavior, timeout and failure reporting.
+
 ## 2027-01-01 — SubtitleCraft 0.2.1 local-first, consent-aware boundary
 
 - Restricted buyer-facing processing to no-extra-charge native Agent capabilities, local tools/model weights already available, or user-supplied transcript/subtitle files.
