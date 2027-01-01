@@ -66,6 +66,7 @@ These bounds are not hardware profiles and are not silently adjusted by the crea
 | Component | Default | Override / behavior |
 |---|---:|---|
 | subtitle_batch.py manifest | 50 MiB; 10,000 file records | `--max-manifest-bytes 0` and `--max-files 0` disable the corresponding metadata caps; this does not make jobs parallel or add mid-file checkpoints |
+| subtitle_speaker_map.py map JSON | 2 MiB; selected A24 DB 2 MiB / 300 characters | `--max-file-bytes 0`, `--max-character-file-bytes 0`, and `--max-characters 0` disable the respective caps |
 | subtitle_batch.py per-file timeout | No wrapper timeout (0) | --job-timeout in seconds; zero disables this wrapper timeout, but the Agent host may still stop execution |
 | subtitle_reprocess.py time range | No fixed range ceiling | --start and --end must be finite, positive-order values inside the selected media duration |
 | media_enhance.py timeout | No wrapper timeout (0) | --timeout; zero disables the subprocess timeout, subject to outer Agent execution limits |
@@ -96,3 +97,5 @@ The following tools accept `--no-safety-limits` before their subcommand: `subtit
 ## media_separate.py local-model constraints
 
 `media_separate.py` has no script-level audio duration, source-byte, or stem-count cap. It requires the user-selected local Demucs repository to already contain the requested model; the wrapper has no remote fallback and does not download weights. Processing time and memory are determined by the model, selected CPU/CUDA device, segment length, shifts, overlap, and the connected Agent's host quotas. For memory-constrained devices, choose CPU or a shorter `--segment` where supported, reduce `--shifts`, or do not run the operation. These settings affect output quality; compare artifacts against the original. This tool does not guarantee speech/effect isolation.
+
+The speaker map stores per-recording diarization labels and human-approved character associations. Its evidence field must use subtitle cue/frame references, not absolute local media paths. Keep the file private: it is created with mode 0600 on POSIX systems; Windows access follows the host's user/ACL policy. Batch manifests also use owner-only POSIX mode 0600 because they contain absolute selected paths.
