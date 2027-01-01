@@ -56,7 +56,7 @@ Agensi's actual support for video/audio attachments, filesystem access, subproce
 - Paid tools or hosted services are optional routes only; they require disclosure and explicit approval before use.
 - Never claim offline transcription or end-to-end support until a real compatible Agensi agent test proves it.
 
-The 0.2.1 buyer package contains no cloud transcription adapters, API credentials, paid-service integrations or provider-specific media upload flows. Voice-to-character association remains a manually reviewed mapping step, not automated recognition.
+The 0.2.1 buyer package contains no cloud transcription adapters, API credentials, paid-service integrations or provider-specific media upload flows. Voice-to-character association remains a manually reviewed mapping step, not automated recognition. Its 21 standalone scripts include a per-recording speaker-map utility that accepts only evidence-backed human review; it does not perform diarization.
 
 ## Development and validation
 
