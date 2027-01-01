@@ -117,5 +117,16 @@ class PreferenceProfileTests(unittest.TestCase):
         self.assertEqual(result, 2)
         self.assertFalse(output.exists())
 
+
+    def test_project_count_and_file_size_limits_can_be_disabled_from_cli(self):
+        data = prefs.initial_profile()
+        data["projects"] = {f"project-{i}": {"tone": "formal"} for i in range(501)}
+        large = self.root / "many-projects.json"
+        large.write_text(json.dumps(data), encoding="utf-8")
+        self.assertEqual(prefs.main(["validate", str(large), "--max-projects", "0"]), 0)
+
+        self.assertEqual(prefs.main(["validate", str(self.profile), "--max-file-bytes", "0"]), 0)
+        self.assertEqual(prefs.main(["validate", str(self.profile), "--max-file-bytes", "1"]), 2)
+
 if __name__ == "__main__":
     unittest.main()
