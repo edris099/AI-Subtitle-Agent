@@ -139,7 +139,7 @@ def parse_vtt(text: str) -> Document:
         blocks.append(cue)
     if not cues:
         raise ValueError("No WebVTT cues found")
-    if len(cues) > MAX_CUES:
+    if MAX_CUES and len(cues) > MAX_CUES:
         raise ValueError(f"Subtitle exceeds the {MAX_CUES} cue safety limit")
     return Document("vtt", cues, header, blocks, warnings)
 
@@ -248,7 +248,7 @@ def resolve_collisions(doc: Document, min_gap: float = 0.08, min_duration: float
     for index, cue in enumerate(clones):
         threshold = cue.start_ms - gap_ms
         active = [(prior_index, prior) for prior_index, prior in active if prior.end_ms > threshold]
-        if len(active) > MAX_ACTIVE_CUES:
+        if MAX_ACTIVE_CUES and len(active) > MAX_ACTIVE_CUES:
             raise ValueError(f"More than {MAX_ACTIVE_CUES} simultaneously active cues; refusing unbounded repair")
 
         if allow_shift:
