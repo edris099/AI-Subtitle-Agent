@@ -298,6 +298,14 @@ def test_edit_rejects_non_vtt_note_metadata_and_preserves_original(tmp_path):
     with pytest.raises(edit.EditError, match="no valid cue timing"):
         edit.parse_document(source, 0, 0)
 
+def test_human_edit_patch_limit_can_be_disabled():
+    args = edit.parser().parse_args([
+        "apply", "input.srt", "patch.json", "--out", "output.srt",
+        "--max-patch-bytes", "0",
+    ])
+    assert args.max_patch_bytes == 0
+
+
 def test_batch_manifest_rejects_duplicate_json_keys(tmp_path):
     manifest = tmp_path / "duplicate.json"
     manifest.write_text(
