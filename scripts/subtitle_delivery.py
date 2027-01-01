@@ -1,4 +1,4 @@
-"""Safe, standalone subtitle export, editing and FFmpeg delivery utilities."""
+"""Subtitle delivery utilities."""
 import argparse
 import csv
 import html
@@ -78,7 +78,7 @@ def stamp(value: float, separator: str = ",") -> str:
 def parse_subtitles(path: Path, max_input_bytes: int = DEFAULT_MAX_INPUT_BYTES,
                     max_cues: int = DEFAULT_MAX_CUES) -> tuple[str, list[dict[str, Any]]]:
     if max_input_bytes < 0 or max_cues < 0:
-        raise DeliveryError("Input and cue limits must be non-negative; 0 disables the selected limit.")
+        raise DeliveryError("Limits must be non-negative.")
     if max_input_bytes and path.stat().st_size > max_input_bytes:
         raise DeliveryError(f"Subtitle input exceeds the configured {max_input_bytes}-byte limit.")
     raw = path.read_text(encoding="utf-8-sig")
@@ -174,7 +174,7 @@ def ass_text(value: str) -> str:
 
 def to_ass(cues: list[dict[str, Any]], font: str, size: float) -> str:
     if not font.strip() or any(c in font for c in ",\r\n"):
-        raise DeliveryError("ASS font name must be non-empty and cannot contain commas or newlines.")
+        raise DeliveryError("Invalid ASS font name.")
     if not math.isfinite(size) or size <= 0:
         raise DeliveryError("ASS font size must be finite and positive.")
     lines = [
@@ -301,7 +301,7 @@ def media_command(args: argparse.Namespace) -> None:
     out = output_path(args.out)
     ffmpeg = shutil.which(args.ffmpeg or "ffmpeg")
     if not ffmpeg:
-        raise DeliveryError("FFmpeg is unavailable; installation is not automatic.")
+        raise DeliveryError("FFmpeg is unavailable.")
     if args.action == "mux":
         cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n",
                "-protocol_whitelist", "file", "-i", str(media),
@@ -312,14 +312,14 @@ def media_command(args: argparse.Namespace) -> None:
     else:
         if args.action == "preview":
             if not math.isfinite(args.seek) or not math.isfinite(args.duration) or args.seek < 0 or args.duration <= 0:
-                raise DeliveryError("Preview seek must be non-negative and duration must be positive.")
+                raise DeliveryError("Invalid preview range.")
         with tempfile.TemporaryDirectory(prefix="subtitlecraft-") as temp_name:
             temp_dir = Path(temp_name)
             safe_subtitle = temp_dir / ("subtitle" + (sub.suffix.lower() or ".srt"))
             try:
                 shutil.copyfile(sub, safe_subtitle)
             except OSError as exc:
-                raise DeliveryError("Could not stage the selected subtitle in a temporary directory.") from exc
+                raise DeliveryError("Could not stage subtitle.") from exc
             cmd = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n"]
             if args.action == "preview":
                 cmd += ["-ss", str(args.seek)]
@@ -336,14 +336,14 @@ def media_command(args: argparse.Namespace) -> None:
 
 
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(description="Safe subtitle conversion, editing and media delivery.")
+    root = argparse.ArgumentParser(description="Subtitle delivery.")
     sub = root.add_subparsers(dest="action", required=True)
     for name in ("to-ass", "dubbing-csv", "edit"):
         p = sub.add_parser(name)
         p.add_argument("input")
         p.add_argument("--out", required=True)
-        p.add_argument("--max-input-bytes", type=int, default=DEFAULT_MAX_INPUT_BYTES, help="Input bytes; 0 disables the limit.")
-        p.add_argument("--max-cues", type=int, default=DEFAULT_MAX_CUES, help="Parsed cues; 0 disables the limit.")
+        p.add_argument("--max-input-bytes", type=int, default=DEFAULT_MAX_INPUT_BYTES, help="Bytes; 0 disables.")
+        p.add_argument("--max-cues", type=int, default=DEFAULT_MAX_CUES, help="Cues; 0 disables.")
         if name == "to-ass":
             p.add_argument("--font", default="Arial")
             p.add_argument("--font-size", type=float, default=48)
