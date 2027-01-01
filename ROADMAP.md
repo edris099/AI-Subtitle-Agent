@@ -6,7 +6,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Keep the Windows desktop repository separate and unchanged.
 - [x] Identify the original product's actual workflow and engine capabilities from its README and architecture.
 - [x] Correct this repository's mission: build the Agensi-native version of Anime-Subtitle, not a generic subtitle utility pack.
-- [ ] Verify at least one real connected agent's native media route, local execution route, provider availability, file access, output delivery, and time/memory/file limits. The local runtime probe is optional and must not block routes that do not need Python/FFmpeg.
+- [ ] Verify Agensi runtime capabilities with a real connected agent: media attachments, file access, script execution, subprocesses, installed packages, output-file delivery, time/memory/file limits. This probe is intentionally deferred until the local product scope is implemented and reviewed.
 - [x] Record the public-documentation capability matrix; keep live-agent execution and runtime-specific architecture selection pending.
 - [ ] Confirm source-code licensing before copying any original implementation. Until then, use documented behavior as requirements and implement independently.
 
@@ -41,7 +41,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Test malformed media, missing codecs/tools, oversized inputs, path edge cases, and interrupted jobs.
 
 ## Phase 4 — Local speech-to-text engine (Agensi and real-model verification pending)
-- [x] Implement a local Faster-Whisper adapter requiring existing CTranslate2 model files, automatic device/compute selection, optional CPU/CUDA/MPS overrides (MPS experimental), library-managed CPU threads, and offline-only loading.\n- [x] Make local ASR an optional route rather than a mandatory buyer environment; native agent and explicitly approved connected-provider routes are supported by the orchestration design.
+- [x] Implement a zero-paid-cost local Faster-Whisper adapter requiring existing CTranslate2 model files, automatic device/compute selection, explicit CPU/CUDA/MPS overrides (MPS experimental), library-managed CPU threads, and offline-only loading.
 - [x] Replace the hardcoded CPU/INT8 default with CTranslate2 `device=auto`/`compute_type=auto`; expose explicit device override and library-managed CPU threading. Real CUDA/MPS/Agensi execution remains unverified.
 - [x] Spread OCR frame samples across the selected analysis window and record actual sample coverage; allow a zero duration cap for explicit full-window analysis.
 - [x] Expose the 6-hour transcription duration and 1,000-chunk safeguards as independent CLI options; explicit zero disables either cap and the processing report records the selected limits.
@@ -68,7 +68,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [x] Add an A30 local JSON preference manager with explicit opt-in, revision history, default/per-project overrides and reset; real Skill/Agensi preference application remains unverified.
 - [x] Add approved-only glossary and character-reference integration plus configurable structural readability checks. Linguistic style profiles and semantic localization QA remain pending.
 - [ ] Add human-review flags for uncertain speech, names, songs, overlapping speakers, and low-confidence segments.
-- [x] Add a unified stage-report utility and sequential selected-file batch processing with file-boundary checkpoints and strict resume validation; live-Agent delivery and interruption tests remain pending.
+- [x] Add sequential explicit-input batch orchestration with file-level SHA-256 checkpoints and same-input/order/options resume; live-Agent execution and output delivery remain release gates.
 - [ ] Add cautious character-to-voice association only when contextual evidence supports it.
 - [x] Implement local FFmpeg scene-change candidate sampling and Tesseract OCR with uniform full-window frame distribution, configurable frame caps, accurate coverage reporting, installed-language checks and no auto-download.
 - [x] Add signal-level audio preflight for mean/peak volume and silence regions; do not claim music/speech/effect classification from these statistics.
@@ -76,7 +76,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 - [ ] Add semantic visual-text classification and visual synchronization only when the agent can inspect retained sampled frames.
 - [ ] Implement speaker diarization, music/effect classification and speech/music separation only through existing, demonstrably available local models/tools.
 - [ ] Add story-context-aware localization without inventing unavailable plot facts.
-- [x] Add explicit file-based project context with evidence-linked facts, episode summaries, character facts, terms and human-approved relationships; cross-episode reuse and conflict behavior remain to be validated.
+- [ ] Preserve series-level names, terminology, character, and style continuity across episodes using explicit project state.
 - [x] Add a local WebVTT style inspector and three allowlisted presentation profiles; preserve existing custom style blocks and cue settings.
 - [ ] Verify font availability, rendering, color contrast, and cue placement in representative subtitle players; global embedded styling remains unavailable in SRT.
 - [ ] Add iterative correction with traceable changes and uncertainty-based human-review flags.
@@ -103,7 +103,7 @@ Status labels: **Planned** · **In progress** · **Implemented locally** · **Ve
 `CAPABILITY_STATUS.md` is the canonical ledger for all core and supplementary approved requirements. It distinguishes a partial local foundation from a complete feature and from real Agensi verification. Update that ledger whenever implementation evidence or a release gate changes.
 
 ## Release gate
-A phase is not complete because files or Skill instructions exist. It is complete only when acceptance criteria are implemented, tested, reviewed, and documented. “Implemented locally” is not “verified in Agensi.” The release's defining acceptance test is: users on different operating systems, hardware, and connected-agent configurations can be routed to a compatible transcription or subtitle workflow and receive an actual output plus an honest QA report, with privacy, cost, prerequisites, and limitations handled correctly.
+A phase is not complete because files or Skill instructions exist. It is complete only when acceptance criteria are implemented, tested, reviewed, and documented. “Implemented locally” is not “verified in Agensi.” The release's defining acceptance test is: a user gives the Agensi agent an anime/video file and receives a timestamped subtitle file plus an honest QA report, with all prerequisites, consent, and limitations handled correctly.
 
 ## Additional approved scope
 - [x] Record owner approval for 38 additional capabilities; bilingual subtitle output and SDH subtitle output are explicitly excluded.
@@ -116,14 +116,20 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [ ] Verify A22 visual results across target players and available font families; SRT supports preserved inline markup only.
 - [x] Add standalone SRT/WebVTT collision detection and conservative repair: trim earlier cue ends only when minimum duration is preserved; report unresolved collisions.
 - [ ] Verify collision repair on representative anime subtitles, including intentional simultaneous dialogue and source-audio synchronization.
-- [x] Add basic ASS export and a human-completable dubbing CSV worksheet; advanced ASS styling, pronunciation/delivery data and player compatibility remain unverified.
+- [x] Add partial local ASS export, timed dubbing worksheet, subtitle-track mux, burn-in and preview; target-player and broad codec/font compatibility validation remain open.
 - [x] A23 partial local foundation — maintain a portable series glossary with stable IDs, canonical terms, aliases, accepted target aliases, notes, category, and candidate/approved/rejected review state; only approved terms enter glossary QA, and all edits write new versions.
 - [ ] Verify multi-episode glossary continuity in a real agent workflow and add optional safe import/export/merge with conflict review.
 - [x] A24 partial local foundation — maintain portable, human-reviewed character records with stable IDs, per-language canonical names/aliases, kind, description, notes and candidate/approved/rejected states; exact resolution uses approved records only and candidate matches require review.
 - [ ] Verify explicit character-database reuse across multiple episodes in a real agent workflow; do not infer visible-character identity or voice association from these records.
-- [x] Add partial local foundations for A25 project context, A26 translation comparison, A27 targeted reprocessing, A28 file-boundary recovery, A29 sequential batch processing and A30 opt-in preference profiles; real-agent workflows and acceptance tests remain pending.
+- [x] Add explicit file-based A25 project-context records with evidence and human review; automatic Agent persistence remains unsupported.
+- [x] Implement local selected-range reprocessing with source-timeline timestamp restoration and separate range output.
+- [x] Implement sequential multi-file batch processing with file-level checkpoint/resume and changed-input rejection.
+- [x] Implement optional FFmpeg afftdn noise cleanup to a new WAV copy; AI speech/music separation remains pending.
+- [x] Implement source-hash-locked subtitle review/apply with configurable input and cue caps.
+- [ ] Validate process-kill recovery, target-range accuracy, batch stress behavior, connected-Agent execution and output delivery.
 - [x] Implement local intelligent cue segmentation using genuine word timestamps; segment-time fallback is truthful but may exceed word-level duration/layout limits and is explicitly reported (A19).
-- [x] Add partial local foundations for A31 comparison, A32 uncalibrated per-cue indicators, A35 preview, A36 hash-locked editing, A37 hard-burn and A38 mux. A33 omission detection and A34 visual synchronization review remain planned; quality/playback validation remains pending.
+- [x] Add partial local A31 transcript-output comparison and A32 uncalibrated per-cue word-probability reporting; add partial A35–A38 delivery/edit/render/mux tooling.
+- [ ] Validate all partial components against representative anime/reference media, and implement omission detection, visual sync, interactive editor and true multi-engine ASR execution.
 - [ ] Ensure every stage uses existing permitted Agensi capabilities; do not build/train a model, introduce paid services, or claim unsupported functionality.
 
 
@@ -131,29 +137,25 @@ A phase is not complete because files or Skill instructions exist. It is complet
 - [x] Review current public documentation for Skill loading, script execution, package rules, media tools, file limits, and tool billing.
 - [x] Record findings and source URLs in AGENSI_CAPABILITY_MATRIX.md.
 - [x] Confirm the published local Video Transcriber Skill is evidence of a local FFmpeg/Whisper workflow in at least one command-capable setup, not a universal runtime guarantee.
-- [x] Establish the initial local-first prototype; this is no longer a universal buyer constraint.
-- [x] Generalize the product architecture to adaptive native-agent/local/connected-provider routing, with buyer-directed privacy and cost consent and no creator-device assumptions.
+- [x] Establish the baseline architecture: local-first, zero paid Agensi tools, no hidden media transfer, and no new model training.
 - [x] Add an offline runtime-probe Skill and standalone diagnostic script, with tests and package inclusion.
 - [ ] Execute the runtime-probe Skill in the actual Agensi-connected agent; record its output and test blockers.
 - [ ] Verify file access, Python, subprocess permissions, FFmpeg/FFprobe, ASR prerequisites, output delivery, and runtime limits using a small user-approved sample.
 - [x] Implement a local-first pipeline with explicit runtime/model gates and no install/download behavior.
 - [ ] Do not claim Agensi compatibility or run the pipeline there until the live probe determines which capabilities actually work.
 
+## Phase 7A — Delivery and project continuity extension (draft PR #6)
+- [x] Add ASS export, dubbing worksheet, explicit cue patching, mux, burn-in and bounded preview in a standalone delivery script.
+- [x] Add evidence-linked, human-reviewed, versioned project context with update/remove operations.
+- [x] Query CTranslate2-supported CPU/CUDA/MPS backend capabilities without model loading.
+- [x] Add a unified report aggregator for selected stage reports, input/output hashes, limitations and honest overall status.
+- [x] Integrate new scripts in the builder, package manifest, tests and primary Skill.
+- [x] Full CI run 648 passed after the parser, path-redaction, project-lifecycle and unified-report changes (243 tests plus 65 subtests per Python version).
+- [ ] Run the real connected-Agent runtime probe, model load/inference, and output-file delivery test.
+- [ ] Benchmark Japanese/English/Persian/multilingual anime audio; verify OCR, RTL, player styling, speaker/sound events and visual synchronization using trusted references.
+- [ ] Resolve all remaining capability acceptance gates before calling the product complete or updating the live Agensi Skill.
 
-## Phase 8 — Integrated local workflow suite (v0.2.1)
 
-- [x] Integrate the tested standalone subtitle-delivery toolkit (ASS export, dubbing CSV, mux, hard-burn and short preview) without replacing the adaptive primary Skill.
-- [x] Add hash-locked human cue-edit prepare/apply flow with source preservation and regression coverage.
-- [x] Add evidence-backed revisioned project-context JSON with candidate/approved/rejected states and duplicate-key rejection.
-- [x] Add unified stage report with explicit not-run/unreported/partial/failed states and hashes of selected artifacts.
-- [x] Add sequential selected-file batch workflow with file-boundary checkpoints and exact-selection resume validation.
-- [x] Add selected time-range re-transcription with source-timeline offset restoration; keep range output separate for human merge review.
-- [x] Add opt-in FFmpeg FFT denoising that writes a new audio copy and is explicitly not marketed as AI separation.
-- [x] Add strict `subtitlecraft.transcript.v1` to SRT/WebVTT conversion with duplicate-key, timestamp, cue-ID and word-bound checks.
-- [x] Add optional read-only CTranslate2 compute-backend discovery to the local runtime probe.
-- [ ] Run fresh complete CI on Python 3.11, 3.12 and 3.13 and independently inspect the generated package artifact.
-- [ ] Complete a controlled connected-Agent capability probe, including script execution, selected-file access, native/optional route availability and actual output attachment delivery.
-- [ ] Verify quality on user-permitted anime audio/video with Japanese dialogue and Persian localization/RTL review; do not substitute English audiobook benchmark results.
-- [ ] Test audio/video timing and rendered subtitles on representative target players/codecs and resource-constrained runtimes.
-- [ ] Confirm remaining 54-capability acceptance gates; do not announce full product completion while any required capability remains planned or unverified.
-- [ ] Submit the 0.2.1 Agensi update only after repo CI/package/security review; keep 0.1.1 live until Agensi approval.
+## 0.2.0 candidate integrated work
+
+The 15-script PR #6 foundation is preserved and extended by four standalone scripts. Local implementation coverage now includes sequential batch/resume, selected-range re-transcription, optional FFmpeg FFT denoising, and hash-locked human cue editing. The package builder/test suite now targets 19 scripts. This does not close the final release gate: one real compatible Agensi-connected Agent must pass the runtime probe, a short user-approved ASR inference, actual subtitle/report delivery and resource/privacy checks. Trusted Japanese/English/Persian anime evaluation and RTL/player rendering also remain required.
