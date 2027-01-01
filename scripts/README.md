@@ -272,3 +272,20 @@ Add a candidate only after an already-available no-extra-charge diarization rout
     python scripts/subtitle_speaker_map.py add episode-01-speakers.json --out episode-01-speakers.v2.json --mapping-id voice-1 --speaker-id speaker_1 --character-id character-a --characters characters.approved.json --evidence "cue:12@00:01:20.400" --notes "Independent context review required"
 
 Mappings always start as candidates. A human must explicitly approve/reject them with `review`; approval rechecks the selected A24 database. `resolve` returns only approved mappings whose character ID remains approved. Evidence must be cue/frame references, not local file paths. IDs are recording-specific. Voice timbre alone is never enough to identify a character. This utility does not perform diarization, voice recognition, or visual character detection, and does not call any third-party service.
+
+
+## media_event_detect.py — local general audio-event candidates
+
+Run only when the user selects a local TFLite model and its matching class-map CSV, and the TFLite runtime, NumPy and FFmpeg are already installed:
+
+    python scripts/media_event_detect.py episode.mp4 --model /selected/yamnet.tflite --labels /selected/yamnet-labels.csv --out audio-events.json
+
+The model/label pair is user-selected and not bundled or downloaded. It scores general AudioSet classes by short windows and reports candidate intervals for music, speech, singing and several vocal events. Scores are not calibrated; this is not speech transcription, source separation, diarization or proof of completeness. Keep media local. Defaults are six hours and 10,000 windows; `--max-duration 0 --max-windows 0` disables those script caps. FFmpeg uses a local-file protocol and demuxer allowlist, and duration is limited during extraction, not only after it.
+
+## media_visual_review.py — local generic character presence
+
+Run only when the user selects a local single-class YOLOX-s ONNX model and ONNX Runtime, OpenCV/NumPy, FFmpeg and FFprobe are already installed:
+
+    python scripts/media_visual_review.py episode.mp4 --model /selected/character.onnx --out-dir /selected/new-review
+
+Add `--subtitles episode.srt` to sample cue midpoints. The output contains candidate generic character boxes and reviewed frame images; it does not identify character names, speakers, faces or voice associations and does not score lip-sync. Only installed local ONNX providers are allowed; Azure/remote execution providers are rejected. No model or package is downloaded. Defaults are a 30-minute window and 30 frames; `--max-duration 0 --max-frames 0` removes those caps. Frame sampling is bounded before frame extraction. Media and model stay local.
