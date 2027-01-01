@@ -143,15 +143,21 @@ def _run_demucs(command: list[str], env: dict[str, str], timeout: int,
     for reader in readers:
         reader.start()
 
+    def terminate_child() -> None:
+        try:
+            process.kill()
+        except ProcessLookupError:
+            pass
+
     deadline = time.monotonic() + timeout if timeout else None
     timed_out = False
     while process.poll() is None:
         if cap_reached.is_set():
-            process.kill()
+            terminate_child()
             break
         if deadline is not None and time.monotonic() >= deadline:
             timed_out = True
-            process.kill()
+            terminate_child()
             break
         time.sleep(0.02)
 
